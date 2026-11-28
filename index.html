@@ -656,7 +656,7 @@ var HLAB=[['hp','Health',50,160,5],['dmg','Damage',50,150,5],['bounce','Bounce',
 function slider(id,label,min,max,step,val,out){return '<div class="sl"><label for="'+id+'">'+label+'</label><output id="o-'+id+'">'+out+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';}
 function intro(){
   S.phase='intro';hud();SND.setTrack('menu');
-  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 19:43</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
+  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 19:47</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
     '<h2>Your avatar</h2><div id="av0"></div><div id="av1"></div><h2>Your hero</h2><div class="heroes" id="pick0"></div><div id="card0"></div>'+
     '<h2 id="oppT"></h2><div class="row" id="pick1"></div><div id="card1"></div>'+
     '<details class="lab"><summary>Hero lab: change this hero’s numbers</summary><div id="herolab"></div></details>'+
@@ -780,8 +780,8 @@ function roomApi(){
 /* ---- Hall: who is online right now, challenges ----
    Claude page: the page's own room is the hall. Firebase: rooms/ps-hall. Nothing is stored. */
 var HALL={api:null,uid:'',name:'',me:{},peers:[],seen:{},dismissed:{},myInv:null};
-(function(){try{HALL.uid=localStorage.getItem('pinnenstorm-uid')||'';HALL.name=localStorage.getItem('pinnenstorm-name')||'';}catch(e){}
-  if(!/^u[a-z0-9]{6,12}$/.test(HALL.uid)){HALL.uid='u'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('pinnenstorm-uid',HALL.uid);}catch(e){}}})();
+(function(){try{HALL.uid=sessionStorage.getItem('pinnenstorm-uid')||'';HALL.name=localStorage.getItem('pinnenstorm-name')||'';}catch(e){}
+  if(!/^u[a-z0-9]{6,12}$/.test(HALL.uid)){HALL.uid='u'+Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('pinnenstorm-uid',HALL.uid);}catch(e){}}})();
 function hEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function hallName(){return HALL.name||('Player '+HALL.uid.slice(1,4).toUpperCase());}
 function hallApi(){
