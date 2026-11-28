@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^ps-[a-z]{4}$/)",
+        "$peer": {
+          ".write": "$room.matches(/^ps-[a-z]{4}$/) && $peer.matches(/^p[a-z0-9]{6,20}$/)",
+          ".validate": "!newData.exists() || newData.child('pin').isString()"
+        }
+      }
+    }
+  }
+}
