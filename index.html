@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   </div>
 </div>
 <script>/* Firebase settings for online play: filled in when the project exists */
-window.FIREBASE_CONFIG=null;
+window.FIREBASE_CONFIG={"databaseURL":"https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app","projectId":"pinnenstorm","appId":"1:996175401875:web:f5fc265be3918a1bdf0e66"};
 </script>
 <script>
 /*CORE-START*/
@@ -656,15 +656,15 @@ var HLAB=[['hp','Health',50,160,5],['dmg','Damage',50,150,5],['bounce','Bounce',
 function slider(id,label,min,max,step,val,out){return '<div class="sl"><label for="'+id+'">'+label+'</label><output id="o-'+id+'">'+out+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';}
 function intro(){
   S.phase='intro';hud();SND.setTrack('menu');
-  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 19:27</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
+  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 19:43</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
     '<h2>Your avatar</h2><div id="av0"></div><div id="av1"></div><h2>Your hero</h2><div class="heroes" id="pick0"></div><div id="card0"></div>'+
     '<h2 id="oppT"></h2><div class="row" id="pick1"></div><div id="card1"></div>'+
     '<details class="lab"><summary>Hero lab: change this hero’s numbers</summary><div id="herolab"></div></details>'+
     '<details class="lab"><summary>Test lab: change the field and the rules</summary><div id="labin"></div></details>'+
     '<h2>World</h2><div class="row" id="worlds"></div><p class="small" id="worldinfo"></p><h2>Opponent</h2><div class="row"><button type="button" class="tog" id="tC">Against the computer</button><button type="button" class="tog" id="tH">Two players, one device</button></div>'+
-    '<h2>Online</h2><div class="row"><button type="button" class="tog" id="onC">Create online game</button><input id="onCode" maxlength="6" placeholder="CODE" style="width:6em;text-transform:uppercase;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)"><button type="button" class="tog" id="onJ">Join</button></div><p class="small" id="onMsg">Play against someone on another phone. You both need this page open at the same time.</p>'+
+    '<h2>Online</h2><div class="row"><label for="hallName" class="small">Your name</label><input id="hallName" maxlength="16" placeholder="Your name" style="width:9em;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)"></div><div id="hallList" class="hall"><p class="small">Looking for players…</p></div><details class="lab"><summary>Play with a code instead</summary><div class="row"><button type="button" class="tog" id="onC">Create online game</button><input id="onCode" maxlength="6" placeholder="CODE" style="width:6em;text-transform:uppercase;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)"><button type="button" class="tog" id="onJ">Join</button></div></details><p class="small" id="onMsg">Everyone who has this page open shows up above. Tap <b>Challenge</b> to play them.</p>'+
     '<h2>Switch on or off</h2><div class="row"><button type="button" class="tog" id="tL">Chains</button></div>'+
-    '<h2>Rules</h2><div id="rl"></div>','Start',function(){S.ava=[AVA[0],OPT.cpu?S.ava[1]:AVA[1]];dpr();fit();startTurn();},function(v){
+    '<h2>Rules</h2><div id="rl"></div>','Start',function(){hallSet({st:NET.on?'busy':'cpu',inv:null});S.ava=[AVA[0],OPT.cpu?S.ava[1]:AVA[1]];dpr();fit();startTurn();},function(v){
       function q(s){return v.querySelector(s);}
       var labin=q('#labin'),herolab=q('#herolab');
       function avHtml(o,label){return '<div class="avb"><canvas id="avc'+o+'" width="168" height="168"></canvas><div class="avr">'+(label?'<b class="'+CLS[o]+'">'+label+'</b>':'')+
@@ -710,21 +710,25 @@ function intro(){
         q('#rl').innerHTML=rulesHtml();
         reset();hud();
       }
-      function onlineGo(role,code){var om=q('#onMsg');om.textContent='Connecting…';
+      q('#onC').onclick=function(){var A='ABCDEFGHJKMNPQRSTUVWXYZ',c='';for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];onlineGo('host',c);};
+      q('#onJ').onclick=function(){var c=(q('#onCode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4){q('#onMsg').textContent='Type the 4-letter code your rival sees.';return;}onlineGo('guest',c);};
+      var hn=q('#hallName');hn.value=HALL.name;hn.oninput=function(){HALL.name=hn.value.trim().slice(0,16);try{localStorage.setItem('pinnenstorm-name',HALL.name);}catch(e){}hallSet({});};
+      if(!NET.on&&!NET.named)hallSet({st:'free',inv:null,dec:null});hallRender();
+      try{var pend=sessionStorage.getItem('ps-accept');if(pend){sessionStorage.removeItem('ps-accept');setTimeout(function(){onlineGo('guest',pend);},300);}}catch(e){}
+      q('#tC').onclick=function(){OPT.cpu=true;sync();};q('#tH').onclick=function(){OPT.cpu=false;sync();};q('#tL').onclick=function(){OPT.links=!OPT.links;sync();};
+      sync();
+    });
+}
+function onlineGo(role,code){var om=document.getElementById('onMsg')||{};om.textContent='Connecting…';
         roomApi().then(function(room){
           if(!room){om.textContent=window.FIREBASE_CONFIG?'Could not reach the online server. Check your internet connection and try again.':'Online play is not available in this view. Open the page in a web browser (Safari or Chrome) where you are signed in to Claude, and make sure it is shared with your rival.';return null;}
-          NET.room=room;NET.code=code;NET.me=role==='host'?0:1;
+          NET.room=room;NET.code=code;NET.me=role==='host'?0:1;hallSet({st:'wait'});
           return room.join('ps-'+code.toLowerCase()).then(function(nr){NET.named=nr;NET.p={};
             setP({pin:code,role:role,hero:OPT.hero,ava:AVA[0]});
             nr.onPeers(netPeers,function(e){om.textContent='Connection problem ('+e.code+').';});
             om.innerHTML=role==='host'?'Your code: <b style="font-size:20px;letter-spacing:3px">'+code+'</b>. Send it to your rival. Waiting for them… You are <b class="c1">Orange</b> and you start.':'Joined '+code+'. Waiting for the host to start… You are <b class="c2">Blue</b>.';});
         }).catch(function(e){om.textContent='Could not connect'+(e&&e.code?' ('+e.code+')':'')+'. Make sure the page is shared with both of you and try again.';});}
-      q('#onC').onclick=function(){var A='ABCDEFGHJKMNPQRSTUVWXYZ',c='';for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];onlineGo('host',c);};
-      q('#onJ').onclick=function(){var c=(q('#onCode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4){q('#onMsg').textContent='Type the 4-letter code your rival sees.';return;}onlineGo('guest',c);};
-      q('#tC').onclick=function(){OPT.cpu=true;sync();};q('#tH').onclick=function(){OPT.cpu=false;sync();};q('#tL').onclick=function(){OPT.links=!OPT.links;sync();};
-      sync();
-    });
-}
+
 function startTurn(){
   if(CFG.shuffle&&S.turnNo++>0)shufflePins(S.pins,S.gold);
   SND.setTrack('game');
@@ -772,6 +776,67 @@ function roomApi(){
     else ROOMP=(window.claude&&window.claude.use)?window.claude.use('room').catch(function(){return null;}):Promise.resolve(null);
   }
   return ROOMP;}
+
+/* ---- Hall: who is online right now, challenges ----
+   Claude page: the page's own room is the hall. Firebase: rooms/ps-hall. Nothing is stored. */
+var HALL={api:null,uid:'',name:'',me:{},peers:[],seen:{},dismissed:{},myInv:null};
+(function(){try{HALL.uid=localStorage.getItem('pinnenstorm-uid')||'';HALL.name=localStorage.getItem('pinnenstorm-name')||'';}catch(e){}
+  if(!/^u[a-z0-9]{6,12}$/.test(HALL.uid)){HALL.uid='u'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('pinnenstorm-uid',HALL.uid);}catch(e){}}})();
+function hEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hallName(){return HALL.name||('Player '+HALL.uid.slice(1,4).toUpperCase());}
+function hallApi(){
+  return roomApi().then(function(r){if(!r)return null;if(window.FIREBASE_CONFIG)return r.join('ps-hall');return r;}).catch(function(){return null;});}
+function hallSet(patch){
+  for(var k in patch)HALL.me[k]=patch[k];
+  var full={pin:'hall',hall:1,uid:HALL.uid,name:hallName(),ava:AVA[0],st:HALL.me.st||'free',inv:HALL.me.inv||null,dec:HALL.me.dec||null,t:Date.now()};
+  if(HALL.api)HALL.api.presence(full).catch(function(){});}
+function hallStart(){
+  hallApi().then(function(api){if(!api){hallRender();return;}HALL.api=api;hallSet({});
+    api.onPeers(function(ch){
+      var by={};(ch.peers||[]).forEach(function(pr){var q=pr.presence||{};if(pr.isMe||pr.sameTab||!q.hall||typeof q.uid!=='string'||q.uid===HALL.uid)return;
+        if(!by[q.uid]||((by[q.uid].t||0)<(q.t||0)))by[q.uid]=q;});
+      var list=Object.keys(by).map(function(k){return by[k];});
+      list.forEach(function(q){if(!HALL.seen[q.uid]){HALL.seen[q.uid]=1;if(HALL.peers.length||Object.keys(HALL.seen).length>0)hallToast(String(q.name||'Someone').slice(0,16)+' is online');}});
+      Object.keys(HALL.seen).forEach(function(u){if(!by[u])delete HALL.seen[u];});
+      HALL.peers=list;hallInvites();hallRender();
+    },function(){});
+    setInterval(function(){hallSet({});},20000);
+  });}
+function stLabel(st){return st==='free'?'ready to play':st==='wait'?'waiting for a game':st==='cpu'?'playing the computer':st==='busy'?'in an online game':'online';}
+function hallRender(){
+  var el=document.getElementById('hallList');if(!el)return;
+  if(!HALL.api){el.innerHTML='<p class="small">The online list is not available in this view. Use the code below, or open the shared page in a browser.</p>';return;}
+  var mine=HALL.me.inv;
+  if(!HALL.peers.length){el.innerHTML='<p class="small"><span class="dot off"></span> Nobody else has the game open right now. Keep this page open: you hear a sound when someone comes online.</p>';return;}
+  el.innerHTML=HALL.peers.map(function(q){
+    var free=q.st==='free',asked=mine&&mine.to===q.uid,said=q.dec&&q.dec.to===HALL.uid&&mine&&q.dec.code===mine.code;
+    var btn=asked?(said?'<span class="small">said no</span> <button type="button" class="tog" data-cancel="1">OK</button>':'<span class="small">waiting for an answer…</span> <button type="button" class="tog" data-cancel="1">Cancel</button>')
+      :'<button type="button" class="tog" data-ch="'+hEsc(q.uid)+'"'+(free&&!mine?'':' disabled')+'>Challenge</button>';
+    return '<div class="hrow"><span class="dot'+(free?'':' busy')+'"></span><b>'+hEsc(String(q.name||'Player').slice(0,16))+'</b> <span class="small">'+stLabel(q.st)+'</span><span class="hgap"></span>'+btn+'</div>';}).join('');
+  el.querySelectorAll('button[data-ch]').forEach(function(b){b.onclick=function(){hallChallenge(b.dataset.ch);};});
+  el.querySelectorAll('button[data-cancel]').forEach(function(b){b.onclick=hallCancel;});}
+function newCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ',c='';for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+function hallChallenge(uid){if(NET.on||NET.named)return;var code=newCode();hallSet({inv:{to:uid,code:code,t:Date.now()}});onlineGo('host',code);hallRender();}
+function hallCancel(){hallSet({inv:null,st:'free'});var nr=NET.named;NET.named=null;NET.peer=null;NET.p={};NET.code='';if(nr)nr.leave().catch(function(){});
+  var om=document.getElementById('onMsg');if(om)om.textContent='Challenge cancelled.';hallRender();}
+var INV=null;
+function hallInvites(){
+  var got=null;HALL.peers.forEach(function(q){var v=q.inv;if(v&&v.to===HALL.uid&&typeof v.code==='string'&&/^[A-Z]{4}$/.test(v.code)&&Date.now()-(v.t||0)<180000&&!HALL.dismissed[v.code])got={from:q,code:v.code};});
+  if(!got||NET.on){if(INV&&(!got||got.code!==INV.code))hideInvite();return;}
+  if(INV&&INV.code===got.code)return;INV=got;showInvite(got);}
+function inviteEl(){var d=document.getElementById('invite');if(!d){d=document.createElement('div');d.id='invite';document.body.appendChild(d);}return d;}
+function showInvite(g){var d=inviteEl(),nm=hEsc(String(g.from.name||'Someone').slice(0,16));
+  d.innerHTML='<div><b>'+nm+'</b> challenges you!</div><div class="row"><button type="button" class="tog go" id="invY">Play</button><button type="button" class="tog" id="invN">Not now</button></div>';
+  d.classList.add('show');try{SND.charge();SND.say('Get ready!',3);}catch(e){}titleFlash(nm+' challenges you!');
+  document.getElementById('invY').onclick=function(){var code=g.code;hideInvite();HALL.dismissed[code]=1;
+    if(S.phase==='intro'){var om=document.getElementById('onMsg');onlineGo('guest',code);if(om)om.scrollIntoView({block:'center'});}
+    else{try{sessionStorage.setItem('ps-accept',code);}catch(e){}location.reload();}};
+  document.getElementById('invN').onclick=function(){HALL.dismissed[g.code]=1;hallSet({dec:{to:g.from.uid,code:g.code}});hideInvite();};}
+function hideInvite(){INV=null;var d=document.getElementById('invite');if(d)d.classList.remove('show');titleFlash(null);}
+var TF=null,TITLE=document.title;
+function titleFlash(t){clearInterval(TF);document.title=TITLE;if(!t)return;var on=false;TF=setInterval(function(){on=!on;document.title=on?t:TITLE;if(!document.hidden&&on===false){}},900);setTimeout(function(){clearInterval(TF);document.title=TITLE;},30000);}
+function hallToast(t){var d=document.createElement('div');d.className='htoast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.classList.add('show');},20);
+  setTimeout(function(){d.classList.remove('show');setTimeout(function(){d.remove();},400);},3500);try{SND.target();}catch(e){}if(document.hidden)titleFlash(t);}
 function isRemote(o){return NET.on&&o!==NET.me;}
 function setP(patch){for(var k in patch)NET.p[k]=patch[k];if(NET.named)NET.named.presence(patch).catch(function(){});}
 function packPins(){return S.pins.map(function(p){return String((p.dbl?1+(p.owner+1):0)+(p.tri?4:0));}).join('');}
@@ -796,7 +861,7 @@ function netPeers(ch){
   netTick();
 }
 function netBegin(st){
-  if(NET.on)return;NET.on=true;OPT.cpu=false;
+  if(NET.on)return;NET.on=true;hallSet({st:'busy',inv:null});hideInvite();OPT.cpu=false;
   var c=JSON.parse(JSON.stringify(st.cfg));for(var k in c)CFG[k]=c[k];CFG.shuffle=0;
   for(var id in st.stats)HEROES.forEach(function(h){if(h.id===id)STAT_KEYS.forEach(function(k,j){h[k]=st.stats[id][j];});});
   OPT.hero=st.heroes[0];OPT.hero2=st.heroes[1];reset();S.ava=[st.ava[0],st.ava[1]];S.turnN=-1;
@@ -1410,7 +1475,7 @@ function loop(ts){
   draw();requestAnimationFrame(loop);
 }
 window.PS={snd:SND,slow:function(){return SLOW;},state:function(){return S;},heroes:HEROES,sim:simMatch};
-reset();setNames();dpr();fit();intro();requestAnimationFrame(loop);
+reset();setNames();dpr();fit();intro();requestAnimationFrame(loop);hallStart();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 })();
 </script>
