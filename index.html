@@ -154,7 +154,7 @@ var VAL={pin:10,dbl:50,tri:100,gold:250,act:10,bump:30};
 var WORLDS=[{name:'Harbour Docks',info:'The plain field.'},{name:'Cloud Reef',bumpCharge:1,info:'A big bumper in the middle throws the shot away hard. It counts as a pin worth '+30+' and gives 1 charge. There is no x3 pin here.'}];
 var BUMP_R=32,BUMP_KICK=500;
 var L={},W=432,H=900,LAUNCH={x:216,y:92},LINK_DIST=150,HERO_Y=0,END_Y=0,CEIL=64,SEGS=[],AV_TOP={x:216,y:34},AV_BOT={x:216,y:0};
-var CFG_DEFAULT={springs:4,second:106,shuffle:0,guide:2,tgtZone:30,tgtX:200,tgtFrom:3,tgtTo:4,balls:8,rows:15,gap:40,x2:10,x3:1,act:0,meter:4,bounce:79,hpPct:100,speed:12,heroW:90,heroSpd:120,world:0};
+var CFG_DEFAULT={pickFirst:1,tgtMaxRow:10,springs:4,second:106,shuffle:0,guide:2,tgtZone:30,tgtX:200,tgtFrom:3,tgtTo:4,balls:8,rows:15,gap:40,x2:10,x3:1,act:0,meter:4,bounce:79,hpPct:100,speed:12,heroW:90,heroSpd:120,world:0};
 var CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));
 try{var sv=JSON.parse(localStorage.getItem('pinnenstorm6-lab')||'null');if(sv)for(var kk in CFG_DEFAULT)if(typeof sv[kk]==='number')CFG[kk]=sv[kk];}catch(e){}
 var SHAPES={
@@ -380,6 +380,8 @@ function shufflePins(pins,gold){
 }
 function pinRow(p){return Math.round((p.y-L.y0)/L.dy)+1;}
 /* the target must lie within tgtZone/10 pin gaps of where the aiming line ends (its last pin), and not on the line itself */
+/* pick-first mode: a normal pin in rows 3..tgtMaxRow. Measured: deeper pins can never be the 3rd or 4th pin hit */
+function tgtPickable(pins,i){var p=pins[i];var r=p?pinRow(p):0;return !!p&&!p.bump&&!p.wall&&r>=3&&r<=(CFG.tgtMaxRow||10);}
 function tgtCentre(pins,shown){return shown&&shown.length?pins[shown[shown.length-1]]:null;}
 function validTarget(pins,i,shown){var p=pins[i],c=tgtCentre(pins,shown);if(!p||p.bump||p.wall||!c)return false;if(shown.indexOf(i)>=0)return false;
   return Math.hypot(p.x-c.x,p.y-c.y)<=CFG.tgtZone/10*L.dx;}
@@ -616,7 +618,7 @@ function rulesHtml(){
   '<li><b>Damage per shot = number of pins hit × their total value.</b> Plain pin '+VAL.pin+', <b class="cg">x2 pin</b> '+VAL.dbl+', <b class="cg">gold pin</b> '+VAL.gold+'.</li>'+
   '<li>The gold pin jumps to a new spot every turn. You see it before you shoot.</li>'+
   (CFG.springs?'<li><b>Springs.</b> The green pins with a coil throw your ball back up when it lands on top of them: more flight, more hits.</li>':'')+
-  '<li><b>Aiming line and target.</b> The dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. A circle sits where the line ends. Before you shoot you may tap one pin inside that circle that the line does not reach. If your ball hits it as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count.</li>'+
+  (CFG.pickFirst?'<li><b>Target, then aim.</b> Step 1: tap a pin in the lit band (rows 3 to '+(CFG.tgtMaxRow||10)+') as your target, without an aiming line. Step 2: aim and shoot; the dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. If your ball hits the target as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count. Aiming turns slowly with your finger and shows the angle in degrees.</li>':'<li><b>Aiming line and target.</b> The dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. A circle sits where the line ends. Before you shoot you may tap one pin inside that circle that the line does not reach. If your ball hits it as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count.</li>')+
   '<li><b>Going second.</b> The player who shoots second starts with '+((CFG.second||100)-100)+'% more health, because shooting first is an advantage.</li>'+
   '<li>The <b class="cg">x2 pins</b> stay and take your colour. Hit an x2 pin of the other player and you steal it.'+(CFG.x3?' The <b class="cg">x3 pin</b> in the middle is worth '+VAL.tri+', can be stolen like the rest, and gives 2 charge.':'')+'</li>'+
   '<li>A standard player has '+HP_MAX+' health; the hero you pick changes that. Drop to zero and you lose at once. When the shots run out, the player with the most health left wins.</li>'+
@@ -646,6 +648,7 @@ var LAB=[
   ['springs','Spring pins (throw the ball back up)',0,8,2,function(x){return x;}],
   ['shuffle','Unclaimed x2 pins and the x3 pin move every turn',0,1,1,function(x){return x?'yes':'no';}],
   ['guide','Aiming line shows this many pin hits',1,3,1,function(x){return x;}],
+  ['pickFirst','Pick the target first, then aim (1 = on)',0,1,1,function(x){return x?'on':'off';}],
   ['tgtZone','Target zone around the end of the aiming line (pin gaps)',10,50,2,function(x){return (x/10).toFixed(1);}],
   ['tgtX','Target pin hit: shot score ×',100,250,10,function(x){return (x/100).toFixed(1);}],
   ['tgtFrom','Target must be hit as pin number… from',1,10,1,function(x){return x;}],
@@ -656,7 +659,7 @@ var HLAB=[['hp','Health',50,160,5],['dmg','Damage',50,150,5],['bounce','Bounce',
 function slider(id,label,min,max,step,val,out){return '<div class="sl"><label for="'+id+'">'+label+'</label><output id="o-'+id+'">'+out+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';}
 function intro(){
   S.phase='intro';hud();SND.setTrack('menu');
-  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 19:47</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
+  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 22:53</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
     '<h2>Your avatar</h2><div id="av0"></div><div id="av1"></div><h2>Your hero</h2><div class="heroes" id="pick0"></div><div id="card0"></div>'+
     '<h2 id="oppT"></h2><div class="row" id="pick1"></div><div id="card1"></div>'+
     '<details class="lab"><summary>Hero lab: change this hero’s numbers</summary><div id="herolab"></div></details>'+
@@ -894,7 +897,7 @@ function netNext(){
 function supOn(a,id){return S.sup&&heroOf(a).sup.id===id;}
 function shotOpt(a,lead){return {gold:S.gold,links:OPT.links,hero:heroOf(a),heist:supOn(a,'heist'),deadeye:supOn(a,'deadeye'),over:supOn(a,'over'),def:{h:heroOf(1-a),t0:S.clock+(lead||0)},silVal:S.left[1-a]>0?SIL_VAL:0};}
 function startAim(){
-  S.phase='aim';S.aim=S.aim||0;hud();
+  S.phase='aim';S.aim=S.aim||0;S.step=CFG.pickFirst?'pick':'aim';hud();
   var a=S.attacker,h=heroOf(a);
   if(NET.on&&isRemote(a)){bar('<b>Your rival is aiming…</b> You see their aim live.','',false,null);netTick();return;}
   if(isCpu(a)){
@@ -917,12 +920,19 @@ function aimBar(){
   var can=S.meter[a]>=METER_MAX&&(id==='heist'||id==='deadeye'||id==='over'||((id==='iron'||id==='mirror')&&S.left[1-a]>0)||(id==='storm'&&owned(S.pins,a)>0));
   if(!opts.some(function(u){return u.key===S.shape;}))S.shape=opts[0].key;
   var fs=flyShape(a,S.shape),sh=SHAPES[fs];
+  var pcK=matchMedia('(pointer:fine)').matches;
+  if(CFG.pickFirst&&S.step==='pick'&&!S.sup){
+    bar(span(a)+', step 1 of 2: <b class="cg">tap a pin in the lit band as your target</b>. No aiming line yet: choose from the field. If your ball hits it as its '+tgtWords()+' pin, the shot counts ×'+(CFG.tgtX/100).toFixed(0)+'.','Skip target',true,function(){S.tgt=-1;S.step='aim';aimBar();});return;}
   var t=span(a)+' aims with a <b>'+sh.name.toLowerCase()+'</b>. '+(sh.special?S.hero[a].bulletDesc+' ':'')+'<b>1.</b> Drag to aim. <b>2.</b> Tap inside the circle to pick a target. <b>3.</b> Press Shoot'+(matchMedia('(pointer:fine)').matches?' (or the space bar)':'')+'. '+(S.tgt>=0?'<b class="cg">Target set: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(1)+'. If the circle moves away from it, it no longer counts.</b>':'Tap a pin inside the circle (near where your line ends) as your target: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(1)+'.');
   if(S.off[a])t=span(a)+': your hero was hit, so <b>'+S.hero[a].name+'’s powers are off</b> this turn. Drag to aim, then press Shoot.';
+  if(CFG.pickFirst){t=span(a)+', step 2 of 2: aim with a <b>'+sh.name.toLowerCase()+'</b>. '+(sh.special?S.hero[a].bulletDesc+' ':'')+(pcK?'Drag sideways or use ← → (Shift = bigger steps), then Shoot or press the space bar.':'Drag sideways to turn the aim slowly, then Shoot.')+' '+
+      (S.tgt>=0?'<b class="cg">Target: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(0)+'.</b>':'No target this shot.')+' <button type="button" class="tog" id="reTgt">'+(S.tgt>=0?'Change target':'Pick a target')+'</button>';
+    if(S.off[a])t=span(a)+': your hero was hit, so <b>'+S.hero[a].name+'’s powers are off</b> this turn. '+t;}
   if(S.sup)t=span(a)+' aims with <b class="cg">'+h.sup.name+'</b>: '+h.sup.desc;
   if(S.iron[1-a])t+=' <b>The Iron Wall is up: half damage.</b>';
   if(S.mirror[1-a])t+=' <b>The Mirror is up: 40% of your damage comes back at you.</b>';
   bar(t,'Shoot',true,fire,can?(S.sup?h.sup.name+': on':h.sup.name):'',can?function(){S.sup=!S.sup;if(S.sup){SND.charge();SND.say(h.sup.name+'!',3);}aimBar();}:null,S.sup);
+  var rb=document.getElementById('reTgt');if(rb)rb.onclick=function(){S.step='pick';S.tgt=-1;aimBar();};
   var box=document.getElementById('shapes');box.style.display='flex';box.innerHTML='';
   bagKeys(S.bag[a]).forEach(function(s){var ok=opts.some(function(u){return u.key===s;}),f=flyShape(a,s);
     var bt=document.createElement('button');bt.type='button';bt.className='shp'+(SHAPES[s].special?' sp':'');
@@ -1089,7 +1099,7 @@ function fire(){
   S.nudges=CFG.nudge||0;S.plan=[];S.push=null;SLOW.was=false;SLOW.on=false;SLOW.hold=0;SLOW.done=[];SLOW.focus=-1;S.ff=false;S.autoK=1;POW.t=0;POW.spawn=0;S.acc=0;
   if(isCpu(a)&&CFG.nudge>0){var po=shotOpt(a,0);po.shape=fs;S.plan=aiNudges(S.pins,a,S.aim,po,S.sup&&supOn(a,'storm'),CFG.nudge);}
   S.bag[a][key]--;S.phase='fly';S.ball=newBall(S.aim,fs,h);S.ball.def={h:heroOf(1-a),t0:S.clock};S.t0=S.clock;S.trail=[];
-  if(S.tgt>=0&&!isCpu(a)&&!validTarget(S.pins,S.tgt,S.guideHits))S.tgt=-1;
+  if(S.tgt>=0&&!isCpu(a)&&!(CFG.pickFirst?tgtPickable(S.pins,S.tgt):validTarget(S.pins,S.tgt,S.guideHits)))S.tgt=-1;
   S.shot=newShot(a,h,fs,{heist:supOn(a,'heist'),deadeye:supOn(a,'deadeye'),over:supOn(a,'over'),tgt:S.tgt});S.shot.iron=supOn(a,'iron');S.shot.mirror=supOn(a,'mirror');S.shot.storm=supOn(a,'storm');
   if(S.sup){S.meter[a]=0;if(S.shot.storm){startStorm(S.shot,S.pins,S.gold);S.shot.fired.forEach(function(i){S.flash[i]=1;});}}
   S.left[a]--;hud();bar(!isCpu(a)&&S.nudges>0?'Tap left or right of the ball to push it. The dotted lines show where it would go ('+S.nudges+' '+(S.nudges>1?'pushes':'push')+')':'The shot falls… <span class="small">Tap the field to fast-forward.</span>','',false,null);
@@ -1159,9 +1169,14 @@ function finish(){
 function pos(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
   if(CAM.z>1.01){x=(x-W/2)/CAM.z+CAM.fx;y=(y-H/2)/CAM.z+CAM.fy;}return {x:x,y:y};}
 var held=false,downInAim=false;
+var DRAG=null,AIM_K=0.0012,AIM_KEY=0.004;
 function onPoint(e,down){
   var p=pos(e);
-  if(S.phase==='aim'&&!isCpu(S.attacker))S.aim=clampAngle(Math.atan2(p.x-LAUNCH.x,Math.max(8,p.y-LAUNCH.y)));
+  if(S.phase!=='aim'||isCpu(S.attacker))return;
+  if(CFG.pickFirst){if(S.step!=='aim')return;
+    /* relative drag: the aim turns slowly with the finger, so small corrections are easy (about 0.1° per screen pixel) */
+    if(down||!DRAG)DRAG={x:p.x,a:S.aim};else S.aim=clampAngle(DRAG.a+(p.x-DRAG.x)*AIM_K);return;}
+  S.aim=clampAngle(Math.atan2(p.x-LAUNCH.x,Math.max(8,p.y-LAUNCH.y)));
 }
 function doPush(dir){if(!S.ball)return;S.ball.vx+=dir*NUDGE;S.nudges=Math.max(0,S.nudges-1);S.push={dir:dir,x:S.ball.x,y:S.ball.y,t:S.ball.t};SND.push(dir);
   if(!isCpu(S.attacker))bar(S.nudges>0?'Pushed. '+S.nudges+' more':'Pushed','',false,null);}
@@ -1170,21 +1185,25 @@ function tgtWords(){return CFG.tgtFrom===CFG.tgtTo?ordn(CFG.tgtFrom):ordn(CFG.tg
 function pinAt(x,y){var best=-1,bd=15*15;for(var i=0;i<S.pins.length;i++){var p=S.pins[i],d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;best=i;}}return best;}
 cv.addEventListener('pointerdown',function(e){
   if(S.phase==='fly'&&S.ball){S.ff=true;return;}
-  if(S.phase==='aim'&&!isCpu(S.attacker)){var q=pos(e),zc=tgtCentre(S.pins,S.guideHits);
+  if(CFG.pickFirst&&S.phase==='aim'&&!isCpu(S.attacker)&&S.step==='pick'&&!S.sup){var q0=pos(e);pickFirstAt(q0.x,q0.y);return;}
+  if(S.phase==='aim'&&!isCpu(S.attacker)&&!CFG.pickFirst){var q=pos(e),zc=tgtCentre(S.pins,S.guideHits);
     if(zc&&Math.hypot(q.x-zc.x,q.y-zc.y)<=CFG.tgtZone/10*L.dx+8){TAP={x:q.x,y:q.y,drag:false};try{cv.setPointerCapture(e.pointerId);}catch(_){ }return;}}
   held=true;downInAim=(S.phase==='aim'&&!isCpu(S.attacker));try{cv.setPointerCapture(e.pointerId);}catch(_){ }onPoint(e,true);});
 var TAP=null;
+function pickFirstAt(x,y){var best=-1,bd=24*24;S.pins.forEach(function(p,i){if(!tgtPickable(S.pins,i))return;var dd=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dd<bd){bd=dd;best=i;}});
+  if(best<0){msg.innerHTML='Tap right on a pin in the lit band (rows 3 to '+(CFG.tgtMaxRow||10)+') to make it your target, or press <b>Skip target</b>.';return;}
+  S.tgt=best;S.step='aim';SND.target();fxRing(S.pins[best].x,S.pins[best].y,GOLD,26,0.4);aimBar();}
 /* a short tap inside the circle picks the nearest pin you may target; a drag that starts there still aims */
 function pickTarget(x,y){var best=-1,bd=1e9;S.pins.forEach(function(p,i){if(!validTarget(S.pins,i,S.guideHits))return;var dd=Math.hypot(p.x-x,p.y-y);if(dd<bd){bd=dd;best=i;}});
   if(best<0){msg.innerHTML='No pin in this circle can be a target right now. Aim a little differently.';return;}
   if(S.tgt===best)S.tgt=-1;else{S.tgt=best;SND.target();fxRing(S.pins[best].x,S.pins[best].y,GOLD,26,0.4);}aimBar();}
 cv.addEventListener('pointermove',function(e){
   if(TAP){var q=pos(e);if(!TAP.drag&&Math.hypot(q.x-TAP.x,q.y-TAP.y)>12){TAP.drag=true;held=true;downInAim=true;}if(TAP.drag)onPoint(e,false);return;}
-  if(held||e.pointerType==='mouse')onPoint(e,false);});
-cv.addEventListener('pointerup',function(e){if(TAP){var tp=TAP;TAP=null;if(!tp.drag){pickTarget(tp.x,tp.y);held=false;downInAim=false;return;}}held=false;
+  if(held||(e.pointerType==='mouse'&&!CFG.pickFirst))onPoint(e,false);});
+cv.addEventListener('pointerup',function(e){if(CFG.pickFirst){held=false;downInAim=false;DRAG=null;return;}if(TAP){var tp=TAP;TAP=null;if(!tp.drag){pickTarget(tp.x,tp.y);held=false;downInAim=false;return;}}held=false;
   if(downInAim&&S.phase==='aim'&&!isCpu(S.attacker)){downInAim=false;onPoint(e,false);}
   downInAim=false;});
-cv.addEventListener('pointercancel',function(){TAP=null;held=false;downInAim=false;});
+cv.addEventListener('pointercancel',function(){TAP=null;DRAG=null;held=false;downInAim=false;});
 document.addEventListener('keydown',function(e){
   if(e.code==='Space'||e.key===' '){
     var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
@@ -1195,8 +1214,10 @@ document.addEventListener('keydown',function(e){
     return;
   }
   if(S.phase!=='aim'||isCpu(S.attacker))return;
-  if(e.key==='ArrowLeft'){S.aim=clampAngle(S.aim-0.03);e.preventDefault();}
-  if(e.key==='ArrowRight'){S.aim=clampAngle(S.aim+0.03);e.preventDefault();}
+  if(CFG.pickFirst&&S.step!=='aim')return;
+  var stp=CFG.pickFirst?(e.shiftKey?0.035:AIM_KEY):0.03;
+  if(e.key==='ArrowLeft'){S.aim=clampAngle(S.aim-stp);e.preventDefault();}
+  if(e.key==='ArrowRight'){S.aim=clampAngle(S.aim+stp);e.preventDefault();}
 });
 (function(){var sb=document.getElementById('snd');function lab(){sb.textContent=SND.isOn()?'\u266A':'\u2715';sb.setAttribute('aria-label',SND.isOn()?'Sound on, tap to mute':'Sound off, tap to turn on');}
   lab();sb.addEventListener('click',function(){SND.toggle();lab();});})();
@@ -1282,7 +1303,13 @@ function drawScene(){
     if(lit&&(S.phase==='fly'||S.phase==='result')){circle(p.x,p.y,PIN_R+7);cx.lineWidth=2;cx.strokeStyle=S.shot?COL[S.shot.att]:INK;cx.stroke();}
   }
   cx.textBaseline='alphabetic';
-  if(S.phase==='aim'){
+  if(S.phase==='aim'&&CFG.pickFirst&&S.step==='pick'&&!isCpu(at)&&!S.sup){
+    var yA=L.y0+1.5*L.dy,yB=L.y0+((CFG.tgtMaxRow||10)-0.5)*L.dy;cx.globalAlpha=0.07;cx.fillStyle=GOLD;cx.fillRect(0,yA,W,yB-yA);cx.globalAlpha=1;
+    var pl=0.5+0.5*Math.sin(performance.now()/220);cx.globalAlpha=0.9;cx.fillStyle=GOLD;cx.font='700 13px Rubik, sans-serif';cx.textAlign='center';
+    cx.fillText('Step 1: tap a pin in the lit band',W/2,LAUNCH.y+46);cx.fillStyle=INK;cx.font='600 11px Rubik, sans-serif';cx.globalAlpha=0.6+0.3*pl;
+    cx.fillText('Then aim. Hit it as your '+tgtWords()+' pin: shot ×'+(CFG.tgtX/100).toFixed(0),W/2,LAUNCH.y+62);cx.textAlign='left';cx.globalAlpha=1;
+    drawShot(LAUNCH.x,LAUNCH.y,flyShape(at,S.shape),0,SHAPES[flyShape(at,S.shape)].r*heroOf(at).r,COL[at]);
+  }else if(S.phase==='aim'){
     var hh=heroOf(at),fs=flyShape(at,S.shape),bb=newBall(S.aim,fs,hh),n=0,k,stop=false;
     cx.fillStyle=S.sup?GOLD:COL[at];
     var gh=[],seen=function(i){if(gh.indexOf(i)<0)gh.push(i);if(gh.length>=(CFG.guide||1))stop=true;};
@@ -1292,7 +1319,9 @@ function drawScene(){
     S.guideHits=gh;cx.globalAlpha=0.9;cx.strokeStyle=cx.fillStyle;cx.lineWidth=1.5;
     gh.forEach(function(i){cx.beginPath();cx.arc(P[i].x,P[i].y,(P[i].r||PIN_R)+5,0,Math.PI*2);cx.stroke();});
     /* the rows where a target may be picked, and the target itself */
-    var zc=tgtCentre(P,gh);if(!isCpu(at)&&zc){cx.globalAlpha=0.08;cx.fillStyle=INK;cx.beginPath();cx.arc(zc.x,zc.y,CFG.tgtZone/10*L.dx,0,Math.PI*2);cx.fill();
+    if(!isCpu(at)){var deg=(S.aim*180/Math.PI);cx.globalAlpha=0.85;cx.fillStyle=INK;cx.font='700 12px Rubik, sans-serif';cx.textAlign='center';
+      cx.textAlign='left';cx.fillText((deg>0?'→ ':deg<0?'← ':'')+Math.abs(deg).toFixed(1)+'°',LAUNCH.x+16,LAUNCH.y+22);cx.globalAlpha=1;}
+    var zc=CFG.pickFirst?null:tgtCentre(P,gh);if(!isCpu(at)&&zc){cx.globalAlpha=0.08;cx.fillStyle=INK;cx.beginPath();cx.arc(zc.x,zc.y,CFG.tgtZone/10*L.dx,0,Math.PI*2);cx.fill();
       cx.globalAlpha=0.35;cx.setLineDash([4,5]);cx.strokeStyle=INK;cx.lineWidth=1.2;cx.stroke();cx.setLineDash([]);
       if(S.tgt<0){var pul2=0.5+0.5*Math.sin(performance.now()/180);P.forEach(function(pp,ii){if(!validTarget(P,ii,gh))return;cx.globalAlpha=0.35+0.4*pul2;cx.strokeStyle=GOLD;cx.lineWidth=2;cx.beginPath();cx.arc(pp.x,pp.y,(pp.r||PIN_R)+4,0,6.283);cx.stroke();});cx.globalAlpha=0.95;}
       if(S.tgt<0){var zr=CFG.tgtZone/10*L.dx,ly=Math.min(H-150,zc.y+zr+16);cx.globalAlpha=0.95;cx.fillStyle=GOLD;cx.font='700 12px Rubik, sans-serif';cx.textAlign='center';
@@ -1313,7 +1342,7 @@ function drawScene(){
       cx.globalAlpha=1;});cx.fillStyle=COL[S.attacker];cx.globalAlpha=0.55;cx.font='700 16px Rubik, sans-serif';cx.textAlign='center';cx.textBaseline='middle';
     cx.fillText('\u2039',S.ball.x-20,S.ball.y);cx.fillText('\u203A',S.ball.x+20,S.ball.y);cx.globalAlpha=1;cx.textBaseline='alphabetic';cx.textAlign='left';}
   if(S.tgt>=0&&(S.phase==='aim'||S.phase==='fly')&&S.pins[S.tgt]){var tp=S.pins[S.tgt],pul=1+0.12*Math.sin(performance.now()/160),hitT=S.shot&&S.shot.tgtHit;
-    var tOk=S.phase!=='aim'||validTarget(S.pins,S.tgt,S.guideHits),tc=hitT?GOLD:tOk?COL[at]:MUTE;
+    var tOk=S.phase!=='aim'||(CFG.pickFirst?tgtPickable(S.pins,S.tgt):validTarget(S.pins,S.tgt,S.guideHits)),tc=hitT?GOLD:tOk?COL[at]:MUTE;
     /* make the target hard to lose: a soft glow, a thick pulsing sight and its bonus written next to it */
     var gr=cx.createRadialGradient(tp.x,tp.y,2,tp.x,tp.y,30);gr.addColorStop(0,tc);gr.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=0.35;cx.fillStyle=gr;cx.beginPath();cx.arc(tp.x,tp.y,30,0,Math.PI*2);cx.fill();cx.globalAlpha=1;
     if(!hitT&&tOk){cx.fillStyle=tc;cx.font='400 11px Bungee, sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText('×'+(CFG.tgtX/100).toFixed(0),tp.x+22,tp.y-14);cx.textBaseline='alphabetic';}
