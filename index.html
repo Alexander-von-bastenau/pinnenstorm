@@ -161,9 +161,9 @@ var VAL={pin:10,dbl:50,tri:100,gold:250,act:10,bump:30};
 var WORLDS=[{name:'Harbour Docks',info:'The plain field.'},{name:'Cloud Reef',bumpCharge:1,info:'A big bumper in the middle throws the shot away hard. It counts as a pin worth '+30+' and gives 1 charge. There is no x3 pin here.'}];
 var BUMP_R=32,BUMP_KICK=500;
 var L={},W=432,H=900,LAUNCH={x:216,y:92},LINK_DIST=150,HERO_Y=0,END_Y=0,CEIL=64,SEGS=[],AV_TOP={x:216,y:34},AV_BOT={x:216,y:0};
-var CFG_DEFAULT={pickFirst:1,tgtMaxRow:10,springs:4,second:106,shuffle:0,guide:2,tgtZone:30,tgtX:200,tgtFrom:3,tgtTo:4,balls:8,rows:15,gap:40,x2:10,x3:1,act:0,meter:4,bounce:79,hpPct:100,speed:12,heroW:90,heroSpd:120,world:0};
+var CFG_DEFAULT={pickFirst:1,tgtMaxRow:10,springs:4,second:106,shuffle:0,guide:2,tgtZone:30,tgtX:200,tgtFrom:3,tgtTo:4,balls:4,rows:19,gap:34,x2:16,x3:1,act:3,meter:8,bounce:87,hpPct:100,speed:17,heroW:80,heroSpd:120,world:0}; /* David's setup, 29 Nov */
 var CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));
-try{var sv=JSON.parse(localStorage.getItem('pinnenstorm6-lab')||'null');if(sv)for(var kk in CFG_DEFAULT)if(typeof sv[kk]==='number')CFG[kk]=sv[kk];}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem('pinnenstorm6-lab2')||'null');if(sv)for(var kk in CFG_DEFAULT)if(typeof sv[kk]==='number')CFG[kk]=sv[kk];}catch(e){}
 var SHAPES={
   ball:{name:'Ball',sym:'●',k:1.79,fric:0,chaos:0,r:6},
   block:{name:'Block',sym:'■',k:1.12,fric:0.22,chaos:0,r:7},
@@ -666,7 +666,7 @@ var HLAB=[['hp','Health',50,160,5],['dmg','Damage',50,150,5],['bounce','Bounce',
 function slider(id,label,min,max,step,val,out){return '<div class="sl"><label for="'+id+'">'+label+'</label><output id="o-'+id+'">'+out+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';}
 function intro(){
   S.phase='intro';hud();SND.setTrack('menu');
-  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 29-11 15:38</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
+  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 29-11 21:06</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
     '<h2>Your avatar</h2><div id="av0"></div><div id="av1"></div><h2>Your hero</h2><div class="heroes" id="pick0"></div><div id="card0"></div>'+
     '<h2 id="oppT"></h2><div class="row" id="pick1"></div><div id="card1"></div>'+
     '<details class="lab"><summary>Hero lab: change this hero’s numbers</summary><div id="herolab"></div></details>'+
@@ -709,13 +709,13 @@ function intro(){
         labin.innerHTML=LAB.map(function(d){return slider('lab-'+d[0],d[1],d[2],d[3],d[4],CFG[d[0]],d[5](CFG[d[0]]));}).join('')+
           '<p class="hint" id="labsum"></p><div class="row" style="margin-top:8px"><button type="button" class="tog" id="labReset">Reset to standard</button></div>';
         LAB.forEach(function(d){var inp=q('#lab-'+d[0]);
-          inp.oninput=function(){CFG[d[0]]=+inp.value;q('#o-lab-'+d[0]).textContent=d[5](CFG[d[0]]);try{localStorage.setItem('pinnenstorm6-lab',JSON.stringify(CFG));}catch(e){}};
+          inp.oninput=function(){CFG[d[0]]=+inp.value;q('#o-lab-'+d[0]).textContent=d[5](CFG[d[0]]);try{localStorage.setItem('pinnenstorm6-lab2',JSON.stringify(CFG));}catch(e){}};
           inp.onchange=function(){sync();};});
-        q('#labReset').onclick=function(){CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));try{localStorage.removeItem('pinnenstorm6-lab');}catch(e){}sync();};
+        q('#labReset').onclick=function(){CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));try{localStorage.removeItem('pinnenstorm6-lab2');}catch(e){}sync();};
         labSum();
         q('#worlds').innerHTML=WORLDS.map(function(w,i){return '<button type="button" class="tog" data-w="'+i+'" aria-pressed="'+(CFG.world===i)+'">'+(i+1)+'. '+w.name+'</button>';}).join('');
         q('#worldinfo').textContent=WORLDS[CFG.world].info;
-        q('#worlds').querySelectorAll('button').forEach(function(bt){bt.onclick=function(){CFG.world=+bt.dataset.w;try{localStorage.setItem('pinnenstorm6-lab',JSON.stringify(CFG));}catch(e){}sync();};});
+        q('#worlds').querySelectorAll('button').forEach(function(bt){bt.onclick=function(){CFG.world=+bt.dataset.w;try{localStorage.setItem('pinnenstorm6-lab2',JSON.stringify(CFG));}catch(e){}sync();};});
         q('#tC').setAttribute('aria-pressed',OPT.cpu);q('#tH').setAttribute('aria-pressed',!OPT.cpu);q('#tL').setAttribute('aria-pressed',OPT.links);
         q('#rl').innerHTML=rulesHtml();
         reset();hud();
