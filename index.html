@@ -55,6 +55,11 @@ button.alt{border:2px solid var(--gold);background:transparent;color:var(--gold)
 button.alt.armed{background:var(--gold);color:#2a2000}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hall{margin:6px 0 4px}.hrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;margin:6px 0;flex-wrap:wrap}
+.hrow .hgap{flex:1}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}.dot.busy{background:var(--gold);box-shadow:none}.dot.off{background:#777;box-shadow:none}
+#invite{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:50;background:var(--night);border:3px solid var(--gold);border-radius:16px;padding:12px 16px;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .35s;text-align:center;min-width:240px}
+#invite.show{transform:translate(-50%,0)}#invite .row{justify-content:center;margin-top:8px}
+.htoast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,200%);z-index:49;background:var(--night);border:2px solid #3ddc84;border-radius:12px;padding:8px 14px;color:var(--ink);transition:transform .3s}.htoast.show{transform:translate(-50%,0)}
 #veil{position:absolute;inset:0;background:var(--night);border-radius:16px;border:2px solid var(--line);
   display:none;flex-direction:column;gap:12px;padding:20px;overflow-y:auto}
 #veil.show{display:flex}
@@ -64,6 +69,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #veil ol,#veil ul{margin:0;padding-left:20px;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:5px}
 #veil .small{font-size:13px;color:var(--mute)}
 #veil .row{display:flex;gap:8px;flex-wrap:wrap}
+.fine{display:inline-flex;gap:8px;margin:6px 0;vertical-align:middle}.fine .tog{min-width:76px;min-height:44px;font-size:15px;touch-action:manipulation}
 .tog{font-family:var(--body);font-weight:700;font-size:14px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);
   background:transparent;color:var(--mute);cursor:pointer}
 .tog[aria-pressed="true"]{border-color:var(--gold);color:var(--ink)}
@@ -135,7 +141,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button class="go" id="act" type="button">Start</button>
   </div>
 </div>
-<script>/* Firebase settings for online play: filled in when the project exists */
+<script>
+/* Firebase settings for online play */
 window.FIREBASE_CONFIG={"databaseURL":"https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app","projectId":"pinnenstorm","appId":"1:996175401875:web:f5fc265be3918a1bdf0e66"};
 </script>
 <script>
@@ -618,7 +625,7 @@ function rulesHtml(){
   '<li><b>Damage per shot = number of pins hit × their total value.</b> Plain pin '+VAL.pin+', <b class="cg">x2 pin</b> '+VAL.dbl+', <b class="cg">gold pin</b> '+VAL.gold+'.</li>'+
   '<li>The gold pin jumps to a new spot every turn. You see it before you shoot.</li>'+
   (CFG.springs?'<li><b>Springs.</b> The green pins with a coil throw your ball back up when it lands on top of them: more flight, more hits.</li>':'')+
-  (CFG.pickFirst?'<li><b>Target, then aim.</b> Step 1: tap a pin in the lit band (rows 3 to '+(CFG.tgtMaxRow||10)+') as your target, without an aiming line. Step 2: aim and shoot; the dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. If your ball hits the target as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count. Aiming turns slowly with your finger and shows the angle in degrees.</li>':'<li><b>Aiming line and target.</b> The dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. A circle sits where the line ends. Before you shoot you may tap one pin inside that circle that the line does not reach. If your ball hits it as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count.</li>')+
+  (CFG.pickFirst?'<li><b>Target, then aim.</b> Step 1: tap a pin in the lit band (rows 3 to '+(CFG.tgtMaxRow||10)+') as your target, without an aiming line. Step 2: aim and shoot; the dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. If your ball hits the target as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count. Point with your finger for a rough aim, then fine-tune with the two buttons: 0.1° per press. The angle is shown in degrees.</li>':'<li><b>Aiming line and target.</b> The dotted line shows your shot up to its '+ordn(CFG.guide)+' pin. A circle sits where the line ends. Before you shoot you may tap one pin inside that circle that the line does not reach. If your ball hits it as its '+tgtWords()+' pin, the whole shot counts ×'+(CFG.tgtX/100).toFixed(1)+'. Later does not count.</li>')+
   '<li><b>Going second.</b> The player who shoots second starts with '+((CFG.second||100)-100)+'% more health, because shooting first is an advantage.</li>'+
   '<li>The <b class="cg">x2 pins</b> stay and take your colour. Hit an x2 pin of the other player and you steal it.'+(CFG.x3?' The <b class="cg">x3 pin</b> in the middle is worth '+VAL.tri+', can be stolen like the rest, and gives 2 charge.':'')+'</li>'+
   '<li>A standard player has '+HP_MAX+' health; the hero you pick changes that. Drop to zero and you lose at once. When the shots run out, the player with the most health left wins.</li>'+
@@ -659,7 +666,7 @@ var HLAB=[['hp','Health',50,160,5],['dmg','Damage',50,150,5],['bounce','Bounce',
 function slider(id,label,min,max,step,val,out){return '<div class="sl"><label for="'+id+'">'+label+'</label><output id="o-'+id+'">'+out+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';}
 function intro(){
   S.phase='intro';hud();SND.setTrack('menu');
-  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 28-11 22:53</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
+  showVeil('<h1>Pinnenstorm 3</h1><p class="small">Build online · 29-11 15:38</p><p>Rough test build. Your hero shoots through the field at the other player’s avatar, and the enemy hero is in the way. You are <b class="c1">Orange</b> and you start.</p>'+
     '<h2>Your avatar</h2><div id="av0"></div><div id="av1"></div><h2>Your hero</h2><div class="heroes" id="pick0"></div><div id="card0"></div>'+
     '<h2 id="oppT"></h2><div class="row" id="pick1"></div><div id="card1"></div>'+
     '<details class="lab"><summary>Hero lab: change this hero’s numbers</summary><div id="herolab"></div></details>'+
@@ -925,7 +932,7 @@ function aimBar(){
     bar(span(a)+', step 1 of 2: <b class="cg">tap a pin in the lit band as your target</b>. No aiming line yet: choose from the field. If your ball hits it as its '+tgtWords()+' pin, the shot counts ×'+(CFG.tgtX/100).toFixed(0)+'.','Skip target',true,function(){S.tgt=-1;S.step='aim';aimBar();});return;}
   var t=span(a)+' aims with a <b>'+sh.name.toLowerCase()+'</b>. '+(sh.special?S.hero[a].bulletDesc+' ':'')+'<b>1.</b> Drag to aim. <b>2.</b> Tap inside the circle to pick a target. <b>3.</b> Press Shoot'+(matchMedia('(pointer:fine)').matches?' (or the space bar)':'')+'. '+(S.tgt>=0?'<b class="cg">Target set: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(1)+'. If the circle moves away from it, it no longer counts.</b>':'Tap a pin inside the circle (near where your line ends) as your target: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(1)+'.');
   if(S.off[a])t=span(a)+': your hero was hit, so <b>'+S.hero[a].name+'’s powers are off</b> this turn. Drag to aim, then press Shoot.';
-  if(CFG.pickFirst){t=span(a)+', step 2 of 2: aim with a <b>'+sh.name.toLowerCase()+'</b>. '+(sh.special?S.hero[a].bulletDesc+' ':'')+(pcK?'Drag sideways or use ← → (Shift = bigger steps), then Shoot or press the space bar.':'Drag sideways to turn the aim slowly, then Shoot.')+' '+
+  if(CFG.pickFirst){t=span(a)+', step 2 of 2: aim with a <b>'+sh.name.toLowerCase()+'</b>. '+(sh.special?S.hero[a].bulletDesc+' ':'')+(pcK?'Point with the mouse for a rough aim, then fine-tune with the two buttons or ← → (0.1° each, Shift = 1°). Shoot or press the space bar.':'Point with your finger for a rough aim, then fine-tune with the two buttons (0.1° each).')+' <span class="fine"><button type="button" class="tog" id="fineL" aria-label="Aim 0.1 degree left">◀ 0.1°</button><button type="button" class="tog" id="fineR" aria-label="Aim 0.1 degree right">0.1° ▶</button></span>'+' '+
       (S.tgt>=0?'<b class="cg">Target: hit it as your '+tgtWords()+' pin for ×'+(CFG.tgtX/100).toFixed(0)+'.</b>':'No target this shot.')+' <button type="button" class="tog" id="reTgt">'+(S.tgt>=0?'Change target':'Pick a target')+'</button>';
     if(S.off[a])t=span(a)+': your hero was hit, so <b>'+S.hero[a].name+'’s powers are off</b> this turn. '+t;}
   if(S.sup)t=span(a)+' aims with <b class="cg">'+h.sup.name+'</b>: '+h.sup.desc;
@@ -933,6 +940,11 @@ function aimBar(){
   if(S.mirror[1-a])t+=' <b>The Mirror is up: 40% of your damage comes back at you.</b>';
   bar(t,'Shoot',true,fire,can?(S.sup?h.sup.name+': on':h.sup.name):'',can?function(){S.sup=!S.sup;if(S.sup){SND.charge();SND.say(h.sup.name+'!',3);}aimBar();}:null,S.sup);
   var rb=document.getElementById('reTgt');if(rb)rb.onclick=function(){S.step='pick';S.tgt=-1;aimBar();};
+  [['fineL',-1],['fineR',1]].forEach(function(d){var fb=document.getElementById(d[0]);if(!fb)return;var tm=null,iv=null;
+    function stop(){clearTimeout(tm);clearInterval(iv);tm=iv=null;}
+    fb.addEventListener('pointerdown',function(ev){ev.preventDefault();fineAim(d[1]);stop();tm=setTimeout(function(){iv=setInterval(function(){fineAim(d[1]);},70);},350);});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(n){fb.addEventListener(n,stop);});
+    fb.addEventListener('click',function(ev){if(ev.detail===0)fineAim(d[1]);});});
   var box=document.getElementById('shapes');box.style.display='flex';box.innerHTML='';
   bagKeys(S.bag[a]).forEach(function(s){var ok=opts.some(function(u){return u.key===s;}),f=flyShape(a,s);
     var bt=document.createElement('button');bt.type='button';bt.className='shp'+(SHAPES[s].special?' sp':'');
@@ -1169,13 +1181,15 @@ function finish(){
 function pos(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
   if(CAM.z>1.01){x=(x-W/2)/CAM.z+CAM.fx;y=(y-H/2)/CAM.z+CAM.fy;}return {x:x,y:y};}
 var held=false,downInAim=false;
-var DRAG=null,AIM_K=0.0012,AIM_KEY=0.004;
+var DRAG=null,AIM_STEP=Math.PI/1800,AIMH=[]; /* AIM_STEP = 0.1 degree */
+function snapAim(a){return clampAngle(Math.round(a/AIM_STEP)*AIM_STEP);}
+function fineAim(dir,big){if(S.phase!=='aim'||isCpu(S.attacker)||S.step!=='aim')return;S.aim=snapAim(S.aim+dir*AIM_STEP*(big?10:1));}
 function onPoint(e,down){
   var p=pos(e);
   if(S.phase!=='aim'||isCpu(S.attacker))return;
   if(CFG.pickFirst){if(S.step!=='aim')return;
-    /* relative drag: the aim turns slowly with the finger, so small corrections are easy (about 0.1° per screen pixel) */
-    if(down||!DRAG)DRAG={x:p.x,a:S.aim};else S.aim=clampAngle(DRAG.a+(p.x-DRAG.x)*AIM_K);return;}
+    /* the finger points: fast and coarse. The two fine buttons (0.1° each) do the rest. */
+    if(down)AIMH=[];S.aim=snapAim(Math.atan2(p.x-LAUNCH.x,Math.max(8,p.y-LAUNCH.y)));AIMH.push({t:performance.now(),a:S.aim});if(AIMH.length>40)AIMH.shift();return;}
   S.aim=clampAngle(Math.atan2(p.x-LAUNCH.x,Math.max(8,p.y-LAUNCH.y)));
 }
 function doPush(dir){if(!S.ball)return;S.ball.vx+=dir*NUDGE;S.nudges=Math.max(0,S.nudges-1);S.push={dir:dir,x:S.ball.x,y:S.ball.y,t:S.ball.t};SND.push(dir);
@@ -1200,7 +1214,10 @@ function pickTarget(x,y){var best=-1,bd=1e9;S.pins.forEach(function(p,i){if(!val
 cv.addEventListener('pointermove',function(e){
   if(TAP){var q=pos(e);if(!TAP.drag&&Math.hypot(q.x-TAP.x,q.y-TAP.y)>12){TAP.drag=true;held=true;downInAim=true;}if(TAP.drag)onPoint(e,false);return;}
   if(held||(e.pointerType==='mouse'&&!CFG.pickFirst))onPoint(e,false);});
-cv.addEventListener('pointerup',function(e){if(CFG.pickFirst){held=false;downInAim=false;DRAG=null;return;}if(TAP){var tp=TAP;TAP=null;if(!tp.drag){pickTarget(tp.x,tp.y);held=false;downInAim=false;return;}}held=false;
+cv.addEventListener('pointerup',function(e){if(CFG.pickFirst){
+    /* a lifting finger slides a little: go back to where the aim was 90 ms before release */
+    if(held&&S.phase==='aim'&&S.step==='aim'&&AIMH.length>1){var tn=performance.now();if(tn-AIMH[0].t>150){for(var hi=AIMH.length-1;hi>=0;hi--){if(AIMH[hi].t<=tn-90){S.aim=AIMH[hi].a;break;}}}}
+    AIMH=[];held=false;downInAim=false;DRAG=null;return;}if(TAP){var tp=TAP;TAP=null;if(!tp.drag){pickTarget(tp.x,tp.y);held=false;downInAim=false;return;}}held=false;
   if(downInAim&&S.phase==='aim'&&!isCpu(S.attacker)){downInAim=false;onPoint(e,false);}
   downInAim=false;});
 cv.addEventListener('pointercancel',function(){TAP=null;DRAG=null;held=false;downInAim=false;});
@@ -1215,7 +1232,8 @@ document.addEventListener('keydown',function(e){
   }
   if(S.phase!=='aim'||isCpu(S.attacker))return;
   if(CFG.pickFirst&&S.step!=='aim')return;
-  var stp=CFG.pickFirst?(e.shiftKey?0.035:AIM_KEY):0.03;
+  if(CFG.pickFirst){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){fineAim(e.key==='ArrowLeft'?-1:1,e.shiftKey);e.preventDefault();}return;}
+  var stp=0.03;
   if(e.key==='ArrowLeft'){S.aim=clampAngle(S.aim-stp);e.preventDefault();}
   if(e.key==='ArrowRight'){S.aim=clampAngle(S.aim+stp);e.preventDefault();}
 });
