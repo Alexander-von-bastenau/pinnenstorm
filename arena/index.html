@@ -83,7 +83,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 03-12 12:18</div>
+  <div id="ver">arena v1 · 03-12 12:25</div>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
   <button id="bL" title="Aim left (hold to turn faster)">◀</button>
@@ -942,7 +942,7 @@ function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolv
   var dmg=Math.round(shotEnergy(s)*lv.h.dmg*ultiMult(lv.h,lv.ulti));
   if(s.trapped&&CFG.traps)dmg=Math.round(dmg*0.6);
   if(lv.weak)dmg=Math.round(dmg*0.6);
-  if(lv.called){var hl=s.hit.filter(function(i){return !G.pins[i].wall;}),ord=hl.indexOf(lv.call);dmg=Math.round(dmg*(ord>=2?1.3:1.1));}
+  if(lv.called){var hl=s.hit.filter(function(i){return !G.pins[i].wall;}),ord=hl.indexOf(lv.call);dmg=Math.round(dmg*(1+(ord<4?[0.3,0.5,0.7,0.8][ord]:1)));}
   if(lv.fury)dmg=Math.round(dmg*1.2);
   if(s.jack){var jl=CFG.growJack?Math.min(3,s.jackLv||0):1,jx=Math.min(Math.round(dmg*(0.25+0.25*jl)),Math.round(G.max*(0.06+0.04*jl)));dmg+=jx;plabel(W/2,CH*0.4,'STORMHEART +'+jx.toLocaleString('en-US'),'#ffe39a',true);}
   /* energy streams from the lit crystals to the other Binder */
@@ -1009,7 +1009,8 @@ function cpuTurn(){var p=G.turn;setTimeout(function(){if(!G||G.turn!==p||G.phase
   var bl=G.balls[p][G.sel[p]],h=bl.h,ul=ultiReady(p);if(ul&&CFG.tele&&!G.ultiPend[p]){declareUlti(p);ul=false;}if(ul)G.armed=true;
   var best=null;for(var k=0;k<10;k++){var a=(Math.random()*2-1)*1.25,s=simShot(G.pins,a,h,ul,p),v=shotEnergy(s)*h.dmg+(ul?0:s.gold*600);if(!best||v>best.v)best={a:a,v:v};}
   G.pins._b=null;var a0=G.angle,t0=performance.now();
-  (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(best.a-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else setTimeout(shoot,250);})();},700);}
+  (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(best.a-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else{if(CFG.callShot){var ph=predictHits(best.a,h,3);if(ph.length)G.call=ph[Math.min(ph.length-1,Math.random()<0.5?1:2)];}setTimeout(shoot,450);}})();},700);}
+function predictHits(a,h,n){var b=newBall(a,h,false),hs=[];b.pv=true;G.pins._b=null;for(var i=0;i<1600&&b.alive&&hs.length<n;i++)stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(hs.indexOf(j)<0&&!G.pins[j].wall)hs.push(j);});G.pins._b=null;return hs;}
 /* ---------- effects ---------- */
 function burst(x,y,col,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=sp*(0.3+Math.random()*0.7);parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.6,max:0.6,col:col,sz:1.6+Math.random()*1.6});}}
 var toastT=null;function toast(t,col){var e=$('toast');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){e.style.opacity=0;},1100);}
