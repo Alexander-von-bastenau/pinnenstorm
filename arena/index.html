@@ -23,6 +23,10 @@ html,body{margin:0;height:100%;height:100dvh;background:radial-gradient(ellipse 
 #stage{position:relative}
 canvas{display:block;border-radius:14px;box-shadow:0 0 60px #5b2bd055,0 0 0 1px #ffffff14}
 #bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:center;justify-content:center;height:58px;padding:0 4px;background:linear-gradient(180deg,rgba(7,5,26,0),rgba(7,5,26,0.85) 45%);border-radius:0 0 14px 14px;z-index:4}
+#bar #bPause{display:none;letter-spacing:-2px;font-size:14px}
+#bar #bPause.on{display:inline-block}
+#ovPause{background:rgba(7,4,24,.72);backdrop-filter:blur(4px);gap:12px}
+#ovPause button{min-width:220px;min-height:52px;font-size:18px;border-radius:16px}
 #bar button{min-width:48px;min-height:48px;padding:8px 10px;font-size:17px}
 #bar #bShoot{min-width:140px;min-height:52px}
 #bar.noArrows #bL,#bar.noArrows #bR,#bar.noArrows #bShoot{display:none}
@@ -79,8 +83,9 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 03-12 12:07</div>
+  <div id="ver">arena v1 · 03-12 12:18</div>
   <div id="bar">
+  <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
   <button id="bL" title="Aim left (hold to turn faster)">◀</button>
   <button class="ulti" id="bUlti">ULTI</button>
   <button class="ghost" id="bCall" title="Call your shot: pick a crystal you will hit" style="display:none">📍</button>
@@ -133,6 +138,12 @@ label.set input{width:120px}
    <label class="set">Speed <input type="range" min="10" max="25" id="sSpeed"><span id="vSpeed"></span></label>
    <div class="small">Crystals you hit shatter after the shot. The storm then regrows the same number (100%) in new spots, plus 1 gold. Without regrowth the field runs empty and damage drops sharply (measured).</div>
    <div class="row" style="margin-top:12px"><button id="bReset">Default</button><button class="big" id="bSetOk">OK</button></div>
+  </div>
+  <div class="ov" id="ovPause" style="z-index:8">
+   <h2>Paused</h2>
+   <button class="big" id="bResume">▶ Resume</button>
+   <button id="bRestart">↻ New match</button>
+   <button id="bQuit">⌂ Main menu</button>
   </div>
   <div class="ov" id="ovEnd">
    <h2 id="endTitle"></h2>
@@ -610,7 +621,7 @@ function stepBall(b,pins,dt,cb){
       var R=(p.r||L.pinR)+br,dy=b.y-p.y;if(dy>R||dy<-R)continue;
       var dx=b.x-p.x,d2=dx*dx+dy*dy;if(d2>=R*R)continue;
       var first=b.hits.indexOf(i)<0;
-      if((b.pierce>0||b.meltT>0)&&!p.wall&&!p.solid){if(first){p.melt=true;b.ev.push({t:'melt',x:p.x,y:p.y});if(cb)cb(i);if(b.pierce>0)b.pierce--;}continue;}
+      if((b.pierce>0||b.meltT>0)&&!p.wall&&!p.solid){if(first){if(!b.pv)p.melt=true;b.ev.push({t:'melt',x:p.x,y:p.y});if(cb)cb(i);if(b.pierce>0)b.pierce--;}continue;}
       if(b.pierce>0&&!first&&!p.wall)continue;
       var d=Math.sqrt(d2)||0.001,nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;
       b.x=p.x+nx*R;b.y=p.y+ny*R;
@@ -794,6 +805,10 @@ function drawShout(dt){if(!SHOUT)return;var S=SHOUT;S.t+=dt;var t=S.t,D=1.25;if(
   if(t>D-0.25&&!S.burst){S.burst=1;burst(W/2,S.y,S.col,40,320);burst(W/2,S.y,'#ffffff',20,220);}}
 /* ---------- traps, combos, telegraphed Ulti, last-shot fury ---------- */
 var FURY=null;
+function trapOk(pn){return pn.alive&&!pn.wall&&!pn.gold&&!pn.jack&&!pn.sp&&pn.sigil==null&&pn.trap==null;}
+function holdTick(){var h=G&&G.hold;if(!h)return;if(G.phase!=='aim'||G.turn!==h.p){G.hold=null;return;}var k=(NOW-h.t0)/0.5;
+  if(k>=1){G.hold=null;dragging=false;G.angle=h.ang;placeTrap(h.p,h.i);var q=G.pins[h.i];burst(q.x,q.y,PCOL[h.p],26,200);RINGS.push({x:q.x,y:q.y,t:0,big:1});try{navigator.vibrate&&navigator.vibrate([20,30,40]);}catch(e){}updBar();return;}
+  if(k>0.25){var q2=G.pins[h.i],R=L.pinR*3;cx.save();cx.lineWidth=3;cx.strokeStyle='rgba(20,8,50,0.6)';cx.beginPath();cx.arc(q2.x,q2.y,R,0,6.28);cx.stroke();cx.strokeStyle=PCOL[h.p];cx.shadowColor=PCOL[h.p];cx.shadowBlur=10;cx.beginPath();cx.arc(q2.x,q2.y,R,-1.571,-1.571+6.283*Math.min(1,(k-0.25)/0.75));cx.stroke();cx.restore();}}
 function placeTrap(p,i){if(i<0||G.trapLeft[p]<1)return;var q=G.pins[i];q.trap=p;G.trapLeft[p]--;if(human(p)){burst(q.x,q.y,PCOL[p],14,120);AU.riser(1);}}
 function cpuTrapSpot(){var c=[];G.pins.forEach(function(q,i){if(q.alive&&!q.wall&&!q.gold&&!q.jack&&!q.sp&&q.sigil==null&&q.y>FIELD_TOP+L.gap&&q.y<FIELD_TOP+(L.yLast-FIELD_TOP)*0.6&&Math.abs(q.x-W/2)<W*0.3)c.push(i);});return c.length?c[Math.floor(Math.random()*c.length)]:-1;}
 function trapFx(pn,lv){var o=pn.trap;burst(pn.x,pn.y,PCOL[o],40,320);burst(pn.x,pn.y,'#ffffff',20,200);strike(true,pn.x,pn.y);thunder=Math.max(thunder,0.5);G.flash[lv.p]=0.6;G.shake[lv.p]=0.4;AU.impact(1,false);try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}RINGS.push({x:pn.x,y:pn.y,t:0,big:1});}
@@ -885,7 +900,7 @@ function newGame(mode,picks){
 }
 function human(p){return G.mode==='duo'||p===0;}
 function ultiReady(p){return !G.ultiUsed[p]&&G.meter[p]>=CFG.ulti;}
-function startTurn(){var p=G.turn;G.phase='aim';G.call=null;G.callMode=false;G.armed=!!(CFG.tele&&G.ultiPend[p]&&ultiReady(p));G.trapMode=false;CONST={t:0,pts:G.pins.filter(function(q){return q.alive&&q.gold;}).sort(function(a,b){return a.y-b.y||a.x-b.x;})};
+function startTurn(){var p=G.turn;G.phase='aim';G.hold=null;if(CFG.traps&&human(p)&&G.trapLeft[p]>0&&!window._trapHint&&G.round>=1){window._trapHint=1;setTimeout(function(){toast('Tip: hold a crystal to hide a trap',PCOL[p]);},600);}G.call=null;G.callMode=false;G.armed=!!(CFG.tele&&G.ultiPend[p]&&ultiReady(p));G.trapMode=false;CONST={t:0,pts:G.pins.filter(function(q){return q.alive&&q.gold;}).sort(function(a,b){return a.y-b.y||a.x-b.x;})};
   var i=G.balls[p].findIndex(function(b){return !b.used;});G.sel[p]=i;
   toast(G.names[p]+(G.mode==='cpu'&&p===0?', your turn':'\'s turn'),PCOL[p]);
   updBar();if(!human(p))cpuTurn();}
@@ -896,7 +911,7 @@ function updBar(){var p=G?G.turn:0,h=G&&G.phase==='aim'&&human(p);$('bar').style
   var cb=$('bCall');if(cb){cb.style.display=h&&CFG.callShot?'inline-block':'none';cb.classList.toggle('on',!!(G&&(G.callMode||G.call!=null)));}
   var tb=$('bTrap');if(tb){tb.style.display=h&&CFG.traps&&G.trapLeft[p]>0?'inline-block':'none';tb.classList.toggle('on',!!(G&&G.trapMode));}}
 /* ---------- shooting ---------- */
-function shoot(){if(!G||G.phase!=='aim')return;var p=G.turn,bl=G.balls[p][G.sel[p]];if(!bl||bl.used)return;
+function shoot(){if(G&&G.paused){if(!human(G.turn))setTimeout(shoot,300);return;}if(!G||G.phase!=='aim')return;var p=G.turn,bl=G.balls[p][G.sel[p]];if(!bl||bl.used)return;
   bl.used=true;var ulti=G.armed&&ultiReady(p);if(ulti){G.ultiUsed[p]=true;G.meter[p]=0;}
   var h=bl.h,bs=[newBall(G.angle,h,ulti,p)];
   if(ulti&&h.ultiId==='clones'){var cl=newBall(G.angle+0.12,h,true,p);cl.clone=true;bs.push(cl);}
@@ -1066,7 +1081,7 @@ function draw(dt){var k=SCALE*DPR;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,
     cx.restore();}
   if(CONST&&CONST.pts.length>1){CONST.t+=dt;var T=1.6,u=CONST.t/T;if(u>=1)CONST=null;else{var pts=CONST.pts,shown=Math.min(pts.length,Math.floor(u*2.2*pts.length)+1),al=u<0.6?1:(1-u)/0.4;
     cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,201,58,'+(0.55*al)+')';cx.lineWidth=1.4;cx.shadowColor='#ffb300';cx.shadowBlur=8;cx.beginPath();
-    for(var ci=1;ci<shown;ci++){var a0=pts[ci-1],a1=pts[ci];if(Math.hypot(a0.x-a1.x,a0.y-a1.y)<L.gap*4.5){cx.moveTo(a0.x,a0.y);cx.lineTo(a1.x,a1.y);}}cx.stroke();cx.restore();}}drawOrb(dt);drawHooks();drawPortal();if(G.phase==='aim')drawAim();drawBalls();drawUltiFx(dt);drawParts(dt);drawFloats(dt);drawLabels(dt);drawShout(dt);drawSlowWorld();drawPowerStrip();cx.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);drawSlowScreen();drawHud(dt);drawBeam(dt);drawSplash(dt);}
+    for(var ci=1;ci<shown;ci++){var a0=pts[ci-1],a1=pts[ci];if(Math.hypot(a0.x-a1.x,a0.y-a1.y)<L.gap*4.5){cx.moveTo(a0.x,a0.y);cx.lineTo(a1.x,a1.y);}}cx.stroke();cx.restore();}}drawOrb(dt);drawHooks();holdTick();drawPortal();if(G.phase==='aim')drawAim();drawBalls();drawUltiFx(dt);drawParts(dt);drawFloats(dt);drawLabels(dt);drawShout(dt);drawSlowWorld();drawPowerStrip();cx.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);drawSlowScreen();drawHud(dt);drawBeam(dt);drawSplash(dt);}
 function boltPath(mid,toX,toY){var x=toX!=null?toX+(Math.random()-0.5)*160:mid?60+Math.random()*(W-120):Math.random()<0.5?20+Math.random()*70:W-90+Math.random()*70,y=CEIL+6,main=[[x,y]],all=[main],end=toY!=null?toY:CEIL+250+Math.random()*(CH-CEIL-300);
   while(y<end){x+=(Math.random()-0.5)*46;if(toX!=null)x+=(toX-x)*Math.min(1,22/Math.max(22,end-y));y+=14+Math.random()*30;main.push([x,y]);
     if(Math.random()<0.22){var bx=x,by=y,br=[[bx,by]],dir=Math.random()<0.5?-1:1;for(var k=0;k<4+Math.random()*5;k++){bx+=dir*(8+Math.random()*22);by+=10+Math.random()*22;br.push([bx,by]);}all.push(br);}}
@@ -1123,11 +1138,16 @@ function drawPortal(){var p=G.turn,col=PCOL[p],x=PORTAL.x,y=PORTAL.y,r=22,kick=G
   for(var k=0;k<3;k++){cx.rotate(NOW*(1.5+k*0.7));cx.strokeStyle=k===1?'#fff':col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,r-k*5,0,4.4);cx.stroke();}
   cx.restore();}
 function drawAim(){var p=G.turn;if(!human(p)&&!G.armed&&false)return;var bl=G.balls[p][G.sel[p]];if(!bl)return;
-  var b=newBall(G.angle,bl.h,false),hit=false,pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1;G.pins._b=null;
-  for(var i=0;i<420&&nh<want&&b.alive;i++){(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/120,function(){nh++;hit=true;if(nh===1)h1={x:b.x,y:b.y,r:b.r};});}
+  var b=newBall(G.angle,bl.h,false),hit=(b.pv=true,false),pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1;G.pins._b=null;
+  var plen=0,hits2=[],lx=0,ly=0,seen={};
+  /* after the first crystal, keep tracing until at least ~150px of path or 3 crystals, so the second line never ends right next to the first hit */
+  for(var i=0;i<1400&&b.alive;i++){if(nh>=want&&(!CFG.preview2||plen>150||nh>=3))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1)h1={x:b.x,y:b.y,r:b.r};else hits2.push({x:b.x,y:b.y,r:b.r});});}
   G.pins._b=null;cx.save();
-  if(pts2.length){cx.save();cx.fillStyle='#ffffff';cx.strokeStyle='rgba(20,8,50,0.7)';cx.lineWidth=1.2;for(var j=0;j<pts2.length;j+=5){cx.globalAlpha=0.85-j/pts2.length*0.45;cx.beginPath();cx.arc(pts2[j][0],pts2[j][1],2.1,0,6.28);cx.stroke();cx.fill();}
-    if(nh>=2){cx.globalAlpha=0.6;cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.setLineDash([3,3]);cx.beginPath();cx.arc(b.x,b.y,b.r,0,6.28);cx.stroke();cx.setLineDash([]);}cx.restore();}
+  if(pts2.length>1){cx.save();cx.lineCap='round';cx.lineJoin='round';
+    var seg=function(w,col,a){cx.lineWidth=w;cx.strokeStyle=col;for(var k=1;k<pts2.length;k++){cx.globalAlpha=a*(1-k/pts2.length*0.6);cx.beginPath();cx.moveTo(pts2[k-1][0],pts2[k-1][1]);cx.lineTo(pts2[k][0],pts2[k][1]);cx.stroke();}};
+    seg(6,'rgba(20,8,50,0.55)',1);cx.shadowColor=PCOL[p];cx.shadowBlur=10;seg(3.2,PCOL[p],0.95);cx.shadowBlur=0;seg(1.2,'#ffffff',0.9);
+    hits2.forEach(function(h,k){cx.globalAlpha=0.9-k*0.25;cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([4,3]);cx.lineDashOffset=-NOW*12;cx.beginPath();cx.arc(h.x,h.y,h.r,0,6.28);cx.stroke();cx.setLineDash([]);});
+    var e=pts2[pts2.length-1],e0=pts2[Math.max(0,pts2.length-6)],an=Math.atan2(e[1]-e0[1],e[0]-e0[0]);cx.globalAlpha=0.8;cx.fillStyle=PCOL[p];cx.translate(e[0],e[1]);cx.rotate(an);cx.beginPath();cx.moveTo(7,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.closePath();cx.fill();cx.restore();}
   if(h1){b={x:h1.x,y:h1.y,r:h1.r};}cx.fillStyle=PCOL[p];cx.shadowColor=PCOL[p];cx.shadowBlur=6;cx.strokeStyle='rgba(20,8,50,0.75)';cx.lineWidth=1.3;for(i=0;i<pts.length;i+=4){cx.globalAlpha=0.95-i/pts.length*0.5;cx.beginPath();cx.arc(pts[i][0],pts[i][1],3-i/pts.length*1.2,0,6.28);cx.stroke();cx.fill();}cx.shadowBlur=0;
   if(hit){var pr=1+0.15*Math.sin(NOW*8);cx.globalAlpha=0.9;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,b.r*pr,0,6.28);cx.stroke();cx.globalAlpha=0.5;cx.strokeStyle=PCOL[p];cx.lineWidth=4;cx.beginPath();cx.arc(b.x,b.y,b.r*pr+3,0,6.28);cx.stroke();}cx.restore();
   /* the hero ball waiting in the portal */
@@ -1240,12 +1260,14 @@ cv.addEventListener('pointerdown',function(e){if(!G||G.phase!=='aim'||!human(G.t
   if(G.trapMode){var bi=-1,bd=22;G.pins.forEach(function(pn,i){if(!pn.alive||pn.wall||pn.gold||pn.jack||pn.sp||pn.sigil!=null)return;var d=Math.hypot(pn.x-q.x,pn.y-q.y);if(d<bd){bd=d;bi=i;}});if(bi>=0)placeTrap(p,bi);G.trapMode=false;updBar();return;}
   if(Math.hypot(q.x-PORTAL.x,q.y-PORTAL.y)<44){shoot();return;} /* tap the portal = fire */
   for(var i=0;i<6;i++){var s=ballSlot(p,i);if(Math.hypot(q.x-s.x,q.y-s.y)<17&&!G.balls[p][i].used){G.sel[p]=i;G.stripT=NOW;return;}}
+  /* hold a crystal for half a second = hide your trap there (a quick tap still aims) */
+  if(CFG.traps&&G.trapLeft[p]>0){var hi=-1,hd=18;G.pins.forEach(function(pn,i){if(!trapOk(pn))return;var d=Math.hypot(pn.x-q.x,pn.y-q.y);if(d<hd){hd=d;hi=i;}});if(hi>=0)G.hold={i:hi,t0:NOW,x:q.x,y:q.y,ang:G.angle,p:p};}
   if(q.y>PORTAL.y+10){dragging={x:q.x,moved:false};aimAt(q);}});
 /* tap = jump to that spot; then slide left/right for fine control (about 0.2° per pixel), so the finger never has to sit on the line */
-cv.addEventListener('pointermove',function(e){if(!dragging||!G||G.phase!=='aim')return;var q=toLocal(e),dx=q.x-dragging.x,now=performance.now(),dtm=Math.max(4,now-(dragging.t||now-16));dragging.x=q.x;dragging.t=now;
+cv.addEventListener('pointermove',function(e){if(G&&G.hold){var qh=toLocal(e);if(Math.hypot(qh.x-G.hold.x,qh.y-G.hold.y)>9)G.hold=null;}if(!dragging||!G||G.phase!=='aim')return;var q=toLocal(e),dx=q.x-dragging.x,now=performance.now(),dtm=Math.max(4,now-(dragging.t||now-16));dragging.x=q.x;dragging.t=now;
   if(!dragging.moved&&Math.abs(dx)<1.5)return;dragging.moved=true;/* slow finger = fine (about 0.12° per pixel), fast swipe = big turns (up to about 0.7° per pixel) */
   var v=Math.abs(dx)/dtm,fine=e.shiftKey?0.0012:0.0021+Math.min(0.0105,0.0045*v);G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,G.angle+dx*fine));});
-window.addEventListener('pointerup',function(){dragging=false;});
+window.addEventListener('pointerup',function(){dragging=false;if(G)G.hold=null;});
 function aimAt(q){var a=Math.atan2(q.x-PORTAL.x,q.y-PORTAL.y);G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,a));}
 function nudge(d){if(G&&G.phase==='aim'&&human(G.turn))G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,G.angle+d*Math.PI/1800));}
 /* the arrow buttons: one tap = 0.2°, hold = keeps turning and speeds up */
@@ -1289,7 +1311,7 @@ $('bSetOk').onclick=function(){$('ovSet').classList.remove('show');$('ovTitle').
 $('bReset').onclick=function(){Object.keys(CFG_DEFAULT).forEach(function(k){CFG[k]=CFG_DEFAULT[k];});CFG.speed=10;saveCfg();pickBg();applyArrows();showSet();segVer();};
 /* ---------- loop ---------- */
 var last=performance.now();
-function frame(t){var dt=Math.min(0.05,(t-last)/1000);last=t;NOW+=dt;
+function frame(t){var dt=Math.min(0.05,(t-last)/1000);last=t;if(G&&G.paused){try{draw(0);}catch(e){}requestAnimationFrame(frame);return;}NOW+=dt;
   var tsT=1;if(ZOOM){var zu=ZOOM.t/ZOOM.dur;tsT=ZOOM.pin!=null?(ZOOM.hit?1:(zu<0.8?0.16:1)):(zu<0.5?0.35:1);}TS.cur+=(tsT-TS.cur)*Math.min(1,dt*(tsT<TS.cur?9:(ZOOM&&ZOOM.hit?14:5)));if(SLOWFLASH>0)SLOWFLASH-=dt*3;if(ZOOM){ZOOM.t+=dt;if(ZOOM.hit&&ZOOM.t<ZOOM.dur-0.25)ZOOM.t=ZOOM.dur-0.25;if(ZOOM.t>ZOOM.dur||!G||G.phase!=='fly'){var zz=ZOOM;ZOOM=null;if(zz.pin!=null)SND.slow(false);if(G&&zz.lv&&zz.pin!=null)setTimeout(function(){if(zz.lv.s.hit.indexOf(zz.pin)<0&&G.phase==='fly')SND.close();},350);}}if(G&&G.phase==='fly'){try{stepLive(dt);}catch(e){console.error(e);}}try{draw(dt);}catch(e){console.error(e);}requestAnimationFrame(frame);}
 layout();makeBG();makeSprites();fit();segVer();updBar();requestAnimationFrame(frame);
 /* behind the menu: a quiet demo field */
@@ -1309,6 +1331,20 @@ layout();makeBG();makeSprites();fit();segVer();updBar();requestAnimationFrame(fr
   setInterval(side,300);})();
 applyArrows();
 $('bCtl').onclick=function(){CFG.arrows=CFG.arrows?0:1;saveCfg();applyArrows();};
+/* pause / leave: round button on the left edge, Esc on PC, the phone's back button on mobile */
+function inMatch(){return !!(G&&G.phase!=='over'&&!$('ovEnd').classList.contains('show'));}
+function setPause(on){if(!G)return;G.paused=!!on;$('ovPause').classList.toggle('show',!!on);}
+function leaveToMenu(){setPause(false);['ovPause','ovEnd'].forEach(function(id){$(id).classList.remove('show');});$('ovTitle').classList.add('show');G=null;ZOOM=null;SHOUT=null;FURY=null;TS.cur=1;updBar();pauseBtn();}
+function pauseBtn(){$('bPause').classList.toggle('on',inMatch());}
+setInterval(pauseBtn,500);
+$('bPause').onclick=function(){if(inMatch()){setPause(true);try{history.pushState({p:1},'');}catch(e){}}};
+$('bResume').onclick=function(){setPause(false);};
+$('bQuit').onclick=leaveToMenu;
+$('bRestart').onclick=function(){leaveToMenu();$('ovTitle').classList.remove('show');showPick();};
+window.addEventListener('keydown',function(e){if(e.code==='Escape'&&inMatch()){setPause(!G.paused);}});
+/* phone back button: first press pauses instead of leaving the page */
+try{history.pushState({p:1},'');}catch(e){}
+window.addEventListener('popstate',function(){if(inMatch()){if(!G.paused)setPause(true);try{history.pushState({p:1},'');}catch(e){}}});
 </script>
 </body>
 </html>
