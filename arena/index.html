@@ -83,7 +83,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 04-12 15:53</div>
+  <div id="ver">arena v1 · 04-12 16:04</div>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
   <button id="bL" title="Aim left (hold to turn faster)">◀</button>
@@ -1107,7 +1107,7 @@ function loadPair(a){var r=[];(a||[]).forEach(function(src,k){var im=new Image()
 var HPSET=[null,loadPair(typeof HUD_PLAY!=='undefined'?HUD_PLAY:null),loadPair(typeof HUD_ARMOR!=='undefined'?HUD_ARMOR:null)],HPIMG=[];
 var HLO=HL,HLP={med:{x:39.3,y:43.3,r:24.2},bar:{x:80.2,y:29.1,w:112,h:11.3},gem:{x:[85.2,100.2,115.1,129.8,144.5,159.1,173.7,188.4],y:54.6,s:5.0},sock:{x:[30.4,60.4,90.1,119.9,149.6,179.4],y:99.9,r:12}};
 var HLA={med:{x:40.1,y:45.3,r:23.4},bar:{x:81,y:30.3,w:112.2,h:11.2},gem:{x:[86.5,101.2,115.9,130.6,145.2,159.4,174,188.4],y:55,s:4.9},sock:{x:[32,61.3,90.4,119.5,148.6,177.9],y:105.6,r:11.9}};
-function pickHud(){HPIMG=HPSET[CFG.hud]||[];if(typeof PORTAL!=='undefined'){var hi=CFG.hud===4;PORTAL.y=hi?66:140;CEIL=hi?30:112;}if(CFG.hud===4&&typeof HLC!=='undefined'){HL=HLC;return;}if(CFG.hud===3){HL=HLB;return;}HL=CFG.hud===2&&HPIMG.length?HLA:CFG.hud===1&&HPIMG.length?HLP:HLO;}pickHud();
+function pickHud(){HPIMG=HPSET[CFG.hud]||[];if(typeof PORTAL!=='undefined'){var hi=CFG.hud===4;PORTAL.y=hi?132:140;CEIL=hi?96:112;}if(CFG.hud===4&&typeof HLC!=='undefined'){HL=HLC;return;}if(CFG.hud===3){HL=HLB;return;}HL=CFG.hud===2&&HPIMG.length?HLA:CFG.hud===1&&HPIMG.length?HLP:HLO;}pickHud();
 function panelX(p){return p===0?4:W-4-PW;}
 function lx(p,x){return panelX(p)+(p===0?x:PW-x);}
 function portrait(p){return {x:lx(p,HL.med.x),y:HY+HL.med.y};}
@@ -1687,7 +1687,7 @@ function drawHudCorner(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var kid=KIDIMG[p],jit=wr===3?Math.sin(NOW*40)*1.2:0,ks=act?1.04+0.015*Math.sin(NOW*3):1;
   cx.save();cx.translate(mx+jit,my+8);cx.scale(ks,ks);
   if(wr>0)cx.filter='saturate('+(1-wr*0.22)+') brightness('+(1-wr*0.08)+')';
-  if(kid&&kid.complete&&kid.naturalWidth){var kw=126,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;cx.drawImage(kid,-kw/2,-kh*0.62,kw,kh);}
+  if(kid&&kid.complete&&kid.naturalWidth){var kw=118,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;cx.drawImage(kid,-kw/2,Math.max(-kh*0.62,4-(my+8)),kw,kh);}
   else{var bi=(BPIMG[p]&&BPIMG[p][wr])||BIMG[p][wr];if(bi&&bi.complete&&bi.naturalWidth){cx.beginPath();cx.arc(0,-8,46,0,6.28);cx.clip();cx.drawImage(bi,-52,-60,104,104);}}
   cx.filter='none';cx.restore();
   if(G.flash[p]>0){G.flash[p]-=dt;cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.5)+')';cx.beginPath();cx.arc(mx,my,58,0,6.28);cx.fill();cx.restore();}
