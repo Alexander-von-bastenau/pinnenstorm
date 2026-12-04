@@ -83,7 +83,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 03-12 20:34</div>
+  <div id="ver">arena v1 · 04-12 14:50</div>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
   <button id="bL" title="Aim left (hold to turn faster)">◀</button>
@@ -901,7 +901,7 @@ function newGame(mode,picks){var key=mode+'|'+JSON.stringify(picks);if(SERIES.ke
 }
 function human(p){return G.mode==='duo'||p===0;}
 function ultiReady(p){return !G.ultiUsed[p]&&G.meter[p]>=CFG.ulti;}
-function startTurn(){var p=G.turn;G.phase='aim';G.hold=null;if(CFG.traps&&human(p)&&G.trapLeft[p]>0&&!window._trapHint&&G.round>=1){window._trapHint=1;setTimeout(function(){toast('Tip: hold a crystal to hide a trap',PCOL[p]);},600);}G.call=null;G.callMode=false;G.armed=!!(CFG.tele&&G.ultiPend[p]&&ultiReady(p));G.trapMode=false;CONST={t:0,pts:G.pins.filter(function(q){return q.alive&&q.gold;}).sort(function(a,b){return a.y-b.y||a.x-b.x;})};
+function startTurn(){var p=G.turn;G.phase='aim';G.angle=0;G.hold=null;if(CFG.traps&&human(p)&&G.trapLeft[p]>0&&!window._trapHint&&G.round>=1){window._trapHint=1;setTimeout(function(){toast('Tip: hold a crystal to hide a trap',PCOL[p]);},600);}G.call=null;G.callMode=false;G.armed=!!(CFG.tele&&G.ultiPend[p]&&ultiReady(p));G.trapMode=false;CONST={t:0,pts:G.pins.filter(function(q){return q.alive&&q.gold;}).sort(function(a,b){return a.y-b.y||a.x-b.x;})};
   var i=G.balls[p].findIndex(function(b){return !b.used;});G.sel[p]=i;
   toast(G.names[p]+(G.mode==='cpu'&&p===0?', your turn':'\'s turn'),PCOL[p]);
   updBar();if(!human(p))cpuTurn();}
@@ -1289,11 +1289,11 @@ cv.addEventListener('pointerdown',function(e){if(!G||G.phase!=='aim'||!human(G.t
   for(var i=0;i<6;i++){var s=ballSlot(p,i);if(Math.hypot(q.x-s.x,q.y-s.y)<17&&!G.balls[p][i].used){G.sel[p]=i;G.stripT=NOW;return;}}
   /* hold a crystal for half a second = hide your trap there (a quick tap still aims) */
   if(CFG.traps&&G.trapLeft[p]>0){var hi=-1,hd=18;G.pins.forEach(function(pn,i){if(!trapOk(pn))return;var d=Math.hypot(pn.x-q.x,pn.y-q.y);if(d<hd){hd=d;hi=i;}});if(hi>=0)G.hold={i:hi,t0:NOW,x:q.x,y:q.y,ang:G.angle,p:p};}
-  if(q.y>PORTAL.y+10){dragging={x:q.x,moved:false};aimAt(q);}});
+  {dragging={x:q.x,moved:false};}});
 /* tap = jump to that spot; then slide left/right for fine control (about 0.2° per pixel), so the finger never has to sit on the line */
 cv.addEventListener('pointermove',function(e){if(G&&G.hold){var qh=toLocal(e);if(Math.hypot(qh.x-G.hold.x,qh.y-G.hold.y)>9)G.hold=null;}if(!dragging||!G||G.phase!=='aim')return;var q=toLocal(e),dx=q.x-dragging.x,now=performance.now(),dtm=Math.max(4,now-(dragging.t||now-16));dragging.x=q.x;dragging.t=now;
   if(!dragging.moved&&Math.abs(dx)<1.5)return;dragging.moved=true;/* slow finger = fine (about 0.12° per pixel), fast swipe = big turns (up to about 0.7° per pixel) */
-  var v=Math.abs(dx)/dtm,fine=e.shiftKey?0.0012:0.0021+Math.min(0.0105,0.0045*v);G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,G.angle+dx*fine));});
+  var v=Math.abs(dx)/dtm,fine=e.shiftKey?0.0008:0.0016+Math.min(0.0024,0.002*v);G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,G.angle+dx*fine));});
 window.addEventListener('pointerup',function(){dragging=false;if(G)G.hold=null;});
 function aimAt(q){var a=Math.atan2(q.x-PORTAL.x,q.y-PORTAL.y);G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,a));}
 function nudge(d){if(G&&G.phase==='aim'&&human(G.turn))G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,G.angle+d*Math.PI/1800));}
