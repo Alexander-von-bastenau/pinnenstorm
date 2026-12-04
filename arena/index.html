@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07051a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<title>Pinstorm · neutral arena</title>
+<meta name="theme-color" content="#07051a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pinstorm"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Pinstorm</title>
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -83,7 +83,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 04-12 16:04</div>
+  <div id="ver">arena v1 · 04-12 17:23</div>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
   <button id="bL" title="Aim left (hold to turn faster)">◀</button>
@@ -105,6 +105,8 @@ label.set input{width:120px}
     <div class="row seg" id="segMode"></div>
     <div class="row seg" id="segVer"></div>
     <button class="ghost" id="bSet">Settings</button>
+    <button class="ghost" id="bShare">Share Pinstorm</button>
+    <div class="small" id="installHint" style="display:none;opacity:.8"></div>
    </div>
    <div class="small" id="verInfo"></div>
   </div>
@@ -1719,6 +1721,14 @@ function drawHeroIcons(p,act,col){for(var k=0;k<3;k++){var b0=G.balls[p][2*k],b1
     cx.globalAlpha=1;var bx=r*0.78,by=r*0.72;cx.fillStyle=left?'#0b0820':'#3a3448';cx.strokeStyle=left?b0.h.col:'#777';cx.lineWidth=1.4;cx.beginPath();cx.roundRect?cx.roundRect(bx-9,by-6.5,18,13,6):cx.rect(bx-9,by-6.5,18,13);cx.fill();cx.stroke();
     cx.font='900 9.5px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=left?'#ffffff':'#aaa';cx.fillText('\u00d7'+left,bx,by+0.5);cx.textBaseline='alphabetic';cx.restore();}}
 pickHud();
+/* installable app: always the newest version (network first), easy to share */
+(function(){var URL_='https://alexander-von-bastenau.github.io/pinnenstorm/arena/';
+ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
+ var b=document.getElementById('bShare');if(b)b.onclick=function(){var d={title:'Pinstorm',text:'Speel Pinstorm met mij: 1v1 Children of the Storm',url:URL_};
+  if(navigator.share){navigator.share(d).catch(function(){});}else{try{navigator.clipboard.writeText(URL_);toast('Link copied','#ffffff');}catch(e){prompt('Link',URL_);}}};
+ var st=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;var h=document.getElementById('installHint');
+ if(h&&!st){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);h.textContent=ios?'Tip: Share → "Add to Home Screen" for the app icon':'Tip: browser menu → "Install app" / "Add to Home screen"';h.style.display='block';}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._inst=e;if(h){h.textContent='Install the Pinstorm app';h.style.cursor='pointer';h.style.textDecoration='underline';h.onclick=function(){_inst.prompt();};}});})();
 </script>
 </body>
 </html>
