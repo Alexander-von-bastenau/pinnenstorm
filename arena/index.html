@@ -98,7 +98,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 06-12 22:22</div>
+  <div id="ver">arena v1 · 06-12 22:32</div>
   <button class="ghost" id="bPauseTop" title="Pause / replay / leave">❚❚</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -802,7 +802,8 @@ try{var sv=JSON.parse(localStorage.getItem('pinstorm7-cfg-v8')||'null');if(sv)Ob
 if(!('speed' in CFG))CFG.speed=10;
 function saveCfg(){try{localStorage.setItem('pinstorm7-cfg-v8',JSON.stringify(CFG));}catch(e){}}
 function $(id){return document.getElementById(id);}
-function fit(){var vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,vw=vv?vv.width:window.innerWidth,bh=0,ah=vh-6,aw=vw-4;SCALE=Math.min(ah/CH,aw/W);
+function safeIns(){var d=document.getElementById('safeProbe');if(!d){d=document.createElement('div');d.id='safeProbe';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);}var cs=getComputedStyle(d);return [parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];}
+function fit(){var vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,vw=vv?vv.width:window.innerWidth,si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
   var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;
   cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';
   document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';}
@@ -1376,7 +1377,7 @@ cv.addEventListener('pointerdown',function(e){if(G&&G.phase==='fly'&&G.live&&hum
   if(G.trapMode){var bi=-1,bd=22;G.pins.forEach(function(pn,i){if(!pn.alive||pn.wall||pn.gold||pn.jack||pn.sp||pn.sigil!=null)return;var d=Math.hypot(pn.x-q.x,pn.y-q.y);if(d<bd){bd=d;bi=i;}});if(bi>=0)placeTrap(p,bi);G.trapMode=false;updBar();return;}
   if(CFG.hud===4&&Math.hypot(q.x-lx(p,HL.med.x),q.y-(HY+HL.med.y))<52){$('bUlti').onclick();return;} /* tap your own binder = ulti on/off */
   if(Math.hypot(q.x-PORTAL.x,q.y-PORTAL.y)<44){shoot();return;} /* tap the portal = fire */
-  for(var i=0;i<6;i++){var s=ballSlot(p,i),hr=(CFG.hud>=3)?HL.sock.r+5:17;if(Math.hypot(q.x-s.x,q.y-s.y)<hr){var k0=i-(i%2),pick=G.sel[p]===k0||G.sel[p]===k0+1?G.sel[p]:k0;if(G.balls[p][pick].used)pick=G.balls[p][k0].used?k0+1:k0;if(G.balls[p][pick].used){toast('No uses left','#ffffff');return;}if(G.lock[p]&&pick!==G.sel[p]){toast('Ball chosen: locked for this turn','#ffffff');return;}G.sel[p]=pick;G.stripT=NOW;lockBall(p);return;}}
+  for(var i=0;i<6;i++){var s=ballSlot(p,i),hr=(CFG.hud>=3)?HL.sock.r+9:17;if(Math.hypot(q.x-s.x,q.y-s.y)<hr){var k0=i-(i%2),pick=G.sel[p]===k0||G.sel[p]===k0+1?G.sel[p]:k0;if(G.balls[p][pick].used)pick=G.balls[p][k0].used?k0+1:k0;if(G.balls[p][pick].used){toast('No uses left','#ffffff');return;}if(G.lock[p]&&pick!==G.sel[p]){toast('Ball chosen: locked for this turn','#ffffff');return;}G.sel[p]=pick;G.stripT=NOW;lockBall(p);return;}}
   /* hold a crystal for half a second = hide your trap there (a quick tap still aims) */
   if(CFG.traps&&G.trapLeft[p]>0){var hi=-1,hd=18;G.pins.forEach(function(pn,i){if(!trapOk(pn))return;var d=Math.hypot(pn.x-q.x,pn.y-q.y);if(d<hd){hd=d;hi=i;}});if(hi>=0)G.hold={i:hi,t0:NOW,x:q.x,y:q.y,ang:G.angle,p:p};}
   {dragging={x:q.x,y:q.y,x0:q.x,y0:q.y,t0:performance.now(),moved:false};}});
@@ -1714,7 +1715,7 @@ function drawHud(dt){if(CFG.hud===4)return drawHudCorner(dt);if(CFG.hud!==3)retu
 /* tap to shoot (no movement, quick release): a short charge, then the shot */
 function tapShoot(){if(!G||G.phase!=='aim'||G.charging)return;G.charging=performance.now();AU.riser&&AU.riser(0);setTimeout(function(){G.charging=0;shoot();try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}},70);}
 /* ---------- corner players (Betonbeest-style): the Child of the Storm bursts out of the top corner, info stacked under it, the middle stays free so the cannon sits high ---------- */
-var HLC={med:{x:58,y:48,r:48},bar:{x:22,y:150,w:110,h:8},gem:{x:[],y:168,s:4.4},sock:{x:[150,150,150,150,150,150],ys:[24,24,70,70,116,116],y:70,r:20}};
+var HLC={med:{x:58,y:48,r:48},bar:{x:22,y:150,w:110,h:8},gem:{x:[],y:168,s:4.4},sock:{x:[157,157,157,157,157,157],ys:[28,28,76,76,124,124],y:80,r:22}};
 var KIDIMG=[null,null];if(typeof STORM_KIDS!=='undefined')STORM_KIDS.forEach(function(src,k){var im=new Image();im.src=src;KIDIMG[k]=im;});
 function spikyBurst(x,y,r,n,col,rot){cx.beginPath();for(var i=0;i<n*2;i++){var a=rot+i*Math.PI/n,rr=i%2?r*0.62:r*(0.92+((i*37)%7)/40);cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}cx.closePath();cx.fillStyle=col;cx.fill();}
 function drawHudCorner(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase!=='over',col=PCOL[p],wr=wear(p),sh=0,s=p?-1:1;
@@ -1761,6 +1762,7 @@ function drawHeroIcons(p,act,col){for(var k=0;k<3;k++){var b0=G.balls[p][2*k],b1
     cx.save();cx.translate(sp.x+(choose&&nag?Math.sin(NOW*60)*3:0),sp.y+lifted);
     if(choose){cx.save();cx.rotate(NOW*1.5+k);cx.strokeStyle=nag?'#ff5a6a':'#ffffff';cx.globalAlpha=0.55+0.45*Math.sin(NOW*6+k);cx.lineWidth=2.5;cx.setLineDash([7,5]);cx.beginPath();cx.arc(0,0,r+6,0,6.28);cx.stroke();cx.restore();}if(!left){cx.globalAlpha=0.3;cx.filter='grayscale(1)';}
     if(sel){cx.save();cx.globalCompositeOperation='lighter';var g=cx.createRadialGradient(0,0,r*0.6,0,0,r*1.9);g.addColorStop(0,b0.h.col+'aa');g.addColorStop(1,b0.h.col+'00');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r*1.9,0,6.28);cx.fill();cx.restore();}
+    cx.fillStyle='rgba(14,8,40,0.85)';cx.beginPath();cx.arc(0,0,r+3,0,6.28);cx.fill();cx.strokeStyle=left?b0.h.col:'#555';cx.lineWidth=2;cx.stroke();
     cx.shadowColor='rgba(0,0,0,0.65)';cx.shadowBlur=5;cx.shadowOffsetY=2;if(im&&im.complete)cx.drawImage(im,-r,-r,2*r,2*r);cx.shadowBlur=0;cx.shadowOffsetY=0;cx.filter='none';
     if(sel){cx.strokeStyle=G.lock&&G.lock[p]?'#ffffff':col;cx.lineWidth=2.4;cx.beginPath();cx.arc(0,0,r+2.5,0,6.28);cx.stroke();if(G.lock&&G.lock[p]){cx.strokeStyle=b0.h.col;cx.lineWidth=1.2;cx.beginPath();cx.arc(0,0,r+5,0,6.28);cx.stroke();}}
     /* counter badge */
