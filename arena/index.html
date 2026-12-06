@@ -98,7 +98,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 06-12 22:32</div>
+  <div id="ver">arena v1 · 06-12 23:03</div>
   <button class="ghost" id="bPauseTop" title="Pause / replay / leave">❚❚</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1817,6 +1817,69 @@ pickHud();
  var st=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;var h=document.getElementById('installHint');
  if(h&&!st){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);h.textContent=ios?'Tip: Share → "Add to Home Screen" for the app icon':'Tip: browser menu → "Install app" / "Add to Home screen"';h.style.display='block';}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._inst=e;if(h){h.textContent='Install the Pinstorm app';h.style.cursor='pointer';h.style.textDecoration='underline';h.onclick=function(){_inst.prompt();};}});})();
+/* ---------- Rival Kin studio intro: lightning (David, speed) vs fire (Jeffrey, willpower) collide into the RK crest ---------- */
+(function(){if(window.__introDone)return;window.__introDone=1;
+ var c=document.createElement('canvas'),ov=document.createElement('div');ov.id='rkIntro';
+ ov.style.cssText='position:fixed;inset:0;z-index:99;background:#05030f;display:flex;align-items:center;justify-content:center;transition:opacity .45s';
+ c.style.cssText='width:100%;height:100%';ov.appendChild(c);document.body.appendChild(ov);
+ var x=c.getContext('2d'),W0,H0,D=window.devicePixelRatio||1,t0=performance.now(),T=3.6,done=false,P=[],ac=null;
+ function size(){W0=innerWidth;H0=innerHeight;c.width=W0*D;c.height=H0*D;}size();addEventListener('resize',size);
+ function end(){if(done)return;done=true;ov.style.opacity='0';setTimeout(function(){ov.remove();},460);}
+ ov.addEventListener('pointerdown',end);
+ /* sound: whoosh in from both sides, impact boom, shimmer */
+ function snd(){try{ac=new (window.AudioContext||window.webkitAudioContext)();var n=ac.createBuffer(1,ac.sampleRate*1.2,ac.sampleRate),d=n.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+   function noise(at,dur,f0,f1,g){var s=ac.createBufferSource();s.buffer=n;var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(f0,at);bp.frequency.exponentialRampToValueAtTime(f1,at+dur);var gn=ac.createGain();gn.gain.setValueAtTime(0.0001,at);gn.gain.exponentialRampToValueAtTime(g,at+dur*0.8);gn.gain.exponentialRampToValueAtTime(0.0001,at+dur);s.connect(bp);bp.connect(gn);gn.connect(ac.destination);s.start(at);s.stop(at+dur);}
+   var now=ac.currentTime;noise(now+0.1,0.8,400,3000,0.5);var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(90,now+0.95);o.frequency.exponentialRampToValueAtTime(35,now+1.8);g.gain.setValueAtTime(0.9,now+0.95);g.gain.exponentialRampToValueAtTime(0.001,now+1.9);o.connect(g);g.connect(ac.destination);o.start(now+0.95);o.stop(now+2);
+   noise(now+0.95,0.6,2500,300,0.7);[880,1320,1760].forEach(function(f,i){var o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=f;g2.gain.setValueAtTime(0.0001,now+1.3+i*0.08);g2.gain.exponentialRampToValueAtTime(0.08,now+1.35+i*0.08);g2.gain.exponentialRampToValueAtTime(0.0001,now+2.6);o2.connect(g2);g2.connect(ac.destination);o2.start(now+1.3);o2.stop(now+2.7);});}catch(e){}}
+ snd();
+ var BL='#3ad8ff',BL2='#8a5cff',FI='#ff7a1a',FI2='#ffd24a';
+ function bolt(x0,y0,x1,y1,seg,j){var p=[[x0,y0]];for(var i=1;i<seg;i++){var u=i/seg;p.push([x0+(x1-x0)*u+(Math.random()-0.5)*j,y0+(y1-y0)*u+(Math.random()-0.5)*j]);}p.push([x1,y1]);return p;}
+ function line(p){x.beginPath();p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});}
+ function crest(s,a){/* shield split down the middle: left lightning side, right fire side */
+   x.save();x.globalAlpha=a;x.scale(s,s);
+   x.beginPath();x.moveTo(0,-120);x.lineTo(100,-80);x.lineTo(92,30);x.quadraticCurveTo(70,100,0,135);x.quadraticCurveTo(-70,100,-92,30);x.lineTo(-100,-80);x.closePath();
+   var g=x.createLinearGradient(-100,0,100,0);g.addColorStop(0,'#0c1a4a');g.addColorStop(0.49,'#1b1060');g.addColorStop(0.51,'#3a0f10');g.addColorStop(1,'#5a1a06');x.fillStyle=g;x.fill();
+   x.lineWidth=7;x.strokeStyle='#f3e6b8';x.stroke();x.lineWidth=2.5;x.strokeStyle='#0a0618';x.stroke();
+   x.save();x.clip();
+   /* left: lightning bolt, right: flame */
+   x.fillStyle=BL;x.shadowColor=BL;x.shadowBlur=20;x.beginPath();x.moveTo(-40,-95);x.lineTo(-78,0);x.lineTo(-48,0);x.lineTo(-70,90);x.lineTo(-14,-14);x.lineTo(-42,-14);x.lineTo(-16,-95);x.closePath();x.fill();
+   x.fillStyle=FI;x.shadowColor=FI;x.beginPath();x.moveTo(45,95);x.bezierCurveTo(5,80,10,25,38,-5);x.bezierCurveTo(30,30,52,35,52,15);x.bezierCurveTo(58,-25,45,-60,62,-95);x.bezierCurveTo(95,-50,98,10,85,45);x.bezierCurveTo(80,75,65,92,45,95);x.fill();
+   x.fillStyle=FI2;x.beginPath();x.moveTo(48,85);x.bezierCurveTo(30,72,32,40,48,20);x.bezierCurveTo(52,40,66,40,64,20);x.bezierCurveTo(78,45,74,75,48,85);x.fill();
+   x.shadowBlur=0;x.strokeStyle='#f3e6b8';x.lineWidth=3;x.beginPath();x.moveTo(0,-120);x.lineTo(0,135);x.stroke();x.restore();
+   /* RK monogram */
+   x.font='900 64px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.strokeStyle='#0a0618';x.strokeText('RK',0,8);x.fillStyle='#fff6dc';x.fillText('RK',0,8);
+   x.restore();}
+ function frame(now){if(done)return;var t=Math.max(0,(now-t0)/1000);try{draw(t);}catch(e){end();return;}requestAnimationFrame(frame);}
+ function draw(t){if(t>T){end();return;}
+   x.setTransform(D,0,0,D,0,0);x.fillStyle='#05030f';x.fillRect(0,0,W0,H0);var cxm=W0/2,cym=H0*0.44,sc=Math.min(W0,H0)/430;
+   x.save();x.translate(cxm,cym);x.scale(sc,sc);
+   var hit=0.95;
+   if(t<hit){var u=Math.pow(t/hit,2.2),lx=-260+260*u,fx=260-260*u;
+     /* lightning streak from the left */
+     x.globalCompositeOperation='lighter';x.strokeStyle=BL;x.shadowColor=BL;x.shadowBlur=16;x.lineWidth=5;line(bolt(-460,-40,lx,0,9,40));x.stroke();x.strokeStyle='#fff';x.lineWidth=1.8;line(bolt(-460,-40,lx,0,9,24));x.stroke();
+     /* fireball from the right */
+     var g=x.createRadialGradient(fx,0,0,fx,0,46);g.addColorStop(0,'#fff3c0');g.addColorStop(0.35,FI2);g.addColorStop(0.7,FI);g.addColorStop(1,'rgba(255,80,0,0)');x.fillStyle=g;x.beginPath();x.arc(fx,0,46,0,6.28);x.fill();
+     for(var k=0;k<3;k++)P.push({x:fx+10,y:(Math.random()-0.5)*30,vx:120+Math.random()*120,vy:(Math.random()-0.5)*60,l:0.5,m:0.5,c:k?FI:FI2,s:3});
+     P.push({x:lx,y:(Math.random()-0.5)*20,vx:-80-Math.random()*80,vy:(Math.random()-0.5)*80,l:0.3,m:0.3,c:BL,s:2});
+     x.globalCompositeOperation='source-over';x.shadowBlur=0;}
+   else{var a=t-hit;
+     if(a<0.02)for(var k=0;k<120;k++){var an=Math.random()*6.28,v=150+Math.random()*520;P.push({x:0,y:0,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:0.9,m:0.9,c:k%2?BL:FI,s:2+Math.random()*3});}
+     /* shockwave + flash */
+     if(a<0.6){x.globalCompositeOperation='lighter';for(var w=0;w<2;w++){x.strokeStyle=w?FI:BL;x.lineWidth=14*(1-a/0.6)+1;x.globalAlpha=1-a/0.6;x.beginPath();x.arc(0,0,40+a*(w?620:520),0,6.28);x.stroke();}x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+     var pop=a<0.25?1.25-0.25*Math.sin(a/0.25*Math.PI/2):1,shk=a<0.3?(0.3-a)*30:0;x.translate((Math.random()-0.5)*shk,(Math.random()-0.5)*shk);
+     /* rotating rays behind crest */
+     x.save();x.globalCompositeOperation='lighter';x.rotate(a*0.4);for(var r=0;r<16;r++){x.rotate(6.28/16);x.fillStyle=r%2?'rgba(58,216,255,0.08)':'rgba(255,122,26,0.08)';x.beginPath();x.moveTo(0,0);x.lineTo(-30,-520);x.lineTo(30,-520);x.fill();}x.restore();
+     crest(pop,Math.min(1,a*5));
+     /* name */
+     var ta=Math.max(0,Math.min(1,(a-0.35)*3)),ty=(1-ta)*30;x.globalAlpha=ta;x.textAlign='center';x.font='900 54px "Baloo 2",system-ui,sans-serif';x.lineWidth=8;x.strokeStyle='#0a0618';x.strokeText('RIVAL KIN',0,200+ty);
+     var tg=x.createLinearGradient(-150,0,150,0);tg.addColorStop(0,BL);tg.addColorStop(0.5,'#fff6dc');tg.addColorStop(1,FI);x.fillStyle=tg;x.fillText('RIVAL KIN',0,200+ty);
+     x.font='800 15px system-ui,sans-serif';x.fillStyle='#bfb6e6';x.globalAlpha=ta*Math.max(0,Math.min(1,(a-0.7)*3));x.fillText('GAMES  ·  BLOOD RIVALS SINCE DAY ONE',0,240);x.globalAlpha=1;}
+   /* particles */
+   x.globalCompositeOperation='lighter';var dt=1/60;for(var i=P.length-1;i>=0;i--){var q=P[i];q.l-=dt;if(q.l<=0){P.splice(i,1);continue;}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.96;q.vy*=0.96;x.globalAlpha=q.l/q.m;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,q.s,0,6.28);x.fill();}
+   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();
+   if(t>T-0.5)ov.style.opacity=String(Math.max(0,(T-t)/0.5));
+   }
+ setTimeout(end,(T+1)*1000);requestAnimationFrame(frame);})();
 </script>
 </body>
 </html>
