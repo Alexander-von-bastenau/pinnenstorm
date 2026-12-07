@@ -8,7 +8,9 @@
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#1b1240,#07051a 70%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none}
+html{background:#07051a;height:100%;min-height:100vh;min-height:-webkit-fill-available}
+body{position:fixed;inset:0;}
+html,body{margin:0;background-color:#07051a;}body{background:radial-gradient(ellipse at 50% 30%,#1b1240,#07051a 70%) #07051a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none}
 #app{position:relative;height:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
 .side{display:none;width:260px;max-height:92vh;overflow:auto;background:rgba(14,9,34,.82);border:1px solid #ffffff1f;border-radius:14px;padding:14px;font-size:13px;line-height:1.4;align-self:center}
 @media (min-width:980px) and (min-height:560px){.side.on{display:block}}
@@ -98,7 +100,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 06-12 23:03</div>
+  <div id="ver">arena v1 · 07-12 08:17</div>
   <button class="ghost" id="bPauseTop" title="Pause / replay / leave">❚❚</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
