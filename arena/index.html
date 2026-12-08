@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 23:36</div>
+  <div id="ver">arena v1 · 08-12 23:44</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2529,19 +2529,23 @@ function repHTML(){if(!G)return '';
  * The 9 looks Jeffrey and David chose on the Storm Council. ES5, Canvas 2D, needs hsh(x,y,k). */
 var PinstormFX=(function(){"use strict";var PI=Math.PI,TAU=PI*2;
 function clamp(x){return Math.max(0,Math.min(1,x));}
-function begin(c,pts,now,fa){if(!pts||!pts.length||!(fa>0))return null;var segs=[],total=0,i,p,q,dx,dy,len,g;
+/* organic path: a smooth curve through the hits with a natural bow per segment (no straight rods) */
+function smooth(pts){var out=[pts[0]],i,j,N=9;for(i=1;i<pts.length;i++){var p0=pts[Math.max(0,i-2)],p1=pts[i-1],p2=pts[i],p3=pts[Math.min(pts.length-1,i+1)],dx=p2.x-p1.x,dy=p2.y-p1.y,l=Math.sqrt(dx*dx+dy*dy)||1,bow=(hsh(p1.x,p2.y,7)-0.5)*Math.min(18,l*0.32);
+  for(j=1;j<=N;j++){var u=j/N,u2=u*u,u3=u2*u,x=0.5*((2*p1.x)+(-p0.x+p2.x)*u+(2*p0.x-5*p1.x+4*p2.x-p3.x)*u2+(-p0.x+3*p1.x-3*p2.x+p3.x)*u3),y=0.5*((2*p1.y)+(-p0.y+p2.y)*u+(2*p0.y-5*p1.y+4*p2.y-p3.y)*u2+(-p0.y+3*p1.y-3*p2.y+p3.y)*u3),b=Math.sin(u*PI)*bow;
+   out.push({x:x-dy/l*b,y:y+dx/l*b,t:(p2.t||0)-(1-u)*0.1});}}return out;}
+function begin(c,pts0,now,fa){if(!pts0||!pts0.length||!(fa>0))return null;var pts=pts0.length>1&&!window.LINE_STRAIGHT?smooth(pts0):pts0,segs=[],total=0,i,p,q,dx,dy,len,g;
  for(i=1;i<pts.length;i++){p=pts[i-1];q=pts[i];dx=q.x-p.x;dy=q.y-p.y;len=Math.sqrt(dx*dx+dy*dy);if(!(len>0))continue;g=clamp((q.t||0)/0.14);
   if(g>0)segs.push({x:p.x,y:p.y,dx:dx/len,dy:dy/len,nx:-dy/len,ny:dx/len,full:len,len:len*g,i:i,dist:total});total+=len;}
- c.save();var d={p:pts,s:segs,now:now,a:c.globalAlpha*clamp(fa),step:Math.max(4,total/110)};
+ c.save();var d={p:pts0,s:segs,now:now,a:c.globalAlpha*clamp(fa),step:Math.max(2.5,total/160)};
  c.globalCompositeOperation="source-over";c.globalAlpha=d.a;c.shadowColor="rgba(0,0,0,0)";c.shadowBlur=0;c.lineCap="round";c.lineJoin="round";c.setLineDash([]);return d;}
 function end(c){c.globalCompositeOperation="source-over";c.restore();}
 function stroke(c,d,col,w,a){c.globalAlpha=d.a*a;c.strokeStyle=col;c.lineWidth=w;c.stroke();}
 function fill(c,d,col,a){c.globalAlpha=d.a*a;c.fillStyle=col;c.fill();}
-function taper(s,u){return Math.min(1,u/8,(s.full-u)/8);}
+function taper(s,u){return 1;}
 function trace(c,d,offset){var i,s,u,v,step=d.step;c.beginPath();for(i=0;i<d.s.length;i++){s=d.s[i];c.moveTo(s.x,s.y);
   if(offset){for(u=step;u<s.len;u+=step){v=offset(s,u);c.lineTo(s.x+s.dx*u+s.nx*v,s.y+s.dy*u+s.ny*v);}}
   v=offset?offset(s,s.len):0;c.lineTo(s.x+s.dx*s.len+s.nx*v,s.y+s.dy*s.len+s.ny*v);}}
-function walk(d,spacing,fn){var i,s,u,k,step=Math.max(spacing,d.step);for(i=0;i<d.s.length;i++){s=d.s[i];for(u=step*0.5,k=0;u<=s.len;u+=step,k++)fn(s,u,k,s.x+s.dx*u,s.y+s.dy*u);}}
+function walk(d,spacing,fn){var i,s,u,k=0,acc=spacing*0.5;for(i=0;i<d.s.length;i++){s=d.s[i];u=acc;while(u<=s.len){fn(s,u,k++,s.x+s.dx*u,s.y+s.dy*u);u+=spacing;}acc=u-s.len;}}
 function nodes(d,fn){var i,p;for(i=0;i<d.p.length;i++){p=d.p[i];if((p.t||0)>=0)fn(p,i);}}
 function rand(s,k,salt){return hsh(s.x,s.y,s.i*101+k*17+salt);}
 function dot(c,x,y,r){if(!(r>0))return;c.moveTo(x+r,y);c.arc(x,y,r,0,TAU);}
@@ -2639,10 +2643,19 @@ var LINE_STYLE={blood:drawLine_blood,burn:drawLine_fire,puff:drawLine_gas,slash:
 var LINE_SCALE={blood:2.1,burn:2.2,puff:1.6,slash:2.0,plus:1.8,implode:1.7,leaf:2.0,frost:2.3,hole:1.8};
 var _dST5=drawSkinTrail;drawSkinTrail=function(L2,fa){var k=L2&&L2[0]&&L2[0].k,fn=LINE_STYLE[k];if(!fn)return _dST5(L2,fa);
   /* the concepts are bold: draw each look about twice as thick (scale the canvas, shrink the points back) */
-  var SC=LINE_SCALE[k]||2;try{cx.save();cx.scale(SC,SC);fn(cx,L2.map(function(n){return {x:n.x/SC,y:n.y/SC,t:n.t};}),NOW,fa);cx.restore();}catch(e){try{cx.restore();}catch(e2){}return _dST5(L2,fa);}
+  var SC=LINE_SCALE[k]||2;window.LINE_STRAIGHT=(k==='hole'||k==='plus'||k==='slash');try{cx.save();cx.scale(SC,SC);fn(cx,L2.map(function(n){return {x:n.x/SC,y:n.y/SC,t:n.t};}),NOW,fa);cx.restore();}catch(e){try{cx.restore();}catch(e2){}return _dST5(L2,fa);}
   try{var COL={burn:[255,120,20],puff:[160,230,40],frost:[170,230,255],slash:[220,170,255],hole:[255,70,50],plus:[93,255,160],implode:[140,110,255],blood:[230,20,50],leaf:[110,210,60]}[k],G3=lnGeo(L2);
     cx.save();lnBirths(L2,COL,fa);lnWave(L2,G3,COL,k);cx.restore();cx.save();lnDebris(1/60);cx.restore();
-    if(k==='puff'&&fa>0.05){var S2=skinSamples(L2,10);S2.forEach(function(p,j){if(Math.random()<0.06*fa)emitGas(p[0],p[1],0.7,j%4===0);});}}catch(e){}};
+    if(fa>0.25){var S2=skinSamples(L2,14),rr=Math.random;S2.forEach(function(p,j){var x=p[0],y=p[1];
+      if(k==='burn'){if(rr()<0.16*fa)emitFire(x+(rr()-0.5)*8,y,1.1);}
+      else if(k==='puff'){if(rr()<0.09*fa)emitGas(x,y,0.9,j%4===0);}
+      else if(k==='blood'){if(rr()<0.05*fa)parts.push({x:x+(rr()-0.5)*6,y:y+4,vx:(rr()-0.5)*10,vy:30+rr()*50,life:0.9,max:0.9,col:rr()<0.5?'#9a0018':'#d81a38',sz:1.8+rr()*1.6});}
+      else if(k==='frost'){if(rr()<0.06*fa)parts.push({x:x+(rr()-0.5)*14,y:y,vx:(rr()-0.5)*14,vy:-10-rr()*16,life:1.1,max:1.1,col:rr()<0.5?'#ffffff':'#bfeaff',sz:1.2+rr()*1.4});}
+      else if(k==='leaf'){if(rr()<0.025*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*30,vy:20+rr()*30,life:1.3,max:1.3,col:rr()<0.7?'#6fc23a':'#ffd0e8',sz:2+rr()*1.5});}
+      else if(k==='implode'){if(rr()<0.04*fa){var a=rr()*6.28;parts.push({x:x+Math.cos(a)*22,y:y+Math.sin(a)*22,vx:-Math.cos(a)*40,vy:-Math.sin(a)*40,life:0.55,max:0.55,col:rr()<0.5?'#c48cff':'#ffffff',sz:1.5});}}
+      else if(k==='hole'){if(rr()<0.025*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*60,vy:(rr()-0.5)*60,life:0.35,max:0.35,col:'#ffb08a',sz:1.4});}
+      else if(k==='plus'){if(rr()<0.03*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*10,vy:-25-rr()*20,life:0.9,max:0.9,col:'#7dffb0',sz:1.8});}
+      else if(k==='slash'){if(rr()<0.025*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*50,vy:(rr()-0.5)*50,life:0.3,max:0.3,col:'#f0d8ff',sz:1.4});}});}}catch(e){}};
 /* ---------- Rival Kin studio intro: lightning (David, speed) vs fire (Jeffrey, willpower) collide into the RK crest ---------- */
 (function(){if(window.__introDone)return;window.__introDone=1;
  var c=document.createElement('canvas'),ov=document.createElement('div');ov.id='rkIntro';
