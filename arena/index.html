@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 12:02</div>
+  <div id="ver">arena v1 · 08-12 12:35</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2117,13 +2117,13 @@ function drawSpecial2(p,k,R){R=Math.max(R,L.pinR*3.2);var t=NOW+p.x*0.01;
     cx.fillStyle='#1e0810';cx.beginPath();cx.ellipse(0,S*0.05,S*0.28,S*0.38,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(-S*0.2,-S*0.25);cx.lineTo(-S*0.12,-S*0.5);cx.lineTo(-S*0.04,-S*0.28);cx.moveTo(S*0.2,-S*0.25);cx.lineTo(S*0.12,-S*0.5);cx.lineTo(S*0.04,-S*0.28);cx.fill();
     cx.fillStyle='#ff2040';cx.shadowColor='#ff0030';cx.shadowBlur=6;cx.beginPath();cx.arc(-S*0.1,-S*0.12,1.6,0,6.283);cx.arc(S*0.1,-S*0.12,1.6,0,6.283);cx.fill();cx.shadowBlur=0;cx.fillStyle='#fff';cx.fillRect(-S*0.07,S*0.05,1.2,2.4);cx.fillRect(S*0.04,S*0.05,1.2,2.4);cx.restore();return true;}
   if(k==='tunA'||k==='tunB'){var me=G.live?G.live.p:G.turn,entry=(k==='tunA')===(p.spOwn===me),r2=Math.max(p.r||0,L.pinR*3.4);cx.save();
-    var og=cx.createRadialGradient(0,0,r2*0.6,0,0,r2*1.9);og.addColorStop(0,entry?'rgba(168,224,48,0.5)':'rgba(90,130,30,0.35)');og.addColorStop(1,'rgba(168,224,48,0)');cx.fillStyle=og;cx.beginPath();cx.arc(0,0,r2*1.9,0,6.283);cx.fill();
+    var og=cx.createRadialGradient(0,0,r2*0.6,0,0,r2*1.9);og.addColorStop(0,entry?'rgba(40,255,90,0.6)':'rgba(255,50,50,0.6)');og.addColorStop(1,entry?'rgba(40,255,90,0)':'rgba(255,50,50,0)');cx.fillStyle=og;cx.beginPath();cx.arc(0,0,r2*1.9,0,6.283);cx.fill();
     var rim=cx.createLinearGradient(-r2,-r2,r2,r2);rim.addColorStop(0,'#9aa3a8');rim.addColorStop(0.5,'#4a5258');rim.addColorStop(1,'#7c868c');cx.fillStyle=rim;cx.beginPath();cx.arc(0,0,r2,0,6.283);cx.fill();cx.strokeStyle='#1d2124';cx.lineWidth=1.2;cx.stroke();
     cx.fillStyle='#c8d0d4';for(var bt=0;bt<6;bt++){var ba=bt*1.047+0.3;cx.beginPath();cx.arc(Math.cos(ba)*r2*0.84,Math.sin(ba)*r2*0.84,1.2,0,6.283);cx.fill();}
-    var hole=cx.createRadialGradient(0,0,0,0,0,r2*0.7);hole.addColorStop(0,'#0a1204');hole.addColorStop(0.6,'#1d3a08');hole.addColorStop(1,'#2f5e0c');cx.fillStyle=hole;cx.beginPath();cx.arc(0,0,r2*0.7,0,6.283);cx.fill();
-    cx.save();cx.beginPath();cx.arc(0,0,r2*0.7,0,6.283);cx.clip();cx.rotate(NOW*(entry?2:-2));cx.strokeStyle='rgba(168,255,60,0.85)';cx.lineWidth=2;for(var sw=0;sw<3;sw++){cx.rotate(2.094);cx.beginPath();for(var sr=0;sr<r2*0.7;sr+=1){var sa=sr*0.22;sr?cx.lineTo(Math.cos(sa)*sr,Math.sin(sa)*sr):cx.moveTo(0,0);}cx.stroke();}cx.restore();
+    var hole=cx.createRadialGradient(0,0,0,0,0,r2*0.7);hole.addColorStop(0,'#050a05');hole.addColorStop(0.6,entry?'#0d4a1a':'#5a0a0a');hole.addColorStop(1,entry?'#1fae45':'#c42020');cx.fillStyle=hole;cx.beginPath();cx.arc(0,0,r2*0.7,0,6.283);cx.fill();
+    cx.save();cx.beginPath();cx.arc(0,0,r2*0.7,0,6.283);cx.clip();cx.rotate(NOW*(entry?2:-2));cx.strokeStyle=entry?'rgba(90,255,130,0.9)':'rgba(255,110,90,0.9)';cx.lineWidth=2;for(var sw=0;sw<3;sw++){cx.rotate(2.094);cx.beginPath();for(var sr=0;sr<r2*0.7;sr+=1){var sa=sr*0.22;sr?cx.lineTo(Math.cos(sa)*sr,Math.sin(sa)*sr):cx.moveTo(0,0);}cx.stroke();}cx.restore();
     for(var fu=0;fu<3;fu++){var ph4=(NOW*0.6+fu*0.33+hsh(p.x,fu))%1;cx.fillStyle='rgba(150,230,40,'+(0.4*(1-ph4))+')';cx.beginPath();cx.arc(Math.sin(NOW*2+fu)*5,-r2*0.6-ph4*24,4+ph4*7,0,6.283);cx.fill();}
-    var by=-r2-7+Math.sin(NOW*5)*2;cx.fillStyle=entry?'#c8ff4a':'#7a9a40';cx.strokeStyle='#14200a';cx.lineWidth=1.5;cx.beginPath();if(entry){cx.moveTo(-6,by-5);cx.lineTo(6,by-5);cx.lineTo(0,by+3);}else{cx.moveTo(-6,by+3);cx.lineTo(6,by+3);cx.lineTo(0,by-5);}cx.closePath();cx.fill();cx.stroke();cx.restore();return true;}
+    var by=-r2-7+Math.sin(NOW*5)*2;cx.fillStyle=entry?'#3dff6e':'#ff4a4a';cx.strokeStyle='#14200a';cx.lineWidth=1.5;cx.beginPath();if(entry){cx.moveTo(-6,by-5);cx.lineTo(6,by-5);cx.lineTo(0,by+3);}else{cx.moveTo(-6,by+3);cx.lineTo(6,by+3);cx.lineTo(0,by-5);}cx.closePath();cx.fill();cx.stroke();cx.restore();return true;}
   return false;}
 
 /* ---------- the ball itself: shuriken star, big bat wings, lava, gravity speed ---------- */
