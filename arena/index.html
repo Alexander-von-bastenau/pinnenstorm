@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 12:35</div>
+  <div id="ver">arena v1 · 08-12 21:24</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1885,6 +1885,34 @@ pickHud();
 function drawNagArrow(p,act){if(!act||!G.pickNag||NOW-G.pickNag>1.4||G.lock[p]||!human(p))return;var a=ballSlot(p,0),b=ballSlot(p,4)||a,cxm=(a.x+b.x)/2,cym=(a.y+b.y)/2,dir=cxm<W/2?-1:1,bob=Math.abs(Math.sin(NOW*12))*10;
   var x=cxm-dir*(HL.sock.r+30+bob);cx.save();cx.translate(x,cym);cx.scale(dir,1);cx.globalAlpha=Math.min(1,(1.4-(NOW-G.pickNag))*3);
   cx.fillStyle='#ffc93a';cx.strokeStyle='#1a0d3a';cx.lineWidth=3;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-4,-14);cx.lineTo(-4,-6);cx.lineTo(-20,-6);cx.lineTo(-20,6);cx.lineTo(-4,6);cx.lineTo(-4,14);cx.closePath();cx.stroke();cx.fill();cx.restore();}
+/* ---------- computer skill level (Jeffrey 8-12) ---------- */
+var CPU_LVLS={
+  rookie:{n:'Rookie',tries:2,err:0.17,ulti:0.5,pick:false,
+    info:'Rookie: tests only 2 shots in its head, its aim wobbles up to about 10°, and it sometimes forgets to fire its Ulti. Good to learn the game.'},
+  normal:{n:'Normal',tries:5,err:0.06,ulti:1,pick:false,
+    info:'Normal: tests 5 shots, aims a little off (up to about 3°), always fires its Ulti when it is charged. A fair fight for a casual player.'},
+  hard:{n:'Hard',tries:10,err:0,ulti:1,pick:false,
+    info:'Hard: tests 10 shots and fires the best one with perfect aim. This is how the computer played until now.'},
+  master:{n:'Master',tries:30,err:0,ulti:1,pick:true,
+    info:'Master: tests 30 shots for every hero ball it still has, then picks the best ball and the best angle, with perfect aim. Close to the best this field allows.'}
+};
+if(!CFG.cpuLvl||!CPU_LVLS[CFG.cpuLvl])CFG.cpuLvl='normal';
+(function(){var col=$('bCpu')&&$('bCpu').parentNode;if(!col)return;
+  var row=document.createElement('div');row.className='row seg';row.id='segCpu';
+  var inf=document.createElement('div');inf.className='small';inf.id='cpuInfo';inf.style.cssText='opacity:.85;max-width:340px;margin:2px auto 6px;text-align:center';
+  col.insertBefore(inf,$('bCpu').nextSibling);col.insertBefore(row,inf);
+  function show(){row.innerHTML='';Object.keys(CPU_LVLS).forEach(function(k){var b=document.createElement('button');b.textContent=CPU_LVLS[k].n;if(CFG.cpuLvl===k)b.className='sel';b.style.padding='8px 9px';b.style.minWidth='0';
+    b.onclick=function(){CFG.cpuLvl=k;saveCfg();show();};row.appendChild(b);});inf.textContent=CPU_LVLS[CFG.cpuLvl].info;}
+  show();})();
+function cpuBestFor(p,h,ul,tries){var best=null;for(var k=0;k<tries;k++){var a=(Math.random()*2-1)*1.25,s=simShot(G.pins,a,h,ul,p),v=shotEnergy(s)*h.dmg+(ul?0:s.gold*600);if(!best||v>best.v)best={a:a,v:v};}G.pins._b=null;return best;}
+cpuTurn=function(){var p=G.turn,L=CPU_LVLS[CFG.cpuLvl]||CPU_LVLS.normal;setTimeout(function(){if(!G||G.turn!==p||G.phase!=='aim')return;
+  var ul=ultiReady(p);if(ul&&Math.random()>L.ulti)ul=false;
+  if(L.pick&&!G.lock[p]){var bestI=-1,bestV=-1,seen={};G.balls[p].forEach(function(b,i){if(b.used||seen[b.h.id])return;seen[b.h.id]=1;var r=cpuBestFor(p,b.h,ul,L.tries);if(r.v>bestV){bestV=r.v;bestI=i;}});if(bestI>=0)G.sel[p]=bestI;}
+  lockBall(p);
+  var bl=G.balls[p][G.sel[p]],h=bl.h;if(ul&&CFG.tele&&!G.ultiPend[p]){declareUlti(p);ul=false;}if(ul)G.armed=true;
+  var best=cpuBestFor(p,h,ul,L.tries),aim=Math.max(-ANG_MAX,Math.min(ANG_MAX,best.a+(Math.random()*2-1)*L.err));
+  var a0=G.angle,t0=performance.now();
+  (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(aim-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else setTimeout(shoot,450);})();},700);};
 /* ================= VFX 3: David's ability feedback of 7 Dec, made big, detailed and clear ================= */
 /* overrides drawHazards / drawSpecial2 / drawBallExtra (last declaration wins) and adds a top layer above the crystals */
 function hsh(x,y,k){var n=Math.sin(x*12.9898+y*78.233+(k||0)*37.719)*43758.5453;return n-Math.floor(n);}
