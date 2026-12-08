@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 21:24</div>
+  <div id="ver">arena v1 · 08-12 21:39</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -574,7 +574,7 @@ var VERSIONS={
   C:{name:'C',pinR:4,ballR:13,gap:48},
   D:{name:'D',pinR:3.5,ballR:15,gap:52}
 };
-var CFG_DEFAULT={mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,callShot:0,goldPush:1,traps:0,combos:1,growJack:1,tele:0,fury:1,goldStay:1,hpX:175};
+var CFG_DEFAULT={mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,callShot:0,goldPush:1,traps:0,combos:0,growJack:1,tele:0,fury:1,goldStay:1,hpX:175};
 var CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));
 var L={};
 var FIELD_TOP=232,FIELD_BOT=880,EXIT_Y=930;
@@ -1913,6 +1913,10 @@ cpuTurn=function(){var p=G.turn,L=CPU_LVLS[CFG.cpuLvl]||CPU_LVLS.normal;setTimeo
   var best=cpuBestFor(p,h,ul,L.tries),aim=Math.max(-ANG_MAX,Math.min(ANG_MAX,best.a+(Math.random()*2-1)*L.err));
   var a0=G.angle,t0=performance.now();
   (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(aim-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else setTimeout(shoot,450);})();},700);};
+
+/* combo marks removed (Jeffrey & David 8-12): always off, also for saved settings */
+CFG.combos=0;
+(function(){var s=document.getElementById('sCombos');if(s&&s.closest('label'))s.closest('label').style.display='none';})();
 /* ================= VFX 3: David's ability feedback of 7 Dec, made big, detailed and clear ================= */
 /* overrides drawHazards / drawSpecial2 / drawBallExtra (last declaration wins) and adds a top layer above the crystals */
 function hsh(x,y,k){var n=Math.sin(x*12.9898+y*78.233+(k||0)*37.719)*43758.5453;return n-Math.floor(n);}
