@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 10:25</div>
+  <div id="ver">arena v1 · 08-12 10:59</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1684,10 +1684,9 @@ function trailStyle(k){return {burn:['#ff6a10','#ffd060',4],frost:['#bfefff','#f
 function drawSkins(dt){var L2=SKIN.list;if(!L2.length)return;var fa=1;if(SKIN.fade!=null){SKIN.fade+=dt;fa=Math.max(0,1-SKIN.fade/1.1);if(fa<=0){SKIN.list=[];SKIN.fade=null;return;}}
   var R0=(L&&L.pinR)||5;cx.save();cx.lineCap='round';cx.lineJoin='round';
   /* trail of carnage between the hits */
-  var st=trailStyle(L2[0].k);if(st&&L2.length>1){for(var pass=0;pass<2;pass++){cx.beginPath();for(var i=0;i<L2.length;i++){var e=L2[i],jx=0,jy=0;if(L2[0].k==='burn'||L2[0].k==='implode'){jx=Math.sin(NOW*14+i)*1.5;jy=Math.cos(NOW*11+i)*1.5;}if(i)cx.lineTo(e.x+jx,e.y+jy);else cx.moveTo(e.x,e.y);}
-      cx.globalAlpha=fa*(pass?0.9:0.45);cx.strokeStyle=pass?st[1]:st[0];cx.lineWidth=pass?st[2]*0.35:st[2]*2.2;if(L2[0].k==='hole'){cx.setLineDash([6,5]);cx.lineDashOffset=-NOW*40;}if(L2[0].k==='slash'&&pass===0)cx.globalAlpha=0;if(!pass&&L2[0].k!=='slash'){cx.shadowColor=st[0];cx.shadowBlur=10;}cx.stroke();cx.shadowBlur=0;cx.setLineDash([]);}}
+  if(L2.length>1&&window.drawSkinTrail)drawSkinTrail(L2,fa);
   for(var n=0;n<L2.length;n++){var f=L2[n];f.t+=dt;var a=fa*Math.min(1,f.t*6),pop=1+Math.max(0,0.5-f.t)*1.2;cx.save();cx.translate(f.x,f.y);cx.globalAlpha=a;
-    if(f.k==='burn'){cx.globalCompositeOperation='lighter';for(var t2=0;t2<3;t2++){var ph=NOW*(9+t2*3)+f.a+t2*2,hgt=(16+6*Math.sin(ph))*pop,ox=(t2-1)*4;var g=cx.createLinearGradient(0,4,0,-hgt);g.addColorStop(0,'rgba(255,60,0,0.9)');g.addColorStop(0.5,'rgba(255,150,20,0.8)');g.addColorStop(1,'rgba(255,240,150,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(ox-6,4);cx.quadraticCurveTo(ox-7+Math.sin(ph)*3,-hgt*0.5,ox+Math.sin(ph*1.3)*3,-hgt);cx.quadraticCurveTo(ox+7+Math.sin(ph)*3,-hgt*0.5,ox+6,4);cx.closePath();cx.fill();}
+    if(f.k==='burnOld'){cx.globalCompositeOperation='lighter';for(var t2=0;t2<3;t2++){var ph=NOW*(9+t2*3)+f.a+t2*2,hgt=(16+6*Math.sin(ph))*pop,ox=(t2-1)*4;var g=cx.createLinearGradient(0,4,0,-hgt);g.addColorStop(0,'rgba(255,60,0,0.9)');g.addColorStop(0.5,'rgba(255,150,20,0.8)');g.addColorStop(1,'rgba(255,240,150,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(ox-6,4);cx.quadraticCurveTo(ox-7+Math.sin(ph)*3,-hgt*0.5,ox+Math.sin(ph*1.3)*3,-hgt);cx.quadraticCurveTo(ox+7+Math.sin(ph)*3,-hgt*0.5,ox+6,4);cx.closePath();cx.fill();}
       cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(40,10,0,0.7)';cx.beginPath();cx.arc(0,1,R0+1,0,6.28);cx.fill();cx.fillStyle='#ff8a20';cx.beginPath();cx.arc(0,1,R0*0.6,0,6.28);cx.fill();
       if(Math.random()<0.08*fa)parts.push({x:f.x+(Math.random()-0.5)*8,y:f.y-8,vx:(Math.random()-0.5)*20,vy:-50-Math.random()*40,life:0.6,max:0.6,col:'#ffc040',sz:1.6});}
     else if(f.k==='frost'){cx.rotate(f.a);cx.scale(pop,pop);cx.fillStyle='rgba(200,240,255,0.85)';cx.strokeStyle='#ffffff';cx.lineWidth=1.2;cx.beginPath();for(var h6=0;h6<6;h6++){var an=h6*1.047;cx.lineTo(Math.cos(an)*(R0+5),Math.sin(an)*(R0+5));}cx.closePath();cx.fill();cx.stroke();
@@ -2180,6 +2179,103 @@ function powerFx3(e,h,b){
   if(e.t==='lava'){SFX3.sizzle();return false;}
   if(e.t==='wings'){SFX3.slash();buzz(20);return false;}
   return false;}
+
+/* ================= 08-12 (David): Gasmask leaves a poison GAS CLOUD, and the line of carnage between hits shows what the hero really does ================= */
+function gasPuff(x,y,r,a,dark){var g=cx.createRadialGradient(x-r*0.25,y-r*0.3,r*0.1,x,y,r);if(dark){g.addColorStop(0,'rgba(70,120,20,'+(0.55*a)+')');g.addColorStop(0.6,'rgba(40,85,10,'+(0.35*a)+')');g.addColorStop(1,'rgba(30,60,5,0)');}else{g.addColorStop(0,'rgba(210,255,120,'+(0.5*a)+')');g.addColorStop(0.45,'rgba(140,215,40,'+(0.38*a)+')');g.addColorStop(1,'rgba(90,160,20,0)');}cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();}
+function buildGasBase(t){var g=t.g,m=sheetMask(g),c=document.createElement('canvas');c.width=m.width;c.height=m.height;var x=c.getContext('2d');
+  x.filter='blur(9px)';x.drawImage(m,0,0);x.drawImage(m,0,0);x.filter='none';x.globalCompositeOperation='source-in';var gr=x.createLinearGradient(0,0,W,c.height);gr.addColorStop(0,'rgba(120,190,30,0.5)');gr.addColorStop(0.5,'rgba(70,130,20,0.55)');gr.addColorStop(1,'rgba(110,180,30,0.5)');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation='source-atop';for(var k=0;k<260;k++){var px=hsh(k,31)*W,py=hsh(k,32)*c.height,r=10+hsh(k,33)*22,dk=hsh(k,34)>0.55;var rg=x.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,dk?'rgba(30,70,8,0.35)':'rgba(200,255,110,0.3)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();}
+  t.spots=[];var cnt=0;for(var q=0;q<g.a.length;q++)if(g.a[q])cnt++;var stp=Math.max(1,Math.floor(cnt/70)),n=0;for(q=0;q<g.a.length;q++){if(!g.a[q])continue;if(n++%stp)continue;t.spots.push([(q%g.gw)*g.cs+g.cs/2,((q/g.gw)|0)*g.cs+g.cs/2,hsh(q,1)]);}
+  return c;}
+function drawGasCloud(t,active){if(!t.cv)t.cv=buildGasBase(t);var al=active?1:0.5;cx.save();cx.globalAlpha=al;cx.drawImage(t.cv,0,0);cx.globalAlpha=1;
+  /* billowing puffs that roll and drift */
+  (t.spots||[]).forEach(function(s,i){var ph=NOW*0.35+s[2]*6,r=14+6*Math.sin(ph*1.7)+s[2]*8,dx=Math.sin(ph)*7,dy=Math.cos(ph*0.8)*5-((NOW*3+s[2]*40)%10);gasPuff(s[0]+dx,s[1]+dy,r,al,i%3===0);});
+  /* wisps rising out of the cloud */
+  (t.spots||[]).forEach(function(s,i){if(i%4)return;var u=(NOW*0.22+s[2])%1;gasPuff(s[0]+Math.sin(NOW+i)*10,s[1]-u*46,6+u*14,al*(1-u)*0.9,false);});
+  if(active){var s0=t.spots&&t.spots[Math.floor(t.spots.length/2)];if(s0){cx.globalAlpha=0.55+0.3*Math.sin(NOW*3);cx.font='900 16px system-ui';cx.textAlign='center';cx.fillStyle='#e8ff9a';cx.shadowColor='#1a3a04';cx.shadowBlur=6;cx.fillText('☠',s0[0],s0[1]+5+Math.sin(NOW*2)*3);}}
+  cx.restore();}
+function drawGasLive(t){var P=t.pts;cx.save();for(var i=0;i<P.length;i+=2){var q=P[i],age=(P.length-i)/60,ph=NOW*0.8+i*0.37,r=7+Math.min(1,age)*9+Math.sin(ph)*2;gasPuff(q[0]+Math.sin(ph)*3,q[1]+Math.cos(ph)*3-Math.min(1,age)*4,r,0.8,i%6===0);}cx.restore();}
+/* route the Gasmask trail to the cloud */
+var _drawSheet0=drawSheet;drawSheet=function(t,active){if(t.k==='tox'){if(!t.g)return drawGasLive(t);return drawGasCloud(t,active);}return _drawSheet0(t,active);};
+var _drawTrailLive0=drawTrailLive;drawTrailLive=function(t,active){if(t.k==='tox')return drawGasLive(t);return _drawTrailLive0(t,active);};
+
+/* ---------- the line of carnage between the crystals a hero hit ---------- */
+function skinSamples(L2,step){var out=[];for(var i=1;i<L2.length;i++){var a=L2[i-1],b=L2[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/step)),an=Math.atan2(dy,dx);for(var u=0;u<n;u++)out.push([a.x+dx*u/n,a.y+dy*u/n,an,i,out.length]);if(out.length>320)break;}var l=L2[L2.length-1];out.push([l.x,l.y,out.length?out[out.length-1][2]:0,L2.length-1,out.length]);return out;}
+function skinPath(L2){cx.beginPath();for(var i=0;i<L2.length;i++){var e=L2[i];i?cx.lineTo(e.x,e.y):cx.moveTo(e.x,e.y);}}
+function drawSkinTrail(L2,fa){var k=L2[0].k;cx.save();cx.lineCap='round';cx.lineJoin='round';cx.globalAlpha=fa;
+  if(k==='burn'){/* scorched ground + a wall of real flames along the path */
+    skinPath(L2);cx.strokeStyle='rgba(40,12,2,0.6)';cx.lineWidth=7;cx.stroke();cx.strokeStyle='rgba(255,90,10,0.7)';cx.lineWidth=2.5;cx.shadowColor='#ff5a00';cx.shadowBlur=10;cx.stroke();cx.shadowBlur=0;
+    var S=skinSamples(L2,6);cx.globalCompositeOperation='lighter';S.forEach(function(p,j){var ph=NOW*11+j*1.7,h=9+5*Math.sin(ph)+3*Math.sin(ph*2.3),w=3.6+Math.sin(ph*0.7);var tip=Math.sin(ph*1.3)*3;
+      var g=cx.createLinearGradient(p[0],p[1]+2,p[0],p[1]-h);g.addColorStop(0,'rgba(255,70,0,0.85)');g.addColorStop(0.45,'rgba(255,160,30,0.75)');g.addColorStop(0.8,'rgba(255,230,140,0.45)');g.addColorStop(1,'rgba(255,255,200,0)');cx.fillStyle=g;
+      cx.beginPath();cx.moveTo(p[0]-w,p[1]+2);cx.quadraticCurveTo(p[0]-w*0.9,p[1]-h*0.55,p[0]+tip,p[1]-h);cx.quadraticCurveTo(p[0]+w*0.9,p[1]-h*0.55,p[0]+w,p[1]+2);cx.closePath();cx.fill();
+      if(j%3===0){var g2=cx.createLinearGradient(p[0],p[1],p[0],p[1]-h*0.6);g2.addColorStop(0,'rgba(255,255,220,0.8)');g2.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=g2;cx.beginPath();cx.moveTo(p[0]-w*0.4,p[1]+1);cx.quadraticCurveTo(p[0],p[1]-h*0.7,p[0]+w*0.4,p[1]+1);cx.fill();}});
+    if(Math.random()<0.5*fa){var r=S[Math.floor(Math.random()*S.length)];parts.push({x:r[0],y:r[1]-6,vx:(Math.random()-0.5)*30,vy:-50-Math.random()*60,life:0.7,max:0.7,col:Math.random()<0.5?'#ffd060':'#ff6a10',sz:1.6});}
+    /* smoke */cx.globalCompositeOperation='source-over';S.forEach(function(p,j){if(j%5)return;var u=(NOW*0.5+j*0.13)%1;cx.fillStyle='rgba(60,40,30,'+(0.22*(1-u))+')';cx.beginPath();cx.arc(p[0]+Math.sin(NOW+j)*4,p[1]-14-u*30,4+u*9,0,6.283);cx.fill();});}
+  else if(k==='puff'){/* the hits are bound together in one poison gas cloud */
+    var S2=skinSamples(L2,7);S2.forEach(function(p,j){var ph=NOW*0.9+j*0.5,r=9+3.5*Math.sin(ph)+(j%4===0?4:0);gasPuff(p[0]+Math.sin(ph*0.7)*3,p[1]+Math.cos(ph)*3,r,fa,j%3===1);});
+    S2.forEach(function(p,j){if(j%3)return;var u=(NOW*0.4+j*0.11)%1;gasPuff(p[0]+Math.sin(NOW*1.3+j)*6,p[1]-u*26,4+u*9,fa*(1-u),false);});}
+  else if(k==='frost'){/* an ice crust with shards */
+    skinPath(L2);cx.strokeStyle='rgba(150,215,250,0.65)';cx.lineWidth=7;cx.stroke();cx.strokeStyle='rgba(255,255,255,0.95)';cx.lineWidth=2;cx.stroke();
+    var S3=skinSamples(L2,9);cx.fillStyle='rgba(235,250,255,0.95)';cx.strokeStyle='rgba(60,140,200,0.8)';cx.lineWidth=0.8;S3.forEach(function(p,j){var n=p[2]+1.5708,len=5+hsh(j,7)*7,s=j%2?1:-1;cx.beginPath();cx.moveTo(p[0]+Math.cos(p[2])*2.5,p[1]+Math.sin(p[2])*2.5);cx.lineTo(p[0]+Math.cos(n)*len*s,p[1]+Math.sin(n)*len*s);cx.lineTo(p[0]-Math.cos(p[2])*2.5,p[1]-Math.sin(p[2])*2.5);cx.closePath();cx.fill();cx.stroke();
+      if(Math.sin(NOW*4+j*1.3)>0.94){cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='#fff';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(p[0]-6,p[1]);cx.lineTo(p[0]+6,p[1]);cx.moveTo(p[0],p[1]-6);cx.lineTo(p[0],p[1]+6);cx.stroke();cx.restore();}});}
+  else if(k==='slash'){/* razor cuts with a moving gleam */
+    skinPath(L2);cx.strokeStyle='rgba(192,79,216,0.35)';cx.lineWidth=5;cx.stroke();cx.strokeStyle='rgba(255,255,255,0.95)';cx.lineWidth=1.3;cx.shadowColor='#e0b0ff';cx.shadowBlur=8;cx.stroke();cx.shadowBlur=0;
+    var S4=skinSamples(L2,12);S4.forEach(function(p,j){var n=p[2]+0.9;cx.strokeStyle='rgba(255,255,255,0.85)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(p[0]-Math.cos(n)*6,p[1]-Math.sin(n)*6);cx.lineTo(p[0]+Math.cos(n)*6,p[1]+Math.sin(n)*6);cx.stroke();});
+    var gi=Math.floor((NOW*60)%S4.length),gp=S4[gi];if(gp){cx.globalCompositeOperation='lighter';var gg=cx.createRadialGradient(gp[0],gp[1],0,gp[0],gp[1],12);gg.addColorStop(0,'rgba(255,255,255,0.95)');gg.addColorStop(1,'rgba(220,170,255,0)');cx.fillStyle=gg;cx.beginPath();cx.arc(gp[0],gp[1],12,0,6.283);cx.fill();}}
+  else if(k==='hole'){/* laser sight + bullet tracer racing along it */
+    skinPath(L2);cx.strokeStyle='rgba(255,30,30,0.25)';cx.lineWidth=6;cx.stroke();cx.strokeStyle='rgba(255,60,60,0.95)';cx.lineWidth=1.2;cx.setLineDash([8,4]);cx.lineDashOffset=-NOW*60;cx.shadowColor='#ff0000';cx.shadowBlur=8;cx.stroke();cx.setLineDash([]);cx.shadowBlur=0;
+    var S5=skinSamples(L2,5),tp=Math.floor((NOW*90)%S5.length);cx.globalCompositeOperation='lighter';for(var q=0;q<10;q++){var pp=S5[tp-q];if(!pp)break;cx.fillStyle='rgba(255,'+(220-q*18)+','+(160-q*15)+','+(1-q/10)+')';cx.beginPath();cx.arc(pp[0],pp[1],2.6-q*0.2,0,6.283);cx.fill();}}
+  else if(k==='plus'){/* a healing stream that flows towards the Doctor */
+    var S6=skinSamples(L2,4);[0,3.14].forEach(function(off,s){cx.strokeStyle=s?'rgba(255,255,255,0.8)':'rgba(93,255,160,0.85)';cx.lineWidth=s?1.2:2.4;cx.shadowColor='#5dffa0';cx.shadowBlur=s?0:8;cx.beginPath();S6.forEach(function(p,j){var n=p[2]+1.5708,o=Math.sin(j*0.35-NOW*6+off)*4;var x=p[0]+Math.cos(n)*o,y=p[1]+Math.sin(n)*o;j?cx.lineTo(x,y):cx.moveTo(x,y);});cx.stroke();});cx.shadowBlur=0;
+    for(var c=0;c<6;c++){var idx=Math.floor(((NOW*0.5+c/6)%1)*S6.length),pc=S6[idx];if(!pc)continue;cx.fillStyle='#e0fff0';cx.fillRect(pc[0]-3.5,pc[1]-1.2,7,2.4);cx.fillRect(pc[0]-1.2,pc[1]-3.5,2.4,7);}}
+  else if(k==='implode'){/* space bent into a twisted ribbon */
+    skinPath(L2);cx.strokeStyle='rgba(10,4,30,0.7)';cx.lineWidth=6;cx.stroke();
+    var S7=skinSamples(L2,4);[0,2.1,4.2].forEach(function(off,s){cx.strokeStyle=['rgba(107,91,255,0.9)','rgba(184,164,255,0.8)','rgba(255,120,220,0.55)'][s];cx.lineWidth=1.6;cx.beginPath();S7.forEach(function(p,j){var n=p[2]+1.5708,o=Math.sin(j*0.5+NOW*5+off)*5;var x=p[0]+Math.cos(n)*o,y=p[1]+Math.sin(n)*o;j?cx.lineTo(x,y):cx.moveTo(x,y);});cx.stroke();});
+    S7.forEach(function(p,j){if(j%7)return;var tw=0.5+0.5*Math.sin(NOW*6+j);cx.fillStyle='rgba(255,255,255,'+tw+')';cx.beginPath();cx.arc(p[0]+(hsh(j,3)-0.5)*10,p[1]+(hsh(j,4)-0.5)*10,1.2,0,6.283);cx.fill();});}
+  else if(k==='blood'){/* a vein of blood that drips */
+    skinPath(L2);cx.strokeStyle='rgba(90,0,14,0.85)';cx.lineWidth=6;cx.stroke();cx.strokeStyle='rgba(220,20,50,0.9)';cx.lineWidth=2.2;cx.stroke();cx.strokeStyle='rgba(255,140,160,0.6)';cx.lineWidth=0.8;cx.stroke();
+    var S8=skinSamples(L2,14);S8.forEach(function(p,j){var len=(4+hsh(j,5)*12)*Math.min(1,(NOW*0.8+hsh(j,6))%1.6);cx.fillStyle='#8a0016';cx.fillRect(p[0]-1,p[1],2,len);cx.beginPath();cx.arc(p[0],p[1]+len,2.1,0,6.283);cx.fill();});}
+  else if(k==='leaf'){/* a living vine */
+    for(var i=1;i<L2.length;i++){var a=L2[i-1],b=L2[i];vineStrand(a.x,a.y,b.x,b.y,i,'#2c5e17',4);vineStrand(a.x,a.y,b.x,b.y,i+2,'#5fbf3a',2);}
+    var S9=skinSamples(L2,13);S9.forEach(function(p,j){leaf(p[0],p[1],p[2]+(j%2?1.2:-1.2)+Math.sin(NOW*2+j)*0.15,6,j%2?'#5fc23a':'#9be86a');});}
+  cx.restore();}
+
+/* ================= particle fire & gas (real flames, real poison gas) ================= */
+var F3={p:[],last:0,fl:null,gl:null,spr:{}};
+function f3sprite(key,r,g,b){if(F3.spr[key])return F3.spr[key];var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba('+r+','+g+','+b+',1)');gr.addColorStop(0.45,'rgba('+r+','+g+','+b+',0.55)');gr.addColorStop(1,'rgba('+r+','+g+','+b+',0)');x.fillStyle=gr;x.fillRect(0,0,64,64);F3.spr[key]=c;return c;}
+var FIRE_RAMP=[[255,252,215],[255,225,110],[255,170,40],[255,110,15],[225,55,10],[150,30,10],[70,58,52]];
+var GAS_COL=[[190,255,90],[120,205,40],[70,140,20],[40,95,12]];
+function emitFire(x,y,s){if(F3.p.length>900)return;s=s||1;F3.p.push({k:'f',x:x+(Math.random()-0.5)*5*s,y:y+(Math.random()-0.5)*3,vx:(Math.random()-0.5)*24*s,vy:-(55+Math.random()*70)*s,t:0,life:0.4+Math.random()*0.4,r:(8+Math.random()*5)*s});}
+function emitGas(x,y,s,dark){if(F3.p.length>900)return;s=s||1;F3.p.push({k:'g',x:x+(Math.random()-0.5)*10*s,y:y+(Math.random()-0.5)*10*s,vx:(Math.random()-0.5)*14,vy:-(4+Math.random()*10),t:0,life:2.2+Math.random()*1.8,r:(9+Math.random()*7)*s,c:dark?3:Math.floor(Math.random()*3),sp:(Math.random()-0.5)*1.5});}
+function drawField3(){var now=NOW,dt=Math.min(0.05,Math.max(0,now-(F3.last||now)));F3.last=now;if(!F3.p.length)return;
+  var S=2;if(!F3.fl){F3.fl=document.createElement('canvas');F3.gl=document.createElement('canvas');}var w=Math.ceil(W/S),h=Math.ceil(CH/S);[F3.fl,F3.gl].forEach(function(c){if(c.width!==w||c.height!==h){c.width=w;c.height=h;}});
+  var fx=F3.fl.getContext('2d'),gx=F3.gl.getContext('2d');fx.setTransform(1,0,0,1,0,0);gx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,w,h);gx.clearRect(0,0,w,h);fx.scale(1/S,1/S);gx.scale(1/S,1/S);var anyF=false,anyG=false;
+  for(var i=F3.p.length-1;i>=0;i--){var q=F3.p[i];q.t+=dt;var u=q.t/q.life;if(u>=1){F3.p.splice(i,1);continue;}
+    if(q.k==='f'){q.vy-=30*dt;q.vx*=0.98;q.x+=q.vx*dt+Math.sin(q.t*18+q.r)*0.4;q.y+=q.vy*dt;var ci=Math.min(FIRE_RAMP.length-1,Math.floor(u*FIRE_RAMP.length)),C=FIRE_RAMP[ci],smoke=ci>=FIRE_RAMP.length-1,r=q.r*(smoke?1+u*1.6:(u<0.3?0.7+u:1.1-u*0.5)),a=smoke?0.3*(1-u):(u<0.08?u*12:1)*(1-u*0.7)*0.85;
+      fx.globalAlpha=a;fx.drawImage(f3sprite('f'+ci,C[0],C[1],C[2]),q.x-r*0.8,q.y-r*1.5,r*1.6,r*2.6);anyF=true;}
+    else{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.995;var gr=q.r*(1+u*1.3),ga=Math.sin(u*Math.PI)*0.58,G2=GAS_COL[q.c];gx.globalAlpha=ga;gx.save();gx.translate(q.x,q.y);gx.rotate(q.t*q.sp);gx.drawImage(f3sprite('g'+q.c,G2[0],G2[1],G2[2]),-gr,-gr*0.85,gr*2,gr*1.7);gx.restore();anyG=true;}}
+  cx.save();cx.imageSmoothingEnabled=true;if(anyG){cx.globalAlpha=1;cx.drawImage(F3.gl,0,0,W,h*S);}
+  if(anyF){cx.globalAlpha=1;cx.drawImage(F3.fl,0,0,W,h*S);cx.globalCompositeOperation='lighter';cx.globalAlpha=0.45;cx.drawImage(F3.fl,0,0,W,h*S);}cx.restore();}
+/* hook: draw the field right after the top hazard layer */
+var _dHT0=drawHazardsTop;drawHazardsTop=function(){_dHT0();if(!G)return;
+  /* hot crystals breathe real fire, the lava ball trails fire, the gas cloud keeps puffing */
+  G.pins.forEach(function(p){if(p.alive&&p.hot!=null&&Math.random()<0.35)emitFire(p.x,p.y-3,0.8);});
+  var lv=G.live;if(lv)lv.balls.forEach(function(b){if(b.alive&&b.lavaT>0){for(var k=0;k<3;k++)emitFire(b.x,b.y,1.2);}});
+  HZ.trails.forEach(function(t){if(t.k!=='tox'||!t.spots)return;var me=G.live?G.live.p:G.turn,act=t.own!==me||!G.live;t.spots.forEach(function(s){if(Math.random()<(act?0.09:0.03))emitGas(s[0],s[1],1.1,Math.random()<0.25);});});
+  if(lv&&lv.trail&&lv.trail.k==='tox'){var P=lv.trail.pts;for(var j=Math.max(0,P.length-6);j<P.length;j++)if(Math.random()<0.6)emitGas(P[j][0],P[j][1],0.8,Math.random()<0.2);}
+  drawField3();};
+/* gas cloud: quieter base haze, the particles do the billowing */
+drawGasCloud=function(t,active){if(!t.cv)t.cv=buildGasBase(t);cx.save();cx.globalAlpha=active?0.75:0.35;cx.drawImage(t.cv,0,0);cx.restore();
+  if(active){var s0=t.spots&&t.spots[Math.floor(t.spots.length/2)];if(s0){cx.save();cx.globalAlpha=0.55+0.3*Math.sin(NOW*3);cx.font='900 16px system-ui';cx.textAlign='center';cx.fillStyle='#e8ff9a';cx.shadowColor='#1a3a04';cx.shadowBlur=6;cx.fillText('☠',s0[0],s0[1]+5+Math.sin(NOW*2)*3);cx.restore();}}};
+drawGasLive=function(t){};
+/* carnage line: fire = burning particles over a charred, glowing scar; gas = a rolling poison cloud */
+var _dST0=drawSkinTrail;drawSkinTrail=function(L2,fa){var k=L2[0].k;
+  if(k==='burn'){cx.save();cx.lineCap='round';cx.lineJoin='round';cx.globalAlpha=fa;skinPath(L2);cx.strokeStyle='rgba(30,10,4,0.45)';cx.lineWidth=5;cx.stroke();cx.strokeStyle='rgba(255,80,10,'+(0.5+0.25*Math.sin(NOW*9))+')';cx.lineWidth=1.8;cx.shadowColor='#ff4a00';cx.shadowBlur=12;cx.stroke();cx.shadowBlur=0;
+      var S=skinSamples(L2,5);cx.fillStyle='rgba(255,200,80,0.9)';S.forEach(function(p,j){if(Math.sin(NOW*7+j*2.3)>0.6){cx.beginPath();cx.arc(p[0]+(hsh(j,2)-0.5)*4,p[1]+(hsh(j,3)-0.5)*4,1.1,0,6.283);cx.fill();}});cx.restore();
+    if(fa>0.05){S.forEach(function(p){if(Math.random()<0.5*fa)emitFire(p[0],p[1],1);});L2.forEach(function(e){if(Math.random()<0.9*fa){emitFire(e.x,e.y,1.5);}});}return;}
+  if(k==='puff'){var S2=skinSamples(L2,6);if(fa>0.05)S2.forEach(function(p,j){if(Math.random()<0.16*fa)emitGas(p[0],p[1],0.9,j%4===0);});
+    cx.save();cx.globalAlpha=fa*0.5;cx.lineCap='round';cx.lineJoin='round';skinPath(L2);cx.strokeStyle='rgba(120,200,30,0.35)';cx.lineWidth=14;cx.stroke();cx.restore();return;}
+  return _dST0(L2,fa);};
 /* ---------- Rival Kin studio intro: lightning (David, speed) vs fire (Jeffrey, willpower) collide into the RK crest ---------- */
 (function(){if(window.__introDone)return;window.__introDone=1;
  var c=document.createElement('canvas'),ov=document.createElement('div');ov.id='rkIntro';
