@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Pinstorm is played upright.</div></div>
-  <div id="ver">arena v1 · 08-12 23:13</div>
+  <div id="ver">arena v1 · 08-12 23:36</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2636,8 +2636,10 @@ function drawLine_laser(cx,pts,now,fa){var F=PinstormFX,d=F.begin(cx,pts,now,fa)
 
 /* hook: the hero's line uses the chosen look; the hit flashes, payoff wave and debris of v3 stay */
 var LINE_STYLE={blood:drawLine_blood,burn:drawLine_fire,puff:drawLine_gas,slash:drawLine_ninja,plus:drawLine_ecg,implode:drawLine_gravity,leaf:drawLine_vine,frost:drawLine_frost,hole:drawLine_laser};
+var LINE_SCALE={blood:2.1,burn:2.2,puff:1.6,slash:2.0,plus:1.8,implode:1.7,leaf:2.0,frost:2.3,hole:1.8};
 var _dST5=drawSkinTrail;drawSkinTrail=function(L2,fa){var k=L2&&L2[0]&&L2[0].k,fn=LINE_STYLE[k];if(!fn)return _dST5(L2,fa);
-  try{fn(cx,L2,NOW,fa);}catch(e){return _dST5(L2,fa);}
+  /* the concepts are bold: draw each look about twice as thick (scale the canvas, shrink the points back) */
+  var SC=LINE_SCALE[k]||2;try{cx.save();cx.scale(SC,SC);fn(cx,L2.map(function(n){return {x:n.x/SC,y:n.y/SC,t:n.t};}),NOW,fa);cx.restore();}catch(e){try{cx.restore();}catch(e2){}return _dST5(L2,fa);}
   try{var COL={burn:[255,120,20],puff:[160,230,40],frost:[170,230,255],slash:[220,170,255],hole:[255,70,50],plus:[93,255,160],implode:[140,110,255],blood:[230,20,50],leaf:[110,210,60]}[k],G3=lnGeo(L2);
     cx.save();lnBirths(L2,COL,fa);lnWave(L2,G3,COL,k);cx.restore();cx.save();lnDebris(1/60);cx.restore();
     if(k==='puff'&&fa>0.05){var S2=skinSamples(L2,10);S2.forEach(function(p,j){if(Math.random()<0.06*fa)emitGas(p[0],p[1],0.7,j%4===0);});}}catch(e){}};
