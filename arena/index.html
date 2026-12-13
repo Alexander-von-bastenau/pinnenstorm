@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:07</div>
+  <div id="ver">arena v1 · 14-12 00:20</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3391,7 +3391,7 @@ var MAPX={};
  MAPX.canopy={
   make:function(seed){layout();var pins=[],add=function(x,y){pins.push({x:x,y:y,gold:false,alive:true,row:Math.max(0,Math.round((y-FIELD_TOP)/L.gap))});};
    for(var r=0;r<4;r++){var y=290+r*44,xs=r%2?[66,110]:[44,88,132];xs.forEach(function(x){add(x,y);add(W-x,y);});}
-   [300,352,404,456,508].forEach(function(y2){add(216,y2);});add(36,512);add(W-36,512);add(44,466);add(W-44,466);add(88,466);add(W-88,466);
+   [300,352,404,456,508].forEach(function(y2){add(216,y2);});add(36,512);add(W-36,512);add(40,640);add(W-40,640);add(40,692);add(W-40,692);add(216,700);add(44,466);add(W-44,466);add(88,466);add(W-88,466);
    BL.forEach(function(B,k){var ac=-Math.PI/2+B.sg*6.5*Math.PI/180;[-3,-2,-1,1,2].forEach(function(s){pins.push({pend:1,ocx:B.x,ocy:B.y,rad:(s===-2||s===1)?175:s===2?126:140,a0:ac+B.sg*s*0.186,amp:8*Math.PI/180,w:6.2832/4,ph:B.ph,x:0,y:0,gold:false,alive:true,row:0});});});
    pins.dyn=true;pins.kind='canopy';L.yLast=742;EXIT_Y=812;ORB.set(pins,ORB.cur);placeGold(pins,CFG.gold,rng(seed||7));return pins;},
   step:function(b,pins,dt,cb,_sb){
@@ -3787,9 +3787,15 @@ function load(){try{return JSON.parse(localStorage.getItem('cots-daily')||'{}');
 function save(o){try{localStorage.setItem('cots-daily',JSON.stringify(o));}catch(e){}}
 function blessed(){var s=load();return s.done===today();}
 
+/* 14-12 (Jeffrey): the daily trial never repeats a map two days in a row. Blocks of 4 days = a seeded shuffle of all maps; the first map of a block is swapped if it equals the last of the block before. */
+function dayNo(d){return Math.floor(new Date(d+'T12:00:00Z').getTime()/864e5);}
+function blockOrder(b){var a=MAPS.slice(),r=mul(hash('cots-maps-'+b));for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function mapOf(day){var n=dayNo(day),b=Math.floor(n/4),k=n-b*4,cur=blockOrder(b);
+  if(cur[0]===blockOrder(b-1)[3]){var t=cur[0];cur[0]=cur[1];cur[1]=t;}
+  return cur[k];}
 /* today's puzzle */
 function puzzle(day){var r=mul(hash('cots-'+day)),types=['rush','ducks','gold','damage'];
-  var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=MAPS[Math.floor(r()*MAPS.length)];
+  var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=mapOf(day);
   var P={day:day,type:t,hero:h,map:m,seed:Math.floor(r()*1e9)};
   if(t==='rush'){P.title='Crystal Rush';P.icon='💎';P.goal='Hit as many crystals as you can in 3 shots.';P.unit='crystals';}
   if(t==='ducks'){P.title='Duck Hunt';P.icon='🦆';P.goal='Hit as many of the 12 storm ducks as you can in 3 shots.';P.unit='ducks';P.n=12;}
@@ -4552,8 +4558,9 @@ function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(
 function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function f(t){t=(t+1)%1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
   return [Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)];}
 function cl(v,a,b){return Math.max(a,Math.min(b,v));}
+var ORIGK=STORM_KIDS.slice(),ORIGU=(typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS).slice();
 var IMGS={},CACHE={};
-function kidImg(r,cb){var im=IMGS[r];if(!im){im=IMGS[r]=new Image();im.src=STORM_KIDS[r];}if(im.complete&&im.naturalWidth)cb(im);else im.addEventListener('load',function(){cb(im);},{once:true});}
+function kidImg(r,cb,ult){var k=(ult?'u':'n')+r,im=IMGS[k];if(!im){im=IMGS[k]=new Image();im.src=(ult?ORIGU:ORIGK)[r];}if(im.complete&&im.naturalWidth)cb(im);else im.addEventListener('load',function(){cb(im);},{once:true});}
 function recolor(im,av){
   var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.drawImage(im,0,0);
   var R=RIG[av.r],hp=HAIR[av.hc]||HAIR[0],ep=EYE[av.ec]||EYE[0],cp=CAPE[av.cc]||CAPE[0];
@@ -4694,7 +4701,7 @@ function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick();
     document.getElementById('pfCancel').onclick=function(){ovEd.classList.remove('show');};
     document.getElementById('pfSave').onclick=function(){var v=(document.getElementById('pfNick').value||'').trim().replace(/\s+/g,' ');
       if(v&&(v.length<3||v.length>14)){document.getElementById('pfNickErr').textContent='A name needs 3 to 14 characters.';document.getElementById('pfNickErr').style.color='#ff9bb0';return;}
-      o.av=av;saveP(o);if(v){ls('cots-nick',v);}ovEd.classList.remove('show');render();pill();};}
+      o.av=av;saveP(o);if(v){ls('cots-nick',v);}ovEd.classList.remove('show');applyMatch();render();pill();};}
   function keepNm(){var e=document.getElementById('pfNick');if(e)nm=e.value;}
   build();ovEd.scrollTop=0;ovEd.classList.add('show');}
 
@@ -4733,6 +4740,21 @@ function pill(){var t=document.getElementById('ovTitle');if(!t)return;var b=docu
   b.innerHTML='<canvas width="120" height="120"></canvas><span>'+(n?esc(n):'Profile')+'</span><i class="'+(a.google?'g':'')+'" title="'+(a.google?'Saved with Google':'Guest')+'"></i>';
   drawAvatar(b.querySelector('canvas'),o.av,'face');}
 
+/* ---------------- the avatar also plays in the match (HUD, end screen, campaign, title banner) ---------------- */
+function bake(r,av,ult,done){kidImg(r,function(im){var c=recolor(im,av);done(c.toDataURL('image/webp',0.92));},ult);}
+var matchKey='';
+function applyMatch(){var o=getP(),av=o.av,key=avKey(av);if(key===matchKey)return;matchKey=key;
+  var plain=(av.hc===0&&av.ec===0&&av.cc===0),r0=av.r,r1=1-av.r;
+  function put(arr,i,src){arr[i]=src;}
+  function setKid(list,k,src,ult){var im=new Image();im.onload=function(){list[k]=im;};im.src=src;}
+  function slot0(ult,src){var A=ult&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS;put(A,0,src);
+    try{if(ult){setKid(KIDULT,0,src,1);}else{setKid(KIDIMG,0,src,0);var b=document.querySelector('#cnBanner .k0');if(b)b.src=src;}}catch(e){}}
+  function slot1(ult,src){var A=ult&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS;put(A,1,src);
+    try{if(ult){setKid(KIDULT,1,src,1);}else{setKid(KIDIMG,1,src,0);var b=document.querySelector('#cnBanner .k1');if(b)b.src=src;}}catch(e){}}
+  [0,1].forEach(function(u){
+    if(plain)slot0(u,(u?ORIGU:ORIGK)[r0]);else bake(r0,av,!!u,function(d){slot0(u,d);});
+    slot1(u,(u?ORIGU:ORIGK)[r1]);});}
+
 /* ---------------- record every duel against the computer ---------------- */
 var _ss=window.saveStat;
 if(typeof _ss==='function'){saveStat=function(w){_ss(w);try{
@@ -4741,7 +4763,7 @@ if(typeof _ss==='function'){saveStat=function(w){_ss(w);try{
   if(G.mode==='cpu'&&!G.testMode&&!G.camp&&!G.tutorial&&m){var o=getP();addMatch(o,recFrom(m));saveP(o);}}catch(e){}};}
 
 window.CNPROF={open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
-pill();setInterval(pill,3000);setTimeout(function(){if(nick())publish();},4000);
+pill();applyMatch();setInterval(pill,3000);setTimeout(function(){if(nick())publish();},4000);
 })();
 </script>
 </body>
