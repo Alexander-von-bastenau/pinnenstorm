@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 10:46</div>
+  <div id="ver">arena v1 · 13-12 11:22</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1205,7 +1205,7 @@ function draw(dt){var k=SCALE*DPR;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,
   var zt=1,zx=CAM.x,zy=CAM.y;if(ZOOM){var u=Math.min(1,ZOOM.t/ZOOM.dur),e=u<0.22?(u/0.22):(u>0.78?(1-u)/0.22:1);e=e*e*(3-2*e);zt=1+(ZOOM.amp!=null?ZOOM.amp:(ZOOM.pin!=null?0.7:0.45))*e;
     if(ZOOM.hyper&&ZOOM.hyper!=='near'&&ZOOM.ball){zx=ZOOM.ball.x;zy=ZOOM.ball.y;}else if(ZOOM.pin!=null&&ZOOM.ball){var tp=G.pins[ZOOM.pin];zx=tp.x*0.55+ZOOM.ball.x*0.45;zy=tp.y*0.55+ZOOM.ball.y*0.45;}else{zx=ZOOM.x;zy=ZOOM.y;}}
   CAM.s+=(zt-CAM.s)*Math.min(1,dt*10);CAM.x+=(zx-CAM.x)*Math.min(1,dt*8);CAM.y+=(zy-CAM.y)*Math.min(1,dt*8);
-  if(CAM.s>1.001){var fx=Math.max(W/2/CAM.s,Math.min(W-W/2/CAM.s,CAM.x)),fy=Math.max(CEIL,Math.min(CH,CAM.y));cx.setTransform(k*CAM.s,0,0,k*CAM.s,k*(W/2-fx*CAM.s),k*(fy-fy*CAM.s));}
+  if(CAM.s>1.001){var fx=Math.max(W/2/CAM.s,Math.min(W-W/2/CAM.s,CAM.x)),fy=Math.max(CEIL,Math.min(CH,CAM.y));var hyp=ZOOM&&ZOOM.hyper;if(hyp)fx=CAM.x;var syT=hyp?CH*0.5:fy;CAM.sy=(CAM.sy==null?fy:CAM.sy)+(syT-(CAM.sy==null?fy:CAM.sy))*Math.min(1,dt*9);if(!hyp&&CAM.s<1.05)CAM.sy=fy;cx.setTransform(k*CAM.s,0,0,k*CAM.s,k*((hyp?W/2:W/2)-fx*CAM.s),k*(CAM.sy-fy*CAM.s));}
   var ex=W/2,ey=EXIT_Y;
   /* storm intensity follows the combo of the shot in flight: 0 calm, 1 = a strong shot, up to 1.6 */
   var tgt=G&&G.live?Math.min(2,(G.live.stage||0)/3+shotEnergy(G.live.s)*G.live.h.dmg/avgShot()*0.15):0;
@@ -3176,7 +3176,7 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
   function totalBalls(){try{var n=0;for(var p=0;p<2;p++)G.balls[p].forEach(function(x){if(x&&!x.used)n++;});return n;}catch(e){return 1;}}
   function liveBall(lv){return lv.balls&&lv.balls.find(function(b){return b.alive;});}
   function start(lv,b,kind){
-    ZOOM={x:b.x,y:b.y,t:0,dur:kind==='ko'?1.7:1.35,ball:b,hyper:kind,amp:kind==='ko'?1.3:1.05,ts:kind==='ko'?0.1:0.13,lv:lv};
+    ZOOM={x:b.x,y:b.y,t:0,dur:kind==='ko'?1.7:1.35,ball:b,hyper:kind,amp:kind==='ko'?2.3:1.9,ts:kind==='ko'?0.1:0.13,lv:lv};
     HZ={t:0,p:lv.p,kind:kind};lv.hyper=1;
     try{AU.whomp();}catch(e){}try{SND.slow(true);}catch(e){}
     try{if(kind==='ko')SND.say('Knock out!',5,0.15);}catch(e){}
@@ -3197,7 +3197,7 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
       var m=predictMin(b,p,G.pins);if(m<0)continue;
       if(m>R+0.8&&m<R+10){(lv.nearDone=lv.nearDone||[]).push(i);lv.nearN=(lv.nearN||0)+1;lv.nearT=lv.s.t;
         var up=ZOOM&&!ZOOM.hyper;
-        ZOOM={x:(p.x+b.x)/2,y:(p.y+b.y)/2,t:up?Math.min(ZOOM.t,0.2):0,dur:1.15,pin:i,ball:b,lv:lv,hyper:'near',amp:1.05,ts:0.13};
+        ZOOM={x:(p.x+b.x)/2,y:(p.y+b.y)/2,t:up?Math.min(ZOOM.t,0.2):0,dur:1.15,pin:i,ball:b,lv:lv,hyper:'near',amp:1.9,ts:0.12};
         HZ={t:0,p:lv.p,kind:'near',col:p.gold||p.jack?'#ffd23a':null};
         try{AU.whomp();}catch(e){}try{if(!up)SND.slow(true);}catch(e){}
         try{if(!CFG.vibOff&&navigator.vibrate)navigator.vibrate([20,90,20]);}catch(e){}
