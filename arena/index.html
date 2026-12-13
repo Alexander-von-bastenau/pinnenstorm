@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 15:19</div>
+  <div id="ver">arena v1 · 13-12 15:43</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3484,7 +3484,7 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','CLOCKWORK \u00b7 TEST'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
-  var DESC={'':'The classic storm: a full field of crystals and lots of bounce.',orbit:'Crystals orbit a black hole. Time your shot; the ghost shows where your target will be.',crown:'Your FIRST hit cracks the ice: the crack runs on in the direction of your ball and shatters up to 3 more crystals. Line it up with gold!',canopy:'Shoot into a flower and it spits your ball back into the field. A direct hit spits harder. Watch the swinging vines.'};
+  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: the crystals spin around a black hole. Shoot when your target comes by.',crown:'Goal: your first hit cracks the ice and breaks the crystals behind it. Aim the crack at gold.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
   var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
  /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
