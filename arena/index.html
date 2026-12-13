@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:30</div>
+  <div id="ver">arena v1 · 14-12 00:34</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4774,13 +4774,16 @@ function claim(v){
 /* a name chosen before names were unique: try to claim it quietly; if somebody else has it, the profile asks for a new one */
 function ensureClaim(){var n=nick();if(!n||!FB||!FB.apiKey||CNPROF.nameState==='claimed'||ls('cots-nick-ok')===n)return;
   claim(n).then(function(r){if(r.ok&&r.state==='claimed'){ls('cots-nick-ok',n);CNPROF.nameState='claimed';}else if(!r.ok){CNPROF.nameState='taken';}pubNote();});}
+function runQ(coll,field,val){return fetch(fsBase()+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],
+    where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:val}}},{fieldFilter:{field:{fieldPath:field},op:'LESS_THAN_OR_EQUAL',value:{stringValue:val+''}}}]}},
+    orderBy:[{field:{fieldPath:field},direction:'ASCENDING'}],limit:8}})}).then(function(r){return r.json();}).then(function(a){return Array.isArray(a)?a.filter(function(x){return x.document&&x.document.fields;}):[];}).catch(function(){return [];});}
+/* search: the unique-name list (names) and the public cards (profiles, tried in the typed, lower and Capitalised spelling) */
 function search(v){
-  var k=nameKey(v);if(k.length<2||!FB||!FB.apiKey)return Promise.resolve([]);
-  return fetch(fsBase()+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'names'}],
-    where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:k}}},{fieldFilter:{field:{fieldPath:'k'},op:'LESS_THAN_OR_EQUAL',value:{stringValue:k+''}}}]}},
-    orderBy:[{field:{fieldPath:'k'},direction:'ASCENDING'}],limit:8}})})
-   .then(function(r){return r.json();}).then(function(a){var me=myUid();return (a||[]).filter(function(x){return x.document&&x.document.fields;}).map(function(x){var f=x.document.fields;return {u:f.uid.stringValue,name:f.name.stringValue};}).filter(function(x){return x.u!==me;});})
-   .catch(function(){return [];});}
+  v=String(v).trim();var k=nameKey(v);if(k.length<2||!FB||!FB.apiKey)return Promise.resolve([]);
+  var cap=v.charAt(0).toUpperCase()+v.slice(1),vars=[v,v.toLowerCase(),cap].filter(function(x,i,a){return a.indexOf(x)===i;});
+  var jobs=[runQ('names','k',k).then(function(a){return a.map(function(x){var f=x.document.fields;return {u:f.uid.stringValue,name:f.name.stringValue};});})];
+  vars.forEach(function(s){jobs.push(runQ('profiles','name',s).then(function(a){return a.map(function(x){var f=x.document.fields;return {u:x.document.name.split('/').pop(),name:f.name&&f.name.stringValue};});}));});
+  return Promise.all(jobs).then(function(all){var me=myUid(),seen={},out=[];all.forEach(function(l){l.forEach(function(x){if(!x.u||!x.name||x.u===me||seen[x.u])return;seen[x.u]=1;out.push(x);});});return out.slice(0,10);});}
 function isFriend(u){return getP().fr.some(function(f){return f.u===u;});}
 function toggleFriend(u,n){var o=getP(),i=-1;o.fr.forEach(function(f,j){if(f.u===u)i=j;});
   if(i>=0)o.fr.splice(i,1);else{o.fr.push({u:u,n:String(n||'Player').slice(0,14)});if(o.fr.length>40)o.fr.shift();}
