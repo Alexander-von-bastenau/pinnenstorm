@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 14:17</div>
+  <div id="ver">arena v1 · 13-12 15:19</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3300,7 +3300,7 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
   function art(){
     var inMatch=typeof G!=='undefined'&&G&&G.phase&&G.phase!=='over'&&!document.querySelector('#ovTitle.show,#ovPick.show,#ovEnd.show');
     document.body.classList.toggle('inmatch',!!inMatch);
-    var src=inMatch&&typeof ARENA_CN!=='undefined'?ARENA_CN:(typeof TITLE_BG!=='undefined'?TITLE_BG:(typeof ARENA_CN!=='undefined'?ARENA_CN:''));
+    var src=inMatch&&typeof ARENA_CN!=='undefined'?((typeof BGIMG!=='undefined'&&BGIMG&&BGIMG.complete&&BGIMG.naturalWidth&&BGIMG.src)||ARENA_CN):(typeof TITLE_BG!=='undefined'?TITLE_BG:(typeof ARENA_CN!=='undefined'?ARENA_CN:''));
     if(src&&src!==lastArt){lastArt=src;bleed.style.backgroundImage='url("'+src+'")';}
   }
   if(typeof fit==='function'){var _fit=fit;fit=function(){try{fullH();}catch(e){}_fit();try{classify();feather();}catch(e){}};}
@@ -3326,7 +3326,7 @@ var MAPX={};
   var v=VEC[best],list=[],pts=[];for(var k=1;k<=3;k++){var x=p.x+v[0]*k,y=p.y+v[1]*k;if(x<10||x>W-10||y<FIELD_TOP-10||y>L.yLast+10)break;pts.push([x,y]);var j=pins._lat[key(x,y)];
    if(j!=null&&pins[j].alive&&!pins[j].wall&&b.hits.indexOf(j)<0)list.push(j);}
   return {list:list,pts:pts};}
- function crackFx(pins,from,to){var a=pins[from],c=pins[to];CRK.push({x0:a.x,y0:a.y,x1:c.x,y1:c.y,t:0,sd:Math.random()*99});c.shat=1;
+ function crackFx(pins,from,to){var a=pins[from],c=pins[to];CRK.push({x0:a.x,y0:a.y,x1:c.x,y1:c.y,t:0,sd:Math.random()*99});c.shat=1;try{if(G&&G.live&&!G.live.frHit){G.live.frHit=1;G.live.hitstop=0.1;if(typeof SLOWFLASH!=='undefined')SLOWFLASH=0.6;}}catch(e){}
   try{burst(c.x,c.y,'#e8fbff',26,300);burst(c.x,c.y,'#7fd8ff',14,180);RINGS.push({x:c.x,y:c.y,t:0,gold:c.gold,big:0});thunder=Math.max(thunder,0.25);navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
  MAPX.crown={
   make:function(seed){layout();var pins=[];pins._lat={};
@@ -3357,7 +3357,7 @@ var MAPX={};
      cx.globalAlpha=a;cx.shadowColor='#7fd8ff';cx.shadowBlur=14;path(5,'rgba(120,210,255,0.9)');cx.shadowBlur=0;path(1.8,'#ffffff');}
    cx.restore();},
   aim:function(){var F=window.AIM_FR;if(!F||!G)return;var p=G.pins[F.from];if(!p||!F.pts.length)return;cx.save();cx.lineCap='round';
-   cx.setLineDash([5,6]);cx.lineDashOffset=-NOW*22;cx.shadowColor='#9fe6ff';cx.shadowBlur=8;cx.strokeStyle='rgba(225,248,255,0.9)';cx.lineWidth=2.2;cx.beginPath();cx.moveTo(p.x,p.y);var e=F.pts[F.pts.length-1];cx.lineTo(e[0],e[1]);cx.stroke();cx.setLineDash([]);
+   var e=F.pts[F.pts.length-1],an=Math.atan2(e[1]-p.y,e[0]-p.x),pl=0.75+Math.sin(NOW*7)*0.25;cx.shadowColor='#7fd8ff';cx.shadowBlur=16;cx.strokeStyle='rgba(120,215,255,'+(0.55*pl)+')';cx.lineWidth=9;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(e[0],e[1]);cx.stroke();cx.shadowBlur=0;cx.strokeStyle='rgba(255,255,255,0.95)';cx.lineWidth=2.4;cx.setLineDash([7,5]);cx.lineDashOffset=-NOW*30;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(e[0],e[1]);cx.stroke();cx.setLineDash([]);cx.save();cx.translate(e[0],e[1]);cx.rotate(an);cx.fillStyle='#ffffff';cx.shadowColor='#7fd8ff';cx.shadowBlur=12;cx.beginPath();cx.moveTo(16,0);cx.lineTo(-6,-10);cx.lineTo(-1,0);cx.lineTo(-6,10);cx.closePath();cx.fill();cx.restore();cx.shadowColor='#9fe6ff';cx.shadowBlur=8;
    F.list.forEach(function(j){var q=G.pins[j],R=L.pinR+5+Math.sin(NOW*9)*1.5;cx.strokeStyle=q.gold?'#ffe08a':'#e6faff';cx.shadowColor=q.gold?'#ffd75a':'#9fe6ff';cx.lineWidth=q.gold?2.8:2;cx.beginPath();cx.arc(q.x,q.y,R,0,6.28);cx.stroke();
      cx.beginPath();cx.moveTo(q.x-R*0.6,q.y-R*0.5);cx.lineTo(q.x+R*0.1,q.y);cx.lineTo(q.x-R*0.2,q.y+R*0.6);cx.stroke();});
    cx.restore();}
@@ -3414,15 +3414,21 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   tick:function(pins){var t=performance.now()/1000,dt=Math.min(0.05,t-(ORB.last||t));ORB.last=t;var fly=typeof G!=='undefined'&&G&&(G.phase==='fly'||G.paused);if(!fly)ORB.cur+=dt;ORB.set(pins,ORB.cur);}};
 (function(){var URLT=false,ORIG={};try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
  TEST.fg=q.get('fg')==='1';var mp=q.get('map')||'';try{if(!mp)mp=localStorage.getItem('cots-map')||'';}catch(e){}if(['orbit','crown','canopy'].indexOf(mp)<0)mp='';TEST.map=mp;ORB.on=(mp==='orbit'||mp==='canopy');
- if(!VERSIONS[CFG.ver])CFG.ver='B';ORIG={ver:CFG.ver,bounce:CFG.bounce,gold:CFG.gold};
+ if(!VERSIONS[CFG.ver])CFG.ver='B';ORIG={ver:CFG.ver,bounce:CFG.bounce,gold:CFG.gold,bg:CFG.bg};
  if(p||b||k!=null||g||TEST.fg){URLT=true;var base=VERSIONS.B;VERSIONS.U={name:'U',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};TEST.ub=k!=null?+k:null;}
- var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold;CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;};
+ var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold,bg=CFG.bg;CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;CFG.bg=ORIG.bg;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;CFG.bg=bg;};
  }catch(e){}
+ /* every map has its own painted world (separate image files next to the game) */
+ var BGMAP={orbit:6,crown:7,canopy:8},EMP=document.createElement('canvas');EMP.width=EMP.height=2;
+ try{Object.keys(BGMAP).forEach(function(m){var i=BGMAP[m],im=new Image();im.onerror=function(){BGS[i]=BGS[5];if(CFG.bg===i)pickBg();};im.onload=function(){if(CFG.bg===i)pickBg();};im.src='bg_'+m+'.jpg';BGS[i]=im;BG_NAMES[i]=m;BG_DARK[i]=0;VORTEX[i]=[216,905,150,50];});
+  var _bv2=buildVortex;buildVortex=function(){if((CFG.bg||0)>5){VSPR=null;return;}_bv2();};
+  var _pb2=pickBg;pickBg=function(){_pb2();if((CFG.bg||0)>5&&typeof SPIRAL!=='undefined')SPIRAL=[EMP,EMP];};}catch(e){}
  /* the map decides the physics: Event Horizon plays with bigger crystals and less bounce */
  TEST.apply=function(){TEST.on=URLT||!!TEST.map;TEST.k=1;TEST.bonus=0;
   if(TEST.map){var u=URLT?VERSIONS.U:null;VERSIONS.T={name:'T',pinR:u?u.pinR:6,ballR:u?u.ballR:11,gap:TEST.map==='crown'?54:44};CFG.ver='T';CFG.bounce=URLT&&TEST.ub!=null?TEST.ub:60;CFG.gold={orbit:14,crown:12,canopy:10}[TEST.map];}
   else if(URLT){CFG.ver='U';CFG.bounce=TEST.ub!=null?TEST.ub:ORIG.bounce;CFG.gold=ORIG.gold;}
   else{CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;}
+  try{var nb=TEST.map&&BGMAP[TEST.map]?BGMAP[TEST.map]:ORIG.bg;if(CFG.bg!==nb){CFG.bg=nb;pickBg();}}catch(e){}
   if(typeof layout==='function')layout();};
  TEST.setMap=function(m){TEST.map=m;ORB.on=(m==='orbit'||m==='canopy');try{localStorage.setItem('cots-map',m);}catch(e){}TEST.apply();try{if(window.DEMO)DEMO.pins=makePins(4);}catch(e){}};
  TEST.apply();
@@ -3435,7 +3441,7 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
  var _se=shotEnergy;shotEnergy=function(s){if(!TEST.on)return _se(s);var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k;if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
  /* health stays 80,000; shot energy is scaled so a duel is about 5 average shots, so a strong shot can still be a knock-out */
  TEST.hp=function(seed){var pins=makePins(seed),t=0,n=0,f=0;for(var a=-20;a<=20;a++){var s=simShot(pins,a/20*1.3,{r:1,bounce:1});t+=_se(s);if(s.fg)f++;n++;}
-  var A=t/n;TEST.bonus=TEST.fg?Math.round(0.6*A):0;TEST.k=80000/Math.max(2000,5.2*(A+f/n*TEST.bonus));return 80000;};
+  var A=t/n;TEST.bonus=TEST.fg?Math.round(0.6*A):0;TEST.k=80000/Math.max(2000,(TEST.map==='crown'?6.8:5.2)*(A+f/n*TEST.bonus));return 80000;};
  /* aim line: the first crystal you will touch is marked; gold = bonus */
  var _aim=drawAim;drawAim=function(){window.AIMING=1;window.AIM_FR=null;try{_aim();}finally{window.AIMING=0;}var h=window.AIM_H1;if(ORB.on&&G)ORB.set(G.pins,ORB.cur);var X=G&&G.pins.kind&&MAPX[G.pins.kind];if(X&&X.aim)X.aim(h);if(!h||!(ORB.on||TEST.fg))return;
   var R=L.pinR+5+Math.sin(NOW*9)*1.5;cx.save();
@@ -3477,7 +3483,12 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
    el.innerHTML=name+'<div style="font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em;margin-top:2px">'+sub+'</div>';el.onclick=function(){TEST.setMap(id);paint();try{AU.tick&&AU.tick();}catch(e){}};box.appendChild(el);return el;};
   var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','CLOCKWORK \u00b7 TEST'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
+  var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
+  var DESC={'':'The classic storm: a full field of crystals and lots of bounce.',orbit:'Crystals orbit a black hole. Time your shot; the ghost shows where your target will be.',crown:'Your FIRST hit cracks the ice: the crack runs on in the direction of your ball and shatters up to 3 more crystals. Line it up with gold!',canopy:'Shoot into a flower and it spits your ball back into the field. A direct hit spits harder. Watch the swinging vines.'};
+  var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
+ /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
+ try{var _ft=fit;fit=function(){_ft();try{var k=Math.max(0.6,Math.min(1.15,SCALE/0.92)),el=document.getElementById('bShoot');if(el){el.style.width=el.style.height=Math.round(74*k)+'px';el.style.right=Math.round(10*k)+'px';el.style.bottom=Math.round(12*k)+'px';}}catch(e){}};fit();}catch(e){}
 })();
 </script>
 </body>
