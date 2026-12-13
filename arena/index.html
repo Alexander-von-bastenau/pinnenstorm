@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:03</div>
+  <div id="ver">arena v1 · 14-12 00:07</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4574,7 +4574,7 @@ function avKey(av){return av.r+'.'+av.hc+'.'+av.ec+'.'+av.cc;}
 function drawAvatar(cv,av,mode){av=av||{r:0,hc:0,ec:0,cc:0};
   kidImg(av.r,function(im){var key=avKey(av),src=CACHE[key];if(!src){src=CACHE[key]=recolor(im,av);}
     var w=cv.width,h=cv.height,x=cv.getContext('2d');x.clearRect(0,0,w,h);
-    if(mode==='face')x.drawImage(src,40,70,250,250,0,0,w,h);else x.drawImage(src,0,60,320,386,0,0,w,h);});}
+    if(mode==='face')x.drawImage(src,48,118,226,226,0,0,w,h);else x.drawImage(src,0,60,320,386,0,0,w,h);});}
 function avCanvas(av,w,mode){var c=document.createElement('canvas');c.width=w;c.height=mode==='face'?w:Math.round(w*386/320);drawAvatar(c,av,mode);return c;}
 function avHtml(av,w,mode,cls){var id='av'+Math.random().toString(36).slice(2,8);setTimeout(function(){var el=document.getElementById(id);if(el){el.width=w*2;el.height=mode==='face'?w*2:Math.round(w*2*386/320);drawAvatar(el,av,mode);}},0);
   return '<canvas id="'+id+'" class="'+(cls||'')+'" style="width:'+w+'px;height:'+(mode==='face'?w:Math.round(w*386/320))+'px'+(mode==='face'?';border-radius:50%':'')+'"></canvas>';}
@@ -4619,8 +4619,8 @@ var st=document.createElement('style');st.textContent=[
 '.pfCard{text-align:center}.pfCard .nm{font:400 26px "Lilita One";margin:4px 0}.pfCard .hrow{display:flex;gap:14px;justify-content:center;margin:6px 0}',
 '.pfCard .hrow div{width:84px;font:700 11px Nunito}.pfCard .hrow img{width:60px;height:60px;border-radius:50%;border:4px solid #3b2d8a;background:#0b0726;box-sizing:border-box}',
 '.pfCard .erow{display:flex;gap:10px;justify-content:center;margin:8px 0}.pfCard .erow div{width:70px;font:700 10.5px Nunito}',
-'#cnProf{position:absolute;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:7px;height:44px;max-width:min(36vw,150px);padding:0 12px 0 5px;border-radius:22px;border:2px solid #8b5cff;background:#0a1a4acc;color:#fff;font:400 14px "Lilita One",system-ui;cursor:pointer;box-shadow:0 0 10px #8b5cff55}',
-'#cnProf canvas{width:32px;height:32px;border-radius:50%;border:2px solid #ffb000;background:#0b0726;flex:none}',
+'#cnProf{position:absolute;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:7px;height:54px;max-width:min(38vw,156px);padding:0 12px 0 4px;border-radius:27px;border:2px solid #8b5cff;background:#0a1a4acc;color:#fff;font:400 14px "Lilita One",system-ui;cursor:pointer;box-shadow:0 0 10px #8b5cff55}',
+'#cnProf canvas{width:46px;height:46px;border-radius:50%;border:3px solid #ffb000;background:#0b0726;flex:none}',
 '#cnProf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cnProf i{width:9px;height:9px;border-radius:50%;flex:none;background:#ffb000;box-shadow:0 0 6px #ffb000}#cnProf i.g{background:#3cf9c2;box-shadow:0 0 6px #3cf9c2}'
 ].join('\n');document.head.appendChild(st);
 
@@ -4730,7 +4730,7 @@ function publish(){if(!FB||!FB.apiKey||!nick()){CNPROF.pub={state:'guest'};retur
 function pill(){var t=document.getElementById('ovTitle');if(!t)return;var b=document.getElementById('cnProf');
   if(!b){b=document.createElement('button');b.id='cnProf';b.onclick=function(){openProfile('p');};t.appendChild(b);}
   var o=getP(),a=acct(),n=nick(),key=avKey(o.av)+'|'+n+'|'+a.google;if(b.getAttribute('data-k')===key)return;b.setAttribute('data-k',key);
-  b.innerHTML='<canvas width="64" height="64"></canvas><span>'+(n?esc(n):'Profile')+'</span><i class="'+(a.google?'g':'')+'" title="'+(a.google?'Saved with Google':'Guest')+'"></i>';
+  b.innerHTML='<canvas width="120" height="120"></canvas><span>'+(n?esc(n):'Profile')+'</span><i class="'+(a.google?'g':'')+'" title="'+(a.google?'Saved with Google':'Guest')+'"></i>';
   drawAvatar(b.querySelector('canvas'),o.av,'face');}
 
 /* ---------------- record every duel against the computer ---------------- */
