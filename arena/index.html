@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 11:22</div>
+  <div id="ver">arena v1 · 13-12 12:52</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3311,6 +3311,12 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fit,150);});
   setInterval(art,700);art();try{fit();}catch(e){classify();}
 })();
+/* physics test links: ?pin=6&ball=11&bounce=60&gap=58 (not saved; without them the normal tuning is used) */
+(function(){try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
+ if(p||b||k!=null||g){var base=VERSIONS[CFG.ver]||VERSIONS.B;VERSIONS.T={name:'T',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};CFG.ver='T';if(k!=null)CFG.bounce=+k;
+  var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce;CFG.ver='B';CFG.bounce=CFG_DEFAULT.bounce;sv();CFG.ver=v;CFG.bounce=bo;};}
+ else if(!VERSIONS[CFG.ver]){CFG.ver='B';}
+ if(typeof layout==='function')layout();}catch(e){}})();
 </script>
 </body>
 </html>
