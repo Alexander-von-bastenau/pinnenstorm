@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 21:46</div>
+  <div id="ver">arena v1 · 13-12 22:03</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4047,6 +4047,9 @@ var st=document.createElement('style');st.textContent=[
 '#cnSetCard .cnRules input:checked:before{left:22px}'
 ].join('\n');document.head.appendChild(st);
 var ring=document.createElement('div');ring.id='cnTimer';document.body.appendChild(ring);
+var edge=document.createElement('div');edge.id='cnStormEdge';document.body.appendChild(edge);
+var st2=document.createElement('style');st2.textContent='#cnStormEdge{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 3px var(--ec),inset 0 0 40px var(--ec);animation:cnEdge 1.6s ease-in-out infinite}#cnStormEdge.on{opacity:1}@keyframes cnEdge{50%{box-shadow:inset 0 0 0 3px var(--ec),inset 0 0 70px var(--ec)}}';document.head.appendChild(st2);
+setInterval(function(){var m=(G&&G.phase!=='over'&&normal())?cnDmgMult(G.turn):1;edge.classList.toggle('on',m>1);if(m>1)edge.style.setProperty('--ec',m>=3?'rgba(255,79,168,.75)':m>=2?'rgba(255,210,58,.7)':'rgba(127,230,255,.6)');},250);
 var pauseAt=0;
 setInterval(function(){
   var on=CFG.mrTimer&&normal()&&G.phase==='aim'&&human(G.turn)&&G.phase!=='over';
@@ -4069,17 +4072,17 @@ nextTurn=function(){
     var left=function(q){return G.balls[q].some(function(b){return !b.used;});};
     if(!left(0)&&!left(1)){G.sd=1;[0,1].forEach(function(q){var bs=G.balls[q];bs[bs.length-1].used=false;});
       G.turn=G.hp[0]<G.hp[1]?0:(G.hp[1]<G.hp[0]?1:0);
-      try{toast('SUDDEN DEATH  ×3','#ff4fa8');AU.riser&&AU.riser(3);thunder=Math.max(thunder,0.6);}catch(e){}
+      try{AU.riser&&AU.riser(3);thunder=Math.max(thunder,0.9);}catch(e){}
       setTimeout(startTurn,900);return;}
   }
   var r0=G&&G.round;_nt();
-  try{if(normal()&&CFG.mrStorm&&G.phase!=='over'&&G.round!==r0&&!G.sd){if(G.round===4)toast('THE STORM RISES  ×1.5','#7fe6ff');if(G.round===5)toast('FINAL ROUND  ×2','#ffd23a');if(G.round>=4){thunder=Math.max(thunder,0.5);AU.riser&&AU.riser(2);}}}catch(e){}
+  try{if(normal()&&CFG.mrStorm&&G.phase!=='over'&&G.round!==r0&&!G.sd){if(G.round>=4){thunder=Math.max(thunder,0.5);AU.riser&&AU.riser(2);}}}catch(e){}
 };
 
 /* --- settings switches --- */
 var card=$id('cnSetCard')||$id('ovSet');if(card){var box=document.createElement('div');box.className='cnRules';
   box.innerHTML='<div class="ttl">Match rules (test)</div>'+
-   [['mrTimer','Shot timer','15 seconds to aim, then it fires'],['mrStorm','Rising storm','Damage ×1.5 in round 5, ×2 in round 6'],['mrSudden','Sudden death','No KO? One extra shot each at ×3']]
+   [['mrTimer','Shot timer','15 seconds to aim, then it fires'],['mrStorm','Rising storm','Damage ×1.5 in round 5 (blue edge), ×2 in round 6 (gold edge)'],['mrSudden','Sudden death','No KO? One extra shot each at ×3 (pink edge)']]
    .map(function(o){return '<label><span>'+o[1]+'<small>'+o[2]+'</small></span><input type="checkbox" id="'+o[0]+'"></label>';}).join('');
   var links=card.querySelector('.cnLinks');if(links)card.insertBefore(box,links);else card.appendChild(box);
   function sync(){['mrTimer','mrStorm','mrSudden'].forEach(function(k){var cb=$id(k);if(cb)cb.checked=!!CFG[k];});}
@@ -4100,6 +4103,56 @@ var _st=startTurn;startTurn=function(){if(G&&!G.t0)G.t0=performance.now();_st();
   function isFs(){return document.fullscreenElement||document.webkitFullscreenElement;}
   function go(){if(isFs())return;try{var r=req.call(de,{navigationUI:'hide'});if(r&&r.then)r.then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(function(){});}catch(e){}}).catch(function(){});}catch(e){}}
   document.addEventListener('pointerup',go,true);document.addEventListener('touchend',go,true);
+})();
+/* ================= Android back button (13-12) =================
+   The game is one page, so the phone's back button used to leave it. Now back goes one step back
+   inside the game: closes a sub-screen, opens the pause menu during a match, and on the title
+   screen asks to press back again to leave. */
+(function(){
+  var $id=function(i){return document.getElementById(i);};
+  if(!window.history||!history.pushState)return;
+  try{history.replaceState({cots:'root'},'');history.pushState({cots:'guard'},'');}catch(e){return;}
+  var lastTitleBack=0;
+  function shown(id){var e=$id(id);return e&&e.classList.contains('show');}
+  function click(id){var e=$id(id);if(e){e.click();return true;}return false;}
+  function btnByText(ov,re){var o=$id(ov);if(!o)return null;return [].slice.call(o.querySelectorAll('button')).filter(function(b){return re.test(b.textContent);})[0]||null;}
+  function toTitle(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});var t=$id('ovTitle');if(t)t.classList.add('show');}
+  function back(){
+    if(typeof inMatch==='function'&&inMatch())return;          /* during a match the game's own handler opens the pause menu */
+    if(shown('ovPause'))return click('bResume');
+    if(shown('ovSet'))return click('bSetOk');
+    if(shown('ovBattle'))return click('bbBack');
+    if(shown('ovPick'))return click('bPickBack');
+    if(shown('ovDaily')){var b=btnByText('ovDaily',/back/i);if(b)return b.click();return toTitle();}
+    if(shown('ovCamp'))return click('cpBack');
+    if(shown('ovReward'))return click('cpMap');
+    if(shown('ovStory')||shown('ovScene'))return;           /* story panels: tap to continue, back does nothing */
+    if(shown('ovEnd'))return click('bMenu');
+    if(shown('ovTitle')){var now=Date.now();if(now-lastTitleBack<2200){window.removeEventListener('popstate',onPop);history.back();return 'exit';}
+      lastTitleBack=now;try{toast('Press back again to leave','#b9a8ff');}catch(e){}return;}
+    toTitle();
+  }
+  function onPop(){var r=back();if(r!=='exit'){try{history.pushState({cots:'guard'},'');}catch(e){}}}
+  window.addEventListener('popstate',onPop);
+})();
+
+/* ================= Home button on every screen (13-12) =================
+   A round house icon top-left on every menu screen goes straight to the main menu. During a match the
+   ☰ menu (top right) already has "Main menu". */
+(function(){
+  var $id=function(i){return document.getElementById(i);};
+  var st=document.createElement('style');st.textContent=[
+  '.cnHome{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:44px;height:44px;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:rgba(18,12,58,.72)!important;border:2px solid #6b5ad8!important;box-shadow:0 2px 0 #0b0726!important;z-index:5;margin:0!important}',
+  '.cnHome svg{width:22px;height:22px}'].join('\n');document.head.appendChild(st);
+  var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>';
+  function home(){try{if(typeof G!=='undefined'&&G&&G.phase!=='over'&&typeof setPause==='function'){var q=$id('bQuit');if(q){q.click();return;}}}catch(e){}
+    document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});var t=$id('ovTitle');if(t)t.classList.add('show');try{if(typeof updBar==='function')updBar();}catch(e){}}
+  ['ovBattle','ovPick','ovSet','ovCamp','ovDaily','ovReward','ovEnd'].forEach(function(id){var o=$id(id);if(!o)return;
+    var b=document.createElement('button');b.className='ghost cnHome';b.setAttribute('aria-label','Main menu');b.title='Main menu';b.innerHTML=SVG;b.onclick=home;
+    o.appendChild(b);
+    /* screens that rebuild their content (campaign, daily, reward) would drop the button: put it back */
+    new MutationObserver(function(){if(!o.querySelector('.cnHome'))o.appendChild(b);}).observe(o,{childList:true});});
+  window.cnHome=home;
 })();
 </script>
 </body>
