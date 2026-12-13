@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:26</div>
+  <div id="ver">arena v1 · 14-12 00:30</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3847,6 +3847,7 @@ function tok(){if(window.CN_AUTH&&CN_AUTH.user){var cu=CN_AUTH.user;return cu.ge
   var u=a&&a.refresh?fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)}).then(function(r){return r.json();}).then(function(j){return {id:j.id_token,refresh:j.refresh_token,uid:j.user_id,exp:Date.now()+(+j.expires_in||3600)*1000};})
    :fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})}).then(function(r){return r.json();}).then(function(j){return {id:j.idToken,refresh:j.refreshToken,uid:j.localId,exp:Date.now()+(+j.expiresIn||3600)*1000};});
   return u.then(function(x){if(!x||!x.id)throw new Error('auth');try{localStorage.setItem('cots-fbauth',JSON.stringify(x));}catch(e){}return x;});}
+window.CN_TOK=tok;
 function docBase(day){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/daily/'+day;}
 function submit(day,P,score,tb){var k=Math.round(score)*1000+Math.min(999,Math.round(tb));
   var b=myBest(day);if(!b||k>b.k){b={k:k,score:Math.round(score),tb:Math.round(tb)};try{localStorage.setItem(bestKey(day),JSON.stringify(b));}catch(e){}}
@@ -3859,17 +3860,28 @@ function top(day){if(!fbOn())return Promise.resolve(null);
 function rankOf(day,k){if(!fbOn())return Promise.resolve(null);
   return fetch(docBase(day)+':runAggregationQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN',value:{integerValue:String(k)}}}},aggregations:[{alias:'n',count:{}}]}})})
    .then(function(r){return r.json();}).then(function(a){var n=a&&a[0]&&a[0].result&&a[0].result.aggregateFields&&a[0].result.aggregateFields.n;return n?(+n.integerValue)+1:null;}).catch(function(){return null;});}
-function boardHtml(list,P){if(!fbOn())return '<div class="lbNote">Online ranking switches on as soon as the server is connected. Your best today is saved on this phone.</div>';
-  if(!list)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!list.length)return '<div class="lbNote">No scores yet today. Be the first!</div>';
+var LBM='all';
+function myUid(){try{if(window.CN_AUTH&&CN_AUTH.user)return CN_AUTH.user.uid;return JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid||'';}catch(e){return '';}}
+function friendsTop(day){if(!fbOn())return Promise.resolve(null);var me=myUid(),ids=[];
+  try{ids=(CNPROF.get().fr||[]).map(function(f){return f.u;});}catch(e){}if(me&&ids.indexOf(me)<0)ids.push(me);
+  return Promise.all(ids.map(function(u){return fetch(docBase(day)+'/scores/'+u+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}))
+   .then(function(a){return a.filter(function(x){return x&&x.fields&&x.fields.k;}).map(function(x){var f=x.fields,id=x.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,me:id===me};}).sort(function(a,b){return b.k-a.k;});});}
+function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:8px;justify-content:center;margin:0 0 8px">'+[['all','Everyone'],['fr','Friends']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px 16px;min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ovDaily .lbTab');if(!b)return;LBM=b.getAttribute('data-m');var el=document.getElementById('dlyLb');if(!el)return;
+  el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
+function boardHtml(list,P){return lbTabs()+boardBody(list,P);}
+function boardBody(list,P){if(!fbOn())return '<div class="lbNote">Online ranking switches on as soon as the server is connected. Your best today is saved on this phone.</div>';
+  if(!list)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!list.length)return LBM==='fr'?'<div class="lbNote">None of your friends has a score today yet. Add friends in your Profile, or tap a name in the Everyone ranking.</div>':'<div class="lbNote">No scores yet today. Be the first!</div>';
   var rk=0,prev=null;return '<div class="lb">'+list.map(function(e,i){if(e.k!==prev){rk=i+1;prev=e.k;}return '<div class="r'+(e.me?' me':'')+'"'+(e.u?' data-u="'+esc(e.u)+'" style="cursor:pointer"':'')+'><span class="n">'+rk+'</span><span class="nm">'+esc(e.name)+'</span><span class="sc">'+fmt(e.score)+'</span></div>';}).join('')+'</div>';}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 /* 14-12 (Jeffrey): names are shown in the profile pill now, so no 'Playing as' line; the input only appears while there is no name yet */
 function nickRow(){var n=nick();if(n)return '';return '<div class="nick">'+(n?'':'<input id="dlyNick" maxlength="14" placeholder="Your name"><button id="dlyNickOk">Save</button>')+'</div>';}
 function wireNick(){var ed=document.getElementById('dlyNickEd');if(ed)ed.onclick=function(){setNick('');showCard();};
-  var ok=document.getElementById('dlyNickOk');if(ok)ok.onclick=function(){var v=(document.getElementById('dlyNick').value||'').trim().replace(/\s+/g,' ');if(v.length<2){document.getElementById('dlyNick').focus();return;}setNick(v.slice(0,14));var P0=puzzle(today()),b0=myBest(P0.day);if(b0&&fbOn()){submit(P0.day,P0,b0.score,b0.tb).then(function(){showCard();});}else showCard();};}
+  var ok=document.getElementById('dlyNickOk');if(ok)ok.onclick=function(){var v=(document.getElementById('dlyNick').value||'').trim().replace(/\s+/g,' ');var inp=document.getElementById('dlyNick');if(v.length<3){inp.placeholder='3 to 14 characters';inp.value='';inp.focus();return;}v=v.slice(0,14);
+    (window.CNPROF&&CNPROF.claim?CNPROF.claim(v):Promise.resolve({ok:true})).then(function(r){if(!r.ok){inp.value='';inp.placeholder='Name taken, try another';inp.focus();return;}if(r.state==='claimed'){try{localStorage.setItem('cots-nick-ok',v);}catch(e){}}setNick(v);var P0=puzzle(today()),b0=myBest(P0.day);if(b0&&fbOn()){submit(P0.day,P0,b0.score,b0.tb).then(function(){showCard();});}else showCard();});};}
 
-function showCard(){hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
+function showCard(){LBM='all';hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
   ov.innerHTML='<div class="ic">'+picon(P)+'</div><h2>Daily Challenge</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
    '<div class="goal">'+P.goal+'</div>'+
    '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 '+(s.streak||0)+'</span><span class="chip">Best: '+(b?fmt(b.score):'–')+'</span></div>'+
@@ -3914,7 +3926,7 @@ function tick(){if(!D)return;
   else if(D.inShot&&!lv){D.inShot=false;D.shot++;if(D.shot>=3){D.wait=0;}}
   if(D.shot>=3&&!G.live&&!D.end){D.wait=(D.wait||0)+1;if(D.wait>6)finish();}}
 function ringFx(q,c){try{burst(q.x,q.y,c,30,260);RINGS.push({x:q.x,y:q.y,t:0,gold:true,big:1});}catch(e){}}
-function finish(){if(!D||D.end)return;D.end=1;var P=D.P,sc=score(),tb=P.type==='rush'?D.gold:D.crys;
+function finish(){if(!D||D.end)return;D.end=1;LBM='all';var P=D.P,sc=score(),tb=P.type==='rush'?D.gold:D.crys;
   try{G.balls[0].forEach(function(b){b.used=true;});}catch(e){}
   var s=load(),first=false,prevBest=myBest(P.day);
   if(s.done!==P.day){var y=prevDay(today());s.streak=(s.done===y?(s.streak||0):0)+1;s.done=P.day;s.best=Math.max(s.best||0,s.streak);save(s);first=true;}
@@ -4512,7 +4524,7 @@ function dailyBest(){try{return (JSON.parse(ls('cots-daily')||'{}').best)||0;}ca
 function campProg(){return +ls('cots-camp')||0;}
 
 /* ---------------- data ---------------- */
-function blank(){return {v:1,m:0,w:0,l:0,d:0,bs:null,uc:0,jk:0,bn:0,cc:0,un:0,mw:0,h:{},hist:[],feat:[],emb:[],av:{r:0,hc:0,ec:0,cc:0},bf:0};}
+function blank(){return {v:1,m:0,w:0,l:0,d:0,bs:null,uc:0,jk:0,bn:0,cc:0,un:0,mw:0,h:{},hist:[],feat:[],emb:[],av:{r:0,hc:0,ec:0,cc:0},bf:0,fr:[]};}
 function addMatch(o,r){
   var win=r.w===0,loss=r.w===1,counts=r.lvl!=='rookie';
   o.m++;if(win)o.w++;else if(loss)o.l++;else o.d++;
@@ -4527,7 +4539,7 @@ function addMatch(o,r){
 function recFrom(m){return {w:m.winner,hp0:(m.hp&&m.hp[0])||0,max:m.max,t:(m.teams&&m.teams[0])||[],sh:(m.shots||[]).filter(function(s){return s.p===0;}),lvl:m.lvl||null,secs:m.secs||null,d:m.d};}
 function backfill(o){var all=[];try{all=JSON.parse(ls('pinstorm-stats')||'[]');}catch(e){}
   all.forEach(function(m){if(m.mode!=='cpu'||m.test||m.camp)return;if(m.teams&&m.teams[1]&&m.teams[1].indexOf('spark')>=0)return;addMatch(o,recFrom(m));});o.bf=1;}
-function getP(){var o=null;try{o=JSON.parse(ls(KEY)||'null');}catch(e){}if(!o||o.v!==1){o=blank();backfill(o);saveP(o,1);}return o;}
+function getP(){var o=null;try{o=JSON.parse(ls(KEY)||'null');}catch(e){}if(!o||o.v!==1){o=blank();backfill(o);saveP(o,1);}if(!o.fr)o.fr=[];return o;}
 function saveP(o,quiet){ls(KEY,JSON.stringify(o));if(!quiet)pubSoon();}
 
 /* ---------------- emblems and crests (only what the game measures) ---------------- */
@@ -4653,6 +4665,8 @@ function render(){var o=getP(),a=acct(),n=nick(),eqE=o.emb.filter(function(id){r
   var h='<div class="pf"><h2>Stormchild</h2><div class="pfTabs"><button data-tab="p" class="'+(TAB==='p'?'on':'')+'">Profile</button><button data-tab="h" class="'+(TAB==='h'?'on':'')+'">History</button></div>';
   if(TAB==='p'){
     h+='<div class="pfSec"><div class="pfHead">'+avHtml(o.av,84,'face')+'<div style="flex:1;min-width:0"><div class="nm">'+(n?esc(n):'No name yet')+'</div><div class="sm">'+(campProg()>0?'Campaign: '+Math.min(campProg(),5)+' of 5 duels cleared':'Campaign not started')+'</div><div class="sm">Daily streak best: '+dailyBest()+'</div><button class="pfBtn" id="pfEdit" style="margin-top:6px">Edit Stormchild</button></div></div></div>';
+    h+='<div class="pfSec"><h3>FRIENDS</h3><input class="pfNick" id="pfSrch" maxlength="14" placeholder="Find a player by name" autocomplete="off"><div id="pfRes" class="pfRes"></div>'+
+      (o.fr.length?'<div class="pfFr">'+o.fr.map(function(f){return '<button class="frw" data-u="'+esc(f.u)+'" data-n="'+esc(f.n)+'">'+esc(f.n)+'</button>';}).join('')+'</div>':'<div class="pfNote" style="margin-top:6px">No friends yet. Search a name, or tap a name in the Daily ranking and choose Add friend. A friend is only a bookmark: nobody is told.</div>')+'</div>';
     h+='<div class="pfSec"><h3>EMBLEMS</h3><div class="pfGrid3">'+EMB.map(function(e){var lit=earned(o,e);return '<button class="em'+(lit?'':' lock')+(SELE===e.id?' sel':'')+(eqE.indexOf(e.id)>=0?' eq':'')+'" data-e="'+e.id+'">'+badge(e,lit)+'<span class="t">'+esc(e.n)+'</span></button>';}).join('')+'</div><div class="pfInfo" id="pfEmInfo">Tap an emblem. Earned ones can be shown on your card (up to 3).</div></div>';
     var wr=o.m?Math.round(100*o.w/o.m)+'%':'–';
     h+='<div class="pfSec"><h3>YOUR DUELS VS THE COMPUTER</h3><div class="pfGrid3">'+
@@ -4676,6 +4690,10 @@ function wire(o){
   if(q('pfGoogle'))q('pfGoogle').onclick=function(){window.CN_AUTH.google();};
   if(q('pfOut'))q('pfOut').onclick=function(){window.CN_AUTH.logout();};
   if(q('pfSee'))q('pfSee').onclick=function(){openCard(null);};
+  ov.querySelectorAll('.frw').forEach(function(b){b.onclick=function(){openCard(b.getAttribute('data-u'),b.getAttribute('data-n'));};});
+  var si=q('pfSrch');if(si){var st=0;si.oninput=function(){clearTimeout(st);var v=si.value.trim(),res=q('pfRes');if(v.length<2){res.innerHTML='';return;}res.innerHTML='<div class="pfNote">Searching…</div>';
+    st=setTimeout(function(){search(v).then(function(l){if(si.value.trim()!==v)return;res.innerHTML=l.length?l.map(function(x){return '<button class="frw srw" data-u="'+esc(x.u)+'" data-n="'+esc(x.name)+'">'+esc(x.name)+'</button>';}).join(''):'<div class="pfNote">No player found with a name that starts like that.</div>';
+      res.querySelectorAll('.srw').forEach(function(b){b.onclick=function(){openCard(b.getAttribute('data-u'),b.getAttribute('data-n'));};});});},350);};}
   ov.querySelectorAll('.em').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-e'),e=EMB.filter(function(x){return x.id===id;})[0];SELE=id;
     var lit=earned(o,e),info=document.getElementById('pfEmInfo'),eq=o.emb.indexOf(id)>=0;
     info.innerHTML='<b>'+esc(e.n)+'</b>: '+esc(e.d)+'<br>'+(lit?'Earned.':'Progress: '+Math.min(e.v(o),e.t)+' of '+e.t)+(lit?'<br><button class="pfBtn ghost" id="pfEq" style="margin-top:6px">'+(eq?'Hide from my card':'Show on my card')+'</button>':'');
@@ -4685,24 +4703,27 @@ function wire(o){
     var info=document.getElementById('pfHrInfo');info.innerHTML=heroInfo(id,o);
     var ft=document.getElementById('pfFeat');if(ft)ft.onclick=function(){var i=o.feat.indexOf(id);if(i>=0)o.feat.splice(i,1);else{o.feat.push(id);if(o.feat.length>3)o.feat.shift();}saveP(o);render();SELH=id;document.getElementById('pfHrInfo').innerHTML=heroInfo(id,o);ov.querySelectorAll('.hr').forEach(function(x){x.classList.toggle('sel',x.getAttribute('data-h')===id);});var f2=document.getElementById('pfFeat');if(f2)f2.onclick=ft.onclick;};};});}
 function pubNote(){var el=document.getElementById('pfPub');if(!el)return;var p=CNPROF.pub;
-  el.textContent=!nick()?'Choose a name to get a public card.':p.state==='ok'?'Your public card is online.':p.state==='denied'?'Your public card is saved on this phone. Others can see it once the server is set up for it.':p.state==='guest'?'Others can see your card after you play a Daily try (needs your name).':'Your public card will be published when you are online.';}
+  el.textContent=CNPROF.nameState==='taken'?'Your name is also used by another player. Open Edit Stormchild and pick a new, unique name.':!nick()?'Choose a name to get a public card.':p.state==='ok'?'Your public card is online.':p.state==='denied'?'Your public card is saved on this phone. Others can see it once the server is set up for it.':p.state==='guest'?'Others can see your card after you play a Daily try (needs your name).':'Your public card will be published when you are online.';}
 function openProfile(tab){TAB=tab||'p';hideAll();render();ov.scrollTop=0;ov.classList.add('show');}
 
 /* ---------------- edit sheet ---------------- */
-function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick();
+function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick(),locked=!!nm&&CNPROF.nameState!=='taken';
   function build(){
     var sw=function(list,k){return '<div class="sw">'+list.map(function(p,i){return '<button data-k="'+k+'" data-i="'+i+'" title="'+esc(p.n)+'" class="'+(av[k]===i?'on':'')+(p.sw?'':' orig')+'"'+(p.sw?' style="background:'+p.sw+'"':'')+'></button>';}).join('')+'</div>';};
     ovEd.innerHTML='<div class="pf"><h2>Edit Stormchild</h2><div class="pfSec"><div class="pfEdPrev">'+avHtml(av,150,'bust')+'</div><div class="pfEdRig">'+[0,1].map(function(r){return '<button data-r="'+r+'" class="'+(av.r===r?'on':'')+'">'+avHtml({r:r,hc:av.hc,ec:av.ec,cc:av.cc},56,'face')+'</button>';}).join('')+'</div></div>'+
       '<div class="pfSec"><h3>HAIR · <span style="color:#fff">'+esc(HAIR[av.hc].n)+'</span></h3>'+sw(HAIR,'hc')+'<h3 style="margin-top:8px">EYES · <span style="color:#fff">'+esc(EYE[av.ec].n)+'</span></h3>'+sw(EYE,'ec')+'<h3 style="margin-top:8px">CAPE · <span style="color:#fff">'+esc(CAPE[av.cc].n)+'</span></h3>'+sw(CAPE,'cc')+
       '<div class="pfLock">Locked for every Stormchild: the broken crown and the lightning mark.</div></div>'+
-      '<div class="pfSec"><h3>NAME</h3><input class="pfNick" id="pfNick" maxlength="14" placeholder="3 to 14 characters" value="'+esc(nm)+'"><div class="pfNote" id="pfNickErr">This name shows in the Daily ranking and on your card.</div></div>'+
+      '<div class="pfSec"><h3>NAME</h3>'+(locked?'<div class="nm" style="font:400 24px \'Lilita One\',sans-serif;color:#fff">'+esc(nm)+' <span style="font-size:16px">🔒</span></div><div class="pfNote" id="pfNickErr">Your name is locked: it is how friends and rivals know you. It shows in the Daily ranking and on your card.</div>':'<input class="pfNick" id="pfNick" maxlength="14" placeholder="3 to 14 characters" value="'+esc(nm)+'"><div class="pfNote" id="pfNickErr">'+(CNPROF.nameState==='taken'?'Another player already has your name. Pick a new one: once saved it is locked.':'Choose well: once saved, your name is locked. It shows in the Daily ranking and on your card.')+'</div>')+'</div>'+
       '<div class="col"><button class="big" id="pfSave">Save</button><button id="pfCancel">Cancel</button></div></div>';
     ovEd.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){av.r=+b.getAttribute('data-r');keepNm();build();};});
     ovEd.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){av[b.getAttribute('data-k')]=+b.getAttribute('data-i');keepNm();build();};});
     document.getElementById('pfCancel').onclick=function(){ovEd.classList.remove('show');};
-    document.getElementById('pfSave').onclick=function(){var v=(document.getElementById('pfNick').value||'').trim().replace(/\s+/g,' ');
-      if(v&&(v.length<3||v.length>14)){document.getElementById('pfNickErr').textContent='A name needs 3 to 14 characters.';document.getElementById('pfNickErr').style.color='#ff9bb0';return;}
-      o.av=av;saveP(o);if(v){ls('cots-nick',v);}ovEd.classList.remove('show');applyMatch();render();pill();};}
+    document.getElementById('pfSave').onclick=function(){var ni=document.getElementById('pfNick'),v=ni?(ni.value||'').trim().replace(/\s+/g,' '):nick(),er=document.getElementById('pfNickErr');
+      if(v&&(v.length<3||v.length>14)){er.textContent='A name needs 3 to 14 characters.';er.style.color='#ff9bb0';return;}
+      function fin(){o.av=av;saveP(o);if(v){ls('cots-nick',v);}ovEd.classList.remove('show');applyMatch();render();pill();}
+      if(!v||v===nick()){fin();return;}
+      er.textContent='Checking the name…';er.style.color='';
+      claim(v).then(function(r){if(!r.ok){er.textContent='That name is already taken. Try another one.';er.style.color='#ff9bb0';return;}if(r.state==='claimed'){ls('cots-nick-ok',v);CNPROF.nameState='claimed';}fin();});};}
   function keepNm(){var e=document.getElementById('pfNick');if(e)nm=e.value;}
   build();ovEd.scrollTop=0;ovEd.classList.add('show');}
 
@@ -4711,22 +4732,63 @@ function cardHtml(d){var crest=function(id,t){return '<div><img src="'+hicon(id)
   return '<div class="pf pfCard"><h2>Player card</h2><div class="pfSec">'+avHtml(d.av,150,'bust')+'<div class="nm">'+esc(d.name||'Stormchild')+'</div>'+
     (d.feat.length?'<div class="hrow">'+d.feat.map(function(f){return crest(f.id,f.t);}).join('')+'</div>':'<div class="pfNote">No heroes shown yet.</div>')+
     (d.emb.length?'<div class="erow">'+d.emb.map(function(id){var e=EMB.filter(function(x){return x.id===id;})[0];return e?'<div>'+badge(e,true)+'<div style="margin-top:3px">'+esc(e.n)+'</div></div>':'';}).join('')+'</div>':'')+'</div>'+
-    '<div class="pfNote">'+(d.me?'This is what other players see. No email, no win record.':'')+'</div><div class="col"><button class="big" id="pfCardX">Close</button></div></div>';}
+    '<div class="pfNote">'+(d.me?'This is what other players see. No email, no win record.':'')+'</div>'+(!d.me&&d.u&&d.u!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(d.u)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';}
 function myCard(){var o=getP();return {me:1,name:nick(),av:o.av,feat:o.feat.map(function(id){return {id:id,t:tierOf(o.h[id])};}),emb:o.emb.filter(function(id){return EMB.some(function(e){return e.id===id&&earned(o,e);});})};}
-function showCard(d){ovCard.innerHTML=cardHtml(d);ovCard.scrollTop=0;ovCard.classList.add('show');document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};}
+function showCard(d){ovCard.innerHTML=cardHtml(d);ovCard.scrollTop=0;ovCard.classList.add('show');document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};
+  var fb=document.getElementById('pfFr');if(fb)fb.onclick=function(){var on=toggleFriend(d.u,d.name);fb.textContent=on?'Remove friend':'Add friend';if(TAB&&ov.classList.contains('show'))render();};}
 function docUrl(uid){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/profiles/'+uid;}
 function openCard(uid,name){if(!uid){showCard(myCard());return;}
   ovCard.innerHTML='<div class="pf pfCard"><h2>Player card</h2><div class="pfNote">Loading '+esc(name||'')+'…</div></div>';ovCard.classList.add('show');
   fetch(docUrl(uid)+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    if(!j||!j.fields){ovCard.innerHTML='<div class="pf pfCard"><h2>Player card</h2><div class="nm" style="font:400 24px \'Lilita One\'">'+esc(name||'Stormchild')+'</div><div class="pfNote">This player has no public card yet.</div><div class="col"><button class="big" id="pfCardX">Close</button></div></div>';document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};return;}
+    if(!j||!j.fields){ovCard.innerHTML='<div class="pf pfCard"><h2>Player card</h2><div class="nm" style="font:400 24px \'Lilita One\'">'+esc(name||'Stormchild')+'</div><div class="pfNote">This player has no public card yet.</div>'+(uid!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(uid)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};var fb0=document.getElementById('pfFr');if(fb0)fb0.onclick=function(){var on=toggleFriend(uid,name);fb0.textContent=on?'Remove friend':'Add friend';if(ov.classList.contains('show'))render();};return;}
     var f=j.fields,js=function(k,def){try{return JSON.parse(f[k]&&f[k].stringValue||'');}catch(e){return def;}};
-    showCard({me:0,name:(f.name&&f.name.stringValue)||name,av:js('av',{r:0,hc:0,ec:0,cc:0}),feat:js('feat',[]).slice(0,3),emb:js('emb',[]).slice(0,3)});
+    showCard({me:0,u:uid,name:(f.name&&f.name.stringValue)||name,av:js('av',{r:0,hc:0,ec:0,cc:0}),feat:js('feat',[]).slice(0,3),emb:js('emb',[]).slice(0,3)});
   }).catch(function(){ovCard.classList.remove('show');});}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#ovDaily .lb .r[data-u]');if(!r)return;openCard(r.getAttribute('data-u'),(r.querySelector('.nm')||{}).textContent);});
 
+
+/* ---------------- unique names, search, friends (14-12) ----------------
+   names/{key}: one document per taken name (key = lower-case name), written with "must not exist yet" so two players
+   can never get the same name. Search = prefix query on these documents. Friends are a list inside the profile
+   (so they sync with the account); a friend is only a bookmark, nobody is told. */
+function nameKey(v){return String(v).trim().toLowerCase().replace(/\s+/g,' ').replace(/[^a-z0-9 _.\-]/g,'_');}
+function fsBase(){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents';}
+function myUid(){try{var A=window.CN_AUTH;if(A&&A.user)return A.user.uid;var a=JSON.parse(ls('cots-fbauth')||'null');return a&&a.uid||'';}catch(e){return '';}}
+function claim(v){
+  if(!FB||!FB.apiKey)return Promise.resolve({ok:true,state:'unverified'});
+  var k=nameKey(v),old=ls('cots-nick')||'';
+  return authTok().then(function(a){
+    var H={'Content-Type':'application/json',Authorization:'Bearer '+a.id},url=fsBase()+'/names/'+encodeURIComponent(k)+'?key='+FB.apiKey;
+    var body=JSON.stringify({fields:{uid:{stringValue:a.uid},name:{stringValue:v},k:{stringValue:k},ts:{integerValue:String(Date.now())}}});
+    function release(){var ok=nameKey(old);if(!old||ok===k)return Promise.resolve();return fetch(fsBase()+'/names/'+encodeURIComponent(ok)+'?key='+FB.apiKey,{method:'DELETE',headers:H}).catch(function(){});}
+    function done(){return release().then(function(){return {ok:true,state:'claimed'};});}
+    return fetch(url,{headers:H}).then(function(r){
+      if(r.status===404)return fetch(url+'&currentDocument.exists=false',{method:'PATCH',headers:H,body:body}).then(function(w){
+        if(w.ok)return done();if(w.status===409||w.status===400)return {ok:false,reason:'taken'};return {ok:true,state:'unverified'};});
+      if(!r.ok)return {ok:true,state:'unverified'};
+      return r.json().then(function(j){var u=j.fields&&j.fields.uid&&j.fields.uid.stringValue;
+        if(u!==a.uid)return {ok:false,reason:'taken'};
+        return fetch(url,{method:'PATCH',headers:H,body:body}).then(function(){return done();});});
+    });
+  }).catch(function(){return {ok:true,state:'unverified'};});}
+/* a name chosen before names were unique: try to claim it quietly; if somebody else has it, the profile asks for a new one */
+function ensureClaim(){var n=nick();if(!n||!FB||!FB.apiKey||CNPROF.nameState==='claimed'||ls('cots-nick-ok')===n)return;
+  claim(n).then(function(r){if(r.ok&&r.state==='claimed'){ls('cots-nick-ok',n);CNPROF.nameState='claimed';}else if(!r.ok){CNPROF.nameState='taken';}pubNote();});}
+function search(v){
+  var k=nameKey(v);if(k.length<2||!FB||!FB.apiKey)return Promise.resolve([]);
+  return fetch(fsBase()+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'names'}],
+    where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:k}}},{fieldFilter:{field:{fieldPath:'k'},op:'LESS_THAN_OR_EQUAL',value:{stringValue:k+''}}}]}},
+    orderBy:[{field:{fieldPath:'k'},direction:'ASCENDING'}],limit:8}})})
+   .then(function(r){return r.json();}).then(function(a){var me=myUid();return (a||[]).filter(function(x){return x.document&&x.document.fields;}).map(function(x){var f=x.document.fields;return {u:f.uid.stringValue,name:f.name.stringValue};}).filter(function(x){return x.u!==me;});})
+   .catch(function(){return [];});}
+function isFriend(u){return getP().fr.some(function(f){return f.u===u;});}
+function toggleFriend(u,n){var o=getP(),i=-1;o.fr.forEach(function(f,j){if(f.u===u)i=j;});
+  if(i>=0)o.fr.splice(i,1);else{o.fr.push({u:u,n:String(n||'Player').slice(0,14)});if(o.fr.length>40)o.fr.shift();}
+  saveP(o,1);return i<0;}
+
 /* ---------------- publish the public card (needs the Firestore rule for profiles/{uid}) ---------------- */
 var pubT=0;function pubSoon(){clearTimeout(pubT);pubT=setTimeout(publish,1500);}
-function authTok(){var A=window.CN_AUTH;if(A&&A.user)return A.user.getIdToken().then(function(t){return {id:t,uid:A.user.uid};});
+function authTok(){if(window.CN_TOK)return window.CN_TOK();var A=window.CN_AUTH;if(A&&A.user)return A.user.getIdToken().then(function(t){return {id:t,uid:A.user.uid};});
   var a=null;try{a=JSON.parse(ls('cots-fbauth')||'null');}catch(e){}return (a&&a.exp>Date.now()+60000)?Promise.resolve(a):Promise.reject(new Error('noauth'));}
 function publish(){if(!FB||!FB.apiKey||!nick()){CNPROF.pub={state:'guest'};return Promise.resolve();}
   var c=myCard();
@@ -4763,8 +4825,9 @@ if(typeof _ss==='function'){saveStat=function(w){_ss(w);try{
   if(m){m.lvl=(typeof CFG!=='undefined'&&CFG.cpuLvl)||null;m.camp=!!G.camp;ls('pinstorm-stats',JSON.stringify(all));}
   if(G.mode==='cpu'&&!G.testMode&&!G.camp&&!G.tutorial&&m){var o=getP();addMatch(o,recFrom(m));saveP(o);}}catch(e){}};}
 
-window.CNPROF={open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
-pill();applyMatch();setInterval(pill,3000);setTimeout(function(){if(nick())publish();},4000);
+window.CNPROF={claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
+pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();if(nick())publish();},4000);
+(function(){var st=document.createElement('style');st.textContent='.pfRes,.pfFr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.frw{font:400 15px "Lilita One",sans-serif;color:#fff;background:#1a1450;border:2px solid #5a3fd0;border-radius:999px;padding:7px 14px;min-height:36px}.frw:active{transform:scale(.95)}.srw{border-color:#ffd23a}';document.head.appendChild(st);})();
 })();
 </script>
 </body>
