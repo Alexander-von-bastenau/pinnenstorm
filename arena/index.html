@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 17:47</div>
+  <div id="ver">arena v1 · 13-12 17:56</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2853,6 +2853,8 @@ makeSprites=function(){SPR={};var pr=L.pinR;
     else{g.fillStyle='rgba(255,255,255,0.85)';g.beginPath();g.ellipse(m-pr*0.35,m-pr*0.4,pr*0.38,pr*0.24,-0.6,0,6.283);g.fill();}
     gem();g.strokeStyle='rgba(255,255,255,0.75)';g.lineWidth=0.7;g.stroke();SPR[d[0]]={c:c,s:s};});};
 var KIDULT=[null,null];if(typeof STORM_KIDS_ULT!=='undefined')STORM_KIDS_ULT.forEach(function(src,k){var im=new Image();im.src=src;KIDULT[k]=im;});
+/* empty transparent rows above the crown: skip them so the hero sits higher, clear of the HP pill */
+function kidTop(im){if(im._top!=null)return im._top;try{var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight;c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(im,0,0);var d=g.getImageData(0,0,w,h).data;for(var y=0;y<h;y++){for(var x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>40){im._top=Math.max(0,y-4);return im._top;}}}im._top=0;}catch(e){im._top=0;}return im._top;}
 drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase!=='over',col=PCOL[p],wr=wear(p),sh=0,s=p?-1:1;
   if(G.shake[p]>0){G.shake[p]-=dt;sh=Math.sin(NOW*70)*G.shake[p]*10;}
   cx.save();cx.translate(sh,0);function X(x){return lx(p,x);}
@@ -2868,7 +2870,7 @@ drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var kid=KIDIMG[p],jit=wr===3?Math.sin(NOW*40)*1.2:0,ks=act?1.04+0.015*Math.sin(NOW*3):1;
   cx.save();cx.translate(mx+jit,my+8);cx.scale(ks,ks);
   if(wr>0)cx.filter='saturate('+(1-wr*0.22)+') brightness('+(1-wr*0.08)+')';
-  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks,on=G.armed&&G.turn===p,ku=on&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(on){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}}
+  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,on=G.armed&&G.turn===p,ku=on&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(on){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}}
   else{var bi=(BPIMG[p]&&BPIMG[p][wr])||BIMG[p][wr];if(bi&&bi.complete&&bi.naturalWidth){cx.beginPath();cx.arc(0,-8,46,0,6.28);cx.clip();cx.drawImage(bi,-52,-60,104,104);}}
   cx.filter='none';cx.restore();
   if(G.flash[p]>0){G.flash[p]-=dt;cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.5)+')';cx.beginPath();cx.arc(mx,my,58,0,6.28);cx.fill();cx.restore();}
