@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 18:56</div>
+  <div id="ver">arena v1 · 13-12 19:23</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2723,7 +2723,7 @@ showPick=function(){var ps=pickState;document.getElementById('ovTitle').classLis
  var c=document.createElement('canvas'),ov=document.createElement('div');ov.id='rkIntro';
  ov.style.cssText='position:fixed;inset:0;z-index:99;background:#05030f;display:flex;align-items:center;justify-content:center;transition:opacity .45s';
  c.style.cssText='width:100%;height:100%';ov.appendChild(c);document.body.appendChild(ov);
- var x=c.getContext('2d'),W0,H0,D=window.devicePixelRatio||1,t0=performance.now(),T=3.6,done=false,P=[],ac=null;
+ var x=c.getContext('2d'),W0,H0,D=window.devicePixelRatio||1,t0=performance.now(),T=3.9,done=false,P=[],ac=null;
  function size(){W0=innerWidth;H0=innerHeight;c.width=W0*D;c.height=H0*D;}size();addEventListener('resize',size);
  function end(){if(done)return;done=true;ov.style.opacity='0';setTimeout(function(){ov.remove();},460);}
  ov.addEventListener('pointerdown',end);
@@ -2733,6 +2733,7 @@ showPick=function(){var ps=pickState;document.getElementById('ovTitle').classLis
    var now=ac.currentTime;noise(now+0.1,0.8,400,3000,0.5);var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(90,now+0.95);o.frequency.exponentialRampToValueAtTime(35,now+1.8);g.gain.setValueAtTime(0.9,now+0.95);g.gain.exponentialRampToValueAtTime(0.001,now+1.9);o.connect(g);g.connect(ac.destination);o.start(now+0.95);o.stop(now+2);
    noise(now+0.95,0.6,2500,300,0.7);[880,1320,1760].forEach(function(f,i){var o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=f;g2.gain.setValueAtTime(0.0001,now+1.3+i*0.08);g2.gain.exponentialRampToValueAtTime(0.08,now+1.35+i*0.08);g2.gain.exponentialRampToValueAtTime(0.0001,now+2.6);o2.connect(g2);g2.connect(ac.destination);o2.start(now+1.3);o2.stop(now+2.7);});}catch(e){}}
  snd();
+ var LOGO=new Image();LOGO.src='rk_logo.webp';
  var BL='#3ad8ff',BL2='#8a5cff',FI='#ff7a1a',FI2='#ffd24a';
  function bolt(x0,y0,x1,y1,seg,j){var p=[[x0,y0]];for(var i=1;i<seg;i++){var u=i/seg;p.push([x0+(x1-x0)*u+(Math.random()-0.5)*j,y0+(y1-y0)*u+(Math.random()-0.5)*j]);}p.push([x1,y1]);return p;}
  function line(p){x.beginPath();p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});}
@@ -2770,11 +2771,25 @@ showPick=function(){var ps=pickState;document.getElementById('ovTitle').classLis
      var pop=a<0.25?1.25-0.25*Math.sin(a/0.25*Math.PI/2):1,shk=a<0.3?(0.3-a)*30:0;x.translate((Math.random()-0.5)*shk,(Math.random()-0.5)*shk);
      /* rotating rays behind crest */
      x.save();x.globalCompositeOperation='lighter';x.rotate(a*0.4);for(var r=0;r<16;r++){x.rotate(6.28/16);x.fillStyle=r%2?'rgba(58,216,255,0.08)':'rgba(255,122,26,0.08)';x.beginPath();x.moveTo(0,0);x.lineTo(-30,-520);x.lineTo(30,-520);x.fill();}x.restore();
-     crest(pop,Math.min(1,a*5));
-     /* name */
-     var ta=Math.max(0,Math.min(1,(a-0.35)*3)),ty=(1-ta)*30;x.globalAlpha=ta;x.textAlign='center';x.font='900 54px "Baloo 2",system-ui,sans-serif';x.lineWidth=8;x.strokeStyle='#0a0618';x.strokeText('RIVAL KIN',0,200+ty);
-     var tg=x.createLinearGradient(-150,0,150,0);tg.addColorStop(0,BL);tg.addColorStop(0.5,'#fff6dc');tg.addColorStop(1,FI);x.fillStyle=tg;x.fillText('RIVAL KIN',0,200+ty);
-     x.font='800 15px system-ui,sans-serif';x.fillStyle='#bfb6e6';x.globalAlpha=ta*Math.max(0,Math.min(1,(a-0.7)*3));x.fillText('GAMES  ·  BLOOD RIVALS SINCE DAY ONE',0,240);x.globalAlpha=1;}
+     if(LOGO.complete&&LOGO.naturalWidth){var la=Math.min(1,a*6),ls=pop*1.02,lw=300*ls,lh=lw*LOGO.naturalHeight/LOGO.naturalWidth;
+       x.save();x.globalAlpha=la;x.shadowColor='rgba(255,200,120,0.55)';x.shadowBlur=40;x.drawImage(LOGO,-lw/2,-lh/2-10,lw,lh);x.shadowBlur=0;
+       /* light sweep across the crest */
+       var sw=(a-0.45)/0.55;if(sw>0&&sw<1){var oc=document.createElement('canvas');oc.width=Math.ceil(lw);oc.height=Math.ceil(lh);var og=oc.getContext('2d');og.drawImage(LOGO,0,0,lw,lh);og.globalCompositeOperation='source-atop';var sx=-lw*0.6+sw*lw*1.8,gr=og.createLinearGradient(sx-60,0,sx+60,lh*0.3);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,'rgba(255,255,255,0.75)');gr.addColorStop(1,'rgba(255,255,255,0)');og.fillStyle=gr;og.fillRect(0,0,lw,lh);x.globalCompositeOperation='lighter';x.drawImage(oc,-lw/2,-lh/2-10);x.globalCompositeOperation='source-over';}
+       x.restore();
+       /* embers rising from the fire side, sparks from the lightning side */
+       if(Math.random()<0.6)P.push({x:60+Math.random()*90,y:60+Math.random()*60,vx:(Math.random()-0.3)*30,vy:-60-Math.random()*90,l:1.2,m:1.2,c:Math.random()<0.5?FI:FI2,s:1.5+Math.random()*2});
+       if(Math.random()<0.4)P.push({x:-60-Math.random()*90,y:(Math.random()-0.5)*160,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.5)*160,l:0.25,m:0.25,c:'#bff4ff',s:1.6});}
+     else crest(pop,Math.min(1,a*5));
+     /* name: RIVAL KIN slams in letter by letter, then DEVELOPMENTS */
+     var NM='RIVAL KIN',ny=205;x.textAlign='center';x.textBaseline='alphabetic';x.font='900 56px "Lilita One","Baloo 2",system-ui,sans-serif';
+     var tw=x.measureText(NM).width+8*(NM.length-1),cx0=-tw/2;
+     for(var li=0;li<NM.length;li++){var ch=NM[li],cw=x.measureText(ch).width,la2=a-0.4-li*0.05;if(la2>0&&ch!==' '){var e=Math.min(1,la2/0.18),sc2=1+(1-e)*1.6,al=Math.min(1,la2*7);
+         x.save();x.translate(cx0+cw/2,ny);x.scale(sc2,sc2);x.globalAlpha=al;x.lineJoin='round';x.lineWidth=9;x.strokeStyle='#0a0618';x.strokeText(ch,0,0);
+         var lc=li<5?[BL,'#e8fbff']:[FI,'#fff1c0'],tg=x.createLinearGradient(0,-48,0,4);tg.addColorStop(0,lc[1]);tg.addColorStop(1,lc[0]);x.fillStyle=tg;x.shadowColor=lc[0];x.shadowBlur=e<1?24:12;x.fillText(ch,0,0);x.restore();
+         if(la2<0.03)for(var k2=0;k2<8;k2++)P.push({x:cx0+cw/2,y:ny-20,vx:(Math.random()-0.5)*200,vy:(Math.random()-0.5)*200,l:0.4,m:0.4,c:li<5?BL:FI,s:2});}
+       cx0+=cw+8;}
+     var da=Math.max(0,Math.min(1,(a-1.05)*3));if(da>0){x.globalAlpha=da;x.font='800 14px Nunito,system-ui,sans-serif';var sp=(1-da)*10+6,DV='DEVELOPMENTS',dw=0,k3;for(k3=0;k3<DV.length;k3++)dw+=x.measureText(DV[k3]).width+sp;var dx=-dw/2;x.fillStyle='#d9cffd';for(k3=0;k3<DV.length;k3++){var w3=x.measureText(DV[k3]).width;x.fillText(DV[k3],dx+w3/2,ny+34);dx+=w3+sp;}
+       x.fillStyle='rgba(255,210,74,'+(0.8*da)+')';x.fillRect(-dw/2,ny+44,dw*da,2);x.globalAlpha=1;}}
    /* particles */
    x.globalCompositeOperation='lighter';var dt=1/60;for(var i=P.length-1;i>=0;i--){var q=P[i];q.l-=dt;if(q.l<=0){P.splice(i,1);continue;}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.96;q.vy*=0.96;x.globalAlpha=q.l/q.m;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,q.s,0,6.28);x.fill();}
    x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();
@@ -3744,6 +3759,157 @@ setInterval(function(){var co=document.getElementById('cnCoach');if(!co)return;
     if(!seen('hero:'+h.id))card(h.name,'<b>Ball</b> · '+nm(h.ballP)+': '+first(h.ballP)+'<br><b>Map</b> · '+nm(h.mapP)+': '+first(h.mapP),9000);
     if(G.armed&&!seen('ulti:'+h.id))card(h.name+' Ultimate',h.ulti+': '+first(h.ultiDesc),7000);});
 },250);
+})();
+/* ================= Daily Trial (13-12) =================
+   Designed with ChatGPT (Astra 6.3) and Gemini: one date-seeded puzzle, the same for everyone.
+   One given hero, 3 shots, no opponent, no Ultimate, unlimited retries.
+   First clear of the day = Storm Blessing: your matches against the computer today start with
+   1 Ultimate charge (never in 2-player duels, so PvP stays fair) + a streak counter.
+   Markers are drawn as rings around crystals, never text on the board. */
+(function(){
+var HEROLIST=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid'];
+var MAPS=['','orbit','crown','canopy'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy'};
+var SEQC=['#3ad8ff','#ffd23a','#ff5fb4'];
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function load(){try{return JSON.parse(localStorage.getItem('cots-daily')||'{}');}catch(e){return {};}}
+function save(o){try{localStorage.setItem('cots-daily',JSON.stringify(o));}catch(e){}}
+function blessed(){var s=load();return s.done===today();}
+
+/* today's puzzle */
+function puzzle(day){var r=mul(hash('cots-'+day)),types=['chain','gold','targets','double','order'];
+  var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=MAPS[Math.floor(r()*MAPS.length)];
+  var P={day:day,type:t,hero:h,map:m,seed:Math.floor(r()*1e9)};
+  if(t==='chain'){P.n=9+Math.floor(r()*4);P.title='Chain reaction';P.icon='⚡';P.goal='Hit '+P.n+' crystals with ONE shot.';}
+  if(t==='gold'){P.n=3+Math.floor(r()*3);P.title='Gold rush';P.icon='👑';P.goal='Hit '+P.n+' gold crystals in 3 shots.';}
+  if(t==='targets'){P.n=3;P.title='Precision';P.icon='🎯';P.goal='Hit the 3 ringed crystals in 3 shots.';}
+  if(t==='double'){P.n=2;P.title='Double strike';P.icon='💥';P.goal='Hit BOTH ringed crystals with the same shot.';}
+  if(t==='order'){P.n=3;P.title='The ritual';P.icon='🔮';P.goal='Hit the ringed crystals in order: <b style="color:'+SEQC[0]+'">blue</b>, <b style="color:'+SEQC[1]+'">gold</b>, <b style="color:'+SEQC[2]+'">pink</b>.';}
+  return P;}
+
+/* ---------- styles + screens ---------- */
+var st=document.createElement('style');st.textContent=[
+'#bDaily{background:linear-gradient(180deg,#5fe0ff,#3a6bff)!important;color:#fff!important;border:3px solid #c9f4ff!important;box-shadow:0 0 16px #5fe0ff88,0 4px 0 #1a2a8a!important;font:400 18px "Lilita One",system-ui!important;letter-spacing:.04em;padding:8px 22px!important;border-radius:20px!important;position:relative}',
+'#bDaily small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.9}',
+'#bDaily.done{background:linear-gradient(180deg,#ffe27a,#ffb02e)!important;color:#3a1a00!important;border-color:#fff3b0!important}',
+'#ovDaily{z-index:24;background:radial-gradient(ellipse at 50% 20%,#123a7a 0%,#0b0726 70%)}',
+'#ovDaily .ic{font-size:64px;filter:drop-shadow(0 0 18px #5fe0ff);margin-bottom:2px}',
+'#ovDaily h2{font:400 30px "Lilita One",system-ui;color:#7fe6ff;margin:2px 0}',
+'#ovDaily .sub{font:800 12px Nunito,system-ui;color:#b9a8ff;letter-spacing:.1em;margin-bottom:12px}',
+'#ovDaily .goal{max-width:320px;font:800 18px/1.4 Nunito,system-ui;color:#fff;margin:6px auto 12px}',
+'#ovDaily .meta{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:12px;flex-wrap:wrap}',
+'#ovDaily .chip{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;background:#1a1250;border:2px solid #3b2d8a;font:800 13px Nunito,system-ui;color:#fff}',
+'#ovDaily .chip img{width:26px;height:26px}',
+'#ovDaily .rew{max-width:320px;margin:4px auto 14px;padding:10px 14px;border-radius:16px;background:#2a1a0a;border:2px solid #ffd23a;color:#ffe9a8;font:800 13px/1.4 Nunito,system-ui}',
+'#dlyBar{position:fixed;left:50%;transform:translateX(-50%);z-index:40;padding:5px 14px;border-radius:14px;background:#0b0726e6;border:2px solid #5fe0ff;box-shadow:0 0 14px #5fe0ff66;color:#fff;font:800 13px Nunito,system-ui;white-space:nowrap;pointer-events:none;display:none}',
+'#dlyBar b{color:#ffd23a}'
+].join('\n');document.head.appendChild(st);
+var host=document.getElementById('ovEnd').parentNode,ov=document.createElement('div');ov.id='ovDaily';ov.className='ov';host.appendChild(ov);
+var bar=document.createElement('div');bar.id='dlyBar';document.body.appendChild(bar);
+function icon(id){return (typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[id])||(typeof BALL_IMG!=='undefined'&&BALL_IMG[id])||'';}
+function hideAll(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});}
+
+function showCard(){hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day;
+  ov.innerHTML='<div class="ic">'+P.icon+'</div><h2>Daily Trial</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
+   '<div class="goal">'+P.goal+'</div>'+
+   '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">3 shots</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 Streak '+(s.streak||0)+'</span></div>'+
+   (done?'<div class="rew">✅ Done today! <b>Storm Blessing</b> is active: your matches against the computer start with 1 Ultimate charge. Come back tomorrow to keep your streak.</div>'
+        :'<div class="rew">Reward: <b>Storm Blessing</b> for today. Your matches against the computer start with 1 Ultimate charge. Unlimited tries.</div>')+
+   '<div class="col"><button class="big" id="dlyGo">'+(done?'Play again':'Start')+'</button><button id="dlyBack">Back</button></div>';
+  document.getElementById('dlyGo').onclick=function(){play(P);};
+  document.getElementById('dlyBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
+  ov.classList.add('show');}
+
+/* ---------- playing ---------- */
+var SAVE=null,D=null;
+function play(P){hideAll();
+  if(!SAVE)SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};
+  try{if(window.TEST&&TEST.setMap)TEST.setMap(P.map);}catch(e){}
+  var R=Math.random,rr=mul(P.seed);Math.random=rr;
+  try{SERIES.done=true;newGame('cpu',[[P.hero,P.hero,P.hero],['spark','spark','spark']]);}finally{Math.random=R;}
+  G.daily=P;G.camp={i:-1,rv:'orvbust',noUlti:1,daily:1};G.names=['You','Orvan\'s Trial'];G.hp=[999999,999999];G.mx=[999999,999999];
+  G.balls[1].forEach(function(b){b.used=true;});
+  if(G.turn!==0){G.turn=0;startTurn();}
+  /* rings: 2 or 3 normal crystals spread over different rows */
+  D={P:P,shot:0,inShot:false,hitsNow:[],gold:0,got:[],order:[],ok:false,fail:false,tg:[]};
+  if(P.type==='targets'||P.type==='double'||P.type==='order'){var rr2=mul(P.seed+7),cand=[];
+    G.pins.forEach(function(q,i){if(q.alive&&!q.wall&&!q.gold&&!q.sp&&!q.jack&&q.y>FIELD_TOP+40)cand.push(i);});
+    var rows={};cand.forEach(function(i){var k=Math.round(G.pins[i].y/20);(rows[k]=rows[k]||[]).push(i);});var keys=Object.keys(rows).sort(function(a,b){return a-b;});
+    var span=P.type==='double'?Math.min(keys.length,6):keys.length;
+    for(var k=0;k<P.n&&cand.length;k++){var band=keys.slice(Math.floor(k*span/P.n),Math.floor((k+1)*span/P.n));var pool=[];band.forEach(function(b){pool=pool.concat(rows[b]);});if(!pool.length)pool=cand;var pick=pool[Math.floor(rr2()*pool.length)];if(D.tg.indexOf(pick)<0)D.tg.push(pick);}
+    if(P.type==='double'&&D.tg.length===2){var a=G.pins[D.tg[0]],near=cand.filter(function(i){var q=G.pins[i];return i!==D.tg[0]&&Math.hypot(q.x-a.x,q.y-a.y)<170;});if(near.length)D.tg[1]=near[Math.floor(rr2()*near.length)];}}
+  try{updBar();}catch(e){}
+  clearInterval(D.iv);D.iv=setInterval(tick,100);}
+function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(SAVE.map||'');}catch(e){}SAVE=null;}bar.style.display='none';}
+function progress(){var P=D.P;
+  if(P.type==='chain')return 'Shot <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b> · Best <b>'+(D.best||0)+'/'+P.n+'</b> crystals';
+  if(P.type==='gold')return 'Shot <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b> · Gold <b>'+D.gold+'/'+P.n+'</b>';
+  if(P.type==='double')return 'Shot <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b> · Both ringed crystals in one shot';
+  return 'Shot <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b> · Rings <b>'+D.got.length+'/'+P.n+'</b>';}
+function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*(FIELD_TOP/CH)-30)+'px';}
+function tick(){if(!D)return;
+  if(!G||!G.daily){clearInterval(D.iv);D=null;restore();return;}
+  bar.style.display=G.phase==='over'?'none':'block';place();bar.innerHTML=progress();
+  var lv=G.live;
+  if(lv&&lv.p===0){if(!D.inShot){D.inShot=true;D.hitsNow=[];}
+    lv.s.hit.forEach(function(i){if(D.hitsNow.indexOf(i)>=0)return;D.hitsNow.push(i);var q=G.pins[i];
+      if(q&&q.gold)D.gold++;
+      var ti=D.tg.indexOf(i);if(ti>=0&&D.got.indexOf(i)<0){
+        if(D.P.type==='order'){if(ti===D.order.length){D.order.push(i);D.got.push(i);ringFx(q,SEQC[ti]);}else if(!D.fail){D.fail=true;ringFx(q,'#ff4a4a');}}
+        else{D.got.push(i);ringFx(q,'#ffd23a');}}});
+    if(D.P.type==='chain')D.best=Math.max(D.best||0,D.hitsNow.length);}
+  else if(D.inShot&&!lv){D.inShot=false;D.shot++;check(true);if(!D)return;}
+  if(D&&!D.ok)check(false);
+  if(D&&D.ok&&!G.live&&!D.end){D.wait=(D.wait||0)+1;if(D.wait>8)finish(true);}}
+function ringFx(q,c){try{burst(q.x,q.y,c,30,260);RINGS.push({x:q.x,y:q.y,t:0,gold:true,big:1});}catch(e){}}
+function check(end){var P=D.P,ok=false;
+  if(P.type==='chain')ok=(D.best||0)>=P.n;
+  if(P.type==='gold')ok=D.gold>=P.n;
+  if(P.type==='targets')ok=D.got.length>=P.n;
+  if(P.type==='order')ok=D.order.length>=P.n;
+  if(P.type==='double')ok=D.tg.every(function(i){return D.hitsNow.indexOf(i)>=0;});
+  if(ok&&!D.ok){D.ok=true;try{SND.say&&SND.say('Trial complete!',3);}catch(e){}return;}
+  if(P.type==='double'&&end&&!D.ok){D.got=[];}
+  if(P.type==='order'&&D.fail&&end&&!D.ok){finish(false,'Wrong order: the rings must break blue, then gold, then pink.');return;}
+  if(end&&D.shot>=3&&!D.ok)finish(false);}
+function finish(won,why){if(!D||D.end)return;D.end=1;var P=D.P;
+  try{G.balls[0].forEach(function(b){b.used=true;});}catch(e){}
+  var s=load(),first=false;
+  if(won&&s.done!==P.day){var y=new Date();y.setDate(y.getDate()-1);var yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+    s.streak=(s.done===yd?(s.streak||0):0)+1;s.done=P.day;s.best=Math.max(s.best||0,s.streak);save(s);first=true;}
+  G.phase='over';var g=G;G=null;try{updBar();}catch(e){}restore();clearInterval(D.iv);D=null;bar.style.display='none';
+  hideAll();
+  ov.innerHTML=won?
+    '<div class="ic">✨</div><h2 style="color:#ffd23a">Trial complete!</h2><div class="sub">'+P.title.toUpperCase()+'</div>'+
+    (first?'<div class="rew"><b>Storm Blessing</b> unlocked for today: your matches against the computer start with 1 Ultimate charge.<br>🔥 Streak: <b>'+s.streak+' day'+(s.streak>1?'s':'')+'</b></div>':'<div class="rew">Already blessed today. 🔥 Streak: <b>'+(s.streak||0)+'</b></div>')+
+    '<div class="col"><button class="big" id="dlyOk">Nice!</button><button id="dlyAgain">Play again</button></div>':
+    '<div class="ic">🌩️</div><h2 style="color:#ff8a8a">Not this time</h2><div class="goal">'+(why||P.goal)+'</div><div class="col"><button class="big" id="dlyAgain">Try again</button><button id="dlyOk">Back</button></div>';
+  ov.classList.add('show');
+  document.getElementById('dlyAgain').onclick=function(){play(P);};
+  document.getElementById('dlyOk').onclick=function(){hideAll();refreshBtn();document.getElementById('ovTitle').classList.add('show');};}
+
+/* the CPU never shoots in a trial; the match ends after our 3 shots */
+var _nt=nextTurn;nextTurn=function(){if(!G)return;if(G.daily){if(D&&D.shot>=3&&!D.ok)return;G.turn=0;startTurn();return;}return _nt.apply(this,arguments);};
+var _ur=ultiReady;ultiReady=function(p){if(G&&G.daily)return false;return _ur(p);};
+var _eg=endGame;endGame=function(){if(G&&G.daily){if(D&&!D.end)finish(!!D.ok);return;}return _eg.apply(this,arguments);};
+
+/* rings around the target crystals (drawn with the HUD, every frame) */
+var _dh=drawHudCorner;drawHudCorner=function(dt){_dh(dt);if(!G||!G.daily||!D||!D.tg.length)return;
+  var t=performance.now()/1000;D.tg.forEach(function(i,k){var q=G.pins[i];if(!q||!q.alive||D.got.indexOf(i)>=0)return;
+    var c=D.P.type==='order'?SEQC[k]:'#ffd23a',R=(L.pinR||9)+7+Math.sin(t*4+k)*2;
+    cx.save();cx.globalCompositeOperation='lighter';cx.lineWidth=3;cx.strokeStyle=c;cx.shadowColor=c;cx.shadowBlur=12;
+    cx.beginPath();cx.arc(q.x,q.y,R,0,6.283);cx.stroke();cx.setLineDash([4,5]);cx.lineDashOffset=-t*20;cx.globalAlpha=0.6;cx.beginPath();cx.arc(q.x,q.y,R+6,0,6.283);cx.stroke();cx.restore();});};
+
+/* Storm Blessing: +1 Ultimate charge at the start of matches against the computer (not 2 players, not the trial itself) */
+var _ng=newGame;newGame=function(mode,picks){var r=_ng.apply(this,arguments);try{if(mode==='cpu'&&blessed()&&G&&!G.daily){G.meter[0]=Math.max(G.meter[0],1);G.blessed=1;updBar();}}catch(e){}return r;};
+
+/* ---------- title button ---------- */
+var bD=document.createElement('button');bD.id='bDaily';
+function refreshBtn(){var s=load(),d=s.done===today();bD.className=d?'done':'';bD.innerHTML=(d?'✨ DAILY TRIAL DONE':'⚡ DAILY TRIAL')+'<small>'+(d?'Storm Blessing active · ':'Win today\'s blessing · ')+'🔥 '+(s.streak||0)+'</small>';}
+refreshBtn();bD.onclick=showCard;
+var anchor=document.getElementById('bCamp')||document.getElementById('bCpu');if(anchor)anchor.insertAdjacentElement('afterend',bD);
+window.DAILY={playDay:function(d){play(puzzle(d));},show:showCard,play:function(){play(puzzle(today()));},puzzle:puzzle,today:today};
 })();
 </script>
 </body>
