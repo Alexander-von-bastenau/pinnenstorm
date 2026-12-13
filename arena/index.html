@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 09:57</div>
+  <div id="ver">arena v1 · 13-12 10:13</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -852,7 +852,7 @@ if(!('speed' in CFG))CFG.speed=10;
 function saveCfg(){try{localStorage.setItem('pinstorm7-cfg-v8',JSON.stringify(CFG));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function safeIns(){var d=document.getElementById('safeProbe');if(!d){d=document.createElement('div');d.id='safeProbe';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);}var cs=getComputedStyle(d);return [parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];}
-function fit(){var vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,vw=vv?vv.width:window.innerWidth,si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
+function fit(){var vv=window.visualViewport,vh=Math.max(vv?vv.height:0,window.innerHeight||0,document.documentElement.clientHeight||0),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
   var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;
   cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';
   document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';}
@@ -1381,7 +1381,7 @@ function drawBalls(){if(!G.live)return;var hc=G.live.h.col;
   var lv=G.live;if(lv.s.n>0){lv.pop=Math.max(0,(lv.pop||0)-0.08);var sc=1+lv.pop*0.35,big=lv.s.n>=30;var opc=orbPos();cx.save();cx.translate(opc.x,opc.y-18);cx.scale(sc,sc);
     var cn=lv.s.n,cc=cn>=30?['#ffd23a','#ff9d00']:cn>=20?['#ff8af0','#ff3fa8']:cn>=10?['#c9a8ff','#8b5cff']:cn>=5?['#9ff3ff','#39b8ff']:['#ffffff',PCOL[lv.p]];cx.font='900 '+(big?40:32)+'px system-ui';cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=6;cx.strokeStyle='#1a1240';cx.strokeText(lv.s.n+'×',0,0);cx.fillStyle=cc[0];cx.shadowColor=cc[1];cx.shadowBlur=18;cx.fillText(lv.s.n+'×',0,0);cx.restore();}
   var s=G.live.s;cx.fillStyle='#fff';cx.font='800 20px system-ui';cx.textAlign='center';cx.shadowColor='#000';cx.shadowBlur=6;
-  cx.fillText(G.live.finalDmg!=null?'⚔ '+G.live.finalDmg.toLocaleString('en-US'):s.n+' ◆  ·  '+s.sum+' ⚡',W/2,CH-62);cx.shadowBlur=0;}
+  if(G.live.finalDmg!=null){var op2=orbPos();cx.fillText('⚔ '+G.live.finalDmg.toLocaleString('en-US'),W/2,op2.y-70);}cx.shadowBlur=0;}
 function drawParts(dt){for(var i=parts.length-1;i>=0;i--){var q=parts[i];if(q.delay>0){q.delay-=dt;continue;}q.life-=dt;if(q.life<=0){parts.splice(i,1);continue;}
   if(q.tx!=null){var u=1-q.life/q.max;q.x+=(q.tx-q.x)*Math.min(1,dt*u*9)+q.vx*dt*(1-u);q.y+=(q.ty-q.y)*Math.min(1,dt*u*9)+q.vy*dt*(1-u);}
   else{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.94;q.vy*=0.94;}
@@ -3211,6 +3211,74 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
     var pulse=0.5+0.5*Math.sin(HZ.t*14);cx.strokeStyle=col;cx.globalAlpha=a*(0.45+0.4*pulse);cx.lineWidth=6+4*pulse;cx.strokeRect(3,3,W-6,CH-6);
     cx.restore();
   };
+})();
+/* Responsive: one game, two looks.
+   Phone/tablet (touch): the board fills the screen edge to edge, no frame, the space around it continues the art.
+   Computer (mouse, wide screen): the board stays a tall phone-shaped stage in the middle of a full-screen storm scene,
+   with a side panel left (logo, how to play, keys) and right (tips, play on your phone). Recomputed on every resize. */
+(function(){
+  var css=[
+  '#bleed{position:fixed;inset:-60px;z-index:0;background:#07051a center/cover no-repeat;filter:blur(22px) brightness(.5) saturate(1.25);transform:scale(1.06);transition:background-image .6s;pointer-events:none}',
+  '#app{z-index:1}',
+  'body.dev-touch canvas{border-radius:0!important;box-shadow:none!important}',
+  'body.dev-touch .ov{border-radius:0}',
+  'body.dev-touch #ver,body.inmatch #ver{display:none}',
+  'body.dev-desk canvas{border-radius:22px!important;box-shadow:0 0 0 2px #8b5cff88,0 0 80px #6a3cff66,0 30px 90px #000a!important}',
+  'body.dev-desk .ov{border-radius:22px}',
+  '.dpan{position:fixed;top:50%;transform:translateY(-50%);width:270px;z-index:2;color:#efe9ff;font-family:Nunito,system-ui,sans-serif;display:none;flex-direction:column;gap:16px}',
+  'body.panels .dpan{display:flex}',
+  'body.panels #keys,body.dev-desk .side{display:none!important}',
+  '.dpan .logo{max-height:24vh;object-fit:contain}',
+  'body.compact .dpan{gap:10px}','body.compact .dpan .logo{max-height:15vh}','body.compact #howCard{display:none}','body.compact .dpan .card{padding:12px 14px}',
+  '.dpan .card{background:linear-gradient(160deg,#1c1450ee,#0e0a2cee);border:2px solid #4a37a8;border-radius:20px;padding:16px 18px;box-shadow:0 10px 40px #0008}',
+  '.dpan h3{font-family:"Lilita One",system-ui;font-weight:400;font-size:22px;margin:0 0 8px;color:#5ff3ff;letter-spacing:.3px}',
+  '.dpan p,.dpan li{font-size:15px;line-height:1.45;margin:0;color:#d9d0ff}',
+  '.dpan ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}',
+  '.dpan .logo{width:100%;filter:drop-shadow(0 0 24px #ffb02088)}',
+  '.dpan .tag{font-weight:800;color:#ffc93a;text-align:center;font-size:15px}',
+  '.kbd{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}',
+  '.kbd kbd{font:800 13px Nunito,system-ui;background:#2a2070;border:1px solid #6b5bff;border-bottom-width:3px;border-radius:8px;padding:4px 8px;color:#fff;text-align:center;min-width:44px}',
+  '.dpan .url{font-weight:800;color:#5ff3ff;word-break:break-all}',
+  '#dTip{min-height:66px;transition:opacity .4s}'
+  ].join('\n');
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var bleed=document.createElement('div');bleed.id='bleed';document.body.insertBefore(bleed,document.body.firstChild);
+
+  var logo=(typeof LOGO_CN!=='undefined')?LOGO_CN:'';
+  var L=document.createElement('aside');L.className='dpan';L.id='dpanL';
+  L.innerHTML=(logo?'<img class="logo" alt="Children of the Storm" src="'+logo+'">':'')+
+   '<div class="tag">1v1 storm duels · 3 heroes · 6 shots</div>'+
+   '<div class="card" id="howCard"><h3>How to play</h3><ol><li>Pick 3 heroes. Each gives you 2 balls.</li><li>Aim and shoot into the crystals.</li><li>Every crystal you hit damages the rival Stormchild.</li><li>Charge your Ulti, then unleash it.</li></ol></div>'+
+   '<div class="card"><h3>Keys</h3><div class="kbd"><kbd>← →</kbd><span>Aim</span><kbd>Shift</kbd><span>Fine aim, 1°</span><kbd>Space</kbd><span>Shoot</span><kbd>U</kbd><span>Ulti on or off</span><kbd>Esc</kbd><span>Pause</span></div></div>';
+  var R=document.createElement('aside');R.className='dpan';R.id='dpanR';
+  var TIPS=['Gold crystals charge your Ulti. Aim through clusters of gold.','The more crystals one ball hits, the wilder the storm, and the bigger the damage.','The knockout shot triggers a HYPERZOOM. Watch the ball.','Each hero has a ball power, a map power and an Ulti. Tap a hero ball to read them.','Crystals you hit shatter after your shot, and the storm regrows them in new spots.','Your health bar is the number pill. Keep an eye on the yellow ghost: that is the hit you just took.'];
+  R.innerHTML='<div class="card"><h3>Storm tip</h3><p id="dTip"></p></div>'+
+   '<div class="card"><h3>Best on your phone</h3><p>Open this page on your phone and add it to your home screen. It plays full screen, like an app.</p><p class="url" style="margin-top:8px">'+location.host+location.pathname+'</p></div>';
+  document.body.appendChild(L);document.body.appendChild(R);
+  var ti=0;function tip(){var e=document.getElementById('dTip');if(!e)return;e.style.opacity=0;setTimeout(function(){e.textContent=TIPS[ti%TIPS.length];e.style.opacity=1;ti++;},400);}tip();setInterval(tip,9000);
+
+  function classify(){
+    var vw=window.innerWidth,vh=window.innerHeight,coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches,
+        touch=coarse||(('ontouchstart' in window)&&Math.min(vw,vh)<900);
+    var b=document.body;b.classList.toggle('dev-touch',!!touch);b.classList.toggle('dev-desk',!touch);
+    var stg=document.getElementById('stage'),sw=stg?stg.getBoundingClientRect().width:430;
+    var room=(vw-sw)/2,show=!touch&&room>=300;b.classList.toggle('panels',show);b.classList.toggle('compact',vh<840);
+    if(show){var pw=Math.min(300,room-48);L.style.width=R.style.width=pw+'px';L.style.left=Math.max(16,room-pw-28)+'px';R.style.right=Math.max(16,room-pw-28)+'px';}
+  }
+  var lastArt='';
+  function art(){
+    var inMatch=typeof G!=='undefined'&&G&&G.phase&&G.phase!=='over'&&!document.querySelector('#ovTitle.show,#ovPick.show,#ovEnd.show');
+    document.body.classList.toggle('inmatch',!!inMatch);
+    var src=inMatch&&typeof ARENA_CN!=='undefined'?ARENA_CN:(typeof TITLE_BG!=='undefined'?TITLE_BG:(typeof ARENA_CN!=='undefined'?ARENA_CN:''));
+    if(src&&src!==lastArt){lastArt=src;bleed.style.backgroundImage='url("'+src+'")';}
+  }
+  if(typeof fit==='function'){var _fit=fit;fit=function(){_fit();try{classify();}catch(e){}};}
+  window.addEventListener('resize',function(){setTimeout(classify,0);});
+  /* iOS reports the wrong height right after launch or after the toolbar collapses: fit again a few times */
+  [250,900,2200,4500].forEach(function(t){setTimeout(function(){try{fit();}catch(e){}},t);});
+  window.addEventListener('pageshow',function(){setTimeout(fit,120);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fit,150);});
+  setInterval(art,700);art();try{fit();}catch(e){classify();}
 })();
 </script>
 </body>
