@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 12:52</div>
+  <div id="ver">arena v1 · 13-12 13:29</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1026,7 +1026,7 @@ var SERIES={w:[0,0],n:0,key:''};
 function h2h(){try{return JSON.parse(localStorage.getItem('pinstorm-h2h')||'{}');}catch(e){return {};}}
 function newGame(mode,picks){var key=mode+'|'+JSON.stringify(picks);if(SERIES.key!==key||SERIES.done){SERIES={w:[0,0],n:0,key:key};}
   layout();makeSprites();var seed=Math.floor(Math.random()*1e9);
-  var hp=80000; /* fixed HP: same every match, every map */
+  var hp=(window.TEST&&TEST.on)?TEST.hp(seed):80000; /* fixed HP; test links calibrate it to the field */
   G={mode:mode,picks:picks,pins:makePins(seed),rand:rng(seed+11),hp:[hp,hp],max:hp,meter:[0,0],ultiUsed:[false,false],armed:false,
      balls:[0,1].map(function(p){var a=[];picks[p].forEach(function(id){a.push({h:heroById(id),used:false});a.push({h:heroById(id),used:false});});return a;}),
      sel:[0,0],turn:0,phase:'aim',angle:0.25,shots:[],dealt:[0,0],best:[0,0],shake:[0,0],flash:[0,0],names:mode==='cpu'?['You','Computer']:['Stormchild 1','Stormchild 2'],
@@ -1317,11 +1317,11 @@ function drawPortal(){var p=G.turn,col=PCOL[p],x=PORTAL.x,y=PORTAL.y-(G.kick||0)
   var g=cx.createRadialGradient(0,0,2,0,0,r*1.8);g.addColorStop(0,'rgba(255,255,255,0.9)');g.addColorStop(0.35,col+'cc');g.addColorStop(1,col+'00');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r*1.8,0,6.28);cx.fill();
   for(var k=0;k<3;k++){cx.rotate(NOW*(1.5+k*0.7));cx.strokeStyle=k===1?'#fff':col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,r-k*5,0,4.4);cx.stroke();}
   cx.restore();}
-function drawAim(){var p=G.turn;if(!human(p)&&!G.armed&&false)return;var bl=G.balls[p][G.sel[p]];if(!bl)return;
+function drawAim(){window.AIM_H1=null;var p=G.turn;if(!human(p)&&!G.armed&&false)return;var bl=G.balls[p][G.sel[p]];if(!bl)return;
   var b=newBall(G.angle,bl.h,false),hit=(b.pv=true,false),pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1;G.pins._b=null;
   var plen=0,hits2=[],lx=0,ly=0,seen={};
   /* after the first crystal, keep tracing until at least ~150px of path or 3 crystals, so the second line never ends right next to the first hit */
-  var hid=bl.h.id;for(var i=0;i<(hid==='sniper'?3600:1400)&&b.alive;i++){if(hid==='ninja'?nh>=1:hid==='sniper'?(nh>=8||plen>1400):(nh>=want&&(!CFG.preview2||plen>150||nh>=3)))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1)h1={x:b.x,y:b.y,r:b.r};else hits2.push({x:b.x,y:b.y,r:b.r});});}
+  var hid=bl.h.id;for(var i=0;i<(hid==='sniper'?3600:1400)&&b.alive;i++){if(hid==='ninja'?nh>=1:hid==='sniper'?(nh>=8||plen>1400):(nh>=want&&(!CFG.preview2||plen>150||nh>=3)))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1){h1={x:b.x,y:b.y,r:b.r};window.AIM_H1={j:j,px:G.pins[j].x,py:G.pins[j].y,g:G.pins[j].gold};}else hits2.push({x:b.x,y:b.y,r:b.r});});}
   G.pins._b=null;cx.save();
   if(pts2.length>1){cx.save();cx.lineCap='round';cx.lineJoin='round';
     var seg=function(w,col,a){cx.lineWidth=w;cx.strokeStyle=col;for(var k=1;k<pts2.length;k++){cx.globalAlpha=a*(1-k/pts2.length*0.6);cx.beginPath();cx.moveTo(pts2[k-1][0],pts2[k-1][1]);cx.lineTo(pts2[k][0],pts2[k][1]);cx.stroke();}};
@@ -3311,12 +3311,62 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fit,150);});
   setInterval(art,700);art();try{fit();}catch(e){classify();}
 })();
-/* physics test links: ?pin=6&ball=11&bounce=60&gap=58 (not saved; without them the normal tuning is used) */
+/* TEST LINKS (nothing is saved; without parameters the normal game runs)
+   ?pin=6&ball=11&bounce=60&gap=58  physics   &fg=1  first-impact gold bonus   &map=orbit  Event Horizon map */
+var TEST={on:false,fg:false,bonus:0,map:''};
+var ORB={on:false,cur:0,cx:216,cy:556,last:0,
+  set:function(pins,T){if(!pins||!pins.orbit)return;for(var i=0;i<pins.length;i++){var p=pins[i];if(!p.orb)continue;var a=p.a0+p.w*T;p.x=ORB.cx+p.rad*Math.cos(a);p.y=ORB.cy+p.rad*Math.sin(a);p.row=Math.max(0,Math.round((p.y-FIELD_TOP)/L.gap));}pins._b=null;}};
 (function(){try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
- if(p||b||k!=null||g){var base=VERSIONS[CFG.ver]||VERSIONS.B;VERSIONS.T={name:'T',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};CFG.ver='T';if(k!=null)CFG.bounce=+k;
-  var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce;CFG.ver='B';CFG.bounce=CFG_DEFAULT.bounce;sv();CFG.ver=v;CFG.bounce=bo;};}
+ TEST.fg=q.get('fg')==='1';TEST.map=q.get('map')||'';ORB.on=TEST.map==='orbit';
+ if(p||b||k!=null||g||TEST.fg||ORB.on){TEST.on=true;var base=VERSIONS.B;VERSIONS.T={name:'T',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};CFG.ver='T';if(k!=null)CFG.bounce=+k;
+  var g0=CFG.gold;if(ORB.on)CFG.gold=14;var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold;CFG.ver='B';CFG.bounce=CFG_DEFAULT.bounce;CFG.gold=g0;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;};}
  else if(!VERSIONS[CFG.ver]){CFG.ver='B';}
- if(typeof layout==='function')layout();}catch(e){}})();
+ if(typeof layout==='function')layout();}catch(e){}
+ if(!TEST.on)return;
+ /* ---- first-impact gold bonus: the first crystal you touch is gold = guaranteed bonus ---- */
+ var _add=addPin;addPin=function(s,pins,i,b){var pn=pins[i];
+  if(TEST.fg&&pn&&!pn.wall&&s.first==null){s.first=i;if(pn.gold){s.fg=1;
+    if(b&&!b.pv&&typeof G!=='undefined'&&G&&G.live){try{burst(pn.x,pn.y,'#ffd75a',70,480);burst(pn.x,pn.y,'#ffffff',30,300);RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:1});RINGS.push({x:pn.x,y:pn.y,t:-0.12,gold:true,big:1});strike(true,pn.x,pn.y);thunder=Math.max(thunder,0.7);G.live.hitstop=0.14;AU.whomp&&AU.whomp();navigator.vibrate&&navigator.vibrate([20,30,60]);TEST.flash=1;}catch(e){}}}}
+  return _add(s,pins,i,b);};
+ var _se=shotEnergy;TEST.k=1;shotEnergy=function(s){var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k;if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
+ /* health stays 80,000; shot energy is scaled so a duel is about 5 average shots, so a strong shot can still be a knock-out */
+ TEST.hp=function(seed){var pins=makePins(seed),t=0,n=0,f=0;for(var a=-20;a<=20;a++){var s=simShot(pins,a/20*1.3,{r:1,bounce:1});t+=_se(s);if(s.fg)f++;n++;}
+  var A=t/n;TEST.bonus=TEST.fg?Math.round(0.6*A):0;TEST.k=80000/Math.max(2000,5.2*(A+f/n*TEST.bonus));return 80000;};
+ /* aim line: the first crystal you will touch is marked; gold = bonus */
+ var _aim=drawAim;drawAim=function(){_aim();var h=window.AIM_H1;if(ORB.on&&G)ORB.set(G.pins,ORB.cur);if(!h)return;
+  var R=L.pinR+5+Math.sin(NOW*9)*1.5;cx.save();
+  if(ORB.on){var pn=G.pins[h.j];if(pn&&pn.orb){cx.globalAlpha=0.5;cx.strokeStyle='#7fe9ff';cx.lineWidth=1.2;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(pn.x,pn.y);cx.lineTo(h.px,h.py);cx.stroke();cx.setLineDash([]);cx.globalAlpha=0.55;cx.fillStyle=h.g?'#ffd75a':'#9fe6ff';cx.beginPath();cx.arc(h.px,h.py,L.pinR,0,6.28);cx.fill();}}
+  if(h.g&&TEST.fg){cx.globalAlpha=0.95;cx.shadowColor='#ffd75a';cx.shadowBlur=14;cx.strokeStyle='#ffe9a0';cx.lineWidth=2.6;cx.beginPath();cx.arc(h.px,h.py,R+2,0,6.28);cx.stroke();cx.globalAlpha=0.5;cx.lineWidth=1.4;cx.beginPath();cx.arc(h.px,h.py,R+9+Math.sin(NOW*9)*2,0,6.28);cx.stroke();}
+  else{cx.globalAlpha=0.7;cx.strokeStyle='#ffffff';cx.lineWidth=1.4;cx.beginPath();cx.arc(h.px,h.py,R,0,6.28);cx.stroke();}
+  cx.restore();};
+ if(!ORB.on)return;
+ /* ---- Event Horizon: crystals orbit a black hole that never traps the ball ---- */
+ var DEF=[[75,12,14],[125,18,-10],[175,24,8]],CORE=24,PULL=180,PR=110;
+ var _mk=makePins;makePins=function(seed){layout();ORB.cy=Math.round((FIELD_TOP+FIELD_BOT)/2);var pins=[],d2r=Math.PI/180;
+  DEF.forEach(function(d,ri){var n=d[1];for(var k=0;k<n;k++){if(k%(n/3)===0)continue;pins.push({orb:1,rad:d[0],a0:k/n*6.2832+ri*0.5,w:d[2]*d2r,x:0,y:0,gold:false,alive:true,row:0});}});
+  /* fixed outer arcs: reliable targets that need no timing */
+  for(var a=-52;a<=52;a+=11.5){[1,-1].forEach(function(sg){var x=ORB.cx+232*Math.sin(a*d2r),y=ORB.cy-sg*232*Math.cos(a*d2r);if(sg>0&&Math.abs(x-ORB.cx)<40)return;pins.push({x:x,y:y,gold:false,alive:true,row:Math.round((y-FIELD_TOP)/L.gap)});});}
+  pins.push({x:ORB.cx,y:ORB.cy,wall:true,core:true,r:CORE,alive:true,row:0});
+  pins.orbit=true;L.yLast=ORB.cy+232;EXIT_Y=L.yLast+70;ORB.set(pins,ORB.cur);placeGold(pins,CFG.gold,rng(seed||7));return pins;};
+ var _sb=stepBall;stepBall=function(b,pins,dt,cb){if(pins.orbit&&!b.log){if(b.ot==null)b.ot=ORB.cur;b.ot+=dt;ORB.set(pins,b.ot);if(!b.pv)ORB.cur=b.ot;
+   if(!b.exiting){var dx=ORB.cx-b.x,dy=ORB.cy-b.y,d=Math.hypot(dx,dy);if(d<PR&&d>1){b.vx+=dx/d*PULL*dt;b.vy+=dy/d*PULL*dt;}}}
+  return _sb(b,pins,dt,cb);};
+ var _sim=simShot;simShot=function(pins,a,h,u,att){var s=_sim(pins,a,h,u,att);ORB.set(pins,ORB.cur);return s;};
+ var _dp=drawPins;drawPins=function(pins){if(!pins.orbit)return _dp(pins);
+  var t=performance.now()/1000,dt=Math.min(0.05,t-(ORB.last||t));ORB.last=t;var fly=typeof G!=='undefined'&&G&&(G.phase==='fly'||G.paused);if(!fly)ORB.cur+=dt;ORB.set(pins,ORB.cur);
+  cx.save();cx.translate(ORB.cx,ORB.cy);
+  var g=cx.createRadialGradient(0,0,CORE,0,0,PR);g.addColorStop(0,'rgba(150,80,255,0.34)');g.addColorStop(0.5,'rgba(90,60,220,0.12)');g.addColorStop(1,'rgba(90,60,220,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,PR,0,6.28);cx.fill();
+  cx.setLineDash([2,9]);cx.lineWidth=1;DEF.forEach(function(d){cx.strokeStyle='rgba(170,200,255,0.16)';cx.beginPath();cx.arc(0,0,d[0],0,6.28);cx.stroke();});cx.setLineDash([]);
+  cx.strokeStyle='rgba(190,140,255,0.5)';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,PR,0,6.28);cx.stroke();
+  /* comet tails show direction and speed */
+  cx.lineCap='round';pins.forEach(function(p){if(!p.orb||!p.alive)return;var a=p.a0+p.w*ORB.cur,sg=p.w>0?-1:1;for(var k=0;k<5;k++){cx.globalAlpha=0.34-k*0.06;cx.strokeStyle=p.gold?'#ffd75a':'#8fdcff';cx.lineWidth=3.4-k*0.55;cx.beginPath();cx.arc(0,0,p.rad,a+sg*k*0.052,a+sg*(k+1)*0.052,sg<0);cx.stroke();}});cx.globalAlpha=1;
+  cx.restore();_dp(pins);
+  /* the black hole itself: dark core, bright ring, slow swirl */
+  cx.save();cx.translate(ORB.cx,ORB.cy);var sw=NOW*0.9;
+  for(var k=0;k<3;k++){cx.rotate(sw+k*2.09);var gg=cx.createLinearGradient(-CORE*2,0,CORE*2,0);gg.addColorStop(0,'rgba(255,170,80,0)');gg.addColorStop(0.5,'rgba(255,200,120,0.55)');gg.addColorStop(1,'rgba(180,90,255,0)');cx.strokeStyle=gg;cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,CORE*1.9,CORE*0.55,0,0,6.28);cx.stroke();cx.rotate(-(sw+k*2.09));}
+  var c=cx.createRadialGradient(0,0,2,0,0,CORE+3);c.addColorStop(0,'#000');c.addColorStop(0.8,'#06030f');c.addColorStop(1,'rgba(255,190,110,0.95)');cx.fillStyle=c;cx.beginPath();cx.arc(0,0,CORE+3,0,6.28);cx.fill();
+  cx.shadowColor='#c08cff';cx.shadowBlur=18;cx.strokeStyle='rgba(215,170,255,0.9)';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,CORE+3,0,6.28);cx.stroke();cx.restore();};
+})();
 </script>
 </body>
 </html>
