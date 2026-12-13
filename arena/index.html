@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 13:29</div>
+  <div id="ver">arena v1 · 13-12 13:50</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -884,7 +884,7 @@ var BGIMG=null,BGS=[],BG_NAMES=['Night storm','Night storm, lighter','Above the 
 function applyArrows(){var b=$('bar');if(b)b.classList.toggle('noArrows',!CFG.arrows);var c=$('bCtl');if(c)c.classList.toggle('on',!!CFG.arrows);}
 /* where the painted storm eye sits in each background (canvas units): x, y, radius x, radius y */
 var VORTEX=[[216,950,185,62],[216,950,185,62],[220,908,155,56],[216,898,165,56],[218,900,155,56]],VSPR=null,VANG=0;
-function buildVortex(){VSPR=null;if(!BGIMG||!BGIMG.complete||!BGIMG.naturalWidth)return;var v=VORTEX[CFG.bg||0],k=BGIMG.naturalWidth/W,R=v[2],S=Math.round(R*2*2);
+function buildVortex(){VSPR=null;if(!BGIMG||!BGIMG.complete||!BGIMG.naturalWidth)return;var v=VORTEX[CFG.bg||0];if(!v)return;var k=BGIMG.naturalWidth/W,R=v[2],S=Math.round(R*2*2);
   var c=document.createElement('canvas');c.width=c.height=S;var g=c.getContext('2d');
   g.drawImage(BGIMG,(v[0]-v[2])*k,(v[1]-v[3])*k,v[2]*2*k,v[3]*2*k,0,0,S,S);
   g.globalCompositeOperation='destination-in';var m=g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(0.55,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,S,S);VSPR=c;}
@@ -3316,33 +3316,40 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
 var TEST={on:false,fg:false,bonus:0,map:''};
 var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   set:function(pins,T){if(!pins||!pins.orbit)return;for(var i=0;i<pins.length;i++){var p=pins[i];if(!p.orb)continue;var a=p.a0+p.w*T;p.x=ORB.cx+p.rad*Math.cos(a);p.y=ORB.cy+p.rad*Math.sin(a);p.row=Math.max(0,Math.round((p.y-FIELD_TOP)/L.gap));}pins._b=null;}};
-(function(){try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
- TEST.fg=q.get('fg')==='1';TEST.map=q.get('map')||'';ORB.on=TEST.map==='orbit';
- if(p||b||k!=null||g||TEST.fg||ORB.on){TEST.on=true;var base=VERSIONS.B;VERSIONS.T={name:'T',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};CFG.ver='T';if(k!=null)CFG.bounce=+k;
-  var g0=CFG.gold;if(ORB.on)CFG.gold=14;var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold;CFG.ver='B';CFG.bounce=CFG_DEFAULT.bounce;CFG.gold=g0;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;};}
- else if(!VERSIONS[CFG.ver]){CFG.ver='B';}
- if(typeof layout==='function')layout();}catch(e){}
- if(!TEST.on)return;
+(function(){var URLT=false,ORIG={};try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
+ TEST.fg=q.get('fg')==='1';var mp=q.get('map')||'';try{if(!mp)mp=localStorage.getItem('cots-map')||'';}catch(e){}TEST.map=mp;ORB.on=mp==='orbit';
+ if(!VERSIONS[CFG.ver])CFG.ver='B';ORIG={ver:CFG.ver,bounce:CFG.bounce,gold:CFG.gold};
+ if(p||b||k!=null||g||TEST.fg){URLT=true;var base=VERSIONS.B;VERSIONS.U={name:'U',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};TEST.ub=k!=null?+k:null;}
+ var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold;CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;};
+ }catch(e){}
+ /* the map decides the physics: Event Horizon plays with bigger crystals and less bounce */
+ TEST.apply=function(){TEST.on=URLT||ORB.on;TEST.k=1;TEST.bonus=0;
+  if(ORB.on){var u=URLT?VERSIONS.U:null;VERSIONS.T={name:'T',pinR:u?u.pinR:6,ballR:u?u.ballR:11,gap:44};CFG.ver='T';CFG.bounce=URLT&&TEST.ub!=null?TEST.ub:60;CFG.gold=14;}
+  else if(URLT){CFG.ver='U';CFG.bounce=TEST.ub!=null?TEST.ub:ORIG.bounce;CFG.gold=ORIG.gold;}
+  else{CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;}
+  if(typeof layout==='function')layout();};
+ TEST.setMap=function(m){TEST.map=m;ORB.on=m==='orbit';try{localStorage.setItem('cots-map',m);}catch(e){}TEST.apply();try{if(window.DEMO)DEMO.pins=makePins(4);}catch(e){}};
+ TEST.apply();
+ var _ng=newGame;newGame=function(m,pk){TEST.apply();return _ng(m,pk);};
  /* ---- first-impact gold bonus: the first crystal you touch is gold = guaranteed bonus ---- */
  var _add=addPin;addPin=function(s,pins,i,b){var pn=pins[i];
   if(TEST.fg&&pn&&!pn.wall&&s.first==null){s.first=i;if(pn.gold){s.fg=1;
     if(b&&!b.pv&&typeof G!=='undefined'&&G&&G.live){try{burst(pn.x,pn.y,'#ffd75a',70,480);burst(pn.x,pn.y,'#ffffff',30,300);RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:1});RINGS.push({x:pn.x,y:pn.y,t:-0.12,gold:true,big:1});strike(true,pn.x,pn.y);thunder=Math.max(thunder,0.7);G.live.hitstop=0.14;AU.whomp&&AU.whomp();navigator.vibrate&&navigator.vibrate([20,30,60]);TEST.flash=1;}catch(e){}}}}
   return _add(s,pins,i,b);};
- var _se=shotEnergy;TEST.k=1;shotEnergy=function(s){var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k;if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
+ var _se=shotEnergy;shotEnergy=function(s){if(!TEST.on)return _se(s);var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k;if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
  /* health stays 80,000; shot energy is scaled so a duel is about 5 average shots, so a strong shot can still be a knock-out */
  TEST.hp=function(seed){var pins=makePins(seed),t=0,n=0,f=0;for(var a=-20;a<=20;a++){var s=simShot(pins,a/20*1.3,{r:1,bounce:1});t+=_se(s);if(s.fg)f++;n++;}
   var A=t/n;TEST.bonus=TEST.fg?Math.round(0.6*A):0;TEST.k=80000/Math.max(2000,5.2*(A+f/n*TEST.bonus));return 80000;};
  /* aim line: the first crystal you will touch is marked; gold = bonus */
- var _aim=drawAim;drawAim=function(){_aim();var h=window.AIM_H1;if(ORB.on&&G)ORB.set(G.pins,ORB.cur);if(!h)return;
+ var _aim=drawAim;drawAim=function(){_aim();var h=window.AIM_H1;if(ORB.on&&G)ORB.set(G.pins,ORB.cur);if(!h||!(ORB.on||TEST.fg))return;
   var R=L.pinR+5+Math.sin(NOW*9)*1.5;cx.save();
   if(ORB.on){var pn=G.pins[h.j];if(pn&&pn.orb){cx.globalAlpha=0.5;cx.strokeStyle='#7fe9ff';cx.lineWidth=1.2;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(pn.x,pn.y);cx.lineTo(h.px,h.py);cx.stroke();cx.setLineDash([]);cx.globalAlpha=0.55;cx.fillStyle=h.g?'#ffd75a':'#9fe6ff';cx.beginPath();cx.arc(h.px,h.py,L.pinR,0,6.28);cx.fill();}}
   if(h.g&&TEST.fg){cx.globalAlpha=0.95;cx.shadowColor='#ffd75a';cx.shadowBlur=14;cx.strokeStyle='#ffe9a0';cx.lineWidth=2.6;cx.beginPath();cx.arc(h.px,h.py,R+2,0,6.28);cx.stroke();cx.globalAlpha=0.5;cx.lineWidth=1.4;cx.beginPath();cx.arc(h.px,h.py,R+9+Math.sin(NOW*9)*2,0,6.28);cx.stroke();}
-  else{cx.globalAlpha=0.7;cx.strokeStyle='#ffffff';cx.lineWidth=1.4;cx.beginPath();cx.arc(h.px,h.py,R,0,6.28);cx.stroke();}
+  else if(ORB.on){cx.globalAlpha=0.7;cx.strokeStyle='#ffffff';cx.lineWidth=1.4;cx.beginPath();cx.arc(h.px,h.py,R,0,6.28);cx.stroke();}
   cx.restore();};
- if(!ORB.on)return;
  /* ---- Event Horizon: crystals orbit a black hole that never traps the ball ---- */
  var DEF=[[75,12,14],[125,18,-10],[175,24,8]],CORE=24,PULL=180,PR=110;
- var _mk=makePins;makePins=function(seed){layout();ORB.cy=Math.round((FIELD_TOP+FIELD_BOT)/2);var pins=[],d2r=Math.PI/180;
+ var _mk=makePins;makePins=function(seed){if(!ORB.on)return _mk(seed);layout();ORB.cy=Math.round((FIELD_TOP+FIELD_BOT)/2);var pins=[],d2r=Math.PI/180;
   DEF.forEach(function(d,ri){var n=d[1];for(var k=0;k<n;k++){if(k%(n/3)===0)continue;pins.push({orb:1,rad:d[0],a0:k/n*6.2832+ri*0.5,w:d[2]*d2r,x:0,y:0,gold:false,alive:true,row:0});}});
   /* fixed outer arcs: reliable targets that need no timing */
   for(var a=-52;a<=52;a+=11.5){[1,-1].forEach(function(sg){var x=ORB.cx+232*Math.sin(a*d2r),y=ORB.cy-sg*232*Math.cos(a*d2r);if(sg>0&&Math.abs(x-ORB.cx)<40)return;pins.push({x:x,y:y,gold:false,alive:true,row:Math.round((y-FIELD_TOP)/L.gap)});});}
@@ -3366,6 +3373,14 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   for(var k=0;k<3;k++){cx.rotate(sw+k*2.09);var gg=cx.createLinearGradient(-CORE*2,0,CORE*2,0);gg.addColorStop(0,'rgba(255,170,80,0)');gg.addColorStop(0.5,'rgba(255,200,120,0.55)');gg.addColorStop(1,'rgba(180,90,255,0)');cx.strokeStyle=gg;cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,CORE*1.9,CORE*0.55,0,0,6.28);cx.stroke();cx.rotate(-(sw+k*2.09));}
   var c=cx.createRadialGradient(0,0,2,0,0,CORE+3);c.addColorStop(0,'#000');c.addColorStop(0.8,'#06030f');c.addColorStop(1,'rgba(255,190,110,0.95)');cx.fillStyle=c;cx.beginPath();cx.arc(0,0,CORE+3,0,6.28);cx.fill();
   cx.shadowColor='#c08cff';cx.shadowBlur=18;cx.strokeStyle='rgba(215,170,255,0.9)';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,CORE+3,0,6.28);cx.stroke();cx.restore();};
+ try{if(ORB.on&&window.DEMO)DEMO.pins=makePins(4);}catch(e){}
+ /* main menu: choose the map */
+ try{var host=document.getElementById('bCpu');if(host){var box=document.createElement('div');box.id='mapPick';box.style.cssText='display:flex;gap:8px;margin:0 0 10px;width:100%';
+  var mk=function(id,name,sub){var el=document.createElement('div');el.dataset.m=id;el.style.cssText='flex:1;cursor:pointer;border-radius:14px;padding:9px 6px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.15;color:#fff;border:2px solid rgba(255,255,255,0.18);background:rgba(20,10,50,0.55);transition:all .15s;user-select:none;-webkit-tap-highlight-color:transparent';
+   el.innerHTML=name+'<div style="font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em;margin-top:2px">'+sub+'</div>';el.onclick=function(){TEST.setMap(id);paint();try{AU.tick&&AU.tick();}catch(e){}};box.appendChild(el);return el;};
+  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','NEW \u00b7 TEST MAP')];
+  var paint=function(){els.forEach(function(el){var on=(el.dataset.m==='orbit')===ORB.on;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
+  host.parentNode.insertBefore(box,host);paint();}}catch(e){}
 })();
 </script>
 </body>
