@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:20</div>
+  <div id="ver">arena v1 · 14-12 00:24</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4581,7 +4581,7 @@ function avKey(av){return av.r+'.'+av.hc+'.'+av.ec+'.'+av.cc;}
 function drawAvatar(cv,av,mode){av=av||{r:0,hc:0,ec:0,cc:0};
   kidImg(av.r,function(im){var key=avKey(av),src=CACHE[key];if(!src){src=CACHE[key]=recolor(im,av);}
     var w=cv.width,h=cv.height,x=cv.getContext('2d');x.clearRect(0,0,w,h);
-    if(mode==='face')x.drawImage(src,48,118,226,226,0,0,w,h);else x.drawImage(src,0,60,320,386,0,0,w,h);});}
+    if(mode==='face'){var cr=av.r?[42,215,222]:[70,196,220];x.drawImage(src,cr[0],cr[1],cr[2],cr[2],0,0,w,h);}else x.drawImage(src,0,60,320,386,0,0,w,h);});}
 function avCanvas(av,w,mode){var c=document.createElement('canvas');c.width=w;c.height=mode==='face'?w:Math.round(w*386/320);drawAvatar(c,av,mode);return c;}
 function avHtml(av,w,mode,cls){var id='av'+Math.random().toString(36).slice(2,8);setTimeout(function(){var el=document.getElementById(id);if(el){el.width=w*2;el.height=mode==='face'?w*2:Math.round(w*2*386/320);drawAvatar(el,av,mode);}},0);
   return '<canvas id="'+id+'" class="'+(cls||'')+'" style="width:'+w+'px;height:'+(mode==='face'?w:Math.round(w*386/320))+'px'+(mode==='face'?';border-radius:50%':'')+'"></canvas>';}
