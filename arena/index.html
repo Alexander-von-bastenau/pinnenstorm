@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:34</div>
+  <div id="ver">arena v1 · 14-12 00:36</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4690,7 +4690,9 @@ function wire(o){
   if(q('pfGoogle'))q('pfGoogle').onclick=function(){window.CN_AUTH.google();};
   if(q('pfOut'))q('pfOut').onclick=function(){window.CN_AUTH.logout();};
   if(q('pfSee'))q('pfSee').onclick=function(){openCard(null);};
-  ov.querySelectorAll('.frw').forEach(function(b){b.onclick=function(){openCard(b.getAttribute('data-u'),b.getAttribute('data-n'));};});
+  ov.querySelectorAll('.pfFr .frw').forEach(function(b){b.onclick=function(){openCard(b.getAttribute('data-u'),b.getAttribute('data-n'));};
+    if(FB&&FB.apiKey)fetch(docUrl(b.getAttribute('data-u'))+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).then(function(j){var ts=j&&j.fields&&j.fields.ts&&+j.fields.ts.integerValue;if(!ts)return;
+      b.insertAdjacentHTML('afterbegin','<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:'+(isOnline(ts)?'#3cf9c2;box-shadow:0 0 6px #3cf9c2':'#5b5390')+'"></i>');b.title=isOnline(ts)?'Online now':'Last seen '+agoTxt(Date.now()-ts)+' ago';}).catch(function(){});});
   var si=q('pfSrch');if(si){var st=0;si.oninput=function(){clearTimeout(st);var v=si.value.trim(),res=q('pfRes');if(v.length<2){res.innerHTML='';return;}res.innerHTML='<div class="pfNote">Searching…</div>';
     st=setTimeout(function(){search(v).then(function(l){if(si.value.trim()!==v)return;res.innerHTML=l.length?l.map(function(x){return '<button class="frw srw" data-u="'+esc(x.u)+'" data-n="'+esc(x.name)+'">'+esc(x.name)+'</button>';}).join(''):'<div class="pfNote">No player found with a name that starts like that.</div>';
       res.querySelectorAll('.srw').forEach(function(b){b.onclick=function(){openCard(b.getAttribute('data-u'),b.getAttribute('data-n'));};});});},350);};}
@@ -4729,11 +4731,19 @@ function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick(),locked=!!nm
 
 /* ---------------- public card ---------------- */
 function cardHtml(d){var crest=function(id,t){return '<div><img src="'+hicon(id)+'" style="border-color:'+(t>=0?TIERS[t].c:'#3b2d8a')+'"><div>'+esc(hname(id))+'</div><div style="color:'+(t>=0?TIERS[t].c:'#8f86c8')+';font-weight:800">'+(t>=0?TIERS[t].n:'')+'</div></div>';};
-  return '<div class="pf pfCard"><h2>Player card</h2><div class="pfSec">'+avHtml(d.av,150,'bust')+'<div class="nm">'+esc(d.name||'Stormchild')+'</div>'+
+  return '<div class="pf pfCard"><h2>Player card</h2><div class="pfSec">'+avHtml(d.av,150,'bust')+'<div class="nm">'+esc(d.name||'Stormchild')+'</div>'+(d.ts?'<div class="pfNote" style="margin:2px 0 6px">'+presence(d.ts)+'</div>':'')+
     (d.feat.length?'<div class="hrow">'+d.feat.map(function(f){return crest(f.id,f.t);}).join('')+'</div>':'<div class="pfNote">No heroes shown yet.</div>')+
     (d.emb.length?'<div class="erow">'+d.emb.map(function(id){var e=EMB.filter(function(x){return x.id===id;})[0];return e?'<div>'+badge(e,true)+'<div style="margin-top:3px">'+esc(e.n)+'</div></div>':'';}).join('')+'</div>':'')+'</div>'+
-    '<div class="pfNote">'+(d.me?'This is what other players see. No email, no win record.':'')+'</div>'+(!d.me&&d.u&&d.u!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(d.u)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';}
-function myCard(){var o=getP();return {me:1,name:nick(),av:o.av,feat:o.feat.map(function(id){return {id:id,t:tierOf(o.h[id])};}),emb:o.emb.filter(function(id){return EMB.some(function(e){return e.id===id&&earned(o,e);});})};}
+    (d.st?'<div class="pfSec" style="margin-top:8px"><h3>STATS</h3>'+statTiles(d.st)+'</div>':'')+'<div class="pfNote">'+(d.me?'This is what other players see: your name, look, emblems and these stats. Never your email.':'')+'</div>'+(!d.me&&d.u&&d.u!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(d.u)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';}
+
+function agoTxt(ms){var m=Math.floor(ms/60000);if(m<60)return m+' min';var h=Math.floor(m/60);if(h<48)return h+' h';return Math.floor(h/24)+' days';}
+function isOnline(ts){return ts&&Date.now()-ts<5*60000;}
+function presence(ts){return isOnline(ts)?'<span style="color:#3cf9c2">● Online now</span>':'<span style="color:#8f86c8">○ Last seen '+agoTxt(Date.now()-ts)+' ago</span>';}
+function statTiles(s){var wr=s.m?Math.round(100*s.w/s.m)+'%':'–';
+  return '<div class="pfGrid3"><div class="tile"><b>'+(s.m||0)+'</b><span>Duels</span></div><div class="tile"><b>'+wr+'</b><span>Win rate</span></div><div class="tile"><b>'+(s.bs?s.bs.pct+'%':'–')+'</b><span>Best shot'+(s.bs?' · '+esc(hname(s.bs.h)):'')+'</span></div>'+
+   '<div class="tile"><b>'+(s.uc||0)+'</b><span>Ultimates</span></div><div class="tile"><b>'+(s.jk||0)+'</b><span>Stormheart hits</span></div><div class="tile"><b>'+(s.ds||0)+'</b><span>Daily streak best</span></div></div>';}
+function myStats(){var o=getP();return {m:o.m,w:o.w,bs:o.bs?{pct:o.bs.pct,h:o.bs.h}:null,uc:o.uc,jk:o.jk,ds:dailyBest()};}
+function myCard(){var o=getP();return {me:1,name:nick(),st:myStats(),ts:Date.now(),av:o.av,feat:o.feat.map(function(id){return {id:id,t:tierOf(o.h[id])};}),emb:o.emb.filter(function(id){return EMB.some(function(e){return e.id===id&&earned(o,e);});})};}
 function showCard(d){ovCard.innerHTML=cardHtml(d);ovCard.scrollTop=0;ovCard.classList.add('show');document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};
   var fb=document.getElementById('pfFr');if(fb)fb.onclick=function(){var on=toggleFriend(d.u,d.name);fb.textContent=on?'Remove friend':'Add friend';if(TAB&&ov.classList.contains('show'))render();};}
 function docUrl(uid){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/profiles/'+uid;}
@@ -4742,7 +4752,7 @@ function openCard(uid,name){if(!uid){showCard(myCard());return;}
   fetch(docUrl(uid)+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).then(function(j){
     if(!j||!j.fields){ovCard.innerHTML='<div class="pf pfCard"><h2>Player card</h2><div class="nm" style="font:400 24px \'Lilita One\'">'+esc(name||'Stormchild')+'</div><div class="pfNote">This player has no public card yet.</div>'+(uid!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(uid)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};var fb0=document.getElementById('pfFr');if(fb0)fb0.onclick=function(){var on=toggleFriend(uid,name);fb0.textContent=on?'Remove friend':'Add friend';if(ov.classList.contains('show'))render();};return;}
     var f=j.fields,js=function(k,def){try{return JSON.parse(f[k]&&f[k].stringValue||'');}catch(e){return def;}};
-    showCard({me:0,u:uid,name:(f.name&&f.name.stringValue)||name,av:js('av',{r:0,hc:0,ec:0,cc:0}),feat:js('feat',[]).slice(0,3),emb:js('emb',[]).slice(0,3)});
+    showCard({me:0,u:uid,ts:f.ts&&+f.ts.integerValue,st:js('st',null),name:(f.name&&f.name.stringValue)||name,av:js('av',{r:0,hc:0,ec:0,cc:0}),feat:js('feat',[]).slice(0,3),emb:js('emb',[]).slice(0,3)});
   }).catch(function(){ovCard.classList.remove('show');});}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#ovDaily .lb .r[data-u]');if(!r)return;openCard(r.getAttribute('data-u'),(r.querySelector('.nm')||{}).textContent);});
 
@@ -4795,9 +4805,16 @@ function authTok(){if(window.CN_TOK)return window.CN_TOK();var A=window.CN_AUTH;
   var a=null;try{a=JSON.parse(ls('cots-fbauth')||'null');}catch(e){}return (a&&a.exp>Date.now()+60000)?Promise.resolve(a):Promise.reject(new Error('noauth'));}
 function publish(){if(!FB||!FB.apiKey||!nick()){CNPROF.pub={state:'guest'};return Promise.resolve();}
   var c=myCard();
-  return authTok().then(function(a){return fetch(docUrl(a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({fields:{name:{stringValue:c.name.slice(0,14)},av:{stringValue:JSON.stringify(c.av)},feat:{stringValue:JSON.stringify(c.feat)},emb:{stringValue:JSON.stringify(c.emb)},ts:{integerValue:String(Date.now())}}})});})
+  return authTok().then(function(a){
+    function put(withSt){var f={name:{stringValue:c.name.slice(0,14)},av:{stringValue:JSON.stringify(c.av)},feat:{stringValue:JSON.stringify(c.feat)},emb:{stringValue:JSON.stringify(c.emb)},ts:{integerValue:String(Date.now())}};
+      if(withSt)f.st={stringValue:JSON.stringify(c.st)};
+      return fetch(docUrl(a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},body:JSON.stringify({fields:f})});}
+    return put(true).then(function(r){if(r.status===403||r.status===401)return put(false);return r;});})
    .then(function(r){CNPROF.pub={state:r.ok?'ok':(r.status===403||r.status===401?'denied':'error'),code:r.status};pubNote();}).catch(function(){CNPROF.pub={state:'guest'};pubNote();});}
+/* presence: while the game is open and visible, refresh the "last seen" time every 2 minutes (only the ts field) */
+function beat(){if(document.hidden||!nick()||!FB||!FB.apiKey||(CNPROF.pub||{}).state!=='ok')return;
+  authTok().then(function(a){return fetch(docUrl(a.uid)+'?updateMask.fieldPaths=ts&key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},body:JSON.stringify({fields:{ts:{integerValue:String(Date.now())}}})});}).catch(function(){});}
+setInterval(beat,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)beat();});
 
 /* ---------------- title pill ---------------- */
 function pill(){var t=document.getElementById('ovTitle');if(!t)return;var b=document.getElementById('cnProf');
