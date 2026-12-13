@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 16:25</div>
+  <div id="ver">arena v1 · 13-12 17:07</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1098,6 +1098,7 @@ function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolv
   if(lv.called){var hl=s.hit.filter(function(i){return !G.pins[i].wall;}),ord=hl.indexOf(lv.call);dmg=Math.round(dmg*(1+(ord<4?[0.3,0.5,0.7,0.8][ord]:1)));}
   if(lv.fury)dmg=Math.round(dmg*1.2);
   if(s.jack){var jl=CFG.growJack?Math.min(3,s.jackLv||0):1,jx=Math.min(Math.round(dmg*(0.25+0.25*jl)),Math.round(G.max*(0.06+0.04*jl)));dmg+=jx;plabel(W/2,CH*0.4,'STORMHEART +'+jx.toLocaleString('en-US'),'#ffe39a',true);}
+  if(G.camp&&G.camp.k&&G.camp.k[p]!=null)dmg=Math.round(dmg*G.camp.k[p]);
   lv.finalDmg=dmg;
   /* energy streams from the lit crystals to the other Binder */
   var tgt=portrait(o),op0=orbPos(),gx=op0.x,gy=op0.y,kk=Math.min(3,dmg/avgShot());AU.stream(0.75,kk);s.hit.forEach(function(i,k){var pn=pins[i];if(pn.wall)return;if(k%2&&s.hit.length>30)return;
@@ -3487,11 +3488,201 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','CLOCKWORK \u00b7 TEST'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
-  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: the crystals spin around a black hole. Shoot when your target comes by.',crown:'Goal: your first hit cracks the ice and breaks the crystals behind it. Aim the crack at gold.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
+  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: the crystals spin around a black hole. Shoot when your target comes by.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
   var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
  /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
  try{var _ft=fit;fit=function(){_ft();try{var k=Math.max(0.6,Math.min(1.15,SCALE/0.92)),el=document.getElementById('bShoot');if(el){el.style.width=el.style.height=Math.round(74*k)+'px';el.style.right=Math.round(10*k)+'px';el.style.bottom=Math.round(12*k)+'px';}}catch(e){}};fit();}catch(e){}
+})();
+/* ================= Campaign, Chapter 1 "The Awakening" (13-12) =================
+   Designed with ChatGPT (Astra 6.3) and Gemini, two rounds.
+   You wake up as a Stormchild with only the Storm Spark (a plain ball, no powers),
+   beat a crystal construct, then win over the Snowman, the Sniper and the Ninja,
+   and finally duel your first sibling. Each step teaches one thing with a small coach card
+   off the board (rule: never text on the board). Progress is saved in localStorage 'cots-camp'. */
+(function(){
+/* ---------- the Storm Spark: a plain ball without powers ---------- */
+function sparkImg(){var c=document.createElement('canvas');c.width=c.height=160;var x=c.getContext('2d');
+  var g=x.createRadialGradient(64,58,8,80,80,74);g.addColorStop(0,'#eafcff');g.addColorStop(0.35,'#5fe0ff');g.addColorStop(0.8,'#2a58ff');g.addColorStop(1,'#1a1260');
+  x.fillStyle=g;x.beginPath();x.arc(80,80,72,0,7);x.fill();x.lineWidth=6;x.strokeStyle='#120c3a';x.stroke();
+  x.shadowColor='#bff6ff';x.shadowBlur=14;x.fillStyle='#ffffff';x.beginPath();x.moveTo(92,22);x.lineTo(58,86);x.lineTo(80,86);x.lineTo(66,138);x.lineTo(108,70);x.lineTo(84,70);x.lineTo(100,22);x.closePath();x.fill();x.shadowBlur=0;
+  [[54,74],[106,74]].forEach(function(e){x.fillStyle='#120c3a';x.beginPath();x.ellipse(e[0],e[1]+6,9,12,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(e[0]+3,e[1]+1,3.5,0,7);x.fill();});
+  return c.toDataURL('image/png');}
+var SPARK={id:'spark',name:'Storm Spark',role:'Plain storm energy',col:'#5fe0ff',r:1,bounce:1,dmg:1,ball:'A plain ball.',
+  ballP:'Storm Spark: no power. Just your aim.',mapP:'None: no special crystals.',ultiId:'none',ulti:'None',ultiDesc:'The Spark has no Ultimate.'};
+try{var src=sparkImg();if(typeof BALL_IMG!=='undefined')BALL_IMG.spark=src;if(typeof BALL_V4!=='undefined')BALL_V4.spark=src;
+  if(typeof BALL_V4_ICON!=='undefined')BALL_V4_ICON.spark=src;var im=new Image();im.src=src;if(typeof IMG!=='undefined')IMG.spark=im;if(typeof BALLSPR!=='undefined'){var im2=new Image();im2.src=src;BALLSPR.spark=im2;}}catch(e){}
+var _hb=heroById;heroById=function(id){return id==='spark'?SPARK:_hb(id);};
+
+/* ---------- chapter data ---------- */
+var NODES=[
+ {t:'The Awakening',s:'A crystal construct',me:['spark','spark','spark'],op:['spark','spark','spark'],hp:[80000,12000],lvl:'rookie',k:[1,0],noUlti:1,rn:'Construct',reward:null},
+ {t:"The Snowman's test",s:'Win over the Snowman',me:['spark','spark','spark'],op:['snowman','snowman','snowman'],hp:[80000,20000],lvl:'rookie',noUlti:1,rn:'Snowman',reward:'snowman'},
+ {t:"The Sniper's test",s:'Win over the Sniper',me:['snowman','spark','spark'],op:['sniper','sniper','sniper'],hp:[80000,40000],lvl:'rookie',noUlti:1,rn:'Sniper',reward:'sniper'},
+ {t:"The Ninja's test",s:'Win over the Ninja',me:['snowman','sniper','spark'],op:['ninja','ninja','ninja'],hp:[80000,60000],lvl:'rookie',rn:'Ninja',reward:'ninja'},
+ {t:'Your sibling',s:'Duel your first sibling',me:['snowman','sniper','ninja'],op:['magma','vampire','doctor'],hp:[80000,80000],lvl:'normal',rn:'Sibling',reward:'end'}];
+function prog(){try{return +localStorage.getItem('cots-camp')||0;}catch(e){return 0;}}
+function setProg(n){try{if(n>prog())localStorage.setItem('cots-camp',String(n));}catch(e){}}
+
+/* ---------- styles ---------- */
+var st=document.createElement('style');st.textContent=[
+'#bCamp{background:linear-gradient(180deg,#ffd23a,#ff9a1a)!important;color:#2a1240!important;border:3px solid #fff3b0!important;box-shadow:0 0 18px #ffb84a99,0 4px 0 #8a3a00!important;font:400 20px "Lilita One",system-ui!important;letter-spacing:.04em;padding:10px 26px!important;border-radius:22px!important}',
+'#bCamp small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.85}',
+'#ovCamp{z-index:20;background:radial-gradient(ellipse at 50% 20%,#2a1a7a 0%,#0b0726 70%)}',
+'#ovCamp h2{font:400 28px "Lilita One",system-ui;color:#ffd23a;margin:4px 0 0;text-shadow:0 0 14px #ffb84a88}',
+'#ovCamp .sub{font:800 13px Nunito,system-ui;color:#b9a8ff;margin-bottom:10px;letter-spacing:.08em}',
+'.cpPath{position:relative;width:min(330px,88vw);display:flex;flex-direction:column-reverse;gap:14px;padding:6px 0 10px}',
+'.cpPath:before{content:"";position:absolute;left:34px;top:20px;bottom:20px;width:4px;border-radius:2px;background:linear-gradient(#8b5cff,#3ad8ff);opacity:.5;z-index:0}',
+'.cpN{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:18px;background:#1a1250!important;border:2px solid #3b2d8a!important;color:#fff;text-align:left;font:800 14px Nunito,system-ui;cursor:pointer}',
+'.cpN .dot{flex:0 0 52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#24186a;border:3px solid #5a48c8;overflow:hidden}',
+'.cpN .dot img{width:46px;height:46px}',
+'.cpN b{display:block;font:400 17px "Lilita One",system-ui;letter-spacing:.02em}',
+'.cpN span{font-size:12px;opacity:.8}',
+'.cpN.done{border-color:#7ddc4a!important}.cpN.done .dot{border-color:#7ddc4a}',
+'.cpN.next{border-color:#ffd23a!important;box-shadow:0 0 16px #ffd23a88;animation:cpPulse 1.6s ease-in-out infinite}.cpN.next .dot{border-color:#ffd23a}',
+'.cpN.lock{opacity:.42;filter:grayscale(.6);cursor:default}',
+'@keyframes cpPulse{50%{transform:scale(1.03)}}',
+'#ovStory{z-index:30;background:#05030f;justify-content:center}',
+'#ovStory .pan{max-width:330px;text-align:center;color:#fff;font:800 18px/1.45 Nunito,system-ui;animation:cpIn .6s ease}',
+'#ovStory .pan b{color:#ffd23a}#ovStory .art{font-size:64px;margin-bottom:10px;filter:drop-shadow(0 0 16px #5fe0ff)}',
+'#ovStory .tap{margin-top:22px;font:800 12px Nunito,system-ui;opacity:.6;letter-spacing:.1em}',
+'@keyframes cpIn{from{opacity:0;transform:translateY(14px)}}',
+'#ovReward{z-index:25}#ovReward img{width:120px;height:120px;filter:drop-shadow(0 0 22px var(--hc,#ffd23a));animation:cpSpin 1.2s cubic-bezier(.2,1.6,.4,1)}',
+'#ovReward h2{font:400 30px "Lilita One",system-ui;margin:8px 0 2px}',
+'@keyframes cpSpin{from{transform:scale(.2) rotate(-200deg);opacity:0}}'
+].join('\n');document.head.appendChild(st);
+
+var host=document.getElementById('ovEnd').parentNode;
+function mk(id,cls){var d=document.createElement('div');d.id=id;d.className='ov';host.appendChild(d);return d;}
+var ovC=mk('ovCamp'),ovS=mk('ovStory'),ovR=mk('ovReward');
+function hideAll(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});}
+function icon(id){return (typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[id])||BALL_IMG[id]||'';}
+
+/* ---------- chapter screen ---------- */
+function showMap(){hideAll();var n=prog();
+  ovC.innerHTML='<h2>Chapter 1</h2><div class="sub">THE AWAKENING</div><div class="cpPath"></div><div class="col" style="margin-top:6px"><button id="cpBack">Back</button>'+(n>0?'<button class="ghost" id="cpRe" style="font-size:12px;opacity:.7">Watch the story again</button>':'')+'</div>';
+  var path=ovC.querySelector('.cpPath');
+  NODES.forEach(function(nd,i){var b=document.createElement('button');var cls=i<n?'done':(i===n?'next':'lock');b.className='cpN '+cls;
+    var ic=nd.reward&&nd.reward!=='end'?icon(nd.reward):(i===0?icon('spark'):'');
+    b.innerHTML='<div class="dot">'+(ic?'<img src="'+ic+'">':'<span style="font-size:26px">'+(i===4?'👑':'⚡')+'</span>')+'</div><div><b>'+nd.t+'</b><span>'+(i<n?'Done · play again':nd.s)+'</span></div>';
+    if(i<=n)b.onclick=function(){if(i===0&&n===0)story(INTRO,function(){play(0);});else play(i);};
+    path.appendChild(b);});
+  document.getElementById('cpBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
+  var re=document.getElementById('cpRe');if(re)re.onclick=function(){story(INTRO,showMap);};
+  ovC.classList.add('show');}
+
+/* ---------- story panels (off the board) ---------- */
+var INTRO=[
+ ['🌩️','The <b>Storm Emperor</b> is dead. His children fought for the empty throne, until the Storm Planet broke apart.'],
+ ['💎','Its crystals rained down on the worlds around it. One shard fell on a frozen world... and woke <b>you</b>.'],
+ ['⚡','You are a <b>Stormchild</b>. A spark of the storm answers your hand. Prove you can use it.']];
+var OUTRO=[
+ ['👑','Your sibling falls to one knee. A shard of the <b>Emperor\'s crown</b> rises from the arena.'],
+ ['🌀','A cold voice whispers: <b>"Which of you broke my world?"</b>'],
+ ['❄️','<b>Chapter 2 · Frostveil</b><br>coming soon.']];
+function story(list,done){hideAll();var k=0;function show(){var p=list[k];ovS.innerHTML='<div class="pan"><div class="art">'+p[0]+'</div>'+p[1]+'<div class="tap">TAP TO CONTINUE</div></div>';}
+  show();ovS.classList.add('show');ovS.onclick=function(){k++;if(k>=list.length){ovS.onclick=null;ovS.classList.remove('show');done&&done();}else show();};}
+
+/* ---------- playing a node ---------- */
+var SAVE=null,C=null;
+function play(i){var nd=NODES[i];hideAll();
+  if(!SAVE){SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};}
+  CFG.cpuLvl=nd.lvl;try{if(window.TEST&&TEST.setMap&&TEST.map)TEST.setMap('');}catch(e){}
+  SERIES.done=true;newGame('cpu',[nd.me,nd.op]);
+  G.camp={i:i,k:nd.k||null,noUlti:!!nd.noUlti};G.hp=[nd.hp[0],nd.hp[1]];G.mx=[nd.hp[0],nd.hp[1]];G.names=['You',nd.rn];
+  if(G.turn!==0){G.turn=0;startTurn();}
+  try{updBar();}catch(e){}
+  C={i:i,step:0,t:performance.now()};clearInterval(C.iv);C.iv=setInterval(tick,150);}
+function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(SAVE.map&&window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}}
+
+/* coach card: reuse the tutorial's card element, placed just under the top of the field */
+function say(head,txt){var co=document.getElementById('cnCoach');if(!co)return;var h='<span class="st">'+head+'</span>'+txt;if(co.innerHTML!==h)co.innerHTML=h;co.classList.remove('hide');
+  var cv=document.querySelector('canvas');if(cv&&typeof FIELD_TOP!=='undefined'){var r=cv.getBoundingClientRect();co.style.top=(r.top+r.height*(FIELD_TOP/CH)+8)+'px';co.style.bottom='auto';}}
+function sayT(head,txt,ms){C.seen=C.seen||{};var now=performance.now();if(!C.seen[head])C.seen[head]=now;if(now-C.seen[head]<(ms||6000))say(head,txt);else hush();}
+function hush(){var co=document.getElementById('cnCoach');if(co)co.classList.add('hide');}
+function hand(el,kind){var h=document.getElementById('cnHand');if(!h)return;if(!el){h.style.opacity=0;return;}var r=el.getBoundingClientRect();h.className=kind;h.style.left=(r.left+r.width/2-10)+'px';h.style.top=(r.top+r.height/2-6)+'px';h.style.opacity=1;}
+function selHero(){if(!G||!G.lock[0])return null;var b=G.balls[0][G.sel[0]];return b?b.h.id:null;}
+function hasSp(kind){return G&&G.pins&&G.pins.some(function(q){return q.alive&&q.sp&&q.sp.k===kind;});}
+
+function tick(){if(!C)return;
+  if(!G||!G.camp){clearInterval(C.iv);C=null;hush();hand(null);restore();return;}
+  if(G.phase==='over'){hush();hand(null);return;}
+  var i=C.i,my=G.turn===0,aim=G.phase==='aim',now=performance.now(),dock=window.cnDockEl,cv=document.querySelector('canvas');
+  if(i===0){
+    if(C.step===0){say('Awaken','Tap your Storm Spark at the bottom.');hand(dock&&dock.children[0],'tap');if(G.lock[0]){C.step=1;C.a0=G.angle;}}
+    else if(C.step===1){say('Aim','Drag anywhere to aim. The line shows where the ball goes first.');hand(cv,'swipe');if(cv){var r=cv.getBoundingClientRect();var hd=document.getElementById('cnHand');hd.style.left=(r.left+r.width/2)+'px';hd.style.top=(r.top+r.height*0.55)+'px';}
+      if(Math.abs(G.angle-C.a0)>0.12)C.step=2;}
+    else if(C.step===2){say('Shoot','Tap the orange button to shoot.');hand(document.getElementById('bShoot'),'tap');if(!aim&&my)C.step=3;}
+    else if(C.step===3){sayT('Damage','Every crystal you hit hurts your rival. Gold crystals are worth more.');hand(null);if(!my)C.step=4;}
+    else if(C.step===4){say('Safe','The construct cannot hurt you. Finish it!');}
+  }else if(i===1){
+    if(C.step===0){sayT('No powers','The Snowman wants to see your aim. The Spark has no power: bounce it through as many crystals as you can.');if(!aim||!my)C.step=1;}
+    else if(C.step===1){if(!my){sayT('Watch','See his ball leave ice behind? That is a hero\'s ball power. Win and he joins you.');}else hush();}
+  }else if(i===2){
+    if(C.step===0){say('New hero','Snowman joined you! Tap his ball: it is big and leaves an ice road that slows the rival next turn.');hand(dock&&dock.children[0],'tap');if(selHero()==='snowman')C.step=1;else if(G.lock[0])C.step=2;}
+    else if(C.step===1){say('Map power','Choosing Snowman also drops snow piles on the board. Hit one: it freezes the crystals around it for the rival\'s turn.');hand(null);if(!aim)C.step=2;}
+    else if(C.step===2){hush();}
+  }else if(i===3){
+    if(C.step===0){say('Sniper','The Sniper joined you! His ball sees further: its aim line shows many more bounces.');hand(dock&&dock.children[1],'tap');if(G.lock[0])C.step=1;}
+    else if(C.step===1){hand(null);if(G.meter[0]>=CFG.ulti&&!G.ultiUsed[0]&&my&&aim){C.step=2;}else sayT('Gold','Hit gold crystals to charge your Ultimate.');}
+    else if(C.step===2){say('Ultimate','Your Ultimate is charged! Tap the blue button, pick a hero and shoot.');hand(document.getElementById('bUlti'),'tap');if(G.ultiUsed[0]||G.armed){C.step=3;hand(null);}}
+    else if(C.step===3){hush();}
+  }else if(i===4){
+    if(C.step===0){sayT('Your sibling','Another child of the Emperor wants the crystals of this world. Use all three heroes.');if(!aim||!my)C.step=1;}
+    else hush();
+  }}
+
+/* no Ultimate in the first steps */
+var _ur=ultiReady;ultiReady=function(p){if(G&&G.camp&&G.camp.noUlti)return false;return _ur(p);};
+
+/* end of a campaign match: our own screen instead of the series screen */
+var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.phase!=='over'||G.camp.shown)return;G.camp.shown=1;
+  var i=G.camp.i,nd=NODES[i],won=G.hp[0]>G.hp[1];
+  setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');
+    if(won)setProg(i+1);
+    var ic=nd.reward&&nd.reward!=='end'?icon(nd.reward):'',h=nd.reward&&nd.reward!=='end'?heroById(nd.reward):null;
+    if(won&&nd.reward==='end'){G=null;try{updBar();}catch(e){}restore();story(OUTRO,showMap);return;}
+    ovR.style.setProperty('--hc',h?h.col:'#5fe0ff');
+    ovR.innerHTML=won?
+      ((ic?'<img src="'+ic+'">':'<div style="font-size:72px">⚡</div>')+'<h2 style="color:'+(h?h.col:'#5fe0ff')+'">'+(h?h.name+' joins you!':'You are awake!')+'</h2>'+
+       '<div class="story">'+(h?h.ballP.split(':')[0]+' · '+h.mapP.split(':')[0]+' · '+h.ulti:'The Spark answers your hand. Now win over the heroes of this world.')+'</div>'):
+      ('<h2 style="color:#ff8a8a">Not yet</h2><div class="story">The '+nd.rn+' wins this time. Try again: no penalty.</div>');
+    ovR.innerHTML+='<div class="col"><button class="big" id="cpNext">'+(won?'Next':'Try again')+'</button><button id="cpMap">Chapter</button></div>';
+    G=null;try{updBar();}catch(e){}restore();
+    document.getElementById('cpNext').onclick=function(){if(won&&i+1<NODES.length)play(i+1);else if(won)showMap();else play(i);};
+    document.getElementById('cpMap').onclick=showMap;
+    hideAll();ovR.classList.add('show');},1400);};
+
+/* ---------- title button ---------- */
+var bc=document.getElementById('bCpu');
+if(bc){var b=document.createElement('button');b.id='bCamp';b.innerHTML='CAMPAIGN<small>Chapter 1 · The Awakening</small>';b.onclick=showMap;bc.insertAdjacentElement('beforebegin',b);}
+window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog};
+})();
+
+/* ================= First-time hints in normal matches (13-12) =================
+   The first time you pick a hero, arm its Ultimate, or play a new map, a coach card
+   (off the board) explains it in one line, once. Not shown in the tutorial or the campaign. */
+(function(){
+function seen(k){try{var s=JSON.parse(localStorage.getItem('cots-seen')||'{}');if(s[k])return true;s[k]=1;localStorage.setItem('cots-seen',JSON.stringify(s));}catch(e){}return false;}
+function first(t){t=String(t||'');var i=t.indexOf(':');if(i>=0)t=t.slice(i+1);t=t.trim();var j=t.search(/[.;](\s|$)/);return j>0?t.slice(0,j+1):t;}
+function nm(t){t=String(t||'');var i=t.indexOf(':');return i>0?t.slice(0,i):t;}
+var MAPD={orbit:'Event Horizon: the crystals spin around a black hole. Shoot when your target comes by.',
+ crown:'Shattered Crown: your first hit cracks the ice. Hit the left side and the crack runs right, the right side runs left, the middle runs straight down.',
+ canopy:'Spore-Lung Canopy: hit a flower first and it spits your ball back up hard for extra hits.'};
+var Q=[],until=0,cur='',shownAt=0,a0=0;
+function card(h,txt,ms){Q.push([h,txt,ms||6500]);}
+setInterval(function(){var co=document.getElementById('cnCoach');if(!co)return;
+  var off=!G||G.tutorial||G.camp||G.phase==='over'||G.paused;var now=performance.now();
+  if(off){if(cur){co.classList.add('hide');cur='';}Q.length=off&&!G?0:Q.length;return;}
+  if(cur&&(now>until||(now>shownAt+1500&&G&&Math.abs(G.angle-a0)>0.06))){co.classList.add('hide');cur='';}
+  if(!cur&&Q.length){var q=Q.shift();cur=q[0];co.innerHTML='<span class="st">'+q[0]+'</span>'+q[1];co.classList.remove('hide');
+    var cv=document.querySelector('canvas');if(cv&&typeof FIELD_TOP!=='undefined'){var r=cv.getBoundingClientRect();co.style.top=(r.top+r.height*(FIELD_TOP/CH)+8)+'px';co.style.bottom='auto';}until=now+q[2];shownAt=now;a0=G.angle;}
+  /* what happened since the last check */
+  var mp=window.TEST&&TEST.map;if(G.round===0&&!G._mh){G._mh=1;if(mp&&MAPD[mp]&&!seen('map:'+mp))card('New map',MAPD[mp],8000);}
+  [0,1].forEach(function(p){if(!human(p)||G.turn!==p||!G.lock[p])return;var b=G.balls[p][G.sel[p]];if(!b)return;var h=b.h;if(!h||h.id==='spark')return;
+    if(!seen('hero:'+h.id))card(h.name,'<b>Ball</b> · '+nm(h.ballP)+': '+first(h.ballP)+'<br><b>Map</b> · '+nm(h.mapP)+': '+first(h.mapP),9000);
+    if(G.armed&&!seen('ulti:'+h.id))card(h.name+' Ultimate',h.ulti+': '+first(h.ultiDesc),7000);});
+},250);
 })();
 </script>
 </body>
