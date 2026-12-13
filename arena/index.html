@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 23:48</div>
+  <div id="ver">arena v1 · 13-12 23:51</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3860,19 +3860,21 @@ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&am
 
 function nickRow(){var n=nick();return '<div class="nick">'+(n?'Playing as <b>'+esc(n)+'</b> <button class="ghost" id="dlyNickEd">change</button>':'<input id="dlyNick" maxlength="14" placeholder="Your name"><button id="dlyNickOk">Save</button>')+'</div>';}
 function wireNick(){var ed=document.getElementById('dlyNickEd');if(ed)ed.onclick=function(){setNick('');showCard();};
-  var ok=document.getElementById('dlyNickOk');if(ok)ok.onclick=function(){var v=(document.getElementById('dlyNick').value||'').trim().replace(/\s+/g,' ');if(v.length<2){document.getElementById('dlyNick').focus();return;}setNick(v.slice(0,14));showCard();};}
+  var ok=document.getElementById('dlyNickOk');if(ok)ok.onclick=function(){var v=(document.getElementById('dlyNick').value||'').trim().replace(/\s+/g,' ');if(v.length<2){document.getElementById('dlyNick').focus();return;}setNick(v.slice(0,14));var P0=puzzle(today()),b0=myBest(P0.day);if(b0&&fbOn()){submit(P0.day,P0,b0.score,b0.tb).then(function(){showCard();});}else showCard();};}
 
 function showCard(){hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
   ov.innerHTML='<div class="ic">'+picon(P)+'</div><h2>Daily Challenge</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
    '<div class="goal">'+P.goal+'</div>'+
    '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 '+(s.streak||0)+'</span><span class="chip">Best: '+(b?fmt(b.score):'–')+'</span></div>'+
-   nickRow()+'<div id="dlyLb"><div class="lbNote">Loading today\'s ranking…</div></div>'+
+   nickRow()+'<div id="dlyMy" class="goal" style="font-size:15px;margin:0 auto 8px">'+(b?'Your best today: <b>'+fmt(b.score)+' '+P.unit+'</b>'+(fbOn()?(nick()?' · checking rank…':' · pick a name to get ranked'):''):'No score yet today. Play to get ranked!')+'</div>'+'<div id="dlyLb"><div class="lbNote">Loading today\'s ranking…</div></div>'+
    '<div class="rew">'+(done?'✅ <b>Storm Blessing</b> active today. Keep playing to beat your best.':'Finish one try today for the <b>Storm Blessing</b>: your matches against the computer start with 1 Ultimate charge.')+'</div>'+
    '<div class="col"><button class="big" id="dlyGo">'+(b?'Play again':'Start')+'</button><button id="dlyBack">Back</button></div>';
   document.getElementById('dlyGo').onclick=function(){play(P);};
   document.getElementById('dlyBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
   wireNick();ov.classList.add('show');
-  top(P.day).then(function(l){var el=document.getElementById('dlyLb');if(el)el.innerHTML=boardHtml(l,P);});}
+  var mine=(b&&fbOn()&&nick())?submit(P.day,P,b.score,b.tb):Promise.resolve(b);
+  mine.then(function(){return Promise.all([top(P.day),(b&&fbOn()&&nick())?rankOf(P.day,b.k):Promise.resolve(null)]);}).then(function(a){var el=document.getElementById('dlyLb');if(el)el.innerHTML=boardHtml(a[0],P);
+    var my=document.getElementById('dlyMy');if(my&&b&&fbOn()&&nick()){my.innerHTML='Your best today: <b>'+fmt(b.score)+' '+P.unit+'</b>'+(a[1]?' · rank <b>#'+a[1]+'</b>':' · rank unavailable (offline?)');}});}
 
 /* ---------- playing ---------- */
 var SAVE=null,D=null;
