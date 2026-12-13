@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 19:39</div>
+  <div id="ver">arena v1 · 13-12 20:59</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3504,7 +3504,7 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
  try{var host=document.getElementById('bCpu');if(host){var box=document.createElement('div');box.id='mapPick';box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;width:100%';
   var mk=function(id,name,sub){var el=document.createElement('div');el.dataset.m=id;el.style.cssText='flex:1 1 42%;cursor:pointer;border-radius:14px;padding:9px 6px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.15;color:#fff;border:2px solid rgba(255,255,255,0.18);background:rgba(20,10,50,0.55);transition:all .15s;user-select:none;-webkit-tap-highlight-color:transparent';
    el.innerHTML=name+'<div style="font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em;margin-top:2px">'+sub+'</div>';el.onclick=function(){TEST.setMap(id);paint();try{AU.tick&&AU.tick();}catch(e){}};box.appendChild(el);return el;};
-  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','CLOCKWORK \u00b7 TEST'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW')];
+  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','CLOCKWORK \u00b7 BETA'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
   var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: the crystals spin around a black hole. Shoot when your target comes by.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
@@ -3560,7 +3560,7 @@ var st=document.createElement('style');st.textContent=[
 '.cpN span{font-size:12px;opacity:.8}',
 '.cpN.done{border-color:#7ddc4a!important}.cpN.done .dot{border-color:#7ddc4a}',
 '.cpN.next{border-color:#ffd23a!important;box-shadow:0 0 16px #ffd23a88;animation:cpPulse 1.6s ease-in-out infinite}.cpN.next .dot{border-color:#ffd23a}',
-'.cpN.lock{opacity:.42;filter:grayscale(.6);cursor:default}',
+'.cpN.lock{cursor:default;background:#120c38!important;border-color:#2a2068!important}.cpN.lock>*{opacity:.5;filter:grayscale(.7)}.cpN.lock:after{content:"\\1F512";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.75}',
 '@keyframes cpPulse{50%{transform:scale(1.03)}}',
 '#ovStory{z-index:30;background:#05030f;justify-content:center}',
 '#ovStory .pan{max-width:330px;text-align:center;color:#fff;font:800 18px/1.45 Nunito,system-ui;animation:cpIn .6s ease}',
@@ -3732,7 +3732,7 @@ var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.p
 /* ---------- title button ---------- */
 var bc=document.getElementById('bCpu');
 if(bc){var b=document.createElement('button');b.id='bCamp';b.innerHTML='CAMPAIGN<small>Chapter 1 · The Awakening</small>';b.onclick=showMap;bc.insertAdjacentElement('beforebegin',b);}
-window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog};
+window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){story(INTRO,function(){document.getElementById('ovTitle').classList.add('show');});}};
 })();
 
 /* ================= First-time hints in normal matches (13-12) =================
@@ -3781,7 +3781,7 @@ function blessed(){var s=load();return s.done===today();}
 function puzzle(day){var r=mul(hash('cots-'+day)),types=['chain','gold','targets','double','order'];
   var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=MAPS[Math.floor(r()*MAPS.length)];
   var P={day:day,type:t,hero:h,map:m,seed:Math.floor(r()*1e9)};
-  if(t==='chain'){P.n=9+Math.floor(r()*4);P.title='Chain reaction';P.icon='⚡';P.goal='Hit '+P.n+' crystals with ONE shot.';}
+  if(t==='chain'){P.n=9+Math.floor(r()*4);P.title='Chain reaction';P.icon='⚡';P.goal='Hit '+P.n+' crystals with a single shot. You get 3 shots per try.';}
   if(t==='gold'){P.n=3+Math.floor(r()*3);P.title='Gold rush';P.icon='👑';P.goal='Hit '+P.n+' gold crystals in 3 shots.';}
   if(t==='targets'){P.n=3;P.title='Precision';P.icon='🎯';P.goal='Hit the 3 ringed crystals in 3 shots.';}
   if(t==='double'){P.n=2;P.title='Double strike';P.icon='💥';P.goal='Hit BOTH ringed crystals with the same shot.';}
@@ -3813,7 +3813,7 @@ function hideAll(){document.querySelectorAll('.ov').forEach(function(o){o.classL
 function showCard(){hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day;
   ov.innerHTML='<div class="ic">'+P.icon+'</div><h2>Daily Trial</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
    '<div class="goal">'+P.goal+'</div>'+
-   '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">3 shots</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 Streak '+(s.streak||0)+'</span></div>'+
+   '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">3 shots per try</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 Streak '+(s.streak||0)+'</span></div>'+
    (done?'<div class="rew">✅ Done today! <b>Storm Blessing</b> is active: your matches against the computer start with 1 Ultimate charge. Come back tomorrow to keep your streak.</div>'
         :'<div class="rew">Reward: <b>Storm Blessing</b> for today. Your matches against the computer start with 1 Ultimate charge. Unlimited tries.</div>')+
    '<div class="col"><button class="big" id="dlyGo">'+(done?'Play again':'Start')+'</button><button id="dlyBack">Back</button></div>';
@@ -3910,6 +3910,89 @@ function refreshBtn(){var s=load(),d=s.done===today();bD.className=d?'done':'';b
 refreshBtn();bD.onclick=showCard;
 var anchor=document.getElementById('bCamp')||document.getElementById('bCpu');if(anchor)anchor.insertAdjacentElement('afterend',bD);
 window.DAILY={playDay:function(d){play(puzzle(d));},show:showCard,play:function(){play(puzzle(today()));},puzzle:puzzle,today:today};
+})();
+/* ================= Menu polish (13-12) =================
+   Title fits one screen: logo + art, then Campaign, Daily, Battle.
+   Arena + difficulty + "friend on this device" move into a Battle setup sheet.
+   Help / story / settings become 3 round icons top right.
+   Share, results, install tip and test tools move into Settings. */
+(function(){
+var $id=function(i){return document.getElementById(i);};
+var t=$id('ovTitle'),col=t&&t.querySelector('.col');if(!t||!col)return;
+var st=document.createElement('style');st.textContent=[
+'#ovTitle .col{width:min(88vw,380px)!important;max-width:none!important;gap:10px!important}',
+'#ovTitle .col>button{width:100%!important;margin:0!important}',
+'#ovTitle #intro,#ovTitle .tag,#ovTitle #verInfo,#ovTitle #installHint{display:none!important}',
+/* gold buttons: dark solid text instead of white text with a thick outline */
+'#bCpu,#ovBattle #bbGo,#ovDaily button.big,#bSetOk{color:#2a1240!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important;-webkit-text-stroke:0!important}',
+'#bCpu svg g{stroke:#2a1240;fill:#2a1240}#bCpu svg{filter:none!important}',
+/* mascot peeks over the top edge of Battle instead of covering the buttons */
+'#ovTitle #cnMascot{display:none!important}',
+'#cnMascot #cnStar{display:none}',
+/* top-right icons */
+'#cnTopIc{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:5}',
+'#cnTopIc button{width:44px;height:44px;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:rgba(18,12,58,.72)!important;border:2px solid #6b5ad8!important;box-shadow:0 2px 0 #0b0726!important}',
+'#cnTopIc svg{width:22px;height:22px}',
+/* battle setup sheet */
+'#ovBattle{z-index:22;background:radial-gradient(ellipse at 50% 18%,#3a1a7a 0%,#0b0726 72%);justify-content:center}',
+'#ovBattle .bbBox{width:min(88vw,380px);display:flex;flex-direction:column;gap:12px}',
+'#ovBattle h2{font:400 30px "Lilita One",system-ui;color:#ffd23a;margin:0;text-align:center;text-shadow:0 0 14px #ffb84a88}',
+'#ovBattle .lbl{font:800 12px Nunito,system-ui;color:#b9a8ff;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 -4px}',
+'#ovBattle #mapPick{margin:0!important}',
+'#ovBattle #segCpu{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;margin:0!important;width:100%}',
+'#ovBattle #segCpu button{width:100%;padding:9px 0!important;font-size:14px!important}',
+'#ovBattle #cpuInfo{margin:-4px auto 0!important;font-size:12.5px}',
+'#ovBattle #bDuo{width:100%;margin:0}',
+'#ovBattle .bbRow{display:flex;gap:10px}#ovBattle .bbRow button{flex:1;margin:0}',
+'#ovBattle #bbGo{flex:2!important;font-size:20px}',
+/* settings as a card */
+'#ovSet>*{max-width:340px}',
+'#ovSet{justify-content:center}',
+'#cnSetCard{width:min(88vw,360px);padding:18px 16px 14px;border-radius:22px;background:rgba(20,13,64,.92);border:2px solid #4a3aa8;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:8px;max-height:86vh;overflow-y:auto}',
+'#cnSetCard>button,#cnSetCard .row{width:100%}',
+'#cnSetCard .cnLinks{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}',
+'#cnSetCard .cnLinks button{font-size:13px!important;padding:9px!important;margin:0!important;width:100%}',
+'#cnSetCard #installHint{text-align:center;font-size:12px}'
+].join('\n');document.head.appendChild(st);
+
+var ICON={
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9V14"/><circle cx="12" cy="18" r=".6" fill="#fff"/></svg>',
+ story:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg>',
+ set:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>'};
+
+/* --- top icons --- */
+var bar=document.createElement('div');bar.id='cnTopIc';
+function ic(id,svg,label,fn){var b=document.createElement('button');b.id=id;b.className='ghost';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=svg;b.onclick=fn;bar.appendChild(b);}
+ic('icHelp',ICON.help,'How to play',function(){if(window.startTutorial)startTutorial();});
+ic('icStory',ICON.story,'The story',function(){if(window.CAMP&&CAMP.intro)CAMP.intro();});
+ic('icSet',ICON.set,'Settings',function(){var b=$id('bSet');if(b)b.click();});
+t.appendChild(bar);
+['bTut','bStory','bSet','bShare','bStats'].forEach(function(i){var e=$id(i);if(e)e.style.display='none';});
+
+/* --- battle setup sheet --- */
+var ov=document.createElement('div');ov.className='ov';ov.id='ovBattle';
+ov.innerHTML='<div class="bbBox"><h2>Battle</h2><div class="lbl">Arena</div><div id="bbMap"></div><div class="lbl">Computer level</div><div id="bbLvl"></div><div class="bbRow"><button class="ghost" id="bbBack">Back</button><button class="big" id="bbGo">Choose heroes</button></div><div class="lbl" style="text-align:center;margin-top:6px">or</div><div id="bbDuo"></div></div>';
+document.body.appendChild(ov);
+var mp=$id('mapPick');if(mp)$id('bbMap').appendChild(mp);
+var sc=$id('segCpu'),ci=$id('cpuInfo');if(sc)$id('bbLvl').appendChild(sc);if(ci)$id('bbLvl').appendChild(ci);
+var bd=$id('bDuo');if(bd){bd.textContent='2 players on this device';$id('bbDuo').appendChild(bd);}
+var bc=$id('bCpu');
+function closeB(){ov.classList.remove('show');t.classList.add('show');}
+if(bc){bc.onclick=function(){t.classList.remove('show');ov.classList.add('show');};}
+$id('bbBack').onclick=closeB;
+$id('bbGo').onclick=function(){ov.classList.remove('show');openPick('cpu');};
+if(bd){var _d=bd.onclick;bd.onclick=function(){ov.classList.remove('show');openPick('duo');};}
+/* the pick screen's Back goes to the title; from a battle setup that is fine (one tap to Battle again) */
+
+/* --- settings card: wrap contents, add share / results / install tip / test tools --- */
+var s=$id('ovSet');
+if(s){var card=document.createElement('div');card.id='cnSetCard';[].slice.call(s.children).forEach(function(el){card.appendChild(el);});s.appendChild(card);
+  var ok=s.querySelector('#bSetOk')||[].slice.call(card.querySelectorAll('button')).filter(function(b){return /^\s*OK\s*$/i.test(b.textContent);})[0];if(ok&&!ok.id)ok.id='bSetOk';
+  var links=document.createElement('div');links.className='cnLinks';
+  ['bShare','bStats'].forEach(function(i){var e=$id(i);if(e){e.style.display='';links.appendChild(e);}});
+  var ih=$id('installHint');if(ih)links.appendChild(ih);
+  var dt=t.querySelector('details.cnDev');if(dt){dt.querySelector('summary').textContent='Test tools ▾';links.appendChild(dt);}
+  card.appendChild(links);}
 })();
 </script>
 </body>
