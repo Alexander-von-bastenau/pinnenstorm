@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 16:12</div>
+  <div id="ver">arena v1 · 13-12 16:25</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3377,14 +3377,14 @@ var MAPX={};
   step:function(b,pins,dt,cb,_sb){
    if(b.ot0==null){b.ot0=b.ot-dt;if(!b.pv)MAPX.canopy.frz=b.ot0;}
    if(b.hold){var B=BL[b.hold.k];b.hold.t-=dt;b.t+=dt;b.x=B.x;b.y=B.y-4;
-    if(b.hold.t<=0){var th=mouth(b.hold.k,b.ot0!=null?b.ot0:b.ot),sp=b.hold.direct?1150:720,ux=B.sg*Math.sin(th),uy=-Math.cos(th);b.x=B.x+ux*(MR+b.r+3);b.y=B.y+uy*(MR+b.r+3);b.vx=ux*sp;b.vy=uy*sp;b.spitT=0.45;b.tp=0;b.still=0;b.lx=b.x;b.ly=b.y;
-     if(!b.pv){SPIT.push({x:b.x,y:b.y,ux:ux,uy:uy,t:0,gold:b.hold.direct});try{burst(b.x,b.y,b.hold.direct?'#ffd75a':'#b6ff5a',b.hold.direct?46:20,b.hold.direct?420:240);if(b.hold.direct){RINGS.push({x:B.x,y:B.y,t:0,gold:true,big:1});thunder=Math.max(thunder,0.45);}AU.whomp&&AU.whomp();navigator.vibrate&&navigator.vibrate(25);}catch(e){}}
+    if(b.hold.t<=0){var th=mouth(b.hold.k,b.ot0!=null?b.ot0:b.ot),sp=b.hold.direct?1700:1080,ux=B.sg*Math.sin(th),uy=-Math.cos(th);b.x=B.x+ux*(MR+b.r+3);b.y=B.y+uy*(MR+b.r+3);b.vx=ux*sp;b.vy=uy*sp;b.spitT=b.hold.direct?0.7:0.55;b.tp=0;b.still=0;b.lx=b.x;b.ly=b.y;
+     if(!b.pv){SPIT.push({x:b.x,y:b.y,ux:ux,uy:uy,t:0,gold:b.hold.direct});try{burst(b.x,b.y,b.hold.direct?'#ffd75a':'#b6ff5a',b.hold.direct?70:28,b.hold.direct?560:320);if(b.hold.direct){RINGS.push({x:B.x,y:B.y,t:0,gold:true,big:1});RINGS.push({x:b.x,y:b.y,t:0,gold:true,big:1});burst(b.x,b.y,'#ffffff',24,480);thunder=Math.max(thunder,0.45);}AU.whomp&&AU.whomp();navigator.vibrate&&navigator.vibrate(25);}catch(e){}}
      b.hold=null;}
     return;}
    if(!b.exiting&&!(b.ghost>0)){for(var k=0;k<2;k++){if(b.bl&&b.bl[k])continue;var B2=BL[k];if(Math.hypot(b.x-B2.x,b.y-B2.y)<MR+b.r){b.bl=b.bl||{};b.bl[k]=1;
       b.hold={k:k,t:0.25,direct:!b.blN&&!b.hits.some(function(i){return !pins[i].wall;})};b.blN=1;b.vx=0;b.vy=0;if(!b.pv){USED[k]=1;GULP[k]=NOW;}return;}}}
    if(b.spitT>0){b.spitT-=dt;b.pass=b.pass||{};for(var pi=0;pi<pins.length;pi++){var pp=pins[pi];if(!pp.alive||pp.wall||(b.pass[pi]&&!(b.near&&b.near[pi])))continue;var dd=Math.hypot(b.x-pp.x,b.y-pp.y);if(dd<L.pinR+b.r+9){(b.near=b.near||{})[pi]=1;b.pass[pi]=1;}if(b.near&&b.near[pi]&&dd<L.pinR+b.r+3&&b.hits.indexOf(pi)<0&&cb){cb(pi);if(!b.pv){try{burst(pp.x,pp.y,'#c8ff8a',14,220);}catch(e){}}}}
-    var g0=b.gk;b.gk=1.35;try{return _sb(b,pins,dt,cb);}finally{b.gk=g0;}}
+    var g0=b.gk;b.gk=1.9;try{return _sb(b,pins,dt,cb);}finally{b.gk=g0;}}
    return _sb(b,pins,dt,cb);},
   draw:function(pins,_dp){var aim=typeof G!=='undefined'&&G&&G.phase==='aim';if(aim||!G){USED[0]=USED[1]=0;MAPX.canopy.frz=null;}var TM=MAPX.canopy.frz!=null?MAPX.canopy.frz:ORB.cur;
    cx.save();cx.lineCap='round';
@@ -3406,7 +3406,7 @@ var MAPX={};
       cx.fillStyle='#ffffff';for(var t=0;t<3;t++){var ty=-MR*0.9+t*MR*0.45,tx=sd*MR*(0.36-t*0.1);cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(tx-sd*6,ty+3);cx.lineTo(tx,ty+7);cx.closePath();cx.fill();}cx.restore();});
     cx.fillStyle='#fff';[-1,1].forEach(function(sd){cx.beginPath();cx.arc(sd*MR*0.62,MR*0.35,5,0,6.28);cx.fill();});cx.fillStyle='#14301c';[-1,1].forEach(function(sd){cx.beginPath();cx.arc(sd*MR*0.62,MR*0.3,2.4,0,6.28);cx.fill();});
     cx.restore();});
-   cx.save();for(var i=SPIT.length-1;i>=0;i--){var s=SPIT[i];s.t+=1/60;if(s.t>0.5){SPIT.splice(i,1);continue;}cx.globalAlpha=1-s.t/0.5;cx.strokeStyle=s.gold?'#ffe08a':'#c8ff8a';cx.lineWidth=s.gold?5:3;cx.lineCap='round';cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x+s.ux*(60+s.t*240),s.y+s.uy*(60+s.t*240));cx.stroke();}cx.restore();}
+   cx.save();for(var i=SPIT.length-1;i>=0;i--){var s=SPIT[i];s.t+=1/60;if(s.t>0.5){SPIT.splice(i,1);continue;}cx.globalAlpha=1-s.t/0.5;cx.strokeStyle=s.gold?'#ffe08a':'#c8ff8a';cx.lineWidth=s.gold?8:4;cx.lineCap='round';cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x+s.ux*(120+s.t*560),s.y+s.uy*(120+s.t*560));cx.stroke();}cx.restore();}
  };
 })();
 /* TEST LINKS (nothing is saved; without parameters the normal game runs)
