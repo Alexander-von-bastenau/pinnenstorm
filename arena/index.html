@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 19:23</div>
+  <div id="ver">arena v1 · 13-12 19:39</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3546,8 +3546,8 @@ function setProg(n){try{if(n>prog())localStorage.setItem('cots-camp',String(n));
 
 /* ---------- styles ---------- */
 var st=document.createElement('style');st.textContent=[
-'#bCamp{background:linear-gradient(180deg,#ffd23a,#ff9a1a)!important;color:#2a1240!important;border:3px solid #fff3b0!important;box-shadow:0 0 18px #ffb84a99,0 4px 0 #8a3a00!important;font:400 20px "Lilita One",system-ui!important;letter-spacing:.04em;padding:10px 26px!important;border-radius:22px!important}',
-'#bCamp small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.85}',
+'#ovTitle .col > #bCamp#bCamp{background:linear-gradient(180deg,#ffd23a,#ff9a1a)!important;color:#2a1240!important;border:3px solid #fff3b0!important;box-shadow:0 0 18px #ffb84a99,0 4px 0 #8a3a00!important;font:400 20px "Lilita One",system-ui!important;letter-spacing:.04em;padding:10px 26px!important;border-radius:22px!important}',
+'#ovTitle .col > #bCamp#bCamp small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.85}',
 '#ovCamp{z-index:20;background:radial-gradient(ellipse at 50% 20%,#2a1a7a 0%,#0b0726 70%)}',
 '#ovCamp h2{font:400 28px "Lilita One",system-ui;color:#ffd23a;margin:4px 0 0;text-shadow:0 0 14px #ffb84a88}',
 '#ovCamp .sub{font:800 13px Nunito,system-ui;color:#b9a8ff;margin-bottom:10px;letter-spacing:.08em}',
@@ -3790,9 +3790,9 @@ function puzzle(day){var r=mul(hash('cots-'+day)),types=['chain','gold','targets
 
 /* ---------- styles + screens ---------- */
 var st=document.createElement('style');st.textContent=[
-'#bDaily{background:linear-gradient(180deg,#5fe0ff,#3a6bff)!important;color:#fff!important;border:3px solid #c9f4ff!important;box-shadow:0 0 16px #5fe0ff88,0 4px 0 #1a2a8a!important;font:400 18px "Lilita One",system-ui!important;letter-spacing:.04em;padding:8px 22px!important;border-radius:20px!important;position:relative}',
-'#bDaily small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.9}',
-'#bDaily.done{background:linear-gradient(180deg,#ffe27a,#ffb02e)!important;color:#3a1a00!important;border-color:#fff3b0!important}',
+'#ovTitle .col > #bDaily#bDaily{background:linear-gradient(180deg,#5fe0ff,#3a6bff)!important;color:#fff!important;border:3px solid #c9f4ff!important;box-shadow:0 0 16px #5fe0ff88,0 4px 0 #1a2a8a!important;font:400 18px "Lilita One",system-ui!important;letter-spacing:.04em;padding:8px 22px!important;border-radius:20px!important;position:relative}',
+'#ovTitle .col > #bDaily#bDaily small{display:block;font:800 11px Nunito,system-ui;letter-spacing:0;opacity:.9}',
+'#ovTitle .col > #bDaily#bDaily.done{background:linear-gradient(180deg,#ffe27a,#ffb02e)!important;color:#3a1a00!important;border-color:#fff3b0!important}',
 '#ovDaily{z-index:24;background:radial-gradient(ellipse at 50% 20%,#123a7a 0%,#0b0726 70%)}',
 '#ovDaily .ic{font-size:64px;filter:drop-shadow(0 0 18px #5fe0ff);margin-bottom:2px}',
 '#ovDaily h2{font:400 30px "Lilita One",system-ui;color:#7fe6ff;margin:2px 0}',
