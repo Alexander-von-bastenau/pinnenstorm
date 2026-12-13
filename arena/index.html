@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 20:59</div>
+  <div id="ver">arena v1 · 13-12 21:04</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3933,6 +3933,7 @@ var st=document.createElement('style');st.textContent=[
 '#cnTopIc{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:5}',
 '#cnTopIc button{width:44px;height:44px;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:rgba(18,12,58,.72)!important;border:2px solid #6b5ad8!important;box-shadow:0 2px 0 #0b0726!important}',
 '#cnTopIc svg{width:22px;height:22px}',
+'#icHelp.fresh{border-color:#ffd23a!important;box-shadow:0 0 14px #ffd23aaa!important;animation:cnPulse 1.4s ease-in-out infinite}',
 /* battle setup sheet */
 '#ovBattle{z-index:22;background:radial-gradient(ellipse at 50% 18%,#3a1a7a 0%,#0b0726 72%);justify-content:center}',
 '#ovBattle .bbBox{width:min(88vw,380px);display:flex;flex-direction:column;gap:12px}',
@@ -3967,6 +3968,7 @@ ic('icHelp',ICON.help,'How to play',function(){if(window.startTutorial)startTuto
 ic('icStory',ICON.story,'The story',function(){if(window.CAMP&&CAMP.intro)CAMP.intro();});
 ic('icSet',ICON.set,'Settings',function(){var b=$id('bSet');if(b)b.click();});
 t.appendChild(bar);
+try{if(localStorage.getItem('cots-tut')!=='1'){var hb=$id('icHelp');hb.classList.add('fresh');hb.addEventListener('click',function(){hb.classList.remove('fresh');});}}catch(e){}
 ['bTut','bStory','bSet','bShare','bStats'].forEach(function(i){var e=$id(i);if(e)e.style.display='none';});
 
 /* --- battle setup sheet --- */
