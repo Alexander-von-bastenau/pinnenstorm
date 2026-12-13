@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 13-12 17:40</div>
+  <div id="ver">arena v1 · 13-12 17:47</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -664,9 +664,9 @@ function linkWalls(pins,idx,own,kind){var out=[],md=T2.linkD*L.gap,deg={};idx.fo
   /* nobody stays alone: join loose ones to their nearest partner (up to 3 gaps away) */
   idx.forEach(function(i){if(deg[i])return;var best=-1,bd=3.2*L.gap;idx.forEach(function(j){if(j===i)return;var d=Math.hypot(pins[i].x-pins[j].x,pins[i].y-pins[j].y);if(d<bd){bd=d;best=j;}});if(best>=0){out.push({a:i,b:best,own:own,k:kind});deg[i]++;deg[best]++;}});
   out.forEach(function(w){HZ.walls.push(w);});return out;}
-function wallHit(b,pins,kk){if(!HZ.walls.length||isMagma(b))return;var br=b.r,wr=L.pinR*T2.wallR;
+function wallHit(b,pins,kk){if(!HZ.walls.length||isMagma(b))return;if(b.wpass&&b.t<b.wpass)return;var br=b.r,wr=L.pinR*T2.wallR;
   for(var k=0;k<HZ.walls.length;k++){var w=HZ.walls[k],P=pins[w.a],Q=pins[w.b];if(!P||!Q||!P.alive||!Q.alive)continue;var vx=Q.x-P.x,vy=Q.y-P.y,l2=vx*vx+vy*vy||1,u=((b.x-P.x)*vx+(b.y-P.y)*vy)/l2;if(u<=0.02||u>=0.98)continue;
-    var cx0=P.x+vx*u,cy0=P.y+vy*u,dx=b.x-cx0,dy=b.y-cy0,d2=dx*dx+dy*dy,R=wr+br;if(d2>=R*R)continue;var d=Math.sqrt(d2)||0.001,nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=cx0+nx*R;b.y=cy0+ny*R;if(vn<0){b.vx-=kk*0.9*vn*nx;b.vy-=kk*0.9*vn*ny;}if(!b.pv&&(!b.wl||b.t-b.wl>0.15)){b.wl=b.t;b.ev.push({t:'wall',x:b.x,y:b.y,k:w.k});}}}
+    var cx0=P.x+vx*u,cy0=P.y+vy*u,dx=b.x-cx0,dy=b.y-cy0,d2=dx*dx+dy*dy,R=wr+br;if(d2>=R*R)continue;var d=Math.sqrt(d2)||0.001,nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=cx0+nx*R;b.y=cy0+ny*R;if(vn<0){b.vx-=kk*0.9*vn*nx;b.vy-=kk*0.9*vn*ny;}if(b.wlast==null||b.t-b.wlast>0.2)b.wc0=b.t;b.wlast=b.t;if(b.t-b.wc0>0.45){b.wpass=b.t+0.8;b.wc0=b.t;b.vy=Math.min(b.vy,-260);b.vx+=nx*140;return;}/* anti-stuck: a ball pinned between a vine/ice wall and a crystal slips through the wall for a moment */if(!b.pv&&(!b.wl||b.t-b.wl>0.15)){b.wl=b.t;b.ev.push({t:'wall',x:b.x,y:b.y,k:w.k});}}}
 function snowBlast(b,pins,x,y){var near=[];pins.forEach(function(p,i){if(!p.alive||p.wall||p.gold||p.jack||p.sp||p.fz!=null)return;var d=Math.hypot(p.x-x,p.y-y);if(d<=T2.blastR*L.gap)near.push({i:i,d:d});});
   var got=near.sort(function(a,c){return a.d-c.d;}).slice(0,T2.blastMax);if(!b.pv){got.forEach(function(o){var p=pins[o.i];p.fz=b.att;p.fzNew=1;p.born=NOW_();});pins._b=null;}b.ev.push({t:'blast',x:x,y:y,n:got.length});return got.length;}
 function NOW_(){return typeof NOW!=='undefined'?NOW:0;}
@@ -3562,7 +3562,7 @@ function icon(id){return (typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[id])||
 
 /* ---------- chapter screen ---------- */
 function showMap(){hideAll();var n=prog();
-  ovC.innerHTML='<h2>Chapter 1</h2><div class="sub">THE AWAKENING</div><div class="cpPath"></div><div class="col" style="margin-top:6px"><button id="cpBack">Back</button>'+(n>0?'<button class="ghost" id="cpRe" style="font-size:12px;opacity:.7">Watch the story again</button>':'')+'</div>';
+  ovC.innerHTML='<h2>Chapter 1</h2><div class="sub">THE AWAKENING</div><div class="cpPath"></div><div class="col" style="margin-top:6px"><button id="cpBack">Back</button>'+(n>0?'<button class="ghost" id="cpRe" style="font-size:12px;opacity:.7">Watch the story again</button><button class="ghost" id="cpReset" style="font-size:12px;opacity:.7">Reset campaign</button>':'')+'</div>';
   var path=ovC.querySelector('.cpPath');
   NODES.forEach(function(nd,i){var b=document.createElement('button');var cls=i<n?'done':(i===n?'next':'lock');b.className='cpN '+cls;
     var ic=nd.reward&&nd.reward!=='end'?icon(nd.reward):(i===0?((window.CAMP_ART&&CAMP_ART.orvic)||icon('spark')):((typeof STORM_KIDS!=='undefined'&&STORM_KIDS[1])||''));
@@ -3570,6 +3570,7 @@ function showMap(){hideAll();var n=prog();
     if(i<=n)b.onclick=function(){if(i===0&&n===0)story(INTRO,function(){play(0);});else play(i);};
     path.appendChild(b);});
   document.getElementById('cpBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
+  var rs=document.getElementById('cpReset');if(rs){var arm=0;rs.onclick=function(){if(!arm){arm=1;rs.textContent='Sure? Tap again to start over';rs.style.opacity=1;setTimeout(function(){arm=0;if(rs.isConnected){rs.textContent='Reset campaign';rs.style.opacity=.7;}},3000);return;}try{localStorage.setItem('cots-camp','0');}catch(e){}showMap();};}
   var re=document.getElementById('cpRe');if(re)re.onclick=function(){story(INTRO,showMap);};
   ovC.classList.add('show');}
 
