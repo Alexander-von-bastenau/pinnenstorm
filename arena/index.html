@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 00:36</div>
+  <div id="ver">arena v1 · 14-12 00:56</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4603,6 +4603,7 @@ function avHtml(av,w,mode,cls){var id='av'+Math.random().toString(36).slice(2,8)
 var st=document.createElement('style');st.textContent=[
 '#ovProf,#ovProfEd,#ovProfCard{z-index:26;background:radial-gradient(ellipse at 50% 0%,#14307a 0%,#0b0726 72%);overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start!important;align-items:center!important}',
 '#ovProfEd,#ovProfCard{z-index:28}',
+'#ovProf,#ovProfEd,#ovProfCard{padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))!important}',
 '.pf{width:100%;max-width:380px;min-width:0;box-sizing:border-box;margin:0 auto;padding:4px 0 14px;font:700 13px Nunito,system-ui;color:#fff;text-align:left}',
 '.pf h2{font:400 26px "Lilita One",system-ui;color:#7fe6ff;margin:2px 0 8px;text-align:center}',
 '.pfTabs{display:flex;gap:8px;margin:0 0 10px}.pfTabs button{flex:1;padding:8px 0;border-radius:14px;border:2px solid #3b2d8a;background:#120c3a;color:#b9a8ff;font:400 16px "Lilita One",system-ui;cursor:pointer}',
@@ -4639,7 +4640,7 @@ var st=document.createElement('style');st.textContent=[
 '.pfCard{text-align:center}.pfCard .nm{font:400 26px "Lilita One";margin:4px 0}.pfCard .hrow{display:flex;gap:14px;justify-content:center;margin:6px 0}',
 '.pfCard .hrow div{width:84px;font:700 11px Nunito}.pfCard .hrow img{width:60px;height:60px;border-radius:50%;border:4px solid #3b2d8a;background:#0b0726;box-sizing:border-box}',
 '.pfCard .erow{display:flex;gap:10px;justify-content:center;margin:8px 0}.pfCard .erow div{width:70px;font:700 10.5px Nunito}',
-'#cnProf{position:absolute;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:7px;height:54px;max-width:min(38vw,156px);padding:0 12px 0 4px;border-radius:27px;border:2px solid #8b5cff;background:#0a1a4acc;color:#fff;font:400 14px "Lilita One",system-ui;cursor:pointer;box-shadow:0 0 10px #8b5cff55}',
+'#cnProf{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:7px;height:54px;max-width:min(38vw,156px);padding:0 12px 0 4px;border-radius:27px;border:2px solid #8b5cff;background:#0a1a4acc;color:#fff;font:400 14px "Lilita One",system-ui;cursor:pointer;box-shadow:0 0 10px #8b5cff55}',
 '#cnProf canvas{width:46px;height:46px;border-radius:50%;border:3px solid #ffb000;background:#0b0726;flex:none}',
 '#cnProf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cnProf i{width:9px;height:9px;border-radius:50%;flex:none;background:#ffb000;box-shadow:0 0 6px #ffb000}#cnProf i.g{background:#3cf9c2;box-shadow:0 0 6px #3cf9c2}'
 ].join('\n');document.head.appendChild(st);
