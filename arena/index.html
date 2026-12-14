@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 11:58</div>
+  <div id="ver">arena v1 · 14-12 12:01</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3166,6 +3166,7 @@ var st=document.createElement('style');st.textContent=[
 '#cnDock button.out{filter:grayscale(1) brightness(.5)}',
 '#cnDock.wait{opacity:.45;pointer-events:none}',
 '#cnDock[hidden]{display:none}',
+'#cnDock.dly .ct{display:none}',
 /* small menu button in the top right corner */
 '#bPauseTop{left:auto!important;right:6px!important;top:4px!important;transform:none!important;width:30px!important;height:30px!important;border-radius:50%!important;font-size:14px!important;opacity:.8}'
 ].join('\n');document.head.appendChild(st);
@@ -3178,7 +3179,7 @@ for(var k=0;k<3;k++){var b=document.createElement('button');b.setAttribute('data
 if(bar)bar.appendChild(dock);
 var lastSig='';
 function upd(){if(!G||!G.balls||G.phase==='over'){dock.hidden=true;return;}
-  var me=human(G.turn)?G.turn:(human(0)?0:1),hb=G.balls[me];dock.hidden=false;dock.classList.toggle('wait',!(human(G.turn)&&G.phase==='aim'));
+  var me=human(G.turn)?G.turn:(human(0)?0:1),hb=G.balls[me];dock.hidden=false;dock.classList.toggle('dly',!!G.daily);dock.classList.toggle('wait',!(human(G.turn)&&G.phase==='aim'));
   var nag=G.pickNag&&NOW-G.pickNag<1.4;
   for(var k=0;k<3;k++){var b=dock.children[k],b0=hb[2*k],b1=hb[2*k+1];if(!b0){b.style.display='none';continue;}b.style.display='';
     var left=(b0.used?0:1)+(b1&&!b1.used?1:0),im=b.querySelector('img'),src=(typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[b0.h.id])||(IMG[b0.h.id]&&IMG[b0.h.id].src);if(im.getAttribute('src')!==src)im.setAttribute('src',src);
@@ -3945,6 +3946,8 @@ function play(P){hideAll();
   try{SERIES.done=true;newGame('cpu',[[P.hero,P.hero,P.hero],['spark','spark','spark']]);}finally{Math.random=R;}
   G.daily=P;G.camp={i:-1,rv:'orvbust',noUlti:1,daily:1};G.names=['You','Daily Challenge'];G.hp=[999999,999999];G.mx=[999999,999999];
   G.balls[1].forEach(function(b){b.used=true;});
+  /* the trial has 3 shots: show exactly 3 balls (one per slot), not 3x2 */
+  G.balls[0].forEach(function(b,i){if(i%2)b.used=true;});
   if(G.turn!==0){G.turn=0;startTurn();}
   D={P:P,shot:0,inShot:false,hitsNow:[],gold:0,crys:0,ducks:0,dk:[],t0:G.dealt?G.dealt[0]:0};
   if(P.type==='ducks'){var r2=mul(P.seed+11),tries=0,pr=(L.pinR||9);
