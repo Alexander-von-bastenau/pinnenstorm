@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07051a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CotS"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#07051a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CotS"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Children of the Storm</title>
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 07:47</div>
+  <div id="ver">arena v1 · 14-12 09:13</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -851,7 +851,7 @@ if(!('speed' in CFG))CFG.speed=10;
 function saveCfg(){try{localStorage.setItem('pinstorm7-cfg-v8',JSON.stringify(CFG));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function safeIns(){var d=document.getElementById('safeProbe');if(!d){d=document.createElement('div');d.id='safeProbe';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);}var cs=getComputedStyle(d);return [parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];}
-function fit(){var vv=window.visualViewport,vh=Math.max(vv?vv.height:0,window.innerHeight||0,document.documentElement.clientHeight||0,(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))&&screen.height&&Math.abs(screen.width-(window.innerWidth||0))<4?screen.height:0),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
+function fit(){var vv=window.visualViewport,vh=Math.max(vv?vv.height:0,window.innerHeight||0,document.documentElement.clientHeight||0,(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches))&&screen.height&&Math.abs(screen.width-(window.innerWidth||0))<4?screen.height:0),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
   var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;
   cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';
   document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';}
@@ -1892,7 +1892,7 @@ pickHud();
  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
  var b=document.getElementById('bShare');if(b)b.onclick=function(){var d={title:'Children of the Storm',text:'Speel Children of the Storm met mij: 1v1 Children of the Storm',url:URL_};
   if(navigator.share){navigator.share(d).catch(function(){});}else{try{navigator.clipboard.writeText(URL_);toast('Link copied','#ffffff');}catch(e){prompt('Link',URL_);}}};
- var st=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;var h=document.getElementById('installHint');
+ var st=window.matchMedia&&window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone;var h=document.getElementById('installHint');
  if(h&&!st){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);h.textContent=ios?'Tip: Share → "Add to Home Screen" for the app icon':'Tip: browser menu → "Install app" / "Add to Home screen"';h.style.display='block';}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._inst=e;if(h){h.textContent='Install the Children of the Storm app';h.style.cursor='pointer';h.style.textDecoration='underline';h.onclick=function(){_inst.prompt();};}});})();
 
@@ -3301,7 +3301,7 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
 
 
   /* iOS home-screen apps: the page must cover the whole screen, also behind the home bar */
-  function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
+  function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches));}
   function fullH(){if(standalone()&&screen.height&&Math.abs(screen.width-window.innerWidth)<4){var h=screen.height+'px';document.documentElement.style.height=h;document.body.style.height=h;document.body.style.bottom='auto';}}
   /* on touch screens the board may use part of the status bar and home bar zones: only decoration sits there */
   if(typeof safeIns==='function'){var _si=safeIns;safeIns=function(){var a=_si();if(document.body.classList.contains('dev-touch'))return [Math.max(0,a[0]-22),Math.round(a[1]*0.45)];return a;};}
@@ -4853,6 +4853,37 @@ if(typeof _ss==='function'){saveStat=function(w){_ss(w);try{
 window.CNPROF={claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
 pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();if(nick())publish();},4000);
 (function(){var st=document.createElement('style');st.textContent='.pfRes,.pfFr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.frw{font:400 15px "Lilita One",sans-serif;color:#fff;background:#1a1450;border:2px solid #5a3fd0;border-radius:999px;padding:7px 14px;min-height:36px}.frw:active{transform:scale(.95)}.srw{border-color:#ffd23a}';document.head.appendChild(st);})();
+})();
+/* ===== Full screen + install on every device (14-12) =====
+   Touch phones: first tap = full screen (match_rules.js). Desktop and tablets with a mouse: a visible
+   full-screen button (or the F key) and an Install button when the browser offers it. */
+(function(){
+ var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;
+ function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+ function inApp(){try{return !!(navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);}catch(e){return false;}}
+ function toggle(){try{if(isFs()){ex&&ex.call(document);}else if(req){var r=req.call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+ window.cotsFullscreen=toggle;
+ var css=document.createElement('style');
+ css.textContent='#cnWin{position:fixed;top:10px;right:10px;z-index:90;display:flex;gap:8px;font-family:Nunito,system-ui,sans-serif}'+
+ '#cnWin button{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;border:2px solid #8b5cff;background:linear-gradient(#1c1250,#0e0a2e);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 14px #5b2bd088,0 3px 0 #05031a;opacity:.82;transition:.15s}'+
+ '#cnWin button:hover{opacity:1;border-color:#ffc93a;transform:translateY(-1px)}#cnWin svg{width:18px;height:18px;stroke:#ffc93a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'+
+ '#cnWin.fs{opacity:.35}#cnWin.fs:hover{opacity:1}';
+ document.head.appendChild(css);
+ var box=document.createElement('div');box.id='cnWin';
+ var fb=document.createElement('button');fb.title='Full screen (F)';
+ var ib=document.createElement('button');ib.style.display='none';ib.title='Install the game as an app';
+ ib.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg><span>Install app</span>';
+ function ico(){fb.innerHTML=isFs()?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit full screen</span>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span>';box.classList.toggle('fs',isFs());}
+ fb.onclick=toggle;ico();
+ ['fullscreenchange','webkitfullscreenchange'].forEach(function(e){document.addEventListener(e,ico);});
+ box.appendChild(fb);box.appendChild(ib);
+ var fine=false;try{fine=matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches;}catch(e){}
+ if(fine&&req&&!inApp())document.body.appendChild(box);
+ else if(fine&&inApp()){/* installed app window: nothing needed */}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._inst=e;if(!inApp()&&fine){ib.style.display='flex';if(!box.parentNode)document.body.appendChild(box);}});
+ ib.onclick=function(){if(window._inst){window._inst.prompt();window._inst.userChoice&&window._inst.userChoice.then(function(){ib.style.display='none';});}};
+ window.addEventListener('appinstalled',function(){ib.style.display='none';});
+ document.addEventListener('keydown',function(e){if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(req)toggle();}});
 })();
 </script>
 </body>
