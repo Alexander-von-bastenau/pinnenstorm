@@ -101,7 +101,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 09:38</div>
+  <div id="ver">arena v1 · 14-12 09:43</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -264,15 +264,29 @@ var AU=(function(){
     toggle:function(){unlock();var on=(mv>0||sv>0);api.setVol('m',on?0:1);api.setVol('s',on?0:1);return api.mode();},
     setVol:function(k,v){v=Math.max(0,Math.min(1,+v||0));if(k==='m'){mv=v;noMusic=v<=0.001;}else sv=v;
       try{localStorage.setItem('cots-vol-m',mv);localStorage.setItem('cots-vol-s',sv);}catch(e){}
-      if(ctx){var t=ctx.currentTime;music.gain.setTargetAtTime(musicVol(),t,0.05);mrev.gain.setTargetAtTime(mv,t,0.05);sfx.gain.setTargetAtTime(0.7*sv,t,0.05);}
+      if(ctx){var t=ctx.currentTime;music.gain.setTargetAtTime(musicVol(),t,0.05);mrev.gain.setTargetAtTime(mv,t,0.05);sfx.gain.setTargetAtTime(0.7*sv,t,0.05);if(amb)amb.gain.setTargetAtTime(sv,t,0.05);}
       try{if(window.SND&&SND.setVol)SND.setVol(mv,sv);}catch(e){}return v;},
     getVol:function(k){return k==='m'?mv:sv;},
     mode:function(){return (mv<=0.001&&sv<=0.001)?'off':mv<=0.001?'sfx':'all';}
   };
   /* rain and wind: filtered noise that swells with the storm */
   var rainG=null,windF=null;
-  function startAmbience(){var s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;windF=ctx.createBiquadFilter();windF.type='lowpass';windF.frequency.value=1400;
-    rainG=ctx.createGain();rainG.gain.value=0.025;s.connect(hp);hp.connect(windF);windF.connect(rainG);rainG.connect(master);s.start();
+  /* 8 s of noise whose end melts into its start (equal-power crossfade), so the loop has no seam and no tick */
+  function makeAmbBuf(){var sr=ctx.sampleRate,n=sr*8,f=Math.floor(sr*1.2),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),r=new Float32Array(n+f);
+    for(var i=0;i<n+f;i++)r[i]=Math.random()*2-1;
+    for(var j=0;j<n;j++){if(j<f){var x=j/f;d[j]=r[j]*Math.sin(x*Math.PI/2)+r[n+j]*Math.cos(x*Math.PI/2);}else d[j]=r[j];}return b;}
+  /* far-off thunder: a crack, then a low rolling rumble that fades slowly. Only when the music is (nearly) off. */
+  function thunder(){if(!ctx||!amb||mv>0.2||sv<=0.001||(typeof document!=='undefined'&&document.hidden))return;
+    var t=ctx.currentTime+0.05,dur=4+Math.random()*3,big=0.7+Math.random()*0.5;
+    var c=ctx.createBufferSource();c.buffer=noiseBuf;var bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=0.7;var cg=ctx.createGain();env(cg,t,0.004,0.28*big,0.35);c.connect(bp);bp.connect(cg);cg.connect(amb);c.start(t);c.stop(t+0.5);
+    [0,0.9+Math.random()*0.8].forEach(function(off,k){var s=ctx.createBufferSource();s.buffer=brownBuf;s.loop=true;var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t+off);lp.frequency.exponentialRampToValueAtTime(60,t+off+dur);
+      var g=ctx.createGain(),pk=(k?0.9:1.5)*big;g.gain.setValueAtTime(0.0001,t+off);g.gain.exponentialRampToValueAtTime(pk,t+off+0.35);g.gain.setTargetAtTime(0.0001,t+off+0.8,dur/4);
+      s.connect(lp);lp.connect(g);g.connect(amb);s.start(t+off,Math.random()*1.5);s.stop(t+off+dur+1.5);});}
+  api.thunder=function(){thunder();};
+  function nextThunder(){setTimeout(function(){try{thunder();}catch(e){}nextThunder();},(14+Math.random()*24)*1000*(1-0.5*Math.min(1,api.storm||0)));}
+  function startAmbience(){amb=ctx.createGain();amb.gain.value=sv;amb.connect(master);nextThunder();
+    var s=ctx.createBufferSource();s.buffer=makeAmbBuf();s.loop=true;var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;windF=ctx.createBiquadFilter();windF.type='lowpass';windF.frequency.value=1400;
+    rainG=ctx.createGain();rainG.gain.value=0.025;s.connect(hp);hp.connect(windF);windF.connect(rainG);rainG.connect(amb);s.start(0,Math.random()*4);
     setInterval(function(){if(!ctx)return;var I=api.storm||0;rainG.gain.setTargetAtTime(0.025+I*0.05,ctx.currentTime,0.4);windF.frequency.setTargetAtTime(1300+I*2200+Math.sin(Date.now()/900)*300,ctx.currentTime,0.5);},120);}
   /* adaptive music: an upbeat, heroic loop at 128 BPM in D major (D - A - Bm - G, the "four chords" everyone hums along to).
      A catchy hook comes in as soon as a shot flies; drums, claps, a bright pad and an octave lead join as the storm grows. */
@@ -4057,10 +4071,10 @@ ic('icSet',ICON.set,'Settings',function(){var b=$id('bSet');if(b)b.click();});
 /* music on/off in one tap (sound effects stay on) */
 var MUS_ON='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
     MUS_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#ff8aa0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18" stroke="#ff4f6a" stroke-width="2.6"/></svg>';
-function musOn(){try{return AU.mode()==='all';}catch(e){return true;}}
+function musOn(){try{return AU.mode()!=='off';}catch(e){return true;}}
 function musShow(){var b=$id('icMus');if(b){b.innerHTML=musOn()?MUS_ON:MUS_OFF;b.title=b.getAttribute('aria-label')&&musOn()?'Music on':'Music off';}var sb=$id('bSnd');if(sb&&window.AU){var m=AU.mode();sb.textContent=m==='all'?'\ud83d\udd0a':m==='sfx'?'\ud83d\udd09':'\ud83d\udd07';}}
 ic('icMus',MUS_ON,'Music on/off',function(){try{var m=AU.mode();if(m==='all')AU.toggle();else if(m==='sfx'){AU.toggle();AU.toggle();}else AU.toggle();if(window.SND&&SND.setOn)SND.setOn(AU.mode()!=='off');}catch(e){}musShow();});
-bar.insertBefore(bar.lastChild,bar.firstChild);setTimeout(musShow,0);
+window.musShow=musShow;bar.insertBefore(bar.lastChild,bar.firstChild);setTimeout(musShow,0);
 var sb0=$id('bSnd');if(sb0)sb0.addEventListener('click',function(){setTimeout(musShow,0);});
 t.appendChild(bar);
 try{if(localStorage.getItem('cots-tut')!=='1'){var hb=$id('icHelp');hb.classList.add('fresh');hb.addEventListener('click',function(){hb.classList.remove('fresh');});}}catch(e){}
