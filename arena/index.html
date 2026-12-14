@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 17:24</div>
+  <div id="ver">arena v1 · 14-12 18:40</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2926,6 +2926,22 @@ var KIDULT=[null,null];if(typeof STORM_KIDS_ULT!=='undefined')STORM_KIDS_ULT.for
 var RIVIMG={};function rivalImg(k){if(RIVIMG[k])return RIVIMG[k];var src=window.CAMP_ART&&CAMP_ART[k];if(!src)return null;var im=new Image();im.src=src;RIVIMG[k]=im;return im;}
 /* empty transparent rows above the crown: skip them so the hero sits higher, clear of the HP pill */
 function kidTop(im){if(im._top!=null)return im._top;try{var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight;c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(im,0,0);var d=g.getImageData(0,0,w,h).data;for(var y=0;y<h;y++){for(var x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>40){im._top=Math.max(0,y-4);return im._top;}}}im._top=0;}catch(e){im._top=0;}return im._top;}
+/* (14-12) Ultimate ready = the Stormchild powers up: both eyes glow electric blue and the lightning tattoo shines.
+   Points are in the 320x446 portrait: base 0 = boy, base 1 = girl (the profile may swap them, see KIDBASE). */
+var KIDPTS=[{e:[[157,300],[245,307]],t:[137,327]},{e:[[90,317],[162,306]],t:[185,340]}];
+function kidPower(p,x0,y0,k,armd){var b=(window.KIDBASE&&KIDBASE[p]!=null)?KIDBASE[p]:p,P=KIDPTS[b]||KIDPTS[p];if(!P)return;
+  var pu=0.5+0.5*Math.sin(NOW*(armd?9:5)),fl=Math.random()<0.08?0.35:0,amp=(armd?1.25:1)*(0.75+0.25*pu+fl);
+  cx.save();cx.globalCompositeOperation='lighter';
+  P.e.forEach(function(e){var x=x0+e[0]*k,y=y0+e[1]*k,r=11*amp;
+    var g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(235,252,255,'+(0.85*amp)+')');g.addColorStop(0.35,'rgba(120,225,255,'+(0.55*amp)+')');g.addColorStop(1,'rgba(80,160,255,0)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.28);cx.fill();
+    cx.fillStyle='rgba(255,255,255,'+(0.75*amp)+')';cx.beginPath();cx.arc(x,y,1.6,0,6.28);cx.fill();});
+  var tx=x0+P.t[0]*k,ty=y0+P.t[1]*k,tr=15*amp,tg=cx.createRadialGradient(tx,ty,0,tx,ty,tr);
+  tg.addColorStop(0,'rgba(200,245,255,'+(0.7*amp)+')');tg.addColorStop(0.45,'rgba(70,190,255,'+(0.45*amp)+')');tg.addColorStop(1,'rgba(60,120,255,0)');
+  cx.fillStyle=tg;cx.beginPath();cx.arc(tx,ty,tr,0,6.28);cx.fill();
+  if(Math.random()<(armd?0.5:0.22)){cx.strokeStyle='rgba(190,240,255,0.9)';cx.lineWidth=1.2;cx.beginPath();var a=Math.random()*6.28,px=tx,py=ty;cx.moveTo(px,py);
+    for(var i=0;i<3;i++){a+=(Math.random()-0.5)*1.4;px+=Math.cos(a)*5;py+=Math.sin(a)*5;cx.lineTo(px,py);}cx.stroke();}
+  cx.restore();}
 drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase!=='over',col=PCOL[p],wr=wear(p),sh=0,s=p?-1:1;
   if(G.shake[p]>0){G.shake[p]-=dt;sh=Math.sin(NOW*70)*G.shake[p]*10;}
   cx.save();cx.translate(sh,0);function X(x){return lx(p,x);}
@@ -2941,12 +2957,13 @@ drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var rvi=p===1&&G.camp&&G.camp.rv?rivalImg(G.camp.rv):null,kid=rvi||KIDIMG[p],jit=wr===3?Math.sin(NOW*40)*1.2:0,ks=act?1.04+0.015*Math.sin(NOW*3):1;
   cx.save();cx.translate(mx+jit,my+8);cx.scale(ks,ks);
   if(wr>0)cx.filter='saturate('+(1-wr*0.22)+') brightness('+(1-wr*0.08)+')';
-  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,on=G.armed&&G.turn===p,ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(on){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}}
+  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,armd=G.armed&&G.turn===p,on=armd||(!rvi&&ultiReady(p)),ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(armd){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}
+    if(on&&!rvi){cx.filter='none';kidPower(p,-kw/2,ky,kw/kid.naturalWidth,armd);}}
   else{var bi=(BPIMG[p]&&BPIMG[p][wr])||BIMG[p][wr];if(bi&&bi.complete&&bi.naturalWidth){cx.beginPath();cx.arc(0,-8,46,0,6.28);cx.clip();cx.drawImage(bi,-52,-60,104,104);}}
   cx.filter='none';cx.restore();
   if(G.flash[p]>0){G.flash[p]-=dt;cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.5)+')';cx.beginPath();cx.arc(mx,my,58,0,6.28);cx.fill();cx.restore();}
-  if(wr>0){cx.strokeStyle='rgba(235,225,255,0.85)';cx.lineWidth=1.6;for(var c=0;c<wr;c++){var a=c*2.1+0.9;cx.beginPath();cx.moveTo(mx+Math.cos(a)*56,my+Math.sin(a)*56);cx.lineTo(mx+Math.cos(a+0.18)*40,my+Math.sin(a+0.18)*40);cx.lineTo(mx+Math.cos(a-0.1)*26,my+Math.sin(a-0.1)*26);cx.stroke();}}
-  if(ultiReady(p)){var pu2=0.5+0.5*Math.sin(NOW*6);cx.save();cx.globalAlpha=0.4+pu2*0.6;cx.strokeStyle='#ffc93a';cx.lineWidth=3;cx.setLineDash([10,6]);cx.lineDashOffset=-NOW*30;cx.beginPath();cx.arc(mx,my+4,58,0,6.28);cx.stroke();cx.restore();}
+  /* (14-12) no more cracks on a hurt Stormchild: it looked like broken glass */
+  /* (14-12) Ultimate ready: no golden ring any more; the eyes glow and the lightning tattoo lights up (drawn on the portrait above) */
   /* name on torn tape */
   var nm=G.names[p].toUpperCase();cx.font='900 12px system-ui';var nw=Math.min(140,cx.measureText(nm).width+24),nx=p?X(8)-nw:X(8);tornPlate(nx,HY+94+HUD_DN,nw,19,'#f1ead8',s*-0.06,p+3);cx.fillStyle='#16102a';cx.textAlign='center';cx.fillText(nm,nx+nw/2,HY+108+HUD_DN);
   /* 2-in-1 health pill: the plate with the number IS the bar and drains itself */
@@ -5062,7 +5079,7 @@ function pill(){var t=document.getElementById('ovTitle');if(!t)return;var b=docu
 function bake(r,av,ult,done){kidImg(r,function(im){var c=recolor(im,av);done(c.toDataURL('image/webp',0.92));},ult);}
 var matchKey='';
 function applyMatch(){var o=getP(),av=o.av,key=avKey(av);if(key===matchKey)return;matchKey=key;
-  var plain=(av.hc===0&&av.ec===0&&av.cc===0),r0=av.r,r1=1-av.r;
+  var plain=(av.hc===0&&av.ec===0&&av.cc===0),r0=av.r,r1=1-av.r;window.KIDBASE=[r0,r1];
   function put(arr,i,src){arr[i]=src;}
   function setKid(list,k,src,ult){var im=new Image();im.onload=function(){list[k]=im;};im.src=src;}
   function slot0(ult,src){var A=ult&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS;put(A,0,src);
@@ -5785,6 +5802,138 @@ drawFloats=function(){};
  '/* Daily card: the title never slides under the home button */',
  '@media (max-width:420px){html body #ovDaily h2{font-size:22px!important;margin-top:50px!important;line-height:1.1!important}}',
  '@media (max-height:700px){html body #ovDaily .goal{margin:4px auto 8px!important;font-size:15px!important}html body #ovDaily .meta{margin-bottom:8px!important}html body #ovDaily .chip{min-height:34px!important}html body #ovDaily .rew{padding-top:6px!important;padding-bottom:6px!important;font-size:12px!important;line-height:1.3!important}html body #ovDaily .lbNote{margin-bottom:4px!important}}' ].join('\n');var st=document.createElement('style');st.id='polishCss';st.textContent=css;document.head.appendChild(st);})();
+/* ---- Telemetry (14-12): every finished match goes by itself to Firestore tmatches/{id}.
+   - anonymous: a random tester code (cots-tester) + its own anonymous Firebase sign-in (cots-tauth), not linked to the Google login
+   - no name, no e-mail, no location
+   - offline: matches wait in a queue on the device (cots-tq) and go with the next flush (after a match, at start, when back online)
+   - one id per match + "must not exist yet" on the server: nothing arrives twice
+   - never blocks the game: async, small, every error is swallowed
+   - per-device daily cap in tlimit/{uid} (checked by the security rules) */
+(function(){
+/* OFF until the Firestore rules for tmatches/tlimit are live (needs Jeffrey's yes). Test with ?tel=1 */
+var TEL_LIVE=false;try{if(/[?&]tel=1/.test(location.search))TEL_LIVE=true;}catch(e){}
+if(!TEL_LIVE)return;
+var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
+var QK='cots-tq',TK='cots-tauth',CK='cots-tester',NK='cots-tn',LK='cots-tlim',NOTE='cots-tnote',CAP=100;
+var ROOT='projects/'+FB.projectId+'/databases/(default)/documents';
+var API='https://firestore.googleapis.com/v1/'+ROOT;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function jget(k,d){try{var v=JSON.parse(ls(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function jset(k,v){try{ls(k,JSON.stringify(v));}catch(e){}}
+function rid(n){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='',r;try{r=crypto.getRandomValues(new Uint8Array(n));}catch(e){r=null;}
+  for(var i=0;i<n;i++)s+=a[(r?r[i]:Math.floor(Math.random()*256))%36];return s;}
+function tester(){var c=ls(CK);if(!c||!/^[a-z0-9]{12}$/.test(c)){c=rid(12);ls(CK,c);}return c;}
+function today(){return Math.floor(Date.now()/86400000);}
+function str(v,n){v=v==null?'':String(v);return v.length>n?v.slice(0,n):v;}
+function int(v,lo,hi){v=Math.round(+v||0);return Math.max(lo,Math.min(hi,v));}
+
+/* ---------- device (no location, no IDs) ---------- */
+function device(){var u=navigator.userAgent||'',os=/Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Windows/i.test(u)?'windows':/Mac OS X/i.test(u)?'mac':/Linux|CrOS/i.test(u)?'linux':'other';
+  var sw=screen.width||0,sh=screen.height||0,touch=(navigator.maxTouchPoints||0)>0,mn=Math.min(sw,sh);
+  var kind=/iPad|Tablet/i.test(u)||(os==='ios'&&/Macintosh/.test(u))||(touch&&mn>=600&&os!=='windows'&&os!=='mac')?'tablet':(touch&&(os==='android'||os==='ios'||mn<600))?'phone':'desktop';
+  var app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){}
+  return kind+'-'+os+(app?'-app':'');}
+function screenStr(){var vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);return w+'x'+h+'@'+(Math.round((devicePixelRatio||1)*100)/100);}
+
+/* ---------- watching matches ---------- */
+var cur=null,meta=null;
+var _ng=window.newGame;
+if(typeof _ng==='function'){window.newGame=newGame=function(){var r=_ng.apply(this,arguments);try{if(G){G._tFirst=G.turn;G._tT0=Date.now();}}catch(e){}return r;};}
+function startMeta(g){return {id:rid(20),t0:g._tT0||Date.now(),first:g._tFirst!=null?g._tFirst:g.turn,done:false};}
+function heroes(g,p){try{var s={};g.balls[p].forEach(function(b){s[b.h.id]=1;});return Object.keys(s).join(',');}catch(e){return '';}}
+function lvlStr(){try{return str(CFG.cpuLvl,12);}catch(e){return '';}}
+function mapStr(){try{return str((window.TEST&&TEST.map)||'arena',20);}catch(e){return 'arena';}}
+function build(g,m,fin){
+  var isD=!!(g.daily||(g.camp&&g.camp.daily)),isC=!isD&&!!g.camp;
+  var mode=isD?'daily':isC?'campaign':'battle';
+  var sub=isD?str(g.daily&&g.daily.type,20):isC?'ch'+((g.camp.i|0)+1):(g.testMode?'test':str(g.mode,20));
+  var hp0=int(g.hp&&g.hp[0],0,1e7),hp1=int(g.hp&&g.hp[1],0,1e7),ko=hp0<=0||hp1<=0;
+  var win=mode==='daily'||fin!=='end'?-1:(hp0<=0?1:hp1<=0?0:hp0>hp1?0:hp1>hp0?1:-1);
+  var log=g.log||[],sh=log.map(function(s){return (s.p|0)+'.'+str(s.h,16)+'.'+int(s.dmg,0,1e7)+'.'+(s.ulti?1:0)+(s.jack?1:0);}).join(' ');
+  if(sh.length>3800)sh=sh.slice(0,3800);
+  var gate='';try{gate=window.ONBOARD?ONBOARD.state():(ls('cots-gate')||'');}catch(e){}
+  var n=int(ls(NK),0,1e6)+1;ls(NK,String(n));
+  var r={id:m.id,endAt:Date.now(),d:{
+    v:str((document.getElementById('ver')||{}).textContent,40),at:new Date().toISOString(),tc:tester(),n:n,
+    mode:mode,sub:sub,map:isD&&g.daily&&g.daily.map!=null?str(g.daily.map||'arena',20):mapStr(),lvl:isD?'':(g.mode==='cpu'||isC?lvlStr():''),
+    h0:str(heroes(g,0),80),h1:str(heroes(g,1),80),first:m.first===1?1:0,win:win,hp0:hp0,hp1:hp1,ko:ko,fin:fin,
+    ns:int(log.length||(g.shots||[]).length,0,500),dur:int((Date.now()-m.t0)/1000,0,36000),sh:sh,
+    cr:int(g.crys&&g.crys[0],0,1e6),q1:'',q2:'',q3:'',tut:!!ls('cots-tut'),skip:gate==='skip',scr:str(screenStr(),24),dev:str(device(),40)}};
+  if(fin==='end'&&!isD)r.hold=true;return r;}
+function finish(g,m,fin){m.done=true;try{if(g.tutorial)return;var played=(g.log||[]).length||(g.shots||[]).length;if(fin==='quit'&&!played)return;
+  var q=jget(QK,[]);var r=build(g,m,fin);q.push(r);if(q.length>200)q=q.slice(-200);jset(QK,q);if(!r.hold)flushSoon();}catch(e){}}
+function endShown(){var e=document.getElementById('ovEnd');return !!(e&&e.classList.contains('show'));}
+function release(){var q=jget(QK,[]),ch=false,now=Date.now(),es=endShown();
+  q.forEach(function(r){if(!r.hold)return;
+    if(es&&!r.saw){r.saw=1;ch=true;}
+    if((r.saw&&!es)||(!r.saw&&now-r.endAt>4000)||now-r.endAt>180000){delete r.hold;ch=true;}});
+  if(ch){jset(QK,q);if(q.some(function(r){return !r.hold;}))flushSoon();}}
+function watch(){try{var g=window.G;
+  if(g&&g!==cur){if(cur&&meta&&!meta.done)finish(cur,meta,cur.phase==='over'?'end':'quit');cur=g;meta=startMeta(g);}
+  if(cur&&meta&&!meta.done){if(cur.phase==='over')finish(cur,meta,'end');else if(window.G!==cur)finish(cur,meta,'quit');}
+  if(!g&&cur&&meta&&meta.done)cur=null;
+  release();}catch(e){}}
+setInterval(watch,400);
+
+/* survey answers on the end screen go into the match that is still held */
+var SK={understood:'q1',again:'q2',loss:'q3'};
+document.addEventListener('click',function(ev){try{var b=ev.target&&ev.target.closest&&ev.target.closest('#cnSurvey .a button');if(!b)return;
+  var k=SK[b.parentNode.getAttribute('data-k')];if(!k)return;var q=jget(QK,[]);
+  for(var i=q.length-1;i>=0;i--){if(q[i].hold){q[i].d[k]=str(b.getAttribute('data-v'),10);jset(QK,q);break;}}}catch(e){}},true);
+
+/* ---------- anonymous sign-in (separate from the Google login) ---------- */
+function tok(){var a=jget(TK,null);if(a&&a.id&&a.exp>Date.now()+60000)return Promise.resolve(a);
+  var p=a&&a.refresh?fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)}).then(function(r){return r.json();}).then(function(j){return {id:j.id_token,refresh:j.refresh_token,uid:j.user_id,exp:Date.now()+(+j.expires_in||3600)*1000};})
+    :fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})}).then(function(r){return r.json();}).then(function(j){return {id:j.idToken,refresh:j.refreshToken,uid:j.localId,exp:Date.now()+(+j.expiresIn||3600)*1000};});
+  return p.then(function(x){if(!x||!x.id||!x.uid){if(a&&a.refresh)ls(TK,null);throw new Error('auth');}jset(TK,x);return x;});}
+
+/* ---------- sending ---------- */
+function fv(v){if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};return {stringValue:String(v)};}
+function fields(o){var f={};Object.keys(o).forEach(function(k){f[k]=fv(o[k]);});return f;}
+function tfetch(url,opt){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){try{c&&c.abort();}catch(e){}},9000);
+  if(c)opt.signal=c.signal;return fetch(url,opt).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}
+function readLimit(a){return tfetch(API+'/tlimit/'+a.uid,{headers:{Authorization:'Bearer '+a.id}}).then(function(r){return r.status===404?{day:0,n:0}:r.json().then(function(j){var f=j.fields||{};return {day:+((f.day||{}).integerValue||0),n:+((f.n||{}).integerValue||0)};});});}
+function send(a,r,lim){var d=today(),n=lim.day===d?lim.n+1:1;if(n>CAP)return Promise.resolve('cap');
+  var body={writes:[{update:{name:ROOT+'/tmatches/'+r.id,fields:fields(r.d)},currentDocument:{exists:false}},
+                    {update:{name:ROOT+'/tlimit/'+a.uid,fields:fields({day:d,n:n,last:r.id})}}]};
+  return tfetch(API+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},body:JSON.stringify(body)}).then(function(res){
+    if(res.ok){jset(LK,{day:d,n:n,uid:a.uid});return 'ok';}
+    if(res.status===409)return 'dup';            /* already on the server: drop it */
+    if(res.status===401){ls(TK,null);return 'auth';}
+    if(res.status===403||res.status===400)return 'denied';
+    return 'later';});}
+var busy=false,timer=0;
+function flushSoon(ms){clearTimeout(timer);timer=setTimeout(flush,ms||1500);}
+function flush(){if(busy)return;if(navigator.onLine===false)return;var q=jget(QK,[]).filter(function(r){return !r.hold;});if(!q.length)return;busy=true;
+  var sent=0;
+  tok().then(function(a){var lim=jget(LK,{});if(lim.uid!==a.uid)lim={day:0,n:0};
+    function next(){var all=jget(QK,[]),r=null;for(var i=0;i<all.length;i++){if(!all[i].hold){r=all[i];break;}}
+      if(!r||sent>=20)return;
+      return send(a,r,lim).then(function(st){
+        if(st==='denied')return readLimit(a).then(function(l){lim=l;return send(a,r,lim);});return st;}).then(function(st){
+        var all2=jget(QK,[]);
+        if(st==='ok'||st==='dup'){all2=all2.filter(function(x){return x.id!==r.id;});jset(QK,all2);if(st==='ok'){lim=jget(LK,lim);}sent++;return next();}
+        if(st==='denied'){all2.forEach(function(x){if(x.id===r.id)x.bad=(x.bad||0)+1;});jset(QK,all2.filter(function(x){return !(x.bad>=5);}));return;}
+        /* cap, auth or offline: try again later */});}
+    return next();}).catch(function(){}).then(function(){busy=false;});}
+window.addEventListener('online',function(){flushSoon(2000);});
+setTimeout(function(){var q=jget(QK,[]);q.forEach(function(r){delete r.hold;});jset(QK,q);flushSoon(100);},3500);
+window.COTS_TEL={flush:flush,queue:function(){return jget(QK,[]);},tester:tester};
+
+/* ---------- one honest line at the first start ---------- */
+function note(){if(ls(NOTE))return;var ri=document.getElementById('rkIntro'),g=window.G;
+  if((ri&&ri.offsetParent!==null)||(g&&g.phase&&g.phase!=='over')){setTimeout(note,800);return;}
+  var b=document.createElement('div');b.id='cnTelNote';b.setAttribute('role','status');
+  b.innerHTML='<span>This is a test build of the storm. Your matches are sent anonymously to the makers, to make the game better.</span><button aria-label="OK">OK</button>';
+  var st=document.createElement('style');st.textContent='#cnTelNote{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:60;width:min(360px,92vw);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,#1a1352f2,#100a36f2);border:2px solid #8b5cff;color:#e9e4ff;font:700 13px/1.35 Nunito,system-ui,sans-serif;box-shadow:0 8px 24px #0008}#cnTelNote button{flex:0 0 auto;min-width:48px;min-height:44px;padding:6px 12px!important;font-size:14px!important}';
+  document.head.appendChild(st);document.body.appendChild(b);
+  function close(){ls(NOTE,'1');b.remove();}
+  b.querySelector('button').onclick=close;var shown=0;
+  var iv=setInterval(function(){if(!b.isConnected){clearInterval(iv);return;}var g=window.G;
+    if(g&&g.phase&&g.phase!=='over'){clearInterval(iv);b.remove();setTimeout(note,1500);return;}   /* a match started: never cover the board, show it again later */
+    shown+=300;if(shown>=14000){clearInterval(iv);close();}},300);}
+setTimeout(note,1500);
+})();
 </script>
 </body>
 </html>
