@@ -10,6 +10,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#07051a;height:100%;min-height:100vh;min-height:-webkit-fill-available}
 body{position:fixed;inset:0;}
+html:not(.cnReady) body>*:not(#cnBoot){visibility:hidden!important}
+#cnBoot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#1b1240,#07051a 72%) #07051a;transition:opacity .45s ease}
+html.cnReady #cnBoot{opacity:0;pointer-events:none}
+#cnBoot i{width:54px;height:54px;border-radius:50%;border:4px solid #ffffff1a;border-top-color:#ffcf4a;border-right-color:#7fe9ff;animation:cnSpin .9s linear infinite;box-shadow:0 0 22px #8a5cff66}
+@keyframes cnSpin{to{transform:rotate(360deg)}}
 html,body{margin:0;background-color:#07051a;}body{background:radial-gradient(ellipse at 50% 30%,#1b1240,#07051a 70%) #07051a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none}
 #app{position:relative;height:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
 .side{display:none;width:260px;max-height:92vh;overflow:auto;background:rgba(14,9,34,.82);border:1px solid #ffffff1f;border-radius:14px;padding:14px;font-size:13px;line-height:1.4;align-self:center}
@@ -93,7 +98,7 @@ label.set input{width:120px}
 #ver{position:absolute;right:8px;bottom:8px;font-size:11px;opacity:.45;z-index:3;pointer-events:none}
 </style>
 </head>
-<body>
+<body><div id="cnBoot" aria-hidden="true"><i></i></div><script>setTimeout(function(){document.documentElement.classList.add('cnReady');},9000);</script>
 <div id="app">
  <div id="keys"></div>
  <div class="side" id="sideL"></div>
@@ -101,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 09:43</div>
+  <div id="ver">arena v1 · 14-12 09:47</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -276,13 +281,13 @@ var AU=(function(){
     for(var i=0;i<n+f;i++)r[i]=Math.random()*2-1;
     for(var j=0;j<n;j++){if(j<f){var x=j/f;d[j]=r[j]*Math.sin(x*Math.PI/2)+r[n+j]*Math.cos(x*Math.PI/2);}else d[j]=r[j];}return b;}
   /* far-off thunder: a crack, then a low rolling rumble that fades slowly. Only when the music is (nearly) off. */
-  function thunder(){if(!ctx||!amb||mv>0.2||sv<=0.001||(typeof document!=='undefined'&&document.hidden))return;
-    var t=ctx.currentTime+0.05,dur=4+Math.random()*3,big=0.7+Math.random()*0.5;
+  function thunder(force,delay){if(!ctx||!amb||sv<=0.001||(mv>0.2&&!force)||(typeof document!=='undefined'&&document.hidden))return;
+    var t=ctx.currentTime+0.05+(delay||0),dur=4+Math.random()*3,big=(0.7+Math.random()*0.5)*(mv>0.2?0.55:1);
     var c=ctx.createBufferSource();c.buffer=noiseBuf;var bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=0.7;var cg=ctx.createGain();env(cg,t,0.004,0.28*big,0.35);c.connect(bp);bp.connect(cg);cg.connect(amb);c.start(t);c.stop(t+0.5);
     [0,0.9+Math.random()*0.8].forEach(function(off,k){var s=ctx.createBufferSource();s.buffer=brownBuf;s.loop=true;var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t+off);lp.frequency.exponentialRampToValueAtTime(60,t+off+dur);
       var g=ctx.createGain(),pk=(k?0.9:1.5)*big;g.gain.setValueAtTime(0.0001,t+off);g.gain.exponentialRampToValueAtTime(pk,t+off+0.35);g.gain.setTargetAtTime(0.0001,t+off+0.8,dur/4);
       s.connect(lp);lp.connect(g);g.connect(amb);s.start(t+off,Math.random()*1.5);s.stop(t+off+dur+1.5);});}
-  api.thunder=function(){thunder();};
+  api.thunder=function(f,d){thunder(f,d);};
   function nextThunder(){setTimeout(function(){try{thunder();}catch(e){}nextThunder();},(14+Math.random()*24)*1000*(1-0.5*Math.min(1,api.storm||0)));}
   function startAmbience(){amb=ctx.createGain();amb.gain.value=sv;amb.connect(master);nextThunder();
     var s=ctx.createBufferSource();s.buffer=makeAmbBuf();s.loop=true;var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;windF=ctx.createBiquadFilter();windF.type='lowpass';windF.frequency.value=1400;
@@ -4996,6 +5001,38 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
  var s2=document.createElement('style');s2.textContent='canvas{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';document.head.appendChild(s2);
  var cv=document.querySelector('canvas');if(cv){cv.style.touchAction='none';cv.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});}
 })();
+/* ===== Lightning on the title screen (14-12): a jagged neon bolt and a soft flash, the thunder follows a moment later ===== */
+(function(){
+ var ov=document.getElementById('ovTitle');if(!ov)return;
+ var reduce=false;try{reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+ var st=document.createElement('style');
+ st.textContent='#cnBolt{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cnBolt svg{position:absolute;left:0;top:0;width:100%;height:62%;opacity:0;overflow:visible;filter:drop-shadow(0 0 6px #7fe9ff) drop-shadow(0 0 16px #8a5cff)}#cnBolt .fl{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at var(--bx,50%) 18%,rgba(190,235,255,.55),rgba(140,110,255,.28) 38%,rgba(40,30,110,0) 72%);mix-blend-mode:screen}';
+ document.head.appendChild(st);
+ var box=document.createElement('div');box.id='cnBolt';box.innerHTML='<div class="fl"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke-linejoin="round" stroke-linecap="round"></g></svg>';
+ ov.insertBefore(box,ov.firstChild);
+ var svg=box.querySelector('svg'),g=svg.querySelector('g'),fl=box.querySelector('.fl');
+ function path(x0,y0,x1,y1,jit){var pts=[[x0,y0]],n=9;for(var i=1;i<n;i++){var u=i/n;pts.push([x0+(x1-x0)*u+(Math.random()-0.5)*jit*(1-u*0.4),y0+(y1-y0)*u+(Math.random()-0.5)*jit*0.35]);}pts.push([x1,y1]);return pts;}
+ function d(p){return 'M'+p.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');}
+ function strike(){
+  var x0=15+Math.random()*70,x1=x0+(Math.random()-0.5)*30,y1=42+Math.random()*22;
+  var main=path(x0,-2,x1,y1,13),html='';
+  html+='<path d="'+d(main)+'" stroke="#8a5cff" stroke-width="3.4" opacity=".55"/><path d="'+d(main)+'" stroke="#7fe9ff" stroke-width="1.9"/><path d="'+d(main)+'" stroke="#fff" stroke-width=".8"/>';
+  for(var b=0;b<2;b++){var k=2+Math.floor(Math.random()*5),o=main[k],dir=Math.random()<.5?-1:1,br=path(o[0],o[1],o[0]+dir*(8+Math.random()*14),o[1]+10+Math.random()*16,7);
+   html+='<path d="'+d(br)+'" stroke="#7fe9ff" stroke-width="1.1" opacity=".85"/><path d="'+d(br)+'" stroke="#fff" stroke-width=".4"/>';}
+  g.innerHTML=html;box.style.setProperty('--bx',x1.toFixed(0)+'%');
+  /* a flicker, never faster than about 3 flashes a second */
+  var seq=[[0,1,.55],[90,.15,.12],[170,.9,.42],[300,.35,.18],[460,0,0]];
+  seq.forEach(function(s){setTimeout(function(){svg.style.opacity=reduce?(s[1]?0.6:0):s[1];fl.style.opacity=reduce?0:s[2];},s[0]);});
+  /* the thunder follows the light: the farther the bolt, the longer the wait */
+  try{if(window.AU&&AU.thunder)AU.thunder(true,0.35+Math.random()*1.1);}catch(e){}
+ }
+ window.cotsBolt=strike;
+ function next(){setTimeout(function(){if(ov.classList.contains('show')&&!document.hidden)strike();next();},6000+Math.random()*9000);}
+ setTimeout(function(){if(ov.classList.contains('show')&&!document.hidden)strike();},1800);next();
+})();
+
+;(function(){var go=function(){document.documentElement.classList.add('cnReady');setTimeout(function(){var b=document.getElementById('cnBoot');if(b&&b.parentNode)b.parentNode.removeChild(b);},900);};
+ if(document.readyState==='complete')setTimeout(go,350);else window.addEventListener('load',function(){setTimeout(go,350);});})();
 </script>
 </body>
 </html>
