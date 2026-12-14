@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 12:56</div>
+  <div id="ver">arena v1 · 14-12 13:18</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -882,10 +882,12 @@ if(!('speed' in CFG))CFG.speed=10;
 function saveCfg(){try{localStorage.setItem('pinstorm7-cfg-v8',JSON.stringify(CFG));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function safeIns(){var d=document.getElementById('safeProbe');if(!d){d=document.createElement('div');d.id='safeProbe';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);}var cs=getComputedStyle(d);return [parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];}
-function fit(){var vv=window.visualViewport,vh=Math.max(vv?vv.height:0,window.innerHeight||0,document.documentElement.clientHeight||0,(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches))&&screen.height&&Math.abs(screen.width-(window.innerWidth||0))<4?screen.height:0),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
+function fit(){var vv=window.visualViewport,vp=document.getElementById('vhProbe');if(!vp){vp=document.createElement('div');vp.id='vhProbe';vp.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;z-index:-1';document.body.appendChild(vp);}var ph=vp.clientHeight||0,vh=ph>100?ph:Math.max(vv?vv.height:0,window.innerHeight||0),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
   var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;
   cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';
-  document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';}
+  document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';
+  /* final check: the field must fit the real screen (installed-app mode adds top padding) */
+  try{var r=cv.getBoundingClientRect(),lim=vh-2-(si[1]||0);if(r.height>0&&r.bottom>lim&&!fit._again){var k=Math.max(0.5,(lim-Math.max(0,r.top))/r.height);fit._again=1;SCALE*=k;cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';}}catch(e){}fit._again=0;}
 window.addEventListener('resize',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,200);});
 /* ---------- storm background ---------- */
 var BG=null,SPR={},CLOUDS=[],SPIRAL=[],RAIN=[],SPARKS=[],sparkT=0,thunder=0;
@@ -3344,7 +3346,8 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
 
   /* iOS home-screen apps: the page must cover the whole screen, also behind the home bar */
   function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches));}
-  function fullH(){if(standalone()&&screen.height&&Math.abs(screen.width-window.innerWidth)<4){var h=screen.height+'px';document.documentElement.style.height=h;document.body.style.height=h;document.body.style.bottom='auto';}}
+  /* 14-12: no longer force the full screen height (it includes Android's status and navigation bars and cut off the bottom); the real viewport is measured instead */
+  function fullH(){document.documentElement.style.height='';document.body.style.height='';}
   /* on touch screens the board may use part of the status bar and home bar zones: only decoration sits there */
   if(typeof safeIns==='function'){var _si=safeIns;safeIns=function(){var a=_si();if(document.body.classList.contains('dev-touch'))return [Math.max(0,a[0]-22),Math.round(a[1]*0.45)];return a;};}
   /* soft edges: when there is room left and right, the board melts into the art instead of ending in a hard line */
