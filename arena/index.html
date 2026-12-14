@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 15:00</div>
+  <div id="ver">arena v1 · 14-12 15:12</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4277,7 +4277,9 @@ function prevLoop(ts){if(!ov.classList.contains('show'))return;requestAnimationF
 function nameUp(){var m=(window.TEST&&TEST.map)||'';$id('bbName').textContent=NAMES[m]||'';}
 function flash(){var f=ov.querySelector('#bbGate .fl'),b=ov.querySelector('#bbGate .bolt');[f,b].forEach(function(e){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');});b.style.left=(25+Math.random()*50)+'%';}
 if(mp)mp.querySelectorAll('div[data-m]').forEach(function(el){el.addEventListener('click',function(){flash();nameUp();});});
-var _open=bc&&bc.onclick;if(bc)bc.onclick=function(){_open&&_open();nameUp();last=0;requestAnimationFrame(prevLoop);};
+var _open=bc&&bc.onclick;if(bc)bc.onclick=function(){_open&&_open();nameUp();last=0;requestAnimationFrame(prevLoop);
+  /* the map list always shows the map that is really selected (also after choosing one in the Maps carousel) */
+  try{var cur=(window.TEST&&TEST.map)||'',el=mp&&mp.querySelector('div[data-m="'+cur+'"]');if(el)el.click();}catch(e){}};
 $id('bbGo').onclick=function(){ov.classList.remove('show');openPick('cpu');};
 if(bd){var _d=bd.onclick;bd.onclick=function(){ov.classList.remove('show');openPick('duo');};}
 /* the pick screen's Back goes to the title; from a battle setup that is fine (one tap to Battle again) */
@@ -5415,7 +5417,9 @@ var CN_TABICO={"shop": "data:image/webp;base64,UklGRqgnAABXRUJQVlA4WAoAAAAQAAAAf
  pg[1].addEventListener('click',function(e){var s=e.target.closest('.cnSeg button');if(s){hv=s.getAttribute('data-v');[].forEach.call(pg[1].querySelectorAll('.cnSeg button'),function(b){b.classList.toggle('on',b===s);});document.getElementById('cnSheet').classList.remove('open');renderH();return;}
   var c=e.target.closest('.cnHc');if(c){sheet(c.getAttribute('data-h'));return;}
   var m=e.target.closest('.cnMap');if(m){preview(m.getAttribute('data-m'));return;}
-  var g=e.target.closest('.cnPv .go');if(g){var id=g.getAttribute('data-m');try{if(window.TEST&&TEST.setMap)TEST.setMap(id);}catch(x){}document.getElementById('cnSheet').classList.remove('open');renderH();setTimeout(function(){go(2);},240);}});
+  var g=e.target.closest('.cnPv .go');if(g){var id=g.getAttribute('data-m');try{if(window.TEST&&TEST.setMap)TEST.setMap(id);}catch(x){}document.getElementById('cnSheet').classList.remove('open');renderH();
+    /* quick match: straight to the hero pick against the computer on this map (current computer level) */
+    setTimeout(function(){try{document.querySelectorAll('.ov.show').forEach(function(o){o.classList.remove('show');});openPick('cpu');}catch(x){go(2);}},200);}});
  /* ---- ranking page ---- */
  var rkMode='all';
  function renderR(mode){rkMode=mode;var body=document.getElementById('cnRBody');if(!body)return;var R=window.cotsRank;if(!R){body.innerHTML='<div class="lbNote">Ranking is not available yet.</div>';return;}
