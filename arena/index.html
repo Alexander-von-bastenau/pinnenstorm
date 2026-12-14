@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 15:12</div>
+  <div id="ver">arena v1 · 14-12 15:26</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3578,56 +3578,67 @@ var MAPX={};
  };
 
 
- /* =================== EVENT HORIZON 2 (Graviton's home) ===================
-    Designed 14-12 with ChatGPT (Astra 6.3) and Gemini. Nothing moves while you aim.
-    1. The black hole bends every ball that enters its violet halo (the aim line shows the curve).
-    2. Touch the core and it slingshots the ball out 25% faster.
-    3. Three rings of crystals around it stand still during aim and flight.
-    4. After your shot every ring turns one slot per crystal you hit on it (max 3), in the direction
-       your ball circled the hole: you decide where the gold and the open lanes are for your rival. */
- var OCX=216,OCY=556,OCORE=24,OPR=118,ORINGS=[[80,12],[126,18],[174,24]],OTR=[];
- function oSet(pins,ri){var R=ORINGS[ri],n=R[1];pins.forEach(function(p){if(p.ring===ri){var a=(p.k+pins.rot[ri])/n*6.2832+ri*0.5-1.5708;p.x=OCX+Math.cos(a)*R[0];p.y=OCY+Math.sin(a)*R[0];}});pins._b=null;}
+ /* =================== EVENT HORIZON 3: BREAK THE SINGULARITY (Graviton's home) ===================
+    Jeffrey 14-12: v2 (bend + turning rings) was not readable. New design by ChatGPT (Astra 6.3), checked with Gemini.
+    1. Three glowing seals lock the black hole. Hit a seal and it shatters; broken seals stay broken.
+    2. Every broken seal makes the hole bigger and hotter (2 broken = lightning crackles to the crystals around it).
+    3. Whoever breaks the LAST seal sets off the SUPERNOVA at once: a shockwave hits every crystal near the hole.
+    4. Then the three seals grow back. Break two in one shot for the trick shot; leave one and your rival may take it.
+    Nothing moves while you aim. */
+ var OCX=216,OCY=556,OCORE=24,ORINGS=[[98,12],[140,18],[182,24]],SEALA=[-150,-30,90],SEALR=48,SEAL_PR=13,NOVA_R=150,NOVA=[],ZAP=[];
  MAPX.orbit={
-  make:function(seed){layout();OCY=Math.round((FIELD_TOP+FIELD_BOT)/2);var pins=[],rr=rng((seed||7)*31+5);pins.rot=[Math.floor(rr()*12),Math.floor(rr()*18),Math.floor(rr()*24)];
-   ORINGS.forEach(function(R,ri){var n=R[1];for(var k=0;k<n;k++){if(k%(n/3)===0)continue;pins.push({ring:ri,k:k,x:0,y:0,gold:false,alive:true,row:ri});}oSet(pins,ri);});
-   var d2r=Math.PI/180;for(var a=-50;a<=50.01;a+=12.5){[1,-1].forEach(function(sg){var x=OCX+232*Math.sin(a*d2r),y=OCY-sg*232*Math.cos(a*d2r);if(sg>0&&Math.abs(x-OCX)<40)return;pins.push({x:x,y:y,gold:false,alive:true,row:Math.round((y-FIELD_TOP)/L.gap)});});}
+  make:function(seed){layout();OCY=Math.round((FIELD_TOP+FIELD_BOT)/2);var pins=[];
+   ORINGS.forEach(function(R,ri){var n=R[1];for(var k=0;k<n;k++){if(k%(n/3)===0)continue;var a=k/n*6.2832+ri*0.5-1.5708;pins.push({ring:ri,x:OCX+Math.cos(a)*R[0],y:OCY+Math.sin(a)*R[0],gold:false,alive:true,row:ri});}});
+   var d2r=Math.PI/180;
+   /* a calm field of crystals around the hole, so every shot has enough to hit */
+   for(var r0=0;r0<14;r0++){var y0=262+r0*40;if(y0>OCY+230)break;for(var x0=(r0%2?58:38);x0<=W-30;x0+=40){if(Math.hypot(x0-OCX,y0-OCY)>202)pins.push({x:x0,y:y0,gold:false,alive:true,row:r0});}}
    pins.push({x:OCX,y:OCY,wall:true,solid:true,core:true,r:OCORE,alive:true,row:0});
-   pins.kind='orbit';pins.spin=0;pins.lastHits=null;L.yLast=OCY+232;EXIT_Y=L.yLast+70;placeGold(pins,CFG.gold,rng(seed||7));return pins;},
-  step:function(b,pins,dt,cb,_sb){
-   if(!b.exiting){var dx=OCX-b.x,dy=OCY-b.y,d=Math.hypot(dx,dy);
-    if(d<OPR&&d>OCORE){b.halo=(b.halo||0)+dt;var fade=b.halo<1.2?1:Math.max(0,1-(b.halo-1.2)/0.6),acc=(140+560*(1-d/OPR))*fade;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;
-     if(!b.pv&&!window.AIMING)pins.spin+=(dx*b.vy-dy*b.vx)>0?-dt:dt;}}
-   var r=_sb(b,pins,dt,cb);
-   var d2=Math.hypot(b.x-OCX,b.y-OCY);
-   if(!b.exiting&&d2<OCORE+b.r+2&&(b.kickT==null||b.t>b.kickT)){b.kickT=b.t+0.4;var sp=Math.hypot(b.vx,b.vy),nx=(b.x-OCX)/(d2||1),ny=(b.y-OCY)/(d2||1),ns=Math.min(760,Math.max(360,sp*1.15));
-     b.vx=nx*ns*0.75+b.vx/(sp||1)*ns*0.25;b.vy=ny*ns*0.75+b.vy/(sp||1)*ns*0.25;
-     if(realShot(b)){try{burst(OCX+nx*OCORE,OCY+ny*OCORE,'#c9a6ff',26,360);burst(OCX+nx*OCORE,OCY+ny*OCORE,'#7fe9ff',12,260);RINGS.push({x:OCX,y:OCY,t:0,gold:false,big:1});navigator.vibrate&&navigator.vibrate(15);}catch(e){}}}
-   if(realShot(b)&&!b.clone)pins.lastHits=b.hits;
+   pins.seals=SEALA.map(function(ang){var r=ang*d2r,i=pins.length;pins.push({x:OCX+Math.cos(r)*SEALR,y:OCY+Math.sin(r)*SEALR,wall:true,solid:true,seal:true,r:SEAL_PR,alive:true,row:0});return i;});
+   pins.kind='orbit';pins.nova=0;L.yLast=OCY+232;EXIT_Y=L.yLast+70;placeGold(pins,CFG.gold,rng(seed||7));return pins;},
+  step:function(b,pins,dt,cb,_sb){var r=_sb(b,pins,dt,cb);
+   if(!b.exiting&&!window.AIMING){pins.seals.forEach(function(si){var p=pins[si];if(!p.alive)return;if(b.sealGone&&b.sealGone[si])return;
+     if(Math.hypot(b.x-p.x,b.y-p.y)<SEAL_PR+b.r+2){(b.sealGone=b.sealGone||{})[si]=1;
+      var left=pins.seals.filter(function(j){return pins[j].alive&&!b.sealGone[j];}).length;
+      if(realShot(b)){p.alive=false;pins._b=null;try{burst(p.x,p.y,'#c9a6ff',34,380);burst(p.x,p.y,'#7fe9ff',18,300);RINGS.push({x:p.x,y:p.y,t:0,gold:false,big:1});navigator.vibrate&&navigator.vibrate(25);AU.tick&&AU.tick();if(G&&G.live)G.live.hitstop=Math.max(G.live.hitstop||0,0.06);}catch(e){}}
+      if(!left){/* SUPERNOVA: every crystal near the hole, as a wave from the centre outwards */
+       var list=[];pins.forEach(function(q,j){if(q.alive&&!q.wall&&!q.solid&&b.hits.indexOf(j)<0){var d=Math.hypot(q.x-OCX,q.y-OCY);if(d<NOVA_R)list.push([d,j]);}});list.sort(function(x,y){return x[0]-y[0];});
+       if(realShot(b)){pins.nova=1;b.nq=list.map(function(e){return {i:e[1],t:b.t+0.05+e[0]/NOVA_R*0.6};});NOVA.push({t0:NOW});
+        try{burst(OCX,OCY,'#ffffff',60,620);burst(OCX,OCY,'#c9a6ff',80,520);burst(OCX,OCY,'#ffd75a',40,460);RINGS.push({x:OCX,y:OCY,t:0,gold:true,big:1});RINGS.push({x:OCX,y:OCY,t:-0.15,gold:true,big:1});thunder=Math.max(thunder,0.8);navigator.vibrate&&navigator.vibrate([40,30,80]);if(G&&G.live)G.live.hitstop=Math.max(G.live.hitstop||0,0.16);if(typeof strike==='function')strike(true,OCX,OCY);}catch(e){}}
+       else list.forEach(function(e){if(cb)cb(e[1]);});}}});}
+   if(b.nq&&b.nq.length){while(b.nq.length&&(b.nq[0].t<=b.t||!b.alive||b.exiting)){var e=b.nq.shift(),q=pins[e.i];if(q&&q.alive&&b.hits.indexOf(e.i)<0){try{burst(q.x,q.y,'#e6d6ff',8,200);}catch(x){}if(cb)cb(e.i);}}}
    return r;},
-  draw:function(pins,_dp){var t=NOW,aim=typeof G!=='undefined'&&G&&G.phase==='aim';
+  draw:function(pins,_dp){var t=NOW,broken=pins.seals.filter(function(i){return !pins[i].alive;}).length,heat=broken/3,aim=typeof G!=='undefined'&&G&&G.phase==='aim';
    cx.save();cx.translate(OCX,OCY);
-   /* lensing halo: the pull is visible as a violet lens and inward-flowing specks */
-   var g=cx.createRadialGradient(0,0,OCORE,0,0,OPR);g.addColorStop(0,'rgba(160,90,255,0.42)');g.addColorStop(0.55,'rgba(100,70,230,0.15)');g.addColorStop(1,'rgba(90,60,220,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,OPR,0,6.28);cx.fill();
-   for(var q=0;q<18;q++){var ph=((t*0.35+q*0.137)%1),rr=OPR*(1-ph)+OCORE*ph,aa=q*2.4+ph*2.2;cx.globalAlpha=0.55*Math.sin(ph*3.14);cx.fillStyle=q%3?'#b99bff':'#7fe9ff';cx.beginPath();cx.arc(Math.cos(aa)*rr,Math.sin(aa)*rr,1.6,0,6.28);cx.fill();}
-   cx.globalAlpha=1;cx.setLineDash([3,7]);cx.lineDashOffset=-t*8;cx.strokeStyle='rgba(200,160,255,'+(aim?0.6:0.35)+')';cx.lineWidth=1.6;cx.beginPath();cx.arc(0,0,OPR,0,6.28);cx.stroke();
-   cx.lineDashOffset=0;cx.setLineDash([2,9]);cx.lineWidth=1;ORINGS.forEach(function(R){cx.strokeStyle='rgba(170,200,255,0.18)';cx.beginPath();cx.arc(0,0,R[0],0,6.28);cx.stroke();});cx.setLineDash([]);
-   /* the turn of the rings after a shot: comet trails from where each crystal was */
-   for(var i=OTR.length-1;i>=0;i--){var T=OTR[i],u=(t-T.t0)/0.7;if(u>1){OTR.splice(i,1);continue;}cx.globalAlpha=0.8*(1-u);cx.lineCap='round';cx.strokeStyle=T.gold?'#ffd75a':'#8fdcff';cx.lineWidth=4*(1-u)+1;cx.shadowColor=cx.strokeStyle;cx.shadowBlur=10;cx.beginPath();cx.arc(0,0,T.r,T.a0,T.a1,T.a1<T.a0);cx.stroke();cx.shadowBlur=0;}
-   cx.globalAlpha=1;cx.restore();
-   var hid=[];pins.forEach(function(p){if(p.core&&p.alive){p.alive=false;hid.push(p);}});_dp(pins);hid.forEach(function(p){p.alive=true;});
-   /* the black hole: dark core, accretion disk, bright rim */
-   cx.save();cx.translate(OCX,OCY);var sw=t*0.9;
-   for(var k=0;k<3;k++){cx.rotate(sw+k*2.09);var gg=cx.createLinearGradient(-OCORE*2,0,OCORE*2,0);gg.addColorStop(0,'rgba(127,233,255,0)');gg.addColorStop(0.5,'rgba(220,190,255,0.6)');gg.addColorStop(1,'rgba(180,90,255,0)');cx.strokeStyle=gg;cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,OCORE*2,OCORE*0.55,0,0,6.28);cx.stroke();cx.rotate(-(sw+k*2.09));}
-   var c=cx.createRadialGradient(0,0,2,0,0,OCORE+3);c.addColorStop(0,'#000');c.addColorStop(0.8,'#05020f');c.addColorStop(1,'rgba(200,160,255,0.95)');cx.fillStyle=c;cx.beginPath();cx.arc(0,0,OCORE+3,0,6.28);cx.fill();
-   cx.shadowColor='#c08cff';cx.shadowBlur=18;cx.strokeStyle='rgba(215,170,255,0.95)';cx.lineWidth=2.2;cx.beginPath();cx.arc(0,0,OCORE+3,0,6.28);cx.stroke();cx.restore();}
+   /* the hole's glow grows with every broken seal */
+   var GR=90+broken*28,g=cx.createRadialGradient(0,0,OCORE,0,0,GR);g.addColorStop(0,'rgba('+Math.round(160+80*heat)+','+Math.round(90+90*heat)+',255,'+(0.38+0.25*heat)+')');g.addColorStop(0.6,'rgba(100,70,230,'+(0.12+0.1*heat)+')');g.addColorStop(1,'rgba(90,60,220,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,GR,0,6.28);cx.fill();
+   /* chains from every intact seal into the hole */
+   pins.seals.forEach(function(si){var p=pins[si];if(!p.alive)return;var dx=p.x-OCX,dy=p.y-OCY;cx.strokeStyle='rgba(127,233,255,'+(0.5+0.3*Math.sin(t*4+si))+')';cx.lineWidth=3;cx.setLineDash([4,4]);cx.lineDashOffset=-t*14;cx.beginPath();cx.moveTo(dx*0.45,dy*0.45);cx.lineTo(dx*0.78,dy*0.78);cx.stroke();cx.setLineDash([]);});
+   cx.restore();
+   /* ready to blow (one seal left): lightning crackles from the hole to crystals in range */
+   if(broken===2){if(Math.random()<0.12){var c=[];pins.forEach(function(q){if(q.alive&&!q.wall&&!q.solid&&Math.hypot(q.x-OCX,q.y-OCY)<NOVA_R)c.push(q);});if(c.length){var q=c[Math.floor(Math.random()*c.length)];ZAP.push({x:q.x,y:q.y,t0:t,sd:Math.random()*9});}}}
+   cx.save();cx.lineCap='round';for(var i=ZAP.length-1;i>=0;i--){var Z=ZAP[i],u=(t-Z.t0)/0.25;if(u>1){ZAP.splice(i,1);continue;}cx.globalAlpha=1-u;cx.strokeStyle='#e9dcff';cx.shadowColor='#b48cff';cx.shadowBlur=12;cx.lineWidth=2;cx.beginPath();cx.moveTo(OCX,OCY);for(var s=1;s<=5;s++){var f=s/5,ox=s<5?Math.sin(Z.sd+s*2.3)*9:0;cx.lineTo(OCX+(Z.x-OCX)*f+ox,OCY+(Z.y-OCY)*f-ox);}cx.stroke();}cx.restore();cx.globalAlpha=1;
+   var hid=[];pins.forEach(function(p){if((p.core||p.seal)&&p.alive){p.alive=false;hid.push(p);}});_dp(pins);hid.forEach(function(p){p.alive=true;});
+   /* the black hole: bigger and hotter per broken seal */
+   cx.save();cx.translate(OCX,OCY);var sw=t*(0.9+heat*1.6),CR=OCORE+broken*4,pul=broken===2?1+0.08*Math.sin(t*12):1;cx.scale(pul,pul);
+   for(var k=0;k<3;k++){cx.rotate(sw+k*2.09);var gg=cx.createLinearGradient(-CR*2,0,CR*2,0);gg.addColorStop(0,'rgba(127,233,255,0)');gg.addColorStop(0.5,broken===2?'rgba(255,240,255,0.9)':'rgba(220,190,255,0.6)');gg.addColorStop(1,'rgba(180,90,255,0)');cx.strokeStyle=gg;cx.lineWidth=3+broken;cx.beginPath();cx.ellipse(0,0,CR*2,CR*0.55,0,0,6.28);cx.stroke();cx.rotate(-(sw+k*2.09));}
+   var c2=cx.createRadialGradient(0,0,2,0,0,CR+3);c2.addColorStop(0,'#000');c2.addColorStop(0.8,'#05020f');c2.addColorStop(1,broken===2?'rgba(255,255,255,1)':'rgba(200,160,255,0.95)');cx.fillStyle=c2;cx.beginPath();cx.arc(0,0,CR+3,0,6.28);cx.fill();
+   cx.shadowColor=broken===2?'#ffffff':'#c08cff';cx.shadowBlur=18+broken*8;cx.strokeStyle='rgba(225,190,255,0.95)';cx.lineWidth=2.2;cx.beginPath();cx.arc(0,0,CR+3,0,6.28);cx.stroke();cx.restore();
+   /* the seals: glowing hexagon locks (broken = shards) */
+   pins.seals.forEach(function(si){var p=pins[si];cx.save();cx.translate(p.x,p.y);
+    if(p.alive){var pu=0.85+0.15*Math.sin(t*3+si),R=SEAL_PR+1;cx.rotate(t*0.6+si);cx.shadowColor='#7fe9ff';cx.shadowBlur=14*pu;cx.fillStyle='#1a0f45';cx.strokeStyle='#161233';cx.lineWidth=5;cx.beginPath();for(var h=0;h<6;h++){var aa=h/6*6.2832;h?cx.lineTo(Math.cos(aa)*R,Math.sin(aa)*R):cx.moveTo(Math.cos(aa)*R,Math.sin(aa)*R);}cx.closePath();cx.stroke();cx.fill();
+     cx.strokeStyle='rgba(140,235,255,'+pu+')';cx.lineWidth=2.6;cx.stroke();cx.shadowBlur=0;cx.fillStyle='rgba(200,170,255,'+pu+')';cx.beginPath();cx.arc(0,0,4.2,0,6.28);cx.fill();cx.strokeStyle='rgba(200,170,255,0.8)';cx.lineWidth=1.6;cx.beginPath();cx.arc(0,0,R-5,0,6.28);cx.stroke();}
+    else{cx.globalAlpha=0.55;cx.strokeStyle='rgba(140,235,255,0.6)';cx.lineWidth=1.5;for(var h2=0;h2<3;h2++){var a2=h2*2.1+si;cx.beginPath();cx.moveTo(Math.cos(a2)*4,Math.sin(a2)*4);cx.lineTo(Math.cos(a2+0.4)*10,Math.sin(a2+0.4)*10);cx.stroke();}}
+    cx.restore();});
+   /* supernova shockwave */
+   for(var j=NOVA.length-1;j>=0;j--){var N=NOVA[j],u2=(t-N.t0)/0.9;if(u2>1){NOVA.splice(j,1);continue;}cx.save();cx.globalAlpha=(1-u2);cx.strokeStyle='#ffffff';cx.shadowColor='#c9a6ff';cx.shadowBlur=30;cx.lineWidth=14*(1-u2)+2;cx.beginPath();cx.arc(OCX,OCY,20+u2*(NOVA_R+60),0,6.28);cx.stroke();cx.globalAlpha=(1-u2)*0.35;cx.fillStyle='#e9dcff';cx.beginPath();cx.arc(OCX,OCY,20+u2*(NOVA_R+60),0,6.28);cx.fill();cx.restore();}}
  };
+
  /* after every shot: vents and shelves change (deterministic, shown before the next aim) */
  var _rg=regrow;regrow=function(pins,n,g,rand){
   if(pins.kind==='caldera'&&pins.pend!=null){var k=pins.pend;pins.vp=pins.vp.map(function(v,i){return i===k?0:Math.min(4,v+1);});pins.pend=null;}
   if(pins.kind==='glacier'){var ch=0;pins.flip.forEach(function(f,k){if(f){pins.sh[k].a=-pins.sh[k].a;placeShelf(pins,k);ch=1;}});pins.flip=[0,0,0,0];if(ch){try{AU.tick&&AU.tick();}catch(e){}}}
-  if(pins.kind==='orbit'&&pins.lastHits){var cnt=[0,0,0],dir=pins.spin<0?-1:1;pins.lastHits.forEach(function(i){var p=pins[i];if(p&&p.ring!=null)cnt[p.ring]++;});
-   cnt.forEach(function(c,ri){var st=Math.min(3,c);if(!st)return;var R=ORINGS[ri],n=R[1];pins.forEach(function(p){if(p.ring===ri){var a0=(p.k+pins.rot[ri])/n*6.2832+ri*0.5-1.5708;OTR.push({r:R[0],a0:a0,a1:a0+dir*st/n*6.2832,t0:NOW,gold:p.gold&&p.alive});}});pins.rot[ri]+=dir*st;oSet(pins,ri);});
-   if(cnt[0]+cnt[1]+cnt[2]){try{AU.tick&&AU.tick();}catch(e){}}pins.lastHits=null;pins.spin=0;}
+  if(pins.kind==='orbit'&&pins.seals){var dead=pins.seals.filter(function(si){return !pins[si].alive;});var res=_rg(pins,n,g,rand);
+   if(pins.nova){pins.seals.forEach(function(si){pins[si].alive=true;});pins.nova=0;}else dead.forEach(function(si){pins[si].alive=false;});pins._b=null;return res;}
   return _rg(pins,n,g,rand);};
 
 })();
@@ -3709,7 +3720,7 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','GRAVITON \u00b7 NEW'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW'),mk('caldera','Hungry Caldera','MAGMANIAC \u00b7 NEW'),mk('glacier','Shifting Glacier','SNOWMAN \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
-  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: the black hole bends your shot and the core slingshots it. After your shot each ring turns one step per crystal you hit on it.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',glacier:'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
+  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: three seals lock the black hole. Break the last one and the SUPERNOVA hits every crystal around it. Broken seals stay broken for your rival.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',glacier:'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.',canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
   var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
  /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
@@ -3944,7 +3955,7 @@ window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){story
 function seen(k){try{var s=JSON.parse(localStorage.getItem('cots-seen')||'{}');if(s[k])return true;s[k]=1;localStorage.setItem('cots-seen',JSON.stringify(s));}catch(e){}return false;}
 function first(t){t=String(t||'');var i=t.indexOf(':');if(i>=0)t=t.slice(i+1);t=t.trim();var j=t.search(/[.;](\s|$)/);return j>0?t.slice(0,j+1):t;}
 function nm(t){t=String(t||'');var i=t.indexOf(':');return i>0?t.slice(0,i):t;}
-var MAPD={orbit:'Event Horizon: the black hole bends your shot; the rings turn after every shot.',
+var MAPD={orbit:'Event Horizon: break the seals on the black hole; the last one sets off a supernova.',
  crown:'Shattered Crown: your first hit cracks the ice. Hit the left side and the crack runs right, the right side runs left, the middle runs straight down.',
  canopy:'Spore-Lung Canopy: hit a flower first and it spits your ball back up hard for extra hits.',caldera:'Hungry Caldera: hit a vent to erupt it along its veins. Its pressure moves to the other vents.',glacier:'Shifting Glacier: every ice shelf you hit flips after your shot.'};
 var Q=[],until=0,cur='',shownAt=0,a0=0;
@@ -5385,7 +5396,7 @@ var CN_TABICO={"shop": "data:image/webp;base64,UklGRqgnAABXRUJQVlA4WAoAAAAQAAAAf
  /* ---- heroes + maps page ---- */
  var hv='h',MAPD=[
   {id:'',n:'Storm Arena',t:'The classic duel. Crystals everywhere, one storm.',bg:null},
-  {id:'orbit',n:'Event Horizon',t:'Graviton. Bend your shot around the black hole, then turn the rings for your rival.',bg:6},
+  {id:'orbit',n:'Event Horizon',t:'Graviton. Break the three seals on the black hole. The last one sets off a supernova.',bg:6},
   {id:'crown',n:'The Shattered Crown',t:'Frostveil. A ring of crown shards and the race for the throne.',bg:7},
   {id:'canopy',n:'Spore-Lung Canopy',t:'Wildheart. A living jungle that breathes and shifts.',bg:8},{id:'caldera',n:'The Hungry Caldera',t:'Magmaniac. Erupt a vent, but its pressure moves to the others.',bg:9},{id:'glacier',n:'The Shifting Glacier',t:'Snowman. Every shelf you hit flips for the next shot.',bg:10}];
  function bgSrc(i){try{var b=window.BGS||[];if(i==null)i=(window.CFG&&CFG.bg)||0;return b[i]&&b[i].src||'';}catch(e){return '';}}
