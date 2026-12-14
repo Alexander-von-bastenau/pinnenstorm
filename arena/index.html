@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 10:56</div>
+  <div id="ver">arena v1 · 14-12 11:14</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3954,6 +3954,7 @@ function play(P){hideAll();
   try{updBar();}catch(e){}
   clearInterval(D.iv);D.iv=setInterval(tick,100);}
 window.cotsDailyPlay=function(P){play(P);};
+window.cotsRank={board:function(mode){LBM=mode;var P=puzzle(today());return (mode==='fr'?friendsTop:top)(P.day).then(function(l){return {html:boardBody(l,P),title:P.title,goal:P.goal,unit:P.unit};});},me:function(){var s=load(),P=puzzle(today()),b=myBest(P.day);return {streak:s.streak||0,best:b?b.score:null,unit:P.unit,title:P.title};}};
 function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(SAVE.map||'');}catch(e){}SAVE=null;}bar.style.display='none';}
 function score(){var P=D.P;if(P.type==='rush')return D.crys;if(P.type==='ducks')return D.ducks;if(P.type==='gold')return D.gold;return Math.max(0,(G&&G.dealt?G.dealt[0]:0)-D.t0);}
 function progress(){var P=D.P,b=myBest(P.day),u=P.type==='ducks'?(' / '+P.n):'';
@@ -5087,6 +5088,118 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
  /* a real bolt: the glow flares with it, sky first, hands a little */
  document.addEventListener('cnstrike',function(){if(reduce||!ov.classList.contains('show'))return;
   strikeEls.forEach(function(el,i){try{var peak=i<2?0.9:0.45;el.animate([{opacity:0},{opacity:peak,offset:.18},{opacity:peak*.25,offset:.4},{opacity:peak*.8,offset:.58},{opacity:0}],{duration:520,delay:i<2?0:60});}catch(e){}});});
+})();
+/* ===== Page carousel (14-12): Shop · Heroes · Battle · Ranking · Guild, swipe + tab bar ===== */
+(function(){
+ var ov=document.getElementById('ovTitle'),stage=document.getElementById('stage');if(!ov||!stage)return;
+ var NAMES=['Shop','Heroes','Battle','Ranking','Guild'],cur=2,drag=false,dx=0,sx=0,sy=0,t0=0,pid=null,moved=false,swallow=false;
+ var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ /* ---- icons: our own, thick outline + neon gold/violet ---- */
+ var G1='<defs><linearGradient id="cnIg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9a1a"/></linearGradient><linearGradient id="cnIv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d7bff"/><stop offset="1" stop-color="#4a2bb8"/></linearGradient></defs>';
+ var OUT='stroke="#1a0f4a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+ var ICON={
+  shop:'<svg viewBox="0 0 48 48">'+G1+'<path d="M24 5 38 17 24 43 10 17Z" fill="url(#cnIv)" '+OUT+'/><path d="M10 17h28M24 5l-5 12 5 26 5-26-5-12" fill="none" stroke="#c9f4ff" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 11l3 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  heroes:'<svg viewBox="0 0 48 48">'+G1+'<path d="M24 4 41 10v13c0 10-7 17-17 21C14 40 7 33 7 23V10Z" fill="url(#cnIv)" '+OUT+'/><path d="M26 11 17 26h7l-3 11 11-16h-8Z" fill="url(#cnIg)" stroke="#1a0f4a" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  battle:'<svg viewBox="0 0 48 48">'+G1+'<path d="M8 8 30 30" stroke="#1a0f4a" stroke-width="8" stroke-linecap="round"/><path d="M40 8 18 30" stroke="#1a0f4a" stroke-width="8" stroke-linecap="round"/><path d="M8 8 30 30" stroke="#dfe8ff" stroke-width="4.2" stroke-linecap="round"/><path d="M40 8 18 30" stroke="#dfe8ff" stroke-width="4.2" stroke-linecap="round"/><path d="M28 28l8 8M20 28l-8 8" stroke="url(#cnIg)" stroke-width="4.5" stroke-linecap="round"/><circle cx="37.5" cy="37.5" r="3.4" fill="url(#cnIg)" '+OUT+'/><circle cx="10.5" cy="37.5" r="3.4" fill="url(#cnIg)" '+OUT+'/></svg>',
+  rank:'<svg viewBox="0 0 48 48">'+G1+'<path d="M13 6h22v12c0 7-5 12-11 12s-11-5-11-12Z" fill="url(#cnIg)" '+OUT+'/><path d="M13 10H6c0 8 3 11 8 12M35 10h7c0 8-3 11-8 12" fill="none" stroke="#1a0f4a" stroke-width="3.2" stroke-linecap="round"/><path d="M21 30h6v7h-6ZM14 37h20v5H14Z" fill="url(#cnIv)" '+OUT+'/><path d="m24 11 2 4.3 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6Z" fill="#fff6c8"/></svg>',
+  guild:'<svg viewBox="0 0 48 48">'+G1+'<path d="M10 5h28v26L24 43 10 31Z" fill="url(#cnIv)" '+OUT+'/><path d="M10 5h28" stroke="url(#cnIg)" stroke-width="4" stroke-linecap="round"/><path d="m24 13 8 6v7l-8 6-8-6v-7Z" fill="none" stroke="url(#cnIg)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="22.5" r="2.6" fill="#c9f4ff"/></svg>'
+ };
+ var KEYS=['shop','heroes','battle','rank','guild'];
+ /* ---- styles ---- */
+ var css='body.cnCar #ovTitle{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}'
+ +'.cnPg{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;touch-action:pan-y;overscroll-behavior:contain;background:radial-gradient(120% 60% at 50% 0%,#2a1a7a 0%,#0e0a34 55%,#050b24 100%);font-family:Nunito,system-ui,sans-serif;color:#fff;border-radius:inherit;overflow:hidden}'
+ +'body.cnCar .cnPg{display:flex}'
+ +'.cnPg .cnHd{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 6px;text-align:center}.cnPg h2{margin:0;font:400 26px "Lilita One",system-ui;letter-spacing:.02em;color:#ffe27a;text-shadow:0 2px 0 #3a1a00,0 0 14px #ff9a1a88}'
+ +'.cnPg .cnSub{font:700 12.5px Nunito,system-ui;color:#c9c3ff;opacity:.9;margin-top:2px}'
+ +'.cnPg .cnBody{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 14px calc(92px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}'
+ +'.cnSeg{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}.cnSeg button{font:400 15px "Lilita One",system-ui;padding:8px 18px;border-radius:14px;border:2px solid #5b3fd0;background:#17104a;color:#c9c3ff;cursor:pointer}.cnSeg button.on{background:linear-gradient(#ffd23a,#ff9a1a);color:#2a1240;border-color:#fff3b0}'
+ +'.cnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.cnHc{position:relative;border-radius:16px;border:2.5px solid var(--c,#8b5cff);background:linear-gradient(#1b1260,#0c0836);padding:6px 4px 7px;text-align:center;cursor:pointer;box-shadow:0 0 12px color-mix(in srgb,var(--c,#8b5cff) 45%,transparent)}.cnHc img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}.cnHc b{display:block;font:400 14px "Lilita One",system-ui}.cnHc small{display:block;font:700 10.5px Nunito,system-ui;color:#c9c3ff;line-height:1.15}'
+ +'.cnSheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:78%;overflow:auto;padding:14px 16px calc(94px + env(safe-area-inset-bottom,0px));background:linear-gradient(#1b1260,#0a0630);border-top:3px solid var(--c,#8b5cff);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px #000a}.cnSheet.open{transform:none}'
+ +'.cnSheet .hh{display:flex;gap:12px;align-items:center}.cnSheet .hh img{width:84px;height:100px;object-fit:contain}.cnSheet h3{margin:0;font:400 24px "Lilita One",system-ui}.cnSheet .rl{font:700 12.5px Nunito;color:#c9c3ff}.cnSheet .ab{margin-top:10px;padding:9px 11px;border-radius:12px;background:#ffffff10;border-left:4px solid var(--c);font:600 13px/1.35 Nunito,system-ui;text-align:left}.cnSheet .ab b{display:block;font:400 13px "Lilita One",system-ui;letter-spacing:.04em;color:#ffe27a}'
+ +'.cnSheet .x{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;border:2px solid #8b5cff;background:#17104a;color:#fff;font:800 16px Nunito;cursor:pointer}'
+ +'.cnMap{position:relative;height:104px;border-radius:16px;margin:0 0 10px;overflow:hidden;border:2.5px solid #5b3fd0;background:#0c0836 center/cover;cursor:pointer;text-align:left}.cnMap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050b24e6 0%,#050b2488 55%,#050b2400 100%)}.cnMap .t{position:absolute;z-index:1;left:12px;top:10px;right:60px}.cnMap b{display:block;font:400 20px "Lilita One",system-ui;color:#ffe27a}.cnMap span{display:block;font:700 12.5px/1.3 Nunito,system-ui;color:#e8e4ff;margin-top:3px}.cnMap i{position:absolute;z-index:1;right:10px;bottom:8px;font:400 12px "Lilita One";font-style:normal;padding:3px 9px;border-radius:10px;background:#ffd23a;color:#2a1240}.cnMap.sel{border-color:#ffd23a;box-shadow:0 0 16px #ffd23a88}'
+ +'.cnCard{border-radius:18px;border:2px solid #3b2d8a;background:#120c3acc;padding:12px;margin:0 0 10px}.cnRk .lb{margin:6px 0 0;padding:0;max-height:none}.cnRk .lb .r{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;font:800 14px Nunito,system-ui}.cnRk .lb .r:nth-child(-n+3) .n{color:#ffd23a}.cnRk .lb .r.me{background:#3a2a8a;outline:2px solid #ffd23a}.cnRk .lb .n{width:26px;text-align:right;font:400 16px "Lilita One";color:#b9a8ff}.cnRk .lb .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cnRk .lb .sc{font:400 16px "Lilita One";color:#7fe6ff}.cnRk .lbNote{font:700 12.5px Nunito;color:#c9c3ff;opacity:.9;padding:6px 4px}'
+ +'.cnRk .big3{display:flex;gap:10px;justify-content:space-around;text-align:center}.cnRk .big3 div{flex:1}.cnRk .big3 b{display:block;font:400 22px "Lilita One";color:#7fe6ff}.cnRk .big3 small{font:700 11px Nunito;color:#c9c3ff}'
+ +'.cnSoon{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.cnSoon .big{width:120px;height:120px;margin:6px 0;filter:drop-shadow(0 0 18px #8b5cffaa);animation:cnBob 3.6s ease-in-out infinite}.cnSoon .tag{font:400 13px "Lilita One";letter-spacing:.14em;padding:4px 14px;border-radius:12px;background:#ffd23a;color:#2a1240}.cnSoon p{max-width:310px;font:700 14px/1.4 Nunito;color:#e0dbff;margin:10px 0 0}.cnSoon ul{list-style:none;padding:0;margin:12px 0 0;width:100%;max-width:330px;text-align:left}.cnSoon li{padding:9px 12px;margin:0 0 7px;border-radius:12px;background:#ffffff0f;border:1.5px dashed #5b3fd0;font:700 13px Nunito;color:#d8d2ff}.cnSoon li b{color:#ffe27a;font:400 14px "Lilita One"}'
+ +'@keyframes cnBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}'
+ +'#cnTab{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0a0630e6,#050b24fa);border-top:2px solid #3b2d8a;box-shadow:0 -6px 22px #000a}body.cnCar #cnTab{display:flex}'
+ +'#cnTab button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;padding:2px 0 0;background:none;border:0;color:#b9a8ff;font:400 11px "Lilita One",system-ui;letter-spacing:.04em;cursor:pointer;opacity:.7;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .2s}#cnTab svg{width:30px;height:30px;transition:transform .2s,filter .2s}'
+ +'#cnTab button.on{opacity:1;color:#ffe27a;transform:translateY(-5px)}#cnTab button.on svg{transform:scale(1.18);filter:drop-shadow(0 0 7px #ffb84acc)}#cnTab button.on:after{content:"";position:absolute;left:22%;right:22%;bottom:-3px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffd23a,#ff9a1a);box-shadow:0 0 10px #ffb84a}'
+ +'#cnTab button .soon{position:absolute;top:0;right:12%;width:8px;height:8px;border-radius:50%;background:#8b5cff;box-shadow:0 0 6px #8b5cff}'
+ +'body:not(.cnCar) #cnTab{display:none}'
+ +'html body #cnTab button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 0 0!important;margin:0!important;width:auto!important;min-width:0!important;text-shadow:none!important}html body #cnTab button.on{background:none!important}'
+ +'html body .cnSeg button{box-shadow:none!important;text-shadow:none!important;width:auto!important;min-width:0!important}html body .cnSeg button:not(.on){background:#17104a!important;color:#c9c3ff!important;border:2px solid #5b3fd0!important}html body .cnSeg button.on{background:linear-gradient(#ffd23a,#ff9a1a)!important;color:#2a1240!important;border:2px solid #fff3b0!important;box-shadow:0 0 14px #ffb84a88!important}'
+ +'html body .cnSheet .x{width:34px!important;min-width:0!important;padding:0!important}';
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ /* ---- pages ---- */
+ function mk(id,h){var d=document.createElement('div');d.className='cnPg';d.id='cnPg_'+id;d.innerHTML=h;return d;}
+ var pg=[];
+ pg[0]=mk('shop','<div class="cnHd"><h2>Shop</h2><div class="cnSub">Skins, trails and crowns. Never power.</div></div><div class="cnBody"><div class="cnSoon"><svg class="big" viewBox="0 0 48 48">'+G1+'<path d="M24 5 38 17 24 43 10 17Z" fill="url(#cnIv)" '+OUT+'/><path d="M10 17h28M24 5l-5 12 5 26 5-26-5-12" fill="none" stroke="#c9f4ff" stroke-width="1.4" stroke-linejoin="round"/></svg><div class="tag">COMING SOON</div><p>The Shop opens when the storm is ready. You will earn Flux by playing, and spend it on looks only.</p><ul><li><b>Skins</b> new outfits for your Stormchild and heroes</li><li><b>Ball trails</b> your own light behind the ball</li><li><b>Crowns</b> a different broken crown</li><li><b>Fair play</b> nothing you buy makes you stronger, and there are no paid loot boxes</li></ul></div></div>');
+ pg[1]=mk('heroes','<div class="cnHd"><h2>Heroes</h2><div class="cnSub" id="cnHSub">Tap a hero to read its powers</div></div><div class="cnSeg"><button class="on" data-v="h">Heroes</button><button data-v="m">Maps</button></div><div class="cnBody" id="cnHBody"></div><div class="cnSheet" id="cnSheet"></div>');
+ pg[3]=mk('rank','<div class="cnHd"><h2>Ranking</h2><div class="cnSub" id="cnRSub">Daily Challenge</div></div><div class="cnSeg"><button class="on" data-m="all">Everyone</button><button data-m="fr">Friends</button></div><div class="cnBody cnRk" id="cnRBody"></div>');
+ pg[4]=mk('guild','<div class="cnHd"><h2>Guild</h2><div class="cnSub">Friends, banners, rivalries</div></div><div class="cnBody"><div class="cnSoon"><svg class="big" viewBox="0 0 48 48">'+G1+'<path d="M10 5h28v26L24 43 10 31Z" fill="url(#cnIv)" '+OUT+'/><path d="M10 5h28" stroke="url(#cnIg)" stroke-width="4" stroke-linecap="round"/><path d="m24 13 8 6v7l-8 6-8-6v-7Z" fill="none" stroke="url(#cnIg)" stroke-width="2.6" stroke-linejoin="round"/></svg><div class="tag">COMING SOON</div><p>Guilds come after the duel itself is solid. Until then, add friends from your Profile.</p><ul><li><b>Banners</b> your own guild crest</li><li><b>Team challenges</b> beat a storm together</li><li><b>Rivalries</b> weekly contests on identical boards, last on the roadmap</li></ul></div></div>');
+ pg.forEach(function(p){if(p)stage.appendChild(p);});
+ var tab=document.createElement('div');tab.id='cnTab';
+ tab.innerHTML=KEYS.map(function(k,i){return '<button data-i="'+i+'" aria-label="'+NAMES[i]+'">'+ICON[k]+'<span>'+NAMES[i]+'</span>'+((i===0||i===4)?'<i class="soon"></i>':'')+'</button>';}).join('');
+ stage.appendChild(tab);
+ /* ---- positioning ---- */
+ function W(){return ov.offsetWidth||stage.clientWidth||390;}
+ function geo(){var cs=getComputedStyle(ov),pos=cs.position,z=parseInt(cs.zIndex,10)||5,fx=pos==='fixed',L=fx?0:ov.offsetLeft,T=fx?0:ov.offsetTop,w=fx?innerWidth:ov.offsetWidth,h=fx?innerHeight:ov.offsetHeight;
+  pg.concat([tab]).forEach(function(e){if(!e)return;e.style.position=pos==='fixed'?'fixed':'absolute';e.style.left=L+'px';e.style.width=w+'px';e.style.right='auto';e.style.zIndex=e===tab?z+1:z;if(e!==tab){e.style.top=T+'px';e.style.height=h+'px';e.style.bottom='auto';}else{e.style.top='auto';e.style.bottom=fx?'0px':(stage.clientHeight-T-h)+'px';}});}
+ function els(){return [pg[0],pg[1],ov,pg[3],pg[4]];}
+ function place(anim){var w=W(),E=els();E.forEach(function(e,i){if(!e)return;var off=(i-cur)*w+dx;
+   e.style.transition=anim&&!reduce?'transform .3s cubic-bezier(.2,.8,.2,1)':'none';
+   if(i===2&&off===0&&!drag){e.style.transform='';}else e.style.transform='translate3d('+off+'px,0,0)';
+   e.style.visibility=(Math.abs(i-cur)>1&&!drag)?'hidden':'';});
+  [].forEach.call(tab.children,function(b,i){b.classList.toggle('on',i===cur);});}
+ function go(i,anim){cur=Math.max(0,Math.min(4,i));dx=0;place(anim!==false);if(cur===1)renderH();if(cur===3)renderR(rkMode);}
+ window.cnGo=go;
+ tab.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(+b.getAttribute('data-i'));});
+ /* ---- swipe ---- */
+ function home(){return document.body.classList.contains('cnCar');}
+ stage.addEventListener('pointerdown',function(e){if(!home()||e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest&&e.target.closest('#cnTab,input,textarea,#cnSheet'))return;sx=e.clientX;sy=e.clientY;t0=Date.now();pid=e.pointerId;drag=false;moved=false;dx=0;},true);
+ stage.addEventListener('pointermove',function(e){if(pid!==e.pointerId||!home())return;var ddx=e.clientX-sx,ddy=e.clientY-sy;
+  if(!drag){if(Math.abs(ddx)>12&&Math.abs(ddx)>Math.abs(ddy)*1.4){drag=true;moved=true;try{stage.setPointerCapture(e.pointerId);}catch(x){}}else if(Math.abs(ddy)>12){pid=null;return;}}
+  if(drag){var lim=(cur===0&&ddx>0)||(cur===4&&ddx<0);dx=lim?ddx*0.28:ddx;place(false);}},true);
+ function end(e){if(pid!==e.pointerId)return;pid=null;if(!drag)return;drag=false;var w=W(),v=dx/Math.max(1,Date.now()-t0),n=cur;
+  if(dx<-w*0.2||v<-0.45)n=cur+1;else if(dx>w*0.2||v>0.45)n=cur-1;swallow=true;setTimeout(function(){swallow=false;},60);go(n);}
+ stage.addEventListener('pointerup',end,true);stage.addEventListener('pointercancel',end,true);
+ stage.addEventListener('click',function(e){if(swallow){e.stopPropagation();e.preventDefault();}},true);
+ document.addEventListener('keydown',function(e){if(!home())return;var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key==='ArrowLeft'){go(cur-1);}else if(e.key==='ArrowRight'){go(cur+1);}});
+ window.addEventListener('resize',function(){geo();place(false);});
+ /* ---- home visibility ---- */
+ function sync(){geo();var on=ov.classList.contains('show');document.body.classList.toggle('cnCar',on);if(on){go(2,false);}else{ov.style.transform='';}}
+ new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:['class']});sync();
+ /* ---- heroes + maps page ---- */
+ var hv='h',MAPD=[
+  {id:'',n:'Storm Arena',t:'The classic duel. Crystals everywhere, one storm.',bg:null},
+  {id:'orbit',n:'Event Horizon',t:'Crystals orbit a black hole. Read the spin, then shoot.',bg:6},
+  {id:'crown',n:'The Shattered Crown',t:'Frostveil. A ring of crown shards and the race for the throne.',bg:7},
+  {id:'canopy',n:'Spore-Lung Canopy',t:'Wildheart. A living jungle that breathes and shifts.',bg:8}];
+ function bgSrc(i){try{var b=window.BGS||[];if(i==null)i=(window.CFG&&CFG.bg)||0;return b[i]&&b[i].src||'';}catch(e){return '';}}
+ function renderH(){var body=document.getElementById('cnHBody');if(!body)return;var sub=document.getElementById('cnHSub');
+  if(hv==='h'){sub.textContent='Tap a hero to read its powers';
+   body.innerHTML='<div class="cnGrid">'+HEROES.map(function(h){return '<div class="cnHc" data-h="'+h.id+'" style="--c:'+h.col+'"><img alt="" src="'+((window.PK_ART&&PK_ART[h.id])||'')+'"><b>'+esc(h.name)+'</b><small>'+esc(h.role)+'</small></div>';}).join('')+'</div>';}
+  else{sub.textContent='Tap a map to play on it';var cm=(window.TEST&&TEST.map)||'';
+   body.innerHTML=MAPD.map(function(m){var s=bgSrc(m.bg);return '<div class="cnMap'+(m.id===cm?' sel':'')+'" data-m="'+m.id+'" style="background-image:url('+s+')"><div class="t"><b>'+esc(m.n)+'</b><span>'+esc(m.t)+'</span></div>'+(m.id===cm?'<i>SELECTED</i>':'')+'</div>';}).join('');}
+ }
+ function sheet(id){var h=HEROES.filter(function(x){return x.id===id;})[0];if(!h)return;var sh=document.getElementById('cnSheet');
+  sh.style.setProperty('--c',h.col);sh.innerHTML='<button class="x" aria-label="Close">✕</button><div class="hh"><img alt="" src="'+((window.PK_ART&&PK_ART[h.id])||'')+'"><div><h3>'+esc(h.name)+'</h3><div class="rl">'+esc(h.role)+'</div></div></div>'
+   +'<div class="ab"><b>BALL</b>'+esc(h.ballP||h.ball||'')+'</div><div class="ab"><b>MAP</b>'+esc(h.mapP||'')+'</div><div class="ab"><b>ULTIMATE · '+esc(h.ulti||'')+'</b>'+esc(h.ultiDesc||'')+'</div>';
+  sh.classList.add('open');sh.querySelector('.x').onclick=function(){sh.classList.remove('open');};}
+ pg[1].addEventListener('click',function(e){var s=e.target.closest('.cnSeg button');if(s){hv=s.getAttribute('data-v');[].forEach.call(pg[1].querySelectorAll('.cnSeg button'),function(b){b.classList.toggle('on',b===s);});document.getElementById('cnSheet').classList.remove('open');renderH();return;}
+  var c=e.target.closest('.cnHc');if(c){sheet(c.getAttribute('data-h'));return;}
+  var m=e.target.closest('.cnMap');if(m){var id=m.getAttribute('data-m');try{if(window.TEST&&TEST.setMap)TEST.setMap(id);}catch(x){}renderH();setTimeout(function(){go(2);},260);}});
+ /* ---- ranking page ---- */
+ var rkMode='all';
+ function renderR(mode){rkMode=mode;var body=document.getElementById('cnRBody');if(!body)return;var R=window.cotsRank;if(!R){body.innerHTML='<div class="lbNote">Ranking is not available yet.</div>';return;}
+  var me=R.me();document.getElementById('cnRSub').textContent='Daily Challenge · '+me.title;
+  var head='<div class="cnCard"><div class="big3"><div><b>'+(me.best!=null?Number(me.best).toLocaleString('en'):'–')+'</b><small>Your best today</small></div><div><b>'+me.streak+'</b><small>Day streak</small></div></div></div>';
+  body.innerHTML=head+'<div class="lbNote">Loading…</div>';
+  R.board(mode).then(function(o){if(rkMode!==mode)return;body.innerHTML=head+'<div class="cnCard" style="padding:6px">'+o.html+'</div><div class="lbNote">Win, loss and damage stats per hero come once online matches exist. Tap a name in the Daily card to open a profile.</div>';}).catch(function(){body.innerHTML=head+'<div class="lbNote">Ranking could not load.</div>';});}
+ pg[3].addEventListener('click',function(e){var s=e.target.closest('.cnSeg button');if(!s)return;[].forEach.call(pg[3].querySelectorAll('.cnSeg button'),function(b){b.classList.toggle('on',b===s);});renderR(s.getAttribute('data-m'));});
+ geo();place(false);
 })();
 </script>
 </body>
