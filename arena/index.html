@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 16:30</div>
+  <div id="ver">arena v1 · 14-12 17:24</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1205,9 +1205,10 @@ function endGame(){
   $('endTitle').style.color=w<0?'#fff':PCOL[w];try{if(w>=0)SND.say(G.mode==='cpu'&&w!==0?'Defeat!':'Victory!',4,0.4);}catch(e){}
   var hh2=h2h()[G.mode]||[0,0],sw=SERIES.w;
   var pip=function(p){var o='';for(var k=0;k<2;k++)o+='<span style="display:inline-block;width:16px;height:16px;border-radius:50%;margin:0 3px;border:2px solid '+PCOL[p]+';background:'+(k<sw[p]?PCOL[p]:'transparent')+'"></span>';return o;};
-  var head='<div style="font-size:15px;margin:2px 0 10px">'+pip(0)+' <b style="font-size:22px;margin:0 8px">'+sw[0]+' – '+sw[1]+'</b> '+pip(1)+'<br>'+(SERIES.done?'<b style="color:#ffd75a">'+G.names[sw[0]>sw[1]?0:1]+' wins the series!</b>':(sw[0]===1&&sw[1]===1?'<b style="color:#ffd75a;font-size:18px">1–1 · DECIDER!</b>':'Best of 3'))+'</div>';
+  /* 14-12: the series only shows once there is one (after match 1 it just says Rematch) */
+  var head=SERIES.n<2&&!SERIES.done?'':'<div style="font-size:15px;margin:2px 0 10px"><div style="font-size:11px;letter-spacing:.08em;opacity:.75;margin-bottom:4px">SERIES · BEST OF 3</div>'+pip(0)+' <b style="font-size:22px;margin:0 8px">'+sw[0]+' – '+sw[1]+'</b> '+pip(1)+'<br>'+(SERIES.done?'<b style="color:#ffd75a">'+G.names[sw[0]>sw[1]?0:1]+' wins the series!</b>':(sw[0]===1&&sw[1]===1?'<b style="color:#ffd75a;font-size:18px">1–1 · DECIDER!</b>':''))+'</div>';
   var stat=function(lbl,a,b){return '<tr><td style="color:'+PCOL[0]+';text-align:right;font-weight:800">'+a+'</td><td style="padding:0 10px;opacity:.8">'+lbl+'</td><td style="color:'+PCOL[1]+';font-weight:800">'+b+'</td></tr>';};
-  var tbl='<table style="margin:0 auto;font-size:14px">'+stat('best shot',G.best[0].toLocaleString('en-US'),G.best[1].toLocaleString('en-US'))+stat('biggest combo',G.combo[0],G.combo[1])+stat('crystals',G.crys[0],G.crys[1])+stat('damage',G.dealt[0].toLocaleString('en-US'),G.dealt[1].toLocaleString('en-US'))+'</table>';
+  var tbl='<table style="margin:0 auto;font-size:14px">'+stat('best shot',Math.min(G.best[0],G.mx[1]).toLocaleString('en-US'),Math.min(G.best[1],G.mx[0]).toLocaleString('en-US'))+stat('biggest combo',G.combo[0],G.combo[1])+stat('crystals',G.crys[0],G.crys[1])+stat('health left',Math.max(0,Math.round(G.hp[0])).toLocaleString('en-US'),Math.max(0,Math.round(G.hp[1])).toLocaleString('en-US'))+'</table>';
   var rec='<div style="margin-top:8px;font-size:13px;opacity:.85">All-time '+(G.mode==='cpu'?'vs Computer':'Stormchild 1 vs 2')+': <b>'+hh2[0]+' – '+hh2[1]+'</b></div>';
   $('bAgain').textContent=SERIES.done?'New series':(sw[0]===1&&sw[1]===1?'⚡ Play the decider':'Rematch');
   $('endText').innerHTML=head+tbl+rec;if(false)$('endText').innerHTML=[0,1].map(function(p){return '<b style="color:'+PCOL[p]+'">'+G.names[p]+'</b>: '+G.dealt[p].toLocaleString('en-US')+' damage, best shot '+G.best[p].toLocaleString('en-US')+', health left '+G.hp[p].toLocaleString('en-US')+(G.ultiUsed[p]?', Ulti used':'');}).join('<br>')+(G.terr?'<br>Average territory: '+Math.round(G.terr[0]*100)+'% vs '+Math.round(G.terr[1]*100)+'%':'')+'<br><span style="opacity:.7">'+(CFG.mode==='conquest'?'Conquest':'Classic')+' · field '+CFG.ver+' · '+CFG.gold+' gold · Ulti at '+CFG.ulti+'</span>';
@@ -1534,7 +1535,7 @@ $('bAgain').onclick=function(){newGame(G.mode,G.picks);};
 $('bMenu').onclick=function(){$('ovEnd').classList.remove('show');$('ovTitle').classList.add('show');G=null;updBar();};
 CFG.traps=0;CFG.callShot=0;
 var SETS=[['sHud','hud'],['sRound','round'],['sPreview2','preview2'],['sGoldPush','goldPush'],['sCombos','combos'],['sGrowJack','growJack'],['sTele','tele'],['sFury','fury'],['sArrows','arrows'],['sBg','bg'],['sPortal','portal'],['sGold','gold'],['sUlti','ulti'],['sRegrow','regrow'],['sBounce','bounce'],['sSpeed','speed']];
-function showSet(){SETS.forEach(function(s){var el=$(s[0]);el.value=CFG[s[1]];$('v'+s[0].slice(1)).textContent=s[1]==='speed'?(CFG.speed/10).toFixed(1)+'×':s[1]==='portal'?PORTAL_NAMES[CFG.portal]:s[1]==='bg'?BG_NAMES[CFG.bg]:s[1]==='hud'?['Dark painted','Cute','Armoured','Open (no frame)','Corners (Betonbeest)'][CFG.hud]:s[1]==='round'?(CFG.round?'Round':'Diamond'):s[1]==='arrows'?(CFG.arrows?'Buttons':'Clean (tap the portal)'):/^(preview2|callShot|goldPush|traps|combos|growJack|tele|fury)$/.test(s[1])?(CFG[s[1]]?'On':'Off'):CFG[s[1]];
+function showSet(){SETS.forEach(function(s){var el=$(s[0]);el.value=CFG[s[1]];$('v'+s[0].slice(1)).textContent=s[1]==='speed'?(CFG.speed/10).toFixed(1)+'×':s[1]==='portal'?PORTAL_NAMES[CFG.portal]:s[1]==='bg'?BG_NAMES[CFG.bg]:s[1]==='hud'?['Dark painted','Cute','Armoured','Open (no frame)','Corners'][CFG.hud]:s[1]==='round'?(CFG.round?'Round':'Diamond'):s[1]==='arrows'?(CFG.arrows?'Buttons':'Clean (tap the portal)'):/^(preview2|callShot|goldPush|traps|combos|growJack|tele|fury)$/.test(s[1])?(CFG[s[1]]?'On':'Off'):CFG[s[1]];
   el.oninput=function(){CFG[s[1]]=+el.value;saveCfg();if(s[1]==='bg'){pickBg();if(typeof L!=='undefined'&&L)makeSprites();}if(s[1]==='hud')pickHud();if(s[1]==='round')makeSprites();applyArrows();showSet();};});}
 $('bSet').onclick=function(){$('ovTitle').classList.remove('show');$('ovSet').classList.add('show');showSet();};
 $('bSetOk').onclick=function(){$('ovSet').classList.remove('show');$('ovTitle').classList.add('show');};
@@ -2743,7 +2744,7 @@ var st=document.createElement('style');st.textContent=[
 '#pk3 .pn{background:#120c2a;border:1px solid #ffffff22;border-radius:12px;padding:7px 9px;text-align:left;font-size:12px;line-height:1.3;height:150px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch}',
 '#pk3 .pn .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}',
 '#pk3 .pn .t b{font-size:15px}',
-'#pk3 .pn .t button{padding:5px 12px;font-size:12px;min-height:30px}',
+'#pk3 .pn .t .pkS{flex:none;padding:4px 10px;border-radius:999px;font:800 11px Nunito,system-ui;color:#cfc6ff;border:1px solid #8b5cff88;background:#1a1240}','#pk3 .pn .t .pkS.on{color:#2a1240;background:var(--gold);border-color:#fff3b0}',
 '#pk3 .pn p{margin:2px 0;}',
 '#pk3 .pn p.u{color:var(--gold)}',
 '#ovPick .row{margin:8px 0 0;width:100%;max-width:430px;flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}',
@@ -2768,8 +2769,7 @@ showPick=function(){var ps=pickState;document.getElementById('ovTitle').classLis
   c.onclick=function(){var was=ps.focus===h.id,isSel=a.indexOf(h.id)>=0;ps.focus=h.id;if(window.heroSay&&!was&&!isSel)heroSay(h,'select');toggle(h);};g.appendChild(c);});
  function toggle(h){var i=a.indexOf(h.id);if(i>=0)a.splice(i,1);else if(a.length<need)a.push(h.id);else if(test)a[0]=h.id;showPick();}
  var fh=heroById(ps.focus),on=a.indexOf(fh.id)>=0;
- var p=document.getElementById('pkP');p.innerHTML='<div class="t"><b style="color:'+fh.col+'">'+fh.name+' <span style="font-weight:600;opacity:.7;font-size:11px">'+fh.ball+'</span></b><button class="'+(on?'ghost':'')+'" id="pkT">'+(on?'Remove':(a.length<need||test?'Pick':'Team full'))+'</button></div><p><b>Ball</b> · '+short(fh.ballP)+'</p><p><b>Map</b> · '+short(fh.mapP)+'</p><p class="u"><b>Ulti</b> · '+fh.ulti+': '+fh.ultiDesc+'</p>';
- document.getElementById('pkT').onclick=function(){toggle(fh);};
+ var p=document.getElementById('pkP');p.innerHTML='<div class="t"><b style="color:'+fh.col+'">'+fh.name+' <span style="font-weight:600;opacity:.7;font-size:11px">'+fh.ball+'</span></b><span class="pkS'+(on?' on':'')+'">'+(on?'✓ In your team':(a.length<need||test?'Tap the card to add':'Team full'))+'</span></div><p><b>Ball</b> · '+short(fh.ballP)+'</p><p><b>Map</b> · '+short(fh.mapP)+'</p><p class="u"><b>Ulti</b> · '+fh.ulti+': '+fh.ultiDesc+'</p>';
  document.getElementById('bPickOk').disabled=a.length!==need;};
 })();
 /* ---------- Rival Kin studio intro: lightning (David, speed) vs fire (Jeffrey, willpower) collide into the RK crest ---------- */
@@ -3127,22 +3127,24 @@ window.startTutorial=function(){
   T.iv=setInterval(tick,120);tick();};
 
 function tick(){if(!T)return;if(!G||!G.tutorial){T.lvl&&(CFG.cpuLvl=T.lvl);clearInterval(T.iv);T=null;handOff();coach.classList.add('hide');return;}
-  var cv=document.querySelector('canvas'),now=performance.now();
+  var cv=document.querySelector('canvas'),now=performance.now(),me=G.turn===0,aim=G.phase==='aim';
+  /* the card follows what really happens (14-12): once the first shot is fired, steps 1-3 can never come back,
+     and the rival's turn always shows step 5, even if a phase was too short to see */
+  if(T.step<3&&((me&&!aim)||G.turn===1))T.step=me?3:4;
+  if(T.step===3&&G.turn===1)T.step=4;
+  if(T.step===4&&me&&aim){T.step=5;G.meter[0]=CFG.ulti;updBar();}
+  if(T.step===5&&me&&!aim){T.step=6;T.t=now;}
+  if(T.step===0&&G.lock[0]){T.step=1;T.a0=G.angle;T.t1=now;}
+  if(T.step===1&&(Math.abs(G.angle-T.a0)>0.12||now-T.t1>6000))T.step=2;
   switch(T.step){
   case 0: say('1 / 6','Tap one of your 3 heroes at the bottom. Each hero is a ball with its own power.');
-    handAt(window.cnDockEl&&window.cnDockEl.children[0],'tap');
-    if(G.lock[0]){T.step=1;T.a0=G.angle;}break;
-  case 1: say('2 / 6','Drag anywhere on the screen to aim.');handAt(cv,'swipe');if(cv){var r=cv.getBoundingClientRect();hand.style.left=(r.left+r.width/2)+'px';hand.style.top=(r.top+r.height*0.55)+'px';}
-    if(Math.abs(G.angle-T.a0)>0.12)T.step=2;break;
-  case 2: say('3 / 6','Tap the orange button to shoot.');handAt(document.getElementById('bShoot'),'tap');
-    if(G.phase!=='aim'&&G.turn===0)T.step=3;break;
-  case 3: say('4 / 6','Every crystal you hit is damage to the rival Stormchild. More bounces, more damage.');handOff();
-    if(G.turn===1)T.step=4;break;
-  case 4: say('5 / 6','Now the rival shoots. Watch the board: the crystals that stay are your next chance.');
-    if(G.turn===0&&G.phase==='aim'){T.step=5;G.meter[0]=CFG.ulti;updBar();}break;
+    handAt(window.cnDockEl&&window.cnDockEl.children[0],'tap');break;
+  case 1: say('2 / 6','Drag anywhere on the screen to aim.');handAt(cv,'swipe');if(cv){var r=cv.getBoundingClientRect();hand.style.left=(r.left+r.width/2)+'px';hand.style.top=(r.top+r.height*0.55)+'px';}break;
+  case 2: say('3 / 6','Tap the orange button to shoot.');handAt(document.getElementById('bShoot'),'tap');break;
+  case 3: say('4 / 6','Every crystal you hit is damage to the rival Stormchild. More bounces, more damage.');handOff();break;
+  case 4: say('5 / 6','Now the rival shoots. Watch the board: the crystals that stay are your next chance.');handOff();break;
   case 5: say('6 / 6','Gold crystals charge your Ultimate. Yours is full: tap the blue button, pick a hero below and shoot.');handAt(document.getElementById('bUlti'),'tap');
-    if(G.armed){if(!G.lock[0]){handAt(window.cnDockEl&&window.cnDockEl.children[1],'tap');}else handAt(document.getElementById('bShoot'),'tap');}
-    if(G.phase!=='aim'&&G.turn===0){T.step=6;T.t=now;}break;
+    if(G.armed){if(!G.lock[0]){handAt(window.cnDockEl&&window.cnDockEl.children[1],'tap');}else handAt(document.getElementById('bShoot'),'tap');}break;
   case 6: say('Ready!','You know everything. Beat the rival Stormchild: 6 balls each, lowest health loses.');handOff();finish();break;}
 }
 })();
@@ -3764,7 +3766,7 @@ var st=document.createElement('style');st.textContent=[
 '#ovCamp{z-index:20;background:radial-gradient(ellipse at 50% 20%,#2a1a7a 0%,#0b0726 70%)}',
 '#ovCamp h2{font:400 28px "Lilita One",system-ui;color:#ffd23a;margin:4px 0 0;text-shadow:0 0 14px #ffb84a88}',
 '#ovCamp .sub{font:800 13px Nunito,system-ui;color:#b9a8ff;margin-bottom:10px;letter-spacing:.08em}',
-'.cpPath{position:relative;width:min(330px,88vw);display:flex;flex-direction:column-reverse;gap:14px;padding:6px 0 10px}',
+'.cpPath{position:relative;width:min(330px,100%);display:flex;flex-direction:column-reverse;gap:14px;padding:6px 0 10px}',
 '.cpPath:before{content:"";position:absolute;left:34px;top:20px;bottom:20px;width:4px;border-radius:2px;background:linear-gradient(#8b5cff,#3ad8ff);opacity:.5;z-index:0}',
 '.cpN{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:18px;background:#1a1250!important;border:2px solid #3b2d8a!important;color:#fff;text-align:left;font:800 14px Nunito,system-ui;cursor:pointer}',
 '.cpN .dot{flex:0 0 52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#24186a;border:3px solid #5a48c8;overflow:hidden}',
@@ -3787,9 +3789,9 @@ var st=document.createElement('style');st.textContent=[
 '#ovScene{z-index:31;background:#05030f;padding:0!important;justify-content:flex-end!important;overflow:hidden}',
 '#ovScene .bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:saturate(1.05)}',
 '#ovScene .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,15,0) 35%,rgba(5,3,15,.55) 70%,rgba(5,3,15,.9))}',
-'#ovScene .who{position:absolute;bottom:calc(var(--box,150px) - 6px);width:min(250px,58vw);filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
+'#ovScene .who{position:absolute;bottom:calc(var(--box,150px) - 6px);width:min(250px,58%);filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
 '#ovScene .who.l{left:2vw}#ovScene .who.r{right:2vw}',
-'#ovScene .box{position:relative;margin:0 auto 18px;width:min(400px,92vw);min-height:110px;box-sizing:border-box;padding:22px 18px 14px;border-radius:20px;background:linear-gradient(180deg,#24186acc,#110b38f2);border:2px solid #8b5cff;box-shadow:0 0 22px #8b5cff66;color:#fff;font:800 17px/1.4 Nunito,system-ui;text-align:left}',
+'#ovScene .box{position:relative;margin:0 auto 18px;width:min(400px,92%);min-height:110px;box-sizing:border-box;padding:22px 18px 14px;border-radius:20px;background:linear-gradient(180deg,#24186acc,#110b38f2);border:2px solid #8b5cff;box-shadow:0 0 22px #8b5cff66;color:#fff;font:800 17px/1.4 Nunito,system-ui;text-align:left}',
 '#ovScene .nm{position:absolute;top:-15px;padding:3px 14px;border-radius:12px;font:400 16px "Lilita One",system-ui;letter-spacing:.04em;color:#1a1040;background:var(--nc,#ffd23a);box-shadow:0 2px 0 #0006}',
 '#ovScene .nm.l{left:16px}#ovScene .nm.r{right:16px}',
 '#ovScene .tap2{margin-top:8px;text-align:right;font:800 11px Nunito,system-ui;opacity:.55;letter-spacing:.1em}',
@@ -3865,7 +3867,7 @@ function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_
 function scene(def,done){if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]);
   function fin(){ovSc.onclick=null;ovSc.classList.remove('show');done&&done();}
   function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);if(l[2])bg=art(l[2]);else if(k>0&&lines[k-1][2])bg=art(def[0]);
-    ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip</button>'+(b?'<img class="who '+sp.side+'" src="'+b+'">':'')+
+    ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(b?'<img class="who '+sp.side+'" src="'+b+'">':'')+
       '<div class="box"><div class="nm '+sp.side+'" style="--nc:'+sp.c+'">'+sp.n+'</div>'+l[1]+'<div class="tap2">TAP ▸</div></div>';
     var bx=ovSc.querySelector('.box');ovSc.style.setProperty('--box',(bx.offsetHeight+18)+'px');
     ovSc.querySelector('.skip').onclick=function(e){e.stopPropagation();fin();};}
@@ -3936,7 +3938,7 @@ var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.p
       ((ic?'<img src="'+ic+'">':'<div style="font-size:72px">⚡</div>')+'<h2 style="color:'+(h?h.col:'#5fe0ff')+'">'+(h?h.name+' joins you!':'You are awake!')+'</h2>'+
        '<div class="story">'+(h?h.ballP.split(':')[0]+' · '+h.mapP.split(':')[0]+' · '+h.ulti:'The Spark answers your hand. Now find three champions before your sibling does.')+'</div>'):
       ('<h2 style="color:#ff8a8a">Not yet</h2><div class="story">The '+nd.rn+' wins this time. Try again: no penalty.</div>');
-    ovR.innerHTML+='<div class="col"><button class="big" id="cpNext">'+(won?'Next':'Try again')+'</button><button id="cpMap">Chapter</button></div>';
+    ovR.innerHTML+='<div class="col"><button class="big" id="cpNext">'+(won?'Next':'Try again')+'</button><button id="cpMap">Chapter map</button></div>';
     G=null;try{updBar();}catch(e){}restore();
     document.getElementById('cpNext').onclick=function(){if(won&&i+1<NODES.length){var j=i+1;if(SC[j]&&SC[j].pre)scene(SC[j].pre,function(){play(j);});else play(j);}else if(won)showMap();else play(i);};
     document.getElementById('cpMap').onclick=showMap;
@@ -4608,7 +4610,7 @@ R.setProperty('--icCamp','url('+CN_ICO.camp+')');
 
 function ico(src,cls){var i=document.createElement('img');i.src=src;i.className=cls||'cnIco';i.alt='';i.draggable=false;return i;}
 var EMO=/^[\s‍️]*(?:💎|🦆|👑|💥)[\s️]*/;
-function fixStreak(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),n;while((n=w.nextNode())){if(n.nodeValue.indexOf('🔥')>=0)n.nodeValue=n.nodeValue.replace(/🔥\s*/g,'Streak ');}}
+function fixStreak(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),n;while((n=w.nextNode())){if(n.nodeValue.indexOf('🔥')>=0)n.nodeValue=n.nodeValue.replace(/🔥\s*(Streak:?\s*)?/g,'Streak ');}}
 
 /* title buttons */
 function dressTitle(){
@@ -5669,7 +5671,7 @@ drawFloats=function(){};
  '@keyframes obPulse{0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #161233,0 0 0 0 #b98cffaa}50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #161233,0 0 22px 6px #b98cffcc}}',
  '.obShake{animation:obShake .38s}@keyframes obShake{0%,100%{translate:0}20%{translate:-6px}40%{translate:6px}60%{translate:-4px}80%{translate:4px}}',
  '#obSkip{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:7px 16px 8px;border-radius:999px;border:2px solid #8b5cff;background:#120c3aE6;color:#fff;font:400 15px/1 "Lilita One",system-ui;letter-spacing:.06em;box-shadow:0 0 12px #8b5cff88,0 3px 0 #161233;cursor:pointer;-webkit-tap-highlight-color:transparent}',
- '#obSkip.on{display:flex}#obSkip:active{transform:translateX(-50%) scale(.94)}',
+ 'html body #obSkip{width:auto!important;min-width:0!important;margin:0!important;height:auto!important}#obSkip.side{left:66px;transform:none}#obSkip.side:active{transform:scale(.94)}','body.obOn #ovCamp{padding-top:58px!important}','#obSkip.on{display:flex}#obSkip:active{transform:translateX(-50%) scale(.94)}',
  '#obAsk{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(5,11,36,.72);backdrop-filter:blur(3px)}',
  '#obAsk.on{display:flex}',
  '#obAsk .card{width:min(320px,86vw);padding:20px 18px 16px;border-radius:18px;background:#120c3a;border:3px solid #8b5cff;box-shadow:0 0 24px #8b5cff88,0 6px 0 #161233;text-align:center}',
@@ -5683,7 +5685,7 @@ drawFloats=function(){};
  ].join('\n');
  var stl=document.createElement('style');stl.id='obCss';stl.textContent=css;document.head.appendChild(stl);
 
- var skip=document.createElement('button');skip.id='obSkip';skip.type='button';skip.innerHTML='Skip ⏭';document.body.appendChild(skip);
+ var skip=document.createElement('button');skip.id='obSkip';skip.type='button';skip.innerHTML='Skip all ⏭';document.body.appendChild(skip);
  var ask=document.createElement('div');ask.id='obAsk';ask.innerHTML='<div class="card"><h3>Skip the story and training?</h3><p>You can always come back to the Campaign from the main screen.</p><div class="row"><button class="yes" type="button"><span>Yes</span></button><button class="no" type="button"><span>No</span></button></div></div>';document.body.appendChild(ask);
  var toast=document.createElement('div');toast.id='obToast';document.body.appendChild(toast);var tt=0;
  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},2600);}
@@ -5708,7 +5710,10 @@ drawFloats=function(){};
 
  /* ---------- keep everything in sync ---------- */
  setInterval(function(){if(state==='new'&&prog()>=chLen()){state='done';set(K,'done');set('cots-gate-at',new Date().toISOString());}
-   paint();skip.classList.toggle('on',locked()&&inCamp()&&!ask.classList.contains('on'));},300);
+   paint();var on=locked()&&inCamp()&&!ask.classList.contains('on');skip.classList.toggle('on',on);document.body.classList.toggle('obOn',on);
+   /* in a duel it sits top centre (over the cannon); on story, scene and map screens next to the home button */
+   var duel=typeof G!=='undefined'&&G&&G.camp&&!['ovStory','ovScene','ovCamp','ovReward'].some(function(id){var o=document.getElementById(id);return o&&o.classList.contains('show');});skip.classList.toggle('side',!duel);
+   if(on&&!duel){var hb=[].slice.call(document.querySelectorAll('.cnHome')).filter(function(e){return e.offsetParent!==null&&e.getBoundingClientRect().top<90;})[0];skip.style.left=hb?(Math.round(hb.getBoundingClientRect().right)+8)+'px':'';skip.style.top=hb?(Math.round(hb.getBoundingClientRect().top)+6)+'px':'';}else{skip.style.left='';skip.style.top='';}},300);
  paint();
 
  /* ---------- first open: Chapter 1 starts on its own right after the studio intro ---------- */
@@ -5726,6 +5731,60 @@ drawFloats=function(){};
    lb.innerHTML='<span>Campaign first for new players</span><input type="checkbox" id="obGateTog">';dev.appendChild(lb);var cb=lb.querySelector('input');cb.checked=!off();
    cb.onchange=function(){set(KO,cb.checked?'0':'1');paint();};}}catch(e){}
 })();
+/* polish_cn.js — small fixes before testers (14-12). No rules, balance or heroes changed. */
+(function(){
+ /* 3. Last choice: when only one hero is left in your hand, the shoot button (or space) fires it
+       without first tapping it below. The shot itself is still the player's tap. */
+ var _shoot=window.shoot;if(_shoot)shoot=function(){try{if(G&&G.phase==='aim'&&!G.paused&&human(G.turn)&&!G.lock[G.turn]){var p=G.turn,ids={},first=-1;
+     G.balls[p].forEach(function(b,i){if(!b.used){ids[b.h.id]=1;if(first<0)first=i;}});
+     if(first>=0&&Object.keys(ids).length===1){if(G.balls[p][G.sel[p]]&&G.balls[p][G.sel[p]].used)G.sel[p]=first;lockBall(p);}}}catch(e){}
+   return _shoot.apply(this,arguments);};
+
+ /* 6. No words on the board: the milestone shout is heard, never drawn. The praise now follows the damage
+       of the shot (share of the rival's health), not the crystal count, so 47% of a life never says 'Not bad'. */
+ window.shout=function(){};
+ var GRADE=[[0.10,'Not bad!'],[0.20,'Great!'],[0.30,'Epic!'],[0.40,'Awesome!'],[0.50,'Insane!'],[0.65,'Unbelievable!'],[0.80,'Legendary!']];
+ if(window.sndHit2)sndHit2=function(lv,pn){var n=lv.s.n||0;SND.pin(Math.max(0,n-1),pn.gold?'dbl':'pin');
+   var m=Math.floor(n/10)*10;if(m>=10&&m>(lv.lastAnn||0)){lv.lastAnn=m;try{SND.hits(m);}catch(e){}}
+   try{var dmg=shotEnergy(lv.s)*lv.h.dmg*ultiMult(lv.h,lv.ulti),mx=(G.mx&&G.mx[1-lv.p])||80000,f=dmg/mx,g=-1;
+     for(var i=0;i<GRADE.length;i++)if(f>=GRADE[i][0])g=i;
+     if(g>(lv.lastGrade==null?-1:lv.lastGrade)){lv.lastGrade=g;SND.say(GRADE[g][1],2.5);}}catch(e){}};
+
+ /* 4 + 5. Ability panel while aiming: 'BALL' (English), and short lines that wrap instead of being cut with '…' */
+ function shortTxt(t){t=String(t||'');var i=t.indexOf(':');var nm=i>0&&i<30?t.slice(0,i):'',rest=i>0&&i<30?t.slice(i+1).trim():t;
+   var j=rest.search(/[.;](\s|$)/);if(j>0)rest=rest.slice(0,j)+'.';return {nm:nm,tx:rest};}
+ function wrap(t,w){var words=t.split(' '),out=[],l='';words.forEach(function(wd){var tryL=l?l+' '+wd:wd;if(cx.measureText(tryL).width>w&&l){out.push(l);l=wd;}else l=tryL;});if(l)out.push(l);
+   if(out.length>2){out=out.slice(0,2);var last=out[1];while(cx.measureText(last+'…').width>w&&last.length>4)last=last.slice(0,-1);out[1]=last.replace(/[ ,;]+$/,'')+'…';}return out;}
+ if(window.drawPowerStrip)drawPowerStrip=function(){var p=G.turn,bl=G.balls[p][G.sel[p]];if(!bl||G.phase!=='aim')return;var h=bl.h,x=8,w=W-16;
+   if(G.stripFor!==p+':'+G.sel[p]){G.stripFor=p+':'+G.sel[p];if(G.stripT==null)G.stripT=-99;}if(NOW-G.stripT>=3.2)return;
+   cx.save();cx.font='600 11.5px system-ui';var tw=w-60;
+   var rows=[['BALL',shortTxt(h.ballP),'#cfd6ff'],['MAP',shortTxt(h.mapP),'#cfd6ff'],['ULTI',{nm:h.ulti,tx:shortTxt(h.ultiDesc).tx},'#ffc93a']];
+   var lines=rows.map(function(r){return wrap((r[1].nm?r[1].nm+': ':'')+r[1].tx,tw);});
+   var hgt=34;lines.forEach(function(l){hgt+=l.length*14+6;});var bot=CH-88;
+   /* sit just above the hero dock, whatever the screen size */
+   try{var dk=document.getElementById('cnDock'),cvs=cx.canvas.getBoundingClientRect();if(dk&&cvs.height){var dt=dk.getBoundingClientRect().top;if(dt>cvs.top)bot=Math.min(bot,(dt-cvs.top)/cvs.height*CH-6);}}catch(e){}
+   var y=bot-hgt;
+   rr(x,y,w,hgt,12);cx.fillStyle='rgba(8,5,22,0.86)';cx.fill();cx.strokeStyle=h.col;cx.lineWidth=1.5;cx.stroke();
+   var im=IMG[h.id];if(im&&im.complete)cx.drawImage(im,x+8,y+6,24,24);
+   cx.fillStyle=h.col;cx.font='900 13px system-ui';cx.textAlign='left';cx.fillText(h.name,x+38,y+22);
+   var yy=y+42;rows.forEach(function(r,i){cx.font='900 10px system-ui';cx.fillStyle=r[2];cx.fillText(r[0],x+10,yy);cx.font='600 11.5px system-ui';cx.fillStyle='rgba(255,255,255,0.92)';
+     lines[i].forEach(function(l,k){cx.fillText(l,x+48,yy+k*14);});yy+=lines[i].length*14+6;});
+   cx.restore();};
+})();
+
+/* 9. Screen height: short phones get compact Battle and end screens (nothing below the fold),
+      tall phones get bigger campaign nodes and a bigger winner portrait instead of empty space */
+(function(){var css=[
+ '@media (max-height:700px){html body #bbGate{aspect-ratio:auto!important;height:142px!important}html body #ovBattle h2{margin-bottom:0!important}',
+ ' html body #endKid{height:112px!important;margin:-6px 0 0!important}html body #ovEnd{padding-bottom:24px!important}',
+ ' html body #cnSurvey{padding:6px 10px!important;margin:4px auto 2px!important}html body #cnSurvey .q{margin:3px 0 2px!important;font-size:12.5px!important}html body #cnSurvey .a button{padding:4px 10px!important;min-height:30px!important}}',
+ '@media (min-height:800px){html body .cpPath{gap:clamp(18px,2.6vh,30px)!important;width:min(360px,90vw)!important}html body .cpN{padding:clamp(12px,1.6vh,18px) 14px clamp(12px,1.6vh,18px) 10px!important;font-size:15px!important}',
+ ' html body .cpN .dot{flex-basis:clamp(56px,7vh,70px)!important;height:clamp(56px,7vh,70px)!important}html body #ovCamp h2{font-size:clamp(28px,4vh,38px)!important}',
+ ' html body #endKid{height:clamp(170px,24vh,250px)!important}html body #ovEnd #endText table{font-size:15.5px!important}html body #cnSurvey{margin-top:clamp(8px,2vh,22px)!important}html body #cnSurvey .q{margin:clamp(6px,1.2vh,12px) 0 5px!important}}'
+,
+ '/* Daily card: the title never slides under the home button */',
+ '@media (max-width:420px){html body #ovDaily h2{font-size:22px!important;margin-top:50px!important;line-height:1.1!important}}',
+ '@media (max-height:700px){html body #ovDaily .goal{margin:4px auto 8px!important;font-size:15px!important}html body #ovDaily .meta{margin-bottom:8px!important}html body #ovDaily .chip{min-height:34px!important}html body #ovDaily .rew{padding-top:6px!important;padding-bottom:6px!important;font-size:12px!important;line-height:1.3!important}html body #ovDaily .lbNote{margin-bottom:4px!important}}' ].join('\n');var st=document.createElement('style');st.id='polishCss';st.textContent=css;document.head.appendChild(st);})();
 </script>
 </body>
 </html>
