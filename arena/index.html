@@ -13,8 +13,8 @@ body{position:fixed;inset:0;}
 html:not(.cnReady) body>*:not(#cnBoot){visibility:hidden!important}
 #cnBoot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#1b1240,#07051a 72%) #07051a;transition:opacity .45s ease}
 html.cnReady #cnBoot{opacity:0;pointer-events:none}
-#cnBoot i{width:54px;height:54px;border-radius:50%;border:4px solid #ffffff1a;border-top-color:#ffcf4a;border-right-color:#7fe9ff;animation:cnSpin .9s linear infinite;box-shadow:0 0 22px #8a5cff66}
-@keyframes cnSpin{to{transform:rotate(360deg)}}
+#cnBoot svg{overflow:visible;filter:drop-shadow(0 0 14px rgba(79,227,255,.45))}#cnBoot .rg{transform-origin:50px 50px;animation:cnSpin 2s linear infinite}#cnBoot .cr{transform-origin:50px 50px;animation:cnFloat 2.4s ease-in-out infinite}
+@keyframes cnSpin{to{transform:rotate(360deg)}}@keyframes cnFloat{0%,100%{transform:translateY(-3px) scale(.97)}50%{transform:translateY(3px) scale(1.03)}}
 html,body{margin:0;background-color:#07051a;}body{background:radial-gradient(ellipse at 50% 30%,#1b1240,#07051a 70%) #07051a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none}
 #app{position:relative;height:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px}
 .side{display:none;width:260px;max-height:92vh;overflow:auto;background:rgba(14,9,34,.82);border:1px solid #ffffff1f;border-radius:14px;padding:14px;font-size:13px;line-height:1.4;align-self:center}
@@ -98,7 +98,7 @@ label.set input{width:120px}
 #ver{position:absolute;right:8px;bottom:8px;font-size:11px;opacity:.45;z-index:3;pointer-events:none}
 </style>
 </head>
-<body><div id="cnBoot" aria-hidden="true"><i></i></div><script>setTimeout(function(){document.documentElement.classList.add('cnReady');},9000);</script>
+<body><div id="cnBoot" aria-hidden="true"><svg viewBox="0 0 100 100" width="104" height="104"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff4ff"/><stop offset="1" stop-color="#2a8fe0"/></linearGradient></defs><circle class="rg" cx="50" cy="50" r="45" fill="none" stroke="#ffcf4a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="190 94"/><g class="cr"><polygon points="50,16 66,38 50,48" fill="#e8fcff"/><polygon points="50,16 34,38 50,48" fill="#8fe6ff"/><polygon points="34,38 50,48 50,84" fill="#2a9be8"/><polygon points="66,38 50,48 50,84" fill="#1c6fc4"/><polygon points="34,38 50,84 28,40" fill="#4fc2f5" opacity=".0"/></g></svg></div><script>setTimeout(function(){document.documentElement.classList.add('cnReady');},9000);</script>
 <div id="app">
  <div id="keys"></div>
  <div class="side" id="sideL"></div>
@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 09:47</div>
+  <div id="ver">arena v1 · 14-12 09:53</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4958,6 +4958,7 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
   new MutationObserver(function(){var c=document.getElementById('cnSetCard');if(c&&c.querySelector(':scope>.cnSc')&&[].some.call(c.children,function(k){return k.tagName!=='H2'&&!k.classList.contains('cnSc');}))wrap();}).observe(so,{childList:true,subtree:true});}
  window.addEventListener('resize',function(){setTimeout(wrap,100);});
 })();
+;(function(){var s=document.createElement('style');s.textContent='#cnSetCard button:not(.cnHome){min-height:44px}#cnSetCard .cnSens{margin:12px 0}#cnSetCard .cnSc>*{max-width:100%}';document.head.appendChild(s);})();
 /* ===== Sound panel (14-12): two sliders, music and sound effects, plus an aim sensitivity slider in Settings ===== */
 (function(){
  var $id=function(i){return document.getElementById(i);};
@@ -4965,21 +4966,28 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
  var st=document.createElement('style');
  st.textContent='#cnMix{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:99;width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:18px;background:linear-gradient(#1c2159,#0f1236);border:3px solid #ffcf4a;box-shadow:0 10px 30px #000a,0 0 0 3px #1a1140;color:#fff;font-family:inherit;display:none}'+
  '#cnMix.show{display:block}#cnMix h3{margin:0 0 10px;font-size:16px;letter-spacing:.04em;color:#ffd23a;text-align:center}'+
- '#cnMix .r{display:grid;grid-template-columns:30px 1fr 44px;align-items:center;gap:8px;margin:10px 0}#cnMix .r .n{grid-column:2/4;font-size:13px;font-weight:700;margin-bottom:-6px;opacity:.9}'+
+ '#cnMix .r{display:grid;grid-template-columns:44px 1fr 46px;align-items:center;gap:8px;margin:12px 0}#cnMix .r .n{grid-column:2/4;font-size:13px;font-weight:700;margin-bottom:-6px;opacity:.9}'+
  '#cnMix .r b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}'+
- '#cnMix .r .i{font-size:22px;text-align:center;line-height:1}'+
- '#cnMix input[type=range],.cnSens input[type=range]{width:100%;height:34px;margin:0;accent-color:#ffb92e;touch-action:pan-y;background:transparent}'+
+ '#cnMix .r .i{width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #ffcf4a88;background:#0d1030;display:flex;align-items:center;justify-content:center}#cnMix .r .i svg{width:24px;height:24px;stroke:#4fe3ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cnMix .r .i .sl{display:none;stroke:#ff6b8a}#cnMix .r.mute .i svg{stroke:#7a82b8}#cnMix .r.mute .i .sl{display:block}'+
+ '#cnMix input[type=range],.cnSens input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;touch-action:pan-y;background:transparent;--p:100%}'+
+ '#cnMix input[type=range]::-webkit-slider-runnable-track,.cnSens input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#ffd15c var(--p),#283066 var(--p))}'+
+ '#cnMix input[type=range]::-moz-range-track,.cnSens input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#ffd15c var(--p),#283066 var(--p))}'+
+ '#cnMix input[type=range]::-webkit-slider-thumb,.cnSens input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffc933 60%,#d98d10);border:2px solid #1a1140;box-shadow:0 0 10px rgba(255,209,92,.75)}'+
+ '#cnMix input[type=range]::-moz-range-thumb,.cnSens input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffc933 60%,#d98d10);border:2px solid #1a1140;box-shadow:0 0 10px rgba(255,209,92,.75)}'+
  '#cnMix .ok{display:block;margin:6px auto 0;min-height:40px;padding:6px 26px;font-size:15px}'+
- '#cnMixBg{position:fixed;inset:0;z-index:98;display:none;background:#0000}#cnMixBg.show{display:block}'+
- '.cnSens{margin:10px 18px;text-align:left;font-size:14px;font-weight:700}.cnSens small{display:block;font-weight:400;opacity:.7;font-size:12px;margin-bottom:2px}.cnSens .cnSr{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%}.cnSens .cnSr input{flex:1 1 auto;min-width:0;width:auto}.cnSens .cnSr b{flex:none;min-width:46px;text-align:right}';
+ '#cnMixBg{position:fixed;inset:0;z-index:98;display:none;background:rgba(8,10,26,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}#cnMixBg.show{display:block}'+
+ '.cnSens{margin:12px 0;text-align:left;font-size:14px;font-weight:700}.cnSens small{display:block;font-weight:400;opacity:.7;font-size:12px;margin-bottom:2px}.cnSens .cnSr{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%}.cnSens .cnSr input{flex:1 1 auto;min-width:0;width:auto}.cnSens .cnSr b{flex:none;min-width:46px;text-align:right}';
  document.head.appendChild(st);
  var bg=document.createElement('div');bg.id='cnMixBg';var p=document.createElement('div');p.id='cnMix';
- function row(ic,name,k){return '<div class="r"><span class="i">'+ic+'</span><span class="n">'+name+'</span><span></span><input type="range" min="0" max="100" step="1" data-k="'+k+'" aria-label="'+name+'"><b data-v="'+k+'"></b></div>';}
- p.innerHTML='<h3>SOUND</h3>'+row('🎵','Music','m')+row('🔊','Sound effects','s')+'<button class="big ok" id="cnMixOk">OK</button>';
+ var SVGM='<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/><path class="sl" d="M3 3l18 18"/></svg>',SVGS='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="sl" d="M3 3l18 18"/></svg>';
+ function row(ic,name,k){return '<div class="r" data-r="'+k+'"><button class="i" data-m="'+k+'" aria-label="Mute '+name+'">'+(k==='m'?SVGM:SVGS)+'</button><span class="n">'+name+'</span><span></span><input type="range" min="0" max="100" step="1" data-k="'+k+'" aria-label="'+name+'"><b data-v="'+k+'"></b></div>';}
+ p.innerHTML='<h3>SOUND</h3>'+row('','Music','m')+row('','Sound effects','s')+'<button class="big ok" id="cnMixOk">OK</button>';
  document.body.appendChild(bg);document.body.appendChild(p);
- function sync(){[].forEach.call(p.querySelectorAll('input'),function(r){var k=r.getAttribute('data-k'),v=Math.round((window.AU?AU.getVol(k):1)*100);r.value=v;var o=p.querySelector('[data-v="'+k+'"]');if(o)o.textContent=v+'%';});}
- [].forEach.call(p.querySelectorAll('input'),function(r){r.addEventListener('input',function(){var k=r.getAttribute('data-k'),v=r.value/100;try{AU.setVol(k,v);if(window.SND&&SND.setOn)SND.setOn(AU.mode()!=='off');}catch(e){}p.querySelector('[data-v="'+k+'"]').textContent=r.value+'%';icons();});
+ var last={m:100,s:100};
+ function sync(){[].forEach.call(p.querySelectorAll('input'),function(r){var k=r.getAttribute('data-k'),v=Math.round((window.AU?AU.getVol(k):1)*100);r.value=v;r.style.setProperty('--p',v+'%');var rr=p.querySelector('[data-r="'+k+'"]');if(rr)rr.classList.toggle('mute',v===0);var o=p.querySelector('[data-v="'+k+'"]');if(o)o.textContent=v+'%';});}
+ [].forEach.call(p.querySelectorAll('input'),function(r){r.addEventListener('input',function(){var k=r.getAttribute('data-k'),v=r.value/100;try{AU.setVol(k,v);if(window.SND&&SND.setOn)SND.setOn(AU.mode()!=='off');}catch(e){}p.querySelector('[data-v="'+k+'"]').textContent=r.value+'%';r.style.setProperty('--p',r.value+'%');p.querySelector('[data-r="'+k+'"]').classList.toggle('mute',+r.value===0);if(+r.value>0)last[k]=+r.value;icons();});
   r.addEventListener('change',function(){if(r.getAttribute('data-k')==='s'){try{if(window.AU&&AU.start)AU.start();}catch(e){}}});});
+ [].forEach.call(p.querySelectorAll('button.i'),function(bt){bt.addEventListener('click',function(){var k=bt.getAttribute('data-m'),r=p.querySelector('input[data-k="'+k+'"]'),cur=+r.value;r.value=cur>0?0:(last[k]||100);if(cur>0)last[k]=cur;r.dispatchEvent(new Event('input',{bubbles:true}));});});
  function icons(){var m=AU.mode(),b=$id('icMus');if(b&&window.musShow)try{musShow();}catch(e){}
   var sb=$id('bSnd');if(sb)sb.textContent=m==='all'?'🔊':m==='sfx'?'🔉':'🔇';}
  function open(){try{AU.unlock&&AU.unlock();}catch(e){}sync();bg.classList.add('show');p.classList.add('show');}
@@ -4994,7 +5002,7 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
   var anchor=null;[].forEach.call(so.querySelectorAll('*'),function(n){if(!anchor&&n.children.length<=3&&/^\s*Vibration\s*$/.test(n.firstElementChild?n.firstElementChild.textContent:n.textContent))anchor=n;});
   var d=document.createElement('div');d.className='cnSens';var v=Math.round(window.COTS_AIMSENS*100);
   d.innerHTML='Aim sensitivity<small>Higher = the aim line follows your finger faster</small><div class="cnSr"><input type="range" min="60" max="300" step="5" value="'+v+'" aria-label="Aim sensitivity"><b>'+v+'%</b></div>';
-  var r=d.querySelector('input'),o=d.querySelector('b');r.addEventListener('input',function(){window.COTS_AIMSENS=r.value/100;o.textContent=r.value+'%';try{localStorage.setItem('cots-aimsens',window.COTS_AIMSENS);}catch(e){}});
+  var r=d.querySelector('input'),o=d.querySelector('b');function fill(){r.style.setProperty('--p',((r.value-60)/240*100)+'%');}fill();r.addEventListener('input',function(){fill();window.COTS_AIMSENS=r.value/100;o.textContent=r.value+'%';try{localStorage.setItem('cots-aimsens',window.COTS_AIMSENS);}catch(e){}});
   var host=anchor&&anchor.parentElement;if(host)host.insertBefore(d,anchor.nextSibling);else{var card=$id('cnSetCard')||so;card.insertBefore(d,card.children[2]||null);}}
  var so=$id('ovSet');if(so)new MutationObserver(function(){if(so.classList.contains('show'))addSens();}).observe(so,{attributes:true,attributeFilter:['class']});addSens();
  /* the browser must never take the finger for a scroll while aiming (that is what made it feel stuck on Android) */
@@ -5006,7 +5014,7 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
  var ov=document.getElementById('ovTitle');if(!ov)return;
  var reduce=false;try{reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
  var st=document.createElement('style');
- st.textContent='#cnBolt{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cnBolt svg{position:absolute;left:0;top:0;width:100%;height:62%;opacity:0;overflow:visible;filter:drop-shadow(0 0 6px #7fe9ff) drop-shadow(0 0 16px #8a5cff)}#cnBolt .fl{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at var(--bx,50%) 18%,rgba(190,235,255,.55),rgba(140,110,255,.28) 38%,rgba(40,30,110,0) 72%);mix-blend-mode:screen}';
+ st.textContent='#cnBolt{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cnBolt svg{position:absolute;left:0;top:0;width:100%;height:62%;opacity:0;overflow:visible;filter:drop-shadow(0 0 6px #7fe9ff) drop-shadow(0 0 16px #8a5cff)}#cnBolt .fl{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at var(--bx,50%) 16%,rgba(120,225,255,.26),rgba(138,92,255,.14) 40%,rgba(40,30,110,0) 72%);mix-blend-mode:screen}';
  document.head.appendChild(st);
  var box=document.createElement('div');box.id='cnBolt';box.innerHTML='<div class="fl"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke-linejoin="round" stroke-linecap="round"></g></svg>';
  ov.insertBefore(box,ov.firstChild);
@@ -5019,9 +5027,9 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
   html+='<path d="'+d(main)+'" stroke="#8a5cff" stroke-width="3.4" opacity=".55"/><path d="'+d(main)+'" stroke="#7fe9ff" stroke-width="1.9"/><path d="'+d(main)+'" stroke="#fff" stroke-width=".8"/>';
   for(var b=0;b<2;b++){var k=2+Math.floor(Math.random()*5),o=main[k],dir=Math.random()<.5?-1:1,br=path(o[0],o[1],o[0]+dir*(8+Math.random()*14),o[1]+10+Math.random()*16,7);
    html+='<path d="'+d(br)+'" stroke="#7fe9ff" stroke-width="1.1" opacity=".85"/><path d="'+d(br)+'" stroke="#fff" stroke-width=".4"/>';}
-  g.innerHTML=html;box.style.setProperty('--bx',x1.toFixed(0)+'%');
+  g.innerHTML=html;[].forEach.call(g.querySelectorAll('path'),function(pa){pa.setAttribute('pathLength','1');pa.style.strokeDasharray='1';pa.style.strokeDashoffset='1';pa.style.transition='none';});requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(g.querySelectorAll('path'),function(pa){pa.style.transition='stroke-dashoffset 90ms linear';pa.style.strokeDashoffset='0';});});});svg.style.transition='opacity .22s ease-out';box.style.setProperty('--bx',x1.toFixed(0)+'%');
   /* a flicker, never faster than about 3 flashes a second */
-  var seq=[[0,1,.55],[90,.15,.12],[170,.9,.42],[300,.35,.18],[460,0,0]];
+  var seq=[[0,1,.3],[100,.35,.1],[180,.9,.26],[330,.4,.12],[650,0,0]];
   seq.forEach(function(s){setTimeout(function(){svg.style.opacity=reduce?(s[1]?0.6:0):s[1];fl.style.opacity=reduce?0:s[2];},s[0]);});
   /* the thunder follows the light: the farther the bolt, the longer the wait */
   try{if(window.AU&&AU.thunder)AU.thunder(true,0.35+Math.random()*1.1);}catch(e){}
