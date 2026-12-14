@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 14-12 11:50</div>
+  <div id="ver">arena v1 · 14-12 11:58</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -5252,6 +5252,50 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
   R.board(mode).then(function(o){if(rkMode!==mode)return;body.innerHTML=head+'<div class="cnCard" style="padding:6px">'+o.html+'</div><div class="lbNote">Win, loss and damage stats per hero come once online matches exist. Tap a name in the Daily card to open a profile.</div>';}).catch(function(){body.innerHTML=head+'<div class="lbNote">Ranking could not load.</div>';});}
  pg[3].addEventListener('click',function(e){var s=e.target.closest('.cnSeg button');if(!s)return;[].forEach.call(pg[3].querySelectorAll('.cnSeg button'),function(b){b.classList.toggle('on',b===s);});renderR(s.getAttribute('data-m'));});
  geo();place(false);
+})();
+/* home_cn.js — uniform home buttons (14-12, ChatGPT + Gemini review):
+   Campaign + Daily as two tiles side by side, Battle full width below, so the two
+   Stormchildren in the art stay visible. One button system: 68 px, white Lilita One
+   with an indigo stroke, Nunito ExtraBold subtitle, colour = role
+   (Campaign violet = story, Daily cyan = daily, Battle gold = main action). */
+(function(){
+ var css=[
+ 'html body #ovTitle .col{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:calc(100% - 32px)!important;max-width:420px;margin:0 auto 10px!important;align-items:stretch}',
+ 'html body #ovTitle .col>#bCamp#bCamp,html body #ovTitle .col>#bDaily#bDaily,html body #ovTitle .col>#bCpu#bCpu{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;height:68px!important;min-height:68px!important;margin:0!important;padding:0 10px 2px 58px!important;width:auto!important;border-radius:16px!important;border:3px solid #161233!important;color:#fff!important;text-align:left!important;overflow:visible!important;font:400 17px/1 "Lilita One",system-ui!important;letter-spacing:.04em!important;text-transform:uppercase;-webkit-text-stroke:0!important;text-shadow:none!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(15,10,40,.28),0 4px 0 #161233,0 7px 10px rgba(0,0,0,.28)!important;transform:none}',
+ 'html body #ovTitle .col>#bCamp#bCamp{background:linear-gradient(180deg,#b98cff 0%,#8a52f0 48%,#6a2fd6 100%)!important}',
+ 'html body #ovTitle .col>#bDaily#bDaily,html body #ovTitle .col>#bDaily#bDaily.done{background:linear-gradient(180deg,#7fe3ff 0%,#2fb6f0 48%,#1683d0 100%)!important}',
+ 'html body #ovTitle .col>#bCpu#bCpu{grid-column:1/-1;align-items:center;padding:0 16px 2px 16px!important;background:linear-gradient(180deg,#ffe27a 0%,#ffc23a 45%,#f0900e 100%)!important}',
+ 'html body #ovTitle .col>button .cnT{display:block;color:#fff;-webkit-text-stroke:5px #161233;paint-order:stroke fill;text-shadow:0 2px 0 #161233;white-space:nowrap}',
+ 'html body #ovTitle .col>#bCpu .cnT{font-size:30px;letter-spacing:.08em;-webkit-text-stroke:6px #161233;text-shadow:0 3px 0 #161233}',
+ 'html body #ovTitle .col>button .cnS{display:block;margin-top:4px;font:800 11.5px/1.1 Nunito,system-ui;letter-spacing:.01em;text-transform:none;color:#f2eeff;text-shadow:0 1px 2px rgba(10,6,30,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+ 'html body #ovTitle .col>button small{display:none!important}',
+ 'html body #ovTitle .col>button>svg{display:none!important}',
+ 'html body #ovTitle .col>button .cnIco{position:absolute!important;left:6px!important;top:50%!important;width:48px!important;height:48px!important;margin:0!important;transform:translateY(-50%)!important;filter:drop-shadow(0 2px 0 #161233) drop-shadow(0 0 1px #161233);object-fit:contain;pointer-events:none}',
+ 'html body #ovTitle .col>#bCpu .cnIco{left:14px!important;width:54px!important;height:54px!important}',
+ 'html body #ovTitle .col>button:active{transform:translateY(2px)!important}',
+ '@media (max-width:380px){html body #ovTitle .col>#bCamp#bCamp,html body #ovTitle .col>#bDaily#bDaily{padding-left:50px!important;font-size:15px!important}html body #ovTitle .col>#bCamp .cnIco,html body #ovTitle .col>#bDaily .cnIco{width:42px!important;height:42px!important;left:5px!important}html body #ovTitle .col>button .cnS{font-size:10.5px}}',
+ 'html body #ovTitle .col>button .cnDone{display:inline-block;margin-left:4px;color:#b6ffcf}'
+ ].join('');
+ var st=document.createElement('style');st.id='homeCnCss';st.textContent=css;document.head.appendChild(st);
+ function txt(b){var t='';[].forEach.call(b.childNodes,function(n){if(n.nodeType===3)t+=n.textContent;});return t.replace(/\s+/g,' ').trim();}
+ function sub(b){var s=b.querySelector('small');return s?s.textContent.trim():'';}
+ function set(b,title,subt){var ico=b.querySelector('img.cnIco');var h='';
+  b.innerHTML='';if(ico)b.appendChild(ico);
+  var t=document.createElement('span');t.className='cnT';t.textContent=title;b.appendChild(t);
+  if(subt){var s=document.createElement('span');s.className='cnS';s.textContent=subt;b.appendChild(s);}
+  b.setAttribute('data-cnf','1');}
+ var busy=false;
+ function fmt(){if(busy)return;busy=true;try{
+  var c=document.getElementById('bCamp');if(c&&!c.querySelector('.cnT')){var cs=sub(c);var ch=(cs.match(/Chapter\s*\d+/i)||[cs.split('·')[0]||''])[0].trim();set(c,'Campaign',ch);}
+  var d=document.getElementById('bDaily');if(d&&!d.querySelector('.cnT')){var raw=txt(d),ds=sub(d),m=raw.match(/DAILY:\s*(.+)$/i),name=m?m[1].trim():'';
+   name=name.toLowerCase().replace(/\b\w/g,function(x){return x.toUpperCase();});
+   var done=d.classList.contains('done');set(d,'Daily',done?(name?name+' ✓':'Cleared ✓'):(name||ds));}
+  var p=document.getElementById('bCpu');if(p&&!p.querySelector('.cnT')){set(p,'Battle','');}
+ }catch(e){}busy=false;}
+ function watch(id){var b=document.getElementById(id);if(!b||b._cnw)return;b._cnw=1;new MutationObserver(function(){if(!b.querySelector('.cnT'))setTimeout(fmt,0);}).observe(b,{childList:true});}
+ function init(){fmt();['bCamp','bDaily','bCpu'].forEach(watch);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50);});else setTimeout(init,50);
+ setTimeout(init,800);setTimeout(init,2500);
 })();
 </script>
 </body>
