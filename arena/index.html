@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 16:02</div>
+  <div id="ver">arena v1 · 15-12 16:16</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2957,7 +2957,7 @@ drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var rvi=p===1&&G.camp&&G.camp.rv?rivalImg(G.camp.rv):null,kid=rvi||KIDIMG[p],jit=wr===3?Math.sin(NOW*40)*1.2:0,ks=act?1.04+0.015*Math.sin(NOW*3):1;
   cx.save();cx.translate(mx+jit,my+8);cx.scale(ks,ks);
   if(wr>0)cx.filter='saturate('+(1-wr*0.22)+') brightness('+(1-wr*0.08)+')';
-  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,armd=G.armed&&G.turn===p,on=armd||(!rvi&&ultiReady(p)),ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(armd){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}
+  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;if(rvi&&KIDIMG[p]&&KIDIMG[p].naturalWidth){/* 15-12: a rival portrait must reach the same baseline as the hero busts, otherwise it floats above its name plate */var rf=KIDIMG[p],A=106*rf.naturalHeight/rf.naturalWidth-kidTop(rf)*106/rf.naturalWidth;kh=A/(1-kidTop(kid)/kid.naturalHeight);kw=Math.min(150,kh*kid.naturalWidth/kid.naturalHeight);}cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,armd=G.armed&&G.turn===p,on=armd||(!rvi&&ultiReady(p)),ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(armd){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}
     if(on&&!rvi){cx.filter='none';kidPower(p,-kw/2,ky,kw/kid.naturalWidth,armd);}}
   else{var bi=(BPIMG[p]&&BPIMG[p][wr])||BIMG[p][wr];if(bi&&bi.complete&&bi.naturalWidth){cx.beginPath();cx.arc(0,-8,46,0,6.28);cx.clip();cx.drawImage(bi,-52,-60,104,104);}}
   cx.filter='none';cx.restore();
@@ -3942,6 +3942,8 @@ function play(i){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;var nd=NODES[i];hid
   /* a retry gets the very same board, so the player can improve the shot they just tried */
   if(!SEED[i])SEED[i]=1+Math.floor(Math.random()*2e9);
   var R=Math.random;Math.random=mb(SEED[i]);try{SERIES.done=true;newGame('cpu',[SP,SP]);}finally{Math.random=R;}
+  /* newGame re-applies the default gold count, so level 1 is cleaned after it: plain crystals only */
+  if(i===0){CFG.gold=0;G.pins.forEach(function(p){p.gold=false;});}
   G.camp={i:i,k:duel?k:null,noUlti:true,rv:nd.rv||'construct',goal:nd.goal,n:n,balls:balls,solo:!duel,eased:eased};
   /* solo levels: your energy = the balls you have left; on goal levels the construct's bar counts down what is left to do */
   var goalLvl=nd.goal==='gold'||nd.goal==='heart',H=duel?hp:(goalLvl?(nd.goal==='gold'?n:1):hp);
