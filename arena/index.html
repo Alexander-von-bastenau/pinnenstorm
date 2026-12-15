@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 13:59</div>
+  <div id="ver">arena v1 · 15-12 14:26</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3826,7 +3826,7 @@ var st=document.createElement('style');st.textContent=[
 '#ovScene{z-index:31;background:#05030f;padding:0!important;justify-content:flex-end!important;overflow:hidden}',
 '#ovScene .bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:saturate(1.05)}',
 '#ovScene .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,15,0) 35%,rgba(5,3,15,.55) 70%,rgba(5,3,15,.9))}',
-'#ovScene .who{position:absolute;bottom:calc(var(--box,150px) - 6px);width:min(250px,58%);filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
+'#ovScene .who{position:absolute;bottom:var(--box,170px);width:min(300px,70%);max-height:calc(100% - var(--box,170px) - 70px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
 '#ovScene .who.l{left:2vw}#ovScene .who.r{right:2vw}',
 '#ovScene .box{position:relative;margin:0 auto 18px;width:min(400px,92%);min-height:110px;box-sizing:border-box;padding:22px 18px 14px;border-radius:20px;background:linear-gradient(180deg,#24186acc,#110b38f2);border:2px solid #8b5cff;box-shadow:0 0 22px #8b5cff66;color:#fff;font:800 17px/1.4 Nunito,system-ui;text-align:left}',
 '#ovScene .nm{position:absolute;top:-15px;padding:3px 14px;border-radius:12px;font:400 16px "Lilita One",system-ui;letter-spacing:.04em;color:#1a1040;background:var(--nc,#ffd23a);box-shadow:0 2px 0 #0006}',
@@ -3884,16 +3884,18 @@ var INTRO=[
  ['🌍','Now the crystals <b>disturb those worlds</b>. Their people want them gone, but cannot do it alone.','i6'],
  ['✨','The blast struck the Storm Children down. One by one, they wake in the ruins. <b>Today, it is your turn.</b>','i7']];
 /* Orvan explains what happened (David's canon + Jeffrey 15-12, agreed by ChatGPT, Gemini and Grok) */
-var ORV=['bg_storm',[['orvan','Easy, little spark. I\'m Orvan. I gathered you all here after the blast.'],
- ['me','Where are the others?'],
- ['orvan','Your kin woke before you. They left for the worlds where the crystals fell.'],
- ['orvan','But the crystals reject you now. No Storm Child can touch their power.'],
- ['me','Then how can we duel?'],
- ['orvan','The locals can wake that power, but only you can channel it.'],
- ['orvan','Help them drain the crystals and free their worlds. Their heroes will fight beside you.'],
- ['me','And the throne?'],
- ['orvan','The strongest is Emperor... for one season. Then you prove it again.'],
- ['orvan','These training crystals are mine, harmless. Let\'s see if your aim woke up too.']]];
+var ORV=['bg_storm',[['me','Someone’s holding my hand.'],
+ ['orvan','Let her sleep, little spark. She hasn’t let go since the blast.'],
+ ['orvan','I’m Orvan. I carried you both here. Couldn’t pry you apart.'],
+ ['me','All those empty beds... Did they make it?'],
+ ['orvan','Aye. They woke first. Off to the worlds where the crystals fell.'],
+ ['me','Then they’re already duelling for the throne. Without me.'],
+ ['orvan','Easy. The crystals flinch from your kind now. You can’t touch them anymore.'],
+ ['orvan','The locals can wake their power. Only you can channel it.'],
+ ['me','After what we did to their worlds... why would they help us?'],
+ ['orvan','They want those crystals gone. Help them, and their heroes fight beside you.'],
+ ['orvan','These training crystals are mine. Harmless. Let’s see if your aim woke up.']]];
+/* 15-12: rewritten for feeling (ChatGPT draft, Gemini + Grok review: approve with changes) */
 /* warm the intro pictures so the first panels never pop in late */
 try{setTimeout(function(){['i1','i2','i3','i4','i5','i6','i7','bg_storm'].forEach(function(k){var u=window.CAMP_ART&&CAMP_ART[k];if(u){var im=new Image();im.src=u;}});},1500);}catch(e){}
 function intro(done){story(INTRO,function(){scene(ORV,done);});}
@@ -3905,12 +3907,12 @@ function story(list,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;hideAll();
    forward after the duel with Orvan (sets up Chapter 2). Its look is a placeholder until David picks the hero. */
 var SPK={me:{n:'You',side:'l',c:'#7fd8ff'},orvan:{n:'Orvan',side:'r',c:'#c9a8ff',k:'orvbust'},wit:{n:'???',side:'l',c:'#a99be6',k:'snowbust',dark:1}};
 var SC={
- 0:{post:['bg_ruins',[['orvan','Well, I rather liked that construct.'],['orvan','Try the gold crystals next. They hold far more energy.']],0.55]},
- 1:{post:['bg_ruins',[['me','Where did the others go when they woke?'],['orvan','To nearby worlds. They need crystal energy to keep duelling.']],0.7]},
- 2:{post:['bg_cavern',[['me','Do you teach every Storm Child who wakes here?'],['orvan','Every last one. Now, try my biggest construct.']],0.85]},
- 3:{post:['bg_cavern',[['me','Someone\'s been watching us this whole time.'],['orvan','Good. I do enjoy an audience when I win.']],1]},
- 4:{pre:['bg_cavern',[['orvan','Beat me, and you\'re ready to duel your kin.'],['me','Let\'s hope your aim woke up too.']]],
-    post:['bg_cavern',[['orvan','Well played. You\'re ready to face your brothers and sisters.'],['wit','You noticed me. Good. Find me where the crystals fell.']]]}};
+ 0:{post:['bg_ruins',[['orvan','Oh. Three days I spent on that fellow.'],['me','You told me to break it!'],['orvan','Aye. Didn’t think I’d miss the quiet company.'],['orvan','Try the gold ones next. Far more power in those.']],0.55]},
+ 1:{post:['bg_ruins',[['me','That ringing... I heard it just before the blast.'],['orvan','Aye. Felt it in my teeth.'],['me','There’s something else down there. Like a heartbeat.'],['orvan','The Stormheart, in the glowing ring. Strike it and the whole shot hits harder.']],0.7]},
+ 2:{post:['bg_cavern',[['me','Bet you’re tired of teaching us the same lesson.'],['orvan','I said good morning to sleeping faces for a long time.'],['orvan','I rather like getting an answer.'],['me','Good morning, Orvan. Now, can I break the big one?']],0.85]},
+ 3:{post:['bg_cavern',[['me','That figure again. Farther away every time.'],['orvan','Sensible. That last piece nearly took my ear off.'],['me','Maybe you should step back too.'],['orvan','Oh no. I’m your next opponent.']],1]},
+ 4:{pre:['bg_cavern',[['orvan','Beat me, and you’re ready to face your kin.'],['me','Last time I aimed at someone... the sky broke.'],['orvan','My crystals, little spark. Nothing breaks here but pride.'],['me','Then let’s see if your aim woke up, too.']]],
+    post:['bg_cavern',[['orvan','Well played, little spark. You’re ready for your kin.'],['me','When she wakes up... tell her I said good morning.'],['orvan','Aye. I’ll tell her.'],['wit','You noticed me. Good. Find me where the crystals fell.']]]}};
 function G_seenPost(i){try{var s=JSON.parse(localStorage.getItem('cots-post2')||'{}');if(s[i])return true;s[i]=1;localStorage.setItem('cots-post2',JSON.stringify(s));}catch(e){}return false;}
 function art(k){var A=window.CAMP_ART||{};if((k==='bg_ruins'||k==='bg_cavern')&&A.bg_storm)return A.bg_storm;return A[k]||(k==='bg_storm'?(A.bg_ruins||''):'');}
 function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[0])||'';return art(SPK[who].k);}
@@ -3919,7 +3921,8 @@ function scene(def,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;if(!def){do
   function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);
     ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(ws&&l[0]!=='wit'?'<img class="wit" style="--ws:'+ws+'" src="'+art('snowbust')+'">':'')+(b?'<img class="who '+sp.side+(sp.dark?' dark':'')+'" src="'+b+'">':'')+
       '<div class="box"><div class="nm '+sp.side+'" style="--nc:'+sp.c+'">'+sp.n+'</div>'+l[1]+'<div class="tap2">TAP ▸</div></div>';
-    var bx=ovSc.querySelector('.box');ovSc.style.setProperty('--box',(bx.offsetHeight+18)+'px');
+    /* 15-12: measure the text box only once the scene is visible (it measured 0 on the first line, so the box covered Orvan) */
+    ovSc.classList.add('show');var bx=ovSc.querySelector('.box');function fit(){ovSc.style.setProperty('--box',(bx.offsetHeight+18+10)+'px');}fit();requestAnimationFrame(fit);setTimeout(fit,120);
     ovSc.querySelector('.skip').onclick=function(e){e.stopPropagation();fin();};}
   show();ovSc.classList.add('show');ovSc.onclick=function(){k++;if(k>=lines.length)fin();else show();};}
 
