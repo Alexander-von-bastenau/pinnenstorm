@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 12:57</div>
+  <div id="ver">arena v1 · 15-12 13:33</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6408,8 +6408,8 @@ var _eg=endGame;endGame=function(){var r=_eg.apply(this,arguments);
 
 /* ---------- UI ---------- */
 var css=document.createElement('style');css.textContent=[
-'#glqCard{position:fixed;z-index:80;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,140%);width:min(360px,92vw);box-sizing:border-box;padding:12px 14px 10px;border-radius:18px;background:linear-gradient(180deg,#132a5ef2,#0b0f33f5);border:2px solid #7fe0ff;box-shadow:0 0 22px #5fd8ff88,0 4px 0 #161233;color:#fff;font:800 13px/1.35 Nunito,system-ui;transition:transform .45s cubic-bezier(.2,1.4,.4,1)}',
-'#glqCard.on{transform:translate(-50%,0)}#glqCard h4{margin:0 0 6px;font:400 18px/1 "Lilita One",system-ui;color:#bff3ff;letter-spacing:.03em}',
+'#glqCard{position:fixed;z-index:80;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,calc(100% + 80px));visibility:hidden;width:min(360px,92vw);box-sizing:border-box;padding:12px 14px 10px;border-radius:18px;background:linear-gradient(180deg,#132a5ef2,#0b0f33f5);border:2px solid #7fe0ff;box-shadow:0 0 22px #5fd8ff88,0 4px 0 #161233;color:#fff;font:800 13px/1.35 Nunito,system-ui;transition:transform .45s cubic-bezier(.2,1.4,.4,1),visibility 0s linear .45s}#glqCard.on{transition:transform .45s cubic-bezier(.2,1.4,.4,1),visibility 0s}',
+'#glqCard.on{transform:translate(-50%,0);visibility:visible}#glqCard h4{margin:0 0 6px;font:400 18px/1 "Lilita One",system-ui;color:#bff3ff;letter-spacing:.03em}',
 '#glqCard .q{display:flex;gap:8px;align-items:center;margin:3px 0}#glqCard .t{font:900 10px Nunito;padding:2px 7px;border-radius:9px;color:#120c3a}',
 '#glqCard .row{display:flex;gap:8px;margin-top:8px}html body #glqCard .row button{flex:1;height:38px!important;min-height:0!important;margin:0!important;padding:0!important;width:auto!important;border-radius:12px!important;font:400 15px "Lilita One",system-ui!important}',
 '#glqCard .sec{margin:6px 0 2px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,#3a1a7a,#0f5a5a);border:1px solid #b98cff;color:#e9dcff}',
@@ -6431,24 +6431,44 @@ function qById(id){return Q.filter(function(q){return q[0]===id;})[0];}
 var ctm=0;
 function card(got){if(!got.length)return;var sec=got.indexOf('*secret')>=0,list=got.filter(function(x){return x!=='*secret';});
   cardEl.innerHTML='<h4>❄ Glacier quests · '+nDone()+'/20</h4>'+list.map(function(id){var q=qById(id);return '<div class="q"><span class="t" style="background:'+TIERC[q[1]]+'">'+TIERN[q[1]].toUpperCase()+'</span><span>✓ '+q[2]+'</span></div>';}).join('')+
-   (sec?'<div class="sec"><b>Something stirs in the ice…</b><br>You found the Glacier\'s secret. Its 2.0 look, <b>Aurora Cathedral</b>, is yours.</div>':'')+
+   (sec?'<div class="sec"><b>✨ Secret of the map unlocked</b><br>Something stirs in the ice…</div>':'')+
    '<div class="row"><button id="glqSee">See all</button><button id="glqOk">OK</button></div>';
   cardEl.classList.add('on');clearTimeout(ctm);ctm=setTimeout(function(){cardEl.classList.remove('on');},sec?12000:7000);
   document.getElementById('glqOk').onclick=function(){cardEl.classList.remove('on');};document.getElementById('glqSee').onclick=function(){cardEl.classList.remove('on');openList();};
   try{if(window.AU&&AU.ultiReady)AU.ultiReady();}catch(e){}}
 /* the wordless hint: four little paths, each touching exactly one shelf */
 var HINT='<svg viewBox="0 0 160 110" width="160" height="110" style="display:block;margin:6px auto"><g stroke="#9fe3ff" stroke-width="5" stroke-linecap="round"><line x1="22" y1="34" x2="58" y2="22"/><line x1="102" y1="22" x2="138" y2="34"/><line x1="22" y1="76" x2="58" y2="88"/><line x1="102" y1="88" x2="138" y2="76"/></g><g fill="none" stroke="#ffd23a" stroke-width="1.6" stroke-dasharray="3 4"><path d="M80 4 L40 27 L10 60"/><path d="M80 4 L120 27 L150 60"/><path d="M80 4 L34 80 L60 108"/><path d="M80 4 L126 80 L100 108"/></g><circle cx="80" cy="6" r="4" fill="#ffd23a"/><text x="80" y="62" font-size="18" text-anchor="middle" fill="#ffd23a">🏆</text></svg>';
-function openList(){var n=nDone(),h='<h3>❄ The Shifting Glacier</h3><div class="sub">Side quests · '+n+'/20 · brutal '+nBrutal()+'/4</div><div class="bar"><i style="width:'+(n*5)+'%"></i></div>';
+function openList(){var n=nDone(),h='<h3>❄ The Shifting Glacier</h3><div class="sub">Map completion <b style="color:#bff3ff">'+(n*5)+'%</b> · '+n+'/20 side quests · brutal '+nBrutal()+'/4'+(ST.secret?' · ✨ secret':'')+'</div><div class="bar"><i style="width:'+(n*5)+'%"></i></div>';
   ['e','m','h','b'].forEach(function(t){h+='<div class="tier" style="color:'+TIERC[t]+'">'+TIERN[t]+(t==='h'?'<small>not vs the Rookie bot</small>':t==='b'?'<small>only vs Hard, Master or online</small>':'')+'</div>';
     Q.filter(function(q){return q[1]===t;}).forEach(function(q){var ok=!!ST.done[q[0]];h+='<div class="it'+(ok?' ok':'')+'"><span class="c">'+(ok?'✅':(t==='b'?'💀':'⬜'))+'</span><div><b>'+q[2]+'</b><span>'+q[3]+'</span></div></div>';});});
   h+='<div class="tier" style="color:#ffd23a">Rewards</div>'+REW.map(function(r){return '<div class="rw'+(n>=r[0]?' ok':'')+'"><span>'+(n>=r[0]?'★':'☆')+' '+r[0]+' quests</span><span>'+r[1]+'</span></div>';}).join('')+
    '<div class="rw'+(nBrutal()>=4?' ok':'')+'"><span>'+(nBrutal()>=4?'★':'☆')+' all 4 brutal</span><span>Black-ice diamond badge</span></div>';
-  h+='<div class="secret">'+(ST.secret?'<b>✨ Secret found: Aurora Cathedral</b><div class="sw"><span>Use the Glacier 2.0 look</span><input type="checkbox" id="glqSkin"'+(ST.skin?' checked':'')+'></div>':'<b>🔒 A secret sleeps in the ice</b>'+((ST.matches||0)>=10?HINT:'<br><span style="opacity:.75">Play the Glacier to learn more.</span>'))+'</div>';
+  h+='<div class="secret">'+(ST.secret?'<b>✨ Secret of the map unlocked</b><div class="sw"><span>Use the Glacier 2.0 look</span><input type="checkbox" id="glqSkin"'+(ST.skin?' checked':'')+'></div>':'<b>🔒 A secret sleeps in the ice</b>'+((ST.matches||0)>=10?HINT:'<br><span style="opacity:.75">Play the Glacier to learn more.</span>'))+'</div>';
   h+='<button class="close" id="glqClose">Close</button>';
   ov.innerHTML='<div class="box">'+h+'</div>';ov.classList.add('on');
   document.getElementById('glqClose').onclick=function(){ov.classList.remove('on');};
   var sk=document.getElementById('glqSkin');if(sk)sk.onchange=function(){ST.skin=sk.checked?1:0;sv();};}
 ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('on');});
+/* the map card in Heroes > Maps: a progress ring (tap = full quest list) and, once found, the secret patch */
+var css2=document.createElement('style');css2.textContent=[
+'.glqRing{position:absolute;z-index:3;right:8px;top:8px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:conic-gradient(#7fe0ff calc(var(--p)*1%),#ffffff22 0);box-shadow:0 0 10px #5fd8ff88;cursor:pointer}',
+'.glqRing:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0b1438e6}',
+'.glqRing b,.glqRing small{position:relative;color:#fff;line-height:1}.glqRing b{font:400 14px "Lilita One",system-ui}.glqRing small{font:800 8px Nunito,system-ui;opacity:.85;margin-top:1px;letter-spacing:.04em}',
+'.glqPatch{position:absolute;z-index:3;left:8px;top:8px;transform:rotate(-7deg);padding:4px 9px 5px;border-radius:9px;background:linear-gradient(135deg,#3a1a7a,#0f6a6a);border:2px dashed #e9dcff;outline:2px solid #3a1a7a;color:#fff;font:400 10.5px/1.05 "Lilita One",system-ui;letter-spacing:.05em;text-align:center;box-shadow:0 2px 0 #0008,0 0 14px #b98cffaa;animation:glqShine 2.6s ease-in-out infinite}',
+'@keyframes glqShine{50%{box-shadow:0 2px 0 #0008,0 0 22px #7fffd0cc}}',
+'.cnPv .glqPatch{position:relative;display:inline-block;left:auto;top:auto;margin:6px auto 0}'
+].join('\n');document.head.appendChild(css2);
+function patchHtml(){return '<div class="glqPatch">✨ SECRET OF THE MAP<br>UNLOCKED</div>';}
+setInterval(function(){
+  document.querySelectorAll('.cnMap[data-m="glacier"]').forEach(function(c){var n=nDone(),k=n+'|'+(ST.secret?1:0);if(c.dataset.glq===k)return;c.dataset.glq=k;
+    c.querySelectorAll('.glqRing,.glqPatch').forEach(function(e){e.remove();});
+    var r=document.createElement('div');r.className='glqRing';r.style.setProperty('--p',n*5);r.innerHTML='<b>'+(n*5)+'%</b><small>'+n+'/20</small>';
+    r.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();openList();},true);c.appendChild(r);
+    if(ST.secret)c.insertAdjacentHTML('beforeend',patchHtml());});
+  var pv=document.querySelector('#cnSheet.open .cnPv .go[data-m="glacier"]');
+  if(pv&&ST.secret&&!pv.parentNode.querySelector('.glqPatch'))pv.insertAdjacentHTML('beforebegin',patchHtml());
+},500);
+
 /* a Quests button on the Glacier's map preview */
 setInterval(function(){var go=document.querySelector('#cnSheet.open .cnPv .go[data-m="glacier"]');if(!go||go.parentNode.querySelector('.glqBtn'))return;
   var b=document.createElement('button');b.className='glqBtn';b.textContent='❄ Side quests '+nDone()+'/20'+(ST.secret?' · ✨':'');b.onclick=function(e){e.stopPropagation();openList();};go.insertAdjacentElement('afterend',b);},400);
@@ -6468,6 +6488,30 @@ var _dr=MAPX.glacier.draw;MAPX.glacier.draw=function(pins,_dp){
 if(typeof shed==='function'){var _sh=shed;shed=function(h,x,y){_sh.apply(this,arguments);try{if(on()&&nDone()>=10&&G.live&&human(G.live.p)&&Math.random()<0.45){var cs=['#7fffd0','#b98cff','#7fe9ff'];parts.push({x:x,y:y,vx:(Math.random()-0.5)*30,vy:(Math.random()-0.5)*30,life:0.7,max:0.7,col:cs[Math.floor(Math.random()*3)],sz:2.6});}}catch(e){}};}
 
 window.GLQ={state:function(){return ST;},list:openList,quests:Q,reset:function(){ST={done:{}};sv();}};
+})();
+/* ===== iPhone home-screen app: keep the game filling the whole screen (15-12, Jeffrey's iPhone screenshot) =====
+   Known iOS bug in installed web apps (WebKit): after the keyboard opens once (or on some resumes) the
+   page height shrinks by the status-bar height (59 px on Dynamic Island iPhones) and stays shrunk. The tab bar
+   then floats ~59 px too high with a dead band under it. Fix: notice the shrink and force iOS to re-measure
+   (hide/show the full-height body with a reflow in between), then re-fit the game. Only on iOS installed apps
+   (navigator.standalone exists only on iOS), so Android and browsers are never touched. */
+(function(){
+ if(navigator.standalone!==true)return;
+ function expected(){var portrait=window.innerHeight>=window.innerWidth;return portrait?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);}
+ function stuck(){return expected()-window.innerHeight>4;}
+ var busy=false,tries=0;
+ function heal(){if(busy||!stuck())return;busy=true;tries++;
+   var b=document.body,st=document.scrollingElement?document.scrollingElement.scrollTop:0;
+   try{b.style.display='none';void b.offsetHeight;b.style.display='';}catch(e){}
+   try{window.scrollTo(0,st);}catch(e){}
+   setTimeout(function(){busy=false;try{if(typeof fit==='function')fit();}catch(e){}window.dispatchEvent(new Event('resize'));},60);}
+ document.addEventListener('focusout',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')setTimeout(heal,160);});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(heal,250);});
+ window.addEventListener('orientationchange',function(){setTimeout(heal,400);});
+ window.addEventListener('pageshow',function(){setTimeout(heal,300);});
+ [600,1800,4000].forEach(function(t){setTimeout(heal,t);});
+ setInterval(function(){if(tries<20)heal();},3000);
+ window.COTS_VFIX={stuck:stuck,heal:heal,info:function(){return {inner:window.innerHeight,screen:expected(),tries:tries};}};
 })();
 </script>
 </body>
