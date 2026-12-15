@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 17:46</div>
+  <div id="ver">arena v1 · 15-12 22:36</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -611,7 +611,7 @@ var VERSIONS={
   C:{name:'C',pinR:4,ballR:13,gap:48},
   D:{name:'D',pinR:3.5,ballR:15,gap:52}
 };
-var CFG_DEFAULT={goldJump:1,mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,callShot:0,goldPush:1,traps:0,combos:0,growJack:1,tele:0,fury:1,goldStay:1,hpX:175};
+var CFG_DEFAULT={goldJump:1,mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,callShot:0,goldPush:1,traps:0,combos:0,growJack:1,tele:0,fury:1,goldStay:1,hpX:175,p2hp:15};
 var CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));
 var L={};
 var FIELD_TOP=232,FIELD_BOT=880,EXIT_Y=930;
@@ -1067,12 +1067,14 @@ function newGame(mode,picks){var key=mode+'|'+JSON.stringify(picks);if(SERIES.ke
      balls:[0,1].map(function(p){var a=[];picks[p].forEach(function(id){a.push({h:heroById(id),used:false});a.push({h:heroById(id),used:false});});return a;}),
      sel:[0,0],turn:0,phase:'aim',angle:0.25,shots:[],dealt:[0,0],best:[0,0],shake:[0,0],flash:[0,0],names:mode==='cpu'?['You','Computer']:['Stormchild 1','Stormchild 2'],
      live:null,cpu:null,round:0,inRound:0,ctrl:[],trapLeft:[1,1],trapMode:false,ultiPend:[null,null]};
-  G.mx=[hp,hp];G.lock=[false,false];HZ.trails=[];HZ.zone=null;HZ.walls=[];FX2=[];MOON=0;var op2=orbPos();HZ.tgt=[{x:op2.x,y:op2.y},{x:op2.x,y:op2.y}];G.angle=0.2;G.turn=SERIES.n%2;G.combo=[0,0];G.crys=[0,0];G.zones=null;parts=[];floats=[];placeJack();
+  G.mx=[hp,hp];G.lock=[false,false];HZ.trails=[];HZ.zone=null;HZ.walls=[];FX2=[];MOON=0;var op2=orbPos();HZ.tgt=[{x:op2.x,y:op2.y},{x:op2.x,y:op2.y}];G.angle=0.2;G.turn=SERIES.n%2;
+  /* BALANCE: the player who shoots SECOND starts with +CFG.p2hp % HP (Council card p1-advantage, decided 15-12: +15%). RULE: whenever damage, HP, crystals or match length change, re-measure and review this bonus. */
+  if(CFG.p2hp){var _sb=1-G.turn,_h2=Math.round(hp*(1+CFG.p2hp/100));G.hp[_sb]=_h2;G.mx[_sb]=_h2;}G.combo=[0,0];G.crys=[0,0];G.zones=null;parts=[];floats=[];placeJack();
   ['ovTitle','ovPick','ovSet','ovEnd'].forEach(function(id){$(id).classList.remove('show');});
   startTurn();
 }
 function human(p){return G.mode==='duo'||p===0;}
-function saveStat(w){try{var all=JSON.parse(localStorage.getItem('pinstorm-stats')||'[]');all.push({d:new Date().toISOString(),mode:G.mode,cfg:{ulti:CFG.ulti,hpX:CFG.hpX,mode:CFG.mode},test:!!G.testMode,picks:G.picks||null,teams:[0,1].map(function(p){var s={};G.balls[p].forEach(function(b){s[b.h.id]=1;});return Object.keys(s);}),winner:w,hp:[Math.round(G.hp[0]),Math.round(G.hp[1])],max:G.max,ultis:G.ultiCount||[0,0],shots:G.log||[]});if(all.length>500)all=all.slice(-500);localStorage.setItem('pinstorm-stats',JSON.stringify(all));}catch(e){}}
+function saveStat(w){try{var all=JSON.parse(localStorage.getItem('pinstorm-stats')||'[]');all.push({d:new Date().toISOString(),mode:G.mode,cfg:{ulti:CFG.ulti,hpX:CFG.hpX,p2hp:CFG.p2hp,mode:CFG.mode},test:!!G.testMode,picks:G.picks||null,teams:[0,1].map(function(p){var s={};G.balls[p].forEach(function(b){s[b.h.id]=1;});return Object.keys(s);}),winner:w,hp:[Math.round(G.hp[0]),Math.round(G.hp[1])],max:G.max,ultis:G.ultiCount||[0,0],shots:G.log||[]});if(all.length>500)all=all.slice(-500);localStorage.setItem('pinstorm-stats',JSON.stringify(all));}catch(e){}}
 function shareStats(){var t='[]',n=0;try{t=localStorage.getItem('pinstorm-stats')||'[]';n=JSON.parse(t).length;}catch(e){}
   if(!n){toast('No matches saved yet. Play one first!','#ffc93a');return;}
   var name='pinstorm-stats-'+new Date().toISOString().slice(0,10)+'.json',f=null;try{f=new File([t],name,{type:'application/json'});}catch(e){}
