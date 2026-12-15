@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 22:36</div>
+  <div id="ver">arena v1 · 15-12 23:07</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6348,6 +6348,20 @@ var _eg=endGame;endGame=function(){var r=_eg.apply(this,arguments);
 (function(){var q=$$('bQuit');if(!q)return;var o=q.onclick;q.onclick=function(){if(online()&&!N.done){upd({quit:true});if(N.shotN===0){cancelMatch('Duel cancelled.');return;}forfeit(G.me,'quit');setTimeout(function(){try{leaveToMenu();}catch(e){}},900);return;}return o.apply(this,arguments);};})();
 var _spz=setPause;setPause=function(on){var r=_spz.apply(this,arguments);if(online())G.paused=false;return r;};
 var _ag=window.ultiReady;
+/* LIVE AIM: while a player aims, send only the INPUT (angle, ball, ability, call) ~10x/s into their own duel node (child 'aim').
+   The rival's phone eases its aim line toward it. Visual only: never touches physics, seeds or the shot message. Old versions ignore it. */
+(function(){var la=null,lsel=-9,lu=-1,lc=-9,lt=0,seenN=-1,tgt=0,t0=performance.now();
+setInterval(function(){try{if(!online()||!N.started||N.done||!G||G.phase!=='aim'||G.turn!==G.me||N.skipSent||N.remoteFire)return;
+  var a=Math.round(G.angle*1000)/1000,sel=G.sel[G.me],u=G.armed?1:0,c=(G.call==null?-1:G.call),n=Date.now();
+  if(la!==null&&Math.abs(a-la)<0.004&&sel===lsel&&u===lu&&c===lc&&n-lt<1500)return;
+  la=a;lsel=sel;lu=u;lc=c;lt=n;upd({aim:{n:N.shotN,a:a,s:sel,u:u,c:c}});}catch(e){}},100);
+setInterval(function(){try{var now=performance.now(),dt=Math.min(0.1,(now-t0)/1000);t0=now;
+  if(!online()||!N.started||N.done||!G||G.phase!=='aim'||G.turn===G.me||N.remoteFire||G.live)return;
+  var o=opp(),A=o.aim,p=G.turn;if(!A||A.n!==N.shotN||(o.shot&&o.shot.n===N.shotN)||typeof A.a!=='number'||!isFinite(A.a))return;
+  var lim=(typeof ANG_MAX==='number'?ANG_MAX:1.5);tgt=Math.max(-lim,Math.min(lim,A.a));
+  if(seenN!==N.shotN){seenN=N.shotN;G.angle=tgt;}else G.angle+=(tgt-G.angle)*(1-Math.exp(-16*dt));
+  var b=G.balls[p]&&G.balls[p][A.s];if(b&&!b.used)G.sel[p]=A.s;G.armed=!!A.u;G.call=(A.c>=0&&G.pins[A.c]&&G.pins[A.c].alive)?A.c:null;}catch(e){}},16);
+})();
 if(!PAUSED)boot();
 })();
 /* ================= Glacier side quests + secret (experiment, 15-12) =================
