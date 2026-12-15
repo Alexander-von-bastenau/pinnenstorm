@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 08:17</div>
+  <div id="ver">arena v1 · 15-12 09:46</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -5943,7 +5943,7 @@ setTimeout(note,1500);
    same shot right away) and the full board after the shot; the rival's phone checks and corrects.
    Seats are fixed: challenger = p0, accepter = p1. Gameplay randomness is seeded per shot on both phones. */
 (function(){
-var PROTO=1,DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
+var PAUSED=true,PROTO=1,DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
     BASE='https://www.gstatic.com/firebasejs/10.12.2/',EMU=/[?&]emu=1/.test(location.search),
     SHOT_S=30,INV_S=20,OFF_S=60;
 var N={ready:false,uid:null,db:null,peers:{},code:null,role:null,room:{},myRef:null,
@@ -6002,9 +6002,9 @@ function ui(){if($$('onLobby'))return;var st=document.createElement('style');st.
 function addHomeButton(){var b=$$('bCpu');if(!b||$$('bOnline'))return;var o=document.createElement('button');o.id='bOnline';o.type='button';
   o.innerHTML='<span style="font-family:\'Lilita One\',sans-serif;font-size:22px;letter-spacing:.06em">⚡ ONLINE DUEL</span><span id="bOnlineN" style="display:block;font-size:12px;font-weight:800;opacity:.85"></span>';
   o.style.cssText='grid-column:1/-1;min-height:56px;cursor:pointer;margin-top:2px';['background:linear-gradient(135deg,#3ad7ff,#7b5cff 55%,#ff3ad0)','border:3px solid #e9dcff','border-radius:16px','color:#fff','text-shadow:0 2px 0 #161233','box-shadow:0 0 18px rgba(123,92,255,.55)'].forEach(function(d){var i=d.indexOf(':');o.style.setProperty(d.slice(0,i),d.slice(i+1),'important');});
-  o.onclick=function(){showLobby(true);};b.insertAdjacentElement('afterend',o);paintCount();}
+  o.onclick=function(){if(PAUSED){toastOn('Online duels are being rebuilt. Back soon!','#ffc93a');return;}showLobby(true);};b.insertAdjacentElement('afterend',o);if(PAUSED){o.style.setProperty('opacity','.55','important');o.style.setProperty('filter','grayscale(.6)','important');}paintCount();}
 setInterval(addHomeButton,1500);
-function paintCount(){var e=$$('bOnlineN');if(!e)return;if(!N.ready){e.textContent=N.err?'offline':'connecting…';return;}var n=listPeers().length;e.textContent=n?(n+' friend'+(n>1?'s':'')+' online'):'nobody else online right now';}
+function paintCount(){var e=$$('bOnlineN');if(!e)return;if(PAUSED){e.textContent='being rebuilt · back soon';return;}if(!N.ready){e.textContent=N.err?'offline':'connecting…';return;}var n=listPeers().length;e.textContent=n?(n+' friend'+(n>1?'s':'')+' online'):'nobody else online right now';}
 function listPeers(){var out=[],t=now();for(var k in N.peers){var q=N.peers[k];if(k===N.uid||!q||typeof q!=='object')continue;if(q.t&&t-q.t>180000)continue;out.push({uid:k,n:String(q.n||'Player').slice(0,14),s:q.s||'free',v:q.v});}return out;}
 function showLobby(on){ui();$$('onLobby').classList.toggle('show',!!on);if(on)renderLobby();}
 function renderLobby(){paintCount();var el=$$('onList');if(!el||!$$('onLobby').classList.contains('show'))return;
@@ -6195,7 +6195,7 @@ var _eg=endGame;endGame=function(){var r=_eg.apply(this,arguments);
 (function(){var q=$$('bQuit');if(!q)return;var o=q.onclick;q.onclick=function(){if(online()&&!N.done){upd({quit:true});if(N.shotN===0){cancelMatch('Duel cancelled.');return;}forfeit(G.me,'quit');setTimeout(function(){try{leaveToMenu();}catch(e){}},900);return;}return o.apply(this,arguments);};})();
 var _spz=setPause;setPause=function(on){var r=_spz.apply(this,arguments);if(online())G.paused=false;return r;};
 var _ag=window.ultiReady;
-boot();
+if(!PAUSED)boot();
 })();
 </script>
 </body>
