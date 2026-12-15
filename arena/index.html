@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 13:33</div>
+  <div id="ver">arena v1 · 15-12 13:59</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3137,7 +3137,7 @@ function handAt(el,kind){if(!el){hand.style.opacity=0;return;}var r=el.getBoundi
 function handOff(){hand.style.opacity=0;hand.className='';}
 function finish(){if(!T)return;try{localStorage.setItem('cots-tut','1');}catch(e){}if(tb)tb.classList.remove('fresh');if(T.lvl)CFG.cpuLvl=T.lvl;clearInterval(T.iv);T=null;handOff();setTimeout(function(){coach.classList.add('hide');},3500);}
 
-window.startTutorial=function(){
+window.startTutorial=function(){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;
   document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});
   T={step:0,lvl:CFG.cpuLvl,a0:null,t:performance.now()};CFG.cpuLvl='rookie';
   newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']]);G.tutorial=true;
@@ -3860,7 +3860,7 @@ var tst=document.createElement('div');tst.id='cpToast';document.body.appendChild
 
 /* ---------- chapter screen ---------- */
 var NICO=['⚡','🔶','💛','🗿','🧙'];
-function showMap(){hideAll();var n=prog();
+function showMap(){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;hideAll();var n=prog();
   ovC.innerHTML='<h2>Chapter 1</h2><div class="sub">THE AWAKENING</div><div class="cpPath"></div><div class="col" style="margin-top:6px"><button id="cpBack">Back</button>'+(n>0?'<button class="ghost" id="cpRe" style="font-size:12px;opacity:.7">Watch the story again</button><button class="ghost" id="cpReset" style="font-size:12px;opacity:.7">Reset campaign</button>':'')+'</div>';
   var path=ovC.querySelector('.cpPath');
   NODES.forEach(function(nd,i){var b=document.createElement('button');var cls=i<n?'done':(i===n?'next':'lock');b.className='cpN '+cls;
@@ -3897,7 +3897,7 @@ var ORV=['bg_storm',[['orvan','Easy, little spark. I\'m Orvan. I gathered you al
 /* warm the intro pictures so the first panels never pop in late */
 try{setTimeout(function(){['i1','i2','i3','i4','i5','i6','i7','bg_storm'].forEach(function(k){var u=window.CAMP_ART&&CAMP_ART[k];if(u){var im=new Image();im.src=u;}});},1500);}catch(e){}
 function intro(done){story(INTRO,function(){scene(ORV,done);});}
-function story(list,done){hideAll();var k=0;function show(){var p=list[k],im=p[2]&&window.CAMP_ART&&CAMP_ART[p[2]];ovS.innerHTML='<div class="pan">'+(im?'<img class="pic" src="'+im+'">':'<div class="art">'+p[0]+'</div>')+'<div class="txt">'+p[1]+'</div><div class="tap">TAP TO CONTINUE</div></div>';}
+function story(list,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;hideAll();var k=0;function show(){var p=list[k],im=p[2]&&window.CAMP_ART&&CAMP_ART[p[2]];ovS.innerHTML='<div class="pan">'+(im?'<img class="pic" src="'+im+'">':'<div class="art">'+p[0]+'</div>')+'<div class="txt">'+p[1]+'</div><div class="tap">TAP TO CONTINUE</div></div>';}
   show();ovS.classList.add('show');ovS.onclick=function(){k++;if(k>=list.length){ovS.onclick=null;ovS.classList.remove('show');done&&done();}else show();};}
 
 /* ---------- short dialogue scenes between the levels (max 2 lines, under 12 words each) ----------
@@ -3914,7 +3914,7 @@ var SC={
 function G_seenPost(i){try{var s=JSON.parse(localStorage.getItem('cots-post2')||'{}');if(s[i])return true;s[i]=1;localStorage.setItem('cots-post2',JSON.stringify(s));}catch(e){}return false;}
 function art(k){var A=window.CAMP_ART||{};if((k==='bg_ruins'||k==='bg_cavern')&&A.bg_storm)return A.bg_storm;return A[k]||(k==='bg_storm'?(A.bg_ruins||''):'');}
 function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[0])||'';return art(SPK[who].k);}
-function scene(def,done){if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]),ws=def[2];
+function scene(def,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]),ws=def[2];
   function fin(){ovSc.onclick=null;ovSc.classList.remove('show');done&&done();}
   function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);
     ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(ws&&l[0]!=='wit'?'<img class="wit" style="--ws:'+ws+'" src="'+art('snowbust')+'">':'')+(b?'<img class="who '+sp.side+(sp.dark?' dark':'')+'" src="'+b+'">':'')+
@@ -3926,7 +3926,7 @@ function scene(def,done){if(!def){done&&done();return;}hideAll();var k=0,lines=d
 /* ---------- playing a level ---------- */
 function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 var SAVE=null,C=null;
-function play(i){var nd=NODES[i];hideAll();tst.classList.remove('on');
+function play(i){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;var nd=NODES[i];hideAll();tst.classList.remove('on');
   if(!SAVE){SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};}
   CFG.cpuLvl=nd.lvl||'rookie';try{if(window.TEST&&TEST.setMap&&TEST.map)TEST.setMap('');}catch(e){}
   var duel=nd.goal==='duel',eased=(FAIL[i]||0)>=2,e=eased&&nd.ease||{},hp=nd.hp,n=nd.n,balls=nd.balls,k=nd.k;
@@ -5821,7 +5821,7 @@ drawFloats=function(){};
  /* ---------- first open: Chapter 1 starts on its own right after the studio intro ---------- */
  if(locked()&&prog()===0&&window.CAMP&&CAMP.start){var t0=Date.now(),iv=setInterval(function(){
    if(document.getElementById('rkIntro')&&Date.now()-t0<12000)return;clearInterval(iv);
-   if(!locked()||prog()>0)return;var ot=document.getElementById('ovTitle');if(!ot||!ot.classList.contains('show'))return;
+   if(!locked()||prog()>0)return;if(window.ONLINE_BUSY&&ONLINE_BUSY())return;var ot=document.getElementById('ovTitle');if(!ot||!ot.classList.contains('show'))return;
    try{CAMP.start();}catch(e){}},150);}
 
  /* ---------- results for the makers: was the story skipped? ---------- */
@@ -6128,7 +6128,14 @@ function hallSet(){if(!N.hallRef)return;N.hallRef.set({n:nick(),s:(N.code&&!N.do
 
 /* ---------------- challenge ---------------- */
 function code6(){var A='abcdefghjkmnpqrstuvwxyz23456789',c='';for(var i=0;i<8;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
-function joinRoom(code,role,extra){N.code=code;N.role=role;N.done=false;N.started=false;N.room={};N.shotN=0;N.skips=[0,0];N.offSince=0;N.desync=0;
+/* 15-12: a duel always wins over the campaign/tutorial. David's phone was a 'new' player, so Chapter 1 started on its own
+   and sat on top of the duel; tapping through it replaced the online match with a campaign level. */
+function clearCamp(){var ids=['ovStory','ovScene','ovCamp','ovReward'],act=ids.some(function(id){var o=document.getElementById(id);return o&&o.classList.contains('show');})||(typeof G!=='undefined'&&G&&(G.camp||G.tutorial)&&G.phase!=='over');
+  if(!act)return;try{if(window.CAMP&&CAMP.quit)CAMP.quit();}catch(e){}
+  ['ovStory','ovScene','ovCamp','ovReward'].forEach(function(id){var o=document.getElementById(id);if(o)o.classList.remove('show');});
+  try{if(typeof G!=='undefined'&&G&&(G.camp||G.tutorial)){G.tutorial=false;G.camp=null;}}catch(e){}}
+window.ONLINE_BUSY=function(){var iv=document.getElementById('onInv');return !!((N.code&&!N.done)||(iv&&iv.classList.contains('show'))||(typeof pickState!=='undefined'&&pickState&&pickState.mode==='online'&&document.getElementById('ovPick').classList.contains('show')));};
+function joinRoom(code,role,extra){clearCamp();N.code=code;N.role=role;N.done=false;N.started=false;N.room={};N.shotN=0;N.skips=[0,0];N.offSince=0;N.desync=0;
   N.roomRef=N.db.ref('duel/'+code);N.myRef=N.roomRef.child(N.uid);var d={r:role,n:nick(),v:PROTO,t:TS()};for(var k in extra)d[k]=extra[k];
   N.myRef.onDisconnect().update({off:TS()});N.myRef.set(d).catch(function(){});
   N.roomRef.on('value',function(s){N.room=s.val()||{};onRoom();});hallSet();}
