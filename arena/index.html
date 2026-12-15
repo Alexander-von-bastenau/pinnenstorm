@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 09:58</div>
+  <div id="ver">arena v1 · 15-12 11:46</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2968,7 +2968,7 @@ drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var nm=G.names[p].toUpperCase();cx.font='900 12px system-ui';var nw=Math.min(140,cx.measureText(nm).width+24),nx=p?X(8)-nw:X(8);tornPlate(nx,HY+94+HUD_DN,nw,19,'#f1ead8',s*-0.06,p+3);cx.fillStyle='#16102a';cx.textAlign='center';cx.fillText(nm,nx+nw/2,HY+108+HUD_DN);
   /* 2-in-1 health pill: the plate with the number IS the bar and drains itself */
   var PW=152,PH=32,hx=p?X(4)-PW:X(4),hy=HY+113+HUD_DN,HO=(typeof HPFX!=='undefined')?HPFX.step(p,dt||0.016,G.hp[p],G.mx[p]):null,f=HO?Math.min(1,HO.f):Math.max(0,Math.min(1,G.hp[p]/G.mx[p]));
-  var ht=(HO?HO.show:Math.max(0,Math.round(G.hp[p]))).toLocaleString('en-US');
+  var ht=(window.cnHpText&&cnHpText(p))||(HO?HO.show:Math.max(0,Math.round(G.hp[p]))).toLocaleString('en-US');
   var beat=act?1+0.03*Math.max(0,Math.sin(NOW*7)):1;if(HO)beat*=HO.punch;cx.save();if(HO)cx.translate(HO.shx,HO.shy);cx.translate(hx+PW/2,hy+PH/2);cx.scale(beat,beat);cx.translate(-(hx+PW/2),-(hy+PH/2));
   cnPill(hx-3,hy-3,PW+6,PH+6);cx.fillStyle='#0b0a26';cx.fill();cx.lineWidth=act?3:2;cx.strokeStyle=act?CN.hp[p]:CN.hp[p]+'99';cx.save();cx.shadowColor=CN.hp[p];cx.shadowBlur=act?12:5;cx.stroke();cx.restore();
   cx.save();cnPill(hx,hy,PW,PH);cx.clip();
@@ -3746,13 +3746,15 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
  try{var _ft=fit;fit=function(){_ft();try{var k=Math.max(0.6,Math.min(1.15,SCALE/0.92)),el=document.getElementById('bShoot');if(el){el.style.width=el.style.height=Math.round(74*k)+'px';el.style.right=Math.round(10*k)+'px';el.style.bottom=Math.round(12*k)+'px';}}catch(e){}};fit();}catch(e){}
 })();
 window.CAMP_ART={"spark": "data:image/webp;base64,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", "orvan": "camp_orvan2.jpg", "orvic": "camp_orvan_ic2.jpg", "orvbust": "camp_orvan_bust.webp", "snowbust": "camp_snow_bust.webp", "snipbust": "camp_snip_bust.webp", "ninbust": "camp_nin_bust.webp", "bg_frostmug": "camp_bg_frostmug.jpg", "bg_glasspeak": "camp_bg_glasspeak.jpg", "bg_whisperwood": "camp_bg_whisperwood.jpg", "bg_cavern": "camp_bg_cavern.jpg", "bg_ruins": "camp_bg_ruins.jpg", "bg_maze": "camp_bg_maze.jpg", "bg_gate": "camp_bg_gate.jpg", "bg_shards": "camp_bg_shards.jpg", "p1": "camp_p1.jpg", "p2": "camp_p2.jpg", "p3": "camp_p3b.jpg"};
-/* ================= Campaign, Chapter 1 "The Awakening" (13-12) =================
-   Designed with ChatGPT (Astra 6.3) and Gemini, two rounds.
-   You wake up as a Stormchild with only the Storm Spark (a plain ball, no powers),
-   beat a crystal construct, then win over the Snowman, the Sniper and the Ninja,
-   and finally duel your first sibling. Each step teaches one thing with a small coach card
-   off the board (rule: never text on the board). Progress is saved in localStorage 'cots-camp'. */
+/* ================= Campaign, Chapter 1 "The Awakening" (rebuilt 15-12) =================
+   Follows David's canon: you wake on the Storm Planet, Orvan explains what happened and trains you.
+   Levels 1-4 teach one thing each with a clear goal and a set number of balls (shoot, gold crystals,
+   the Stormheart, everything together on a big construct); level 5 is a real duel against Orvan.
+   Designed with ChatGPT, Gemini and Grok (council card ch1-hooks): instant retry on the same board,
+   the goal eases after 2 misses, one optional medal per level, no Ultimate yet, no text on the board.
+   Progress: localStorage 'cots-camp' (0-5), medals 'cots-medal', misses 'cots-cf'. */
 (function(){
+/* ---------- the Storm Spark: a plain ball without powers ---------- */
 /* ---------- the Storm Spark: a plain ball without powers ---------- */
 function sparkImg(){var c=document.createElement('canvas');c.width=c.height=160;var x=c.getContext('2d');
   var g=x.createRadialGradient(64,58,8,80,80,74);g.addColorStop(0,'#eafcff');g.addColorStop(0.35,'#5fe0ff');g.addColorStop(0.8,'#2a58ff');g.addColorStop(1,'#1a1260');
@@ -3766,13 +3768,31 @@ try{var src=(window.CAMP_ART&&CAMP_ART.spark)||sparkImg();if(typeof BALL_IMG!=='
   if(typeof BALL_V4_ICON!=='undefined')BALL_V4_ICON.spark=src;var im=new Image();im.src=src;if(typeof IMG!=='undefined')IMG.spark=im;if(typeof BALLSPR!=='undefined'){var im2=new Image();im2.src=src;BALLSPR.spark=im2;}}catch(e){}
 var _hb=heroById;heroById=function(id){return id==='spark'?SPARK:_hb(id);};
 
-/* ---------- chapter data ---------- */
+
+/* ---------- the training construct: drawn once, used as the rival portrait in levels 1-4 ---------- */
+function constructImg(){var c=document.createElement('canvas');c.width=300;c.height=420;var x=c.getContext('2d');x.lineJoin='round';
+  function poly(p,f){x.beginPath();p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.closePath();x.fillStyle=f;x.fill();x.lineWidth=8;x.strokeStyle='#120c3a';x.stroke();}
+  function gr(y0,y1,a,b){var g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+  x.shadowColor='#5fe0ff';x.shadowBlur=26;
+  poly([[34,250],[62,150],[104,236]],gr(150,250,'#b9a8ff','#5a3fd0'));poly([[266,250],[238,150],[196,236]],gr(150,250,'#b9a8ff','#5a3fd0'));
+  poly([[80,220],[150,170],[220,220],[236,350],[150,410],[64,350]],gr(170,410,'#8fefff','#3a48d8'));
+  poly([[96,110],[150,30],[204,110],[186,176],[114,176]],gr(30,176,'#d4fbff','#5fa8ff'));x.shadowBlur=0;
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;x.beginPath();x.moveTo(150,34);x.lineTo(150,172);x.moveTo(150,174);x.lineTo(150,404);x.stroke();
+  var g=x.createRadialGradient(150,290,4,150,290,46);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#ffe39a');g.addColorStop(1,'rgba(255,170,60,0)');x.fillStyle=g;x.beginPath();x.arc(150,290,46,0,7);x.fill();
+  [[124,128],[176,128]].forEach(function(e){x.fillStyle='#120c3a';x.beginPath();x.ellipse(e[0],e[1],13,10,e[0]<150?.35:-.35,0,7);x.fill();x.fillStyle='#ffe36a';x.beginPath();x.arc(e[0],e[1]+1,5,0,7);x.fill();});
+  return c.toDataURL('image/png');}
+try{window.CAMP_ART=window.CAMP_ART||{};if(!CAMP_ART.construct)CAMP_ART.construct=constructImg();}catch(e){}
+
+/* ---------- chapter data ----------
+   Numbers calibrated on 15-12 with 30 simulated boards (plain Spark, 80k-HP scale): a random shot deals ~12k and
+   hits ~4 gold; a careful shot ~16-20k and 5-6 gold; the Stormheart is hit ~17% at random, ~50-85% when aimed at. */
+var SP=['spark','spark','spark'];
 var NODES=[
- {t:'Training with Orvan',s:'Your old teacher tests the spark',me:['spark','spark','spark'],op:['spark','spark','spark'],hp:[12000,12000],lvl:'rookie',k:[1,0],noUlti:1,rn:'Orvan',rv:'orvbust',reward:null},
- {t:"The Snowman's test",s:'Break the avalanche',me:['spark','spark','spark'],op:['snowman','snowman','snowman'],hp:[25000,25000],k:[0.55,0.55],lvl:'rookie',noUlti:1,rn:'Snowman',rv:'snowbust',reward:'snowman'},
- {t:"The Sniper's test",s:'Through the Ice Maze',me:['snowman','spark','spark'],op:['sniper','sniper','sniper'],hp:[40000,40000],k:[0.75,0.75],lvl:'rookie',noUlti:1,rn:'Sniper',rv:'snipbust',reward:'sniper'},
- {t:"The Ninja's test",s:'Open the sealed gate',me:['snowman','sniper','spark'],op:['ninja','ninja','ninja'],hp:[60000,60000],lvl:'rookie',rn:'Ninja',rv:'ninbust',reward:'ninja'},
- {t:'Your sibling',s:'Race for the crown shard',me:['snowman','sniper','ninja'],op:['magma','vampire','doctor'],hp:[80000,80000],lvl:'normal',rn:'Sibling',reward:'end'}];
+ {t:'First Spark',s:'Break the construct with 4 balls',goal:'dmg',hp:45000,balls:4,medal:3,mt:'Break it with 3 balls',ease:{hp:0.8},win:'First Spark!'},
+ {t:'Gold Rush',s:'Hit 10 gold crystals with 3 balls',goal:'gold',n:10,balls:3,medal:2,mt:'Do it with 2 balls',ease:{n:8},win:'Gold Rush!'},
+ {t:'The Stormheart',s:'Strike the Stormheart within 5 balls',goal:'heart',balls:5,medal:2,mt:'Strike it within 2 balls',ease:{balls:6},win:'Stormheart Struck!'},
+ {t:'The Construct',s:'Shatter the big one with 5 balls',goal:'dmg',hp:70000,balls:5,medal:4,mt:'Shatter it with 4 balls',ease:{hp:0.85},win:'Construct Shattered!'},
+ {t:'Duel with Orvan',s:'Your first real duel',goal:'duel',hp:60000,k:[1,0.65],lvl:'rookie',medal:4,mt:'Win before your 5th ball',ease:{k:0.75},rn:'Orvan',rv:'orvbust',win:'You beat Orvan!'}];
 function prog(){try{return +localStorage.getItem('cots-camp')||0;}catch(e){return 0;}}
 function setProg(n){try{if(n>prog())localStorage.setItem('cots-camp',String(n));}catch(e){}}
 
@@ -3798,7 +3818,7 @@ var st=document.createElement('style');st.textContent=[
 '#ovStory .pan{max-width:330px;text-align:center;color:#fff;font:800 18px/1.45 Nunito,system-ui;animation:cpIn .6s ease}',
 '#ovStory .pan b{color:#ffd23a}#ovStory .art{font-size:64px;margin-bottom:10px;filter:drop-shadow(0 0 16px #5fe0ff)}',
 '#ovStory .pan .pic{display:block;width:min(320px,82vw);aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:2px solid #8b5cff;box-shadow:0 0 28px #8b5cff88;margin:0 auto 14px}',
-'#ovStory .tap{margin-top:22px;font:800 12px Nunito,system-ui;opacity:.6;letter-spacing:.1em}',
+'#ovStory .tap{margin-top:22px;font:800 12px Nunito,system-ui;opacity:.85;letter-spacing:.1em}',
 '@keyframes cpIn{from{opacity:0;transform:translateY(14px)}}',
 '#ovReward{z-index:25}#ovReward img{width:120px;height:120px;filter:drop-shadow(0 0 22px var(--hc,#ffd23a));animation:cpSpin 1.2s cubic-bezier(.2,1.6,.4,1)}',
 '#ovReward h2{font:400 30px "Lilita One",system-ui;margin:8px 0 2px}',
@@ -3813,7 +3833,18 @@ var st=document.createElement('style');st.textContent=[
 '#ovScene .nm.l{left:16px}#ovScene .nm.r{right:16px}',
 '#ovScene .tap2{margin-top:8px;text-align:right;font:800 11px Nunito,system-ui;opacity:.55;letter-spacing:.1em}',
 '#ovScene .skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:2;font:800 12px Nunito,system-ui;padding:6px 12px;border-radius:14px;background:#0008;color:#fff;border:1px solid #fff4}',
-'@keyframes scIn{from{opacity:0;transform:translateY(18px)}}'
+'@keyframes scIn{from{opacity:0;transform:translateY(18px)}}',
+'#ovCamp .cpMedal{color:#ffd23a;font-weight:900}#ovCamp .cpMedal.off{color:#7d72b8}',
+'#cpGoal{position:fixed;z-index:7;top:calc(env(safe-area-inset-top,0px) + var(--cpgt,8px));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:5px 14px 6px;border-radius:999px;background:#120c3ae6;border:2px solid #8b5cff;box-shadow:0 0 12px #8b5cff77,0 3px 0 #161233;color:#fff;font:800 13px/1.1 Nunito,system-ui;white-space:nowrap;pointer-events:none}',
+'#cpGoal.on{display:flex}#cpGoal b{font:400 15px/1 "Lilita One",system-ui;color:#ffd23a;letter-spacing:.03em}#cpGoal .bl{display:flex;gap:3px}#cpGoal .bl i{width:9px;height:9px;border-radius:50%;background:#5fe0ff;box-shadow:0 0 6px #5fe0ff}#cpGoal .bl i.u{background:#2a2068;box-shadow:none}',
+'#cpGoal.pop{animation:cpPop .45s cubic-bezier(.2,1.8,.4,1)}@keyframes cpPop{40%{transform:translateX(-50%) scale(1.18)}}',
+'body.cpOn #bUlti{visibility:hidden!important}',
+'#ovScene .wit{position:absolute;top:13%;right:5%;width:calc(86px * var(--ws,1));filter:brightness(0) drop-shadow(0 0 10px #8b5cffcc);opacity:.75;animation:witIn 1.4s ease;pointer-events:none}',
+'#ovScene .who.dark{filter:brightness(0) drop-shadow(0 0 14px #8b5cffcc)}',
+'@keyframes witIn{from{opacity:0;transform:translateY(10px)}}',
+'#ovReward .cpM{margin:10px auto 0;font:800 14px Nunito,system-ui;color:#ffd23a}#ovReward .cpM.off{color:#a99be6}',
+'#ovReward .cpTease{margin:12px auto 4px;max-width:300px;padding:10px 14px;border-radius:16px;border:2px dashed #8b5cff;color:#d9d0ff;font:800 13.5px/1.4 Nunito,system-ui}',
+'#cpToast{position:fixed;z-index:40;left:50%;top:42%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:18px;background:#120c3af2;border:3px solid #ff8a8a;color:#fff;font:400 22px/1.2 "Lilita One",system-ui;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}#cpToast.on{opacity:1}#cpToast small{display:block;font:800 13px Nunito,system-ui;color:#ffd2d2;margin-top:4px}'
 ].join('\n');document.head.appendChild(st);
 
 var host=document.getElementById('ovEnd').parentNode;
@@ -3821,154 +3852,193 @@ function mk(id,cls){var d=document.createElement('div');d.id=id;d.className='ov'
 var ovC=mk('ovCamp'),ovS=mk('ovStory'),ovR=mk('ovReward'),ovSc=mk('ovScene');
 function hideAll(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});}
 function icon(id){return (typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[id])||BALL_IMG[id]||'';}
+function ld(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){return {};}}
+function sv(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+var MED=ld('cots-medal'),FAIL=ld('cots-cf'),SEED={};
+var chip=document.createElement('div');chip.id='cpGoal';document.body.appendChild(chip);
+var tst=document.createElement('div');tst.id='cpToast';document.body.appendChild(tst);
 
 /* ---------- chapter screen ---------- */
+var NICO=['⚡','🔶','💛','🗿','🧙'];
 function showMap(){hideAll();var n=prog();
   ovC.innerHTML='<h2>Chapter 1</h2><div class="sub">THE AWAKENING</div><div class="cpPath"></div><div class="col" style="margin-top:6px"><button id="cpBack">Back</button>'+(n>0?'<button class="ghost" id="cpRe" style="font-size:12px;opacity:.7">Watch the story again</button><button class="ghost" id="cpReset" style="font-size:12px;opacity:.7">Reset campaign</button>':'')+'</div>';
   var path=ovC.querySelector('.cpPath');
   NODES.forEach(function(nd,i){var b=document.createElement('button');var cls=i<n?'done':(i===n?'next':'lock');b.className='cpN '+cls;
-    var ic=nd.reward&&nd.reward!=='end'?icon(nd.reward):(i===0?((window.CAMP_ART&&CAMP_ART.orvic)||icon('spark')):((typeof STORM_KIDS!=='undefined'&&STORM_KIDS[1])||''));
-    b.innerHTML='<div class="dot">'+(ic?'<img src="'+ic+'">':'<span style="font-size:26px">'+(i===4?'👑':'⚡')+'</span>')+'</div><div><b>'+nd.t+'</b><span>'+(i<n?'Done · play again':nd.s)+'</span></div>';
+    var ic=i===4?((window.CAMP_ART&&CAMP_ART.orvic)||''):(i===0?icon('spark'):'');
+    var med=i<n?(MED[i]?'<span class="cpMedal">★ Medal</span> · play again':'<span class="cpMedal off">☆ '+nd.mt+'</span>'):nd.s;
+    b.innerHTML='<div class="dot">'+(ic?'<img src="'+ic+'">':'<span style="font-size:26px">'+NICO[i]+'</span>')+'</div><div><b>'+(i+1)+'. '+nd.t+'</b><span>'+med+'</span></div>';
     if(i<=n)b.onclick=function(){if(i===0&&n===0)story(INTRO,function(){play(0);});else if(i===n&&SC[i]&&SC[i].pre)scene(SC[i].pre,function(){play(i);});else play(i);};
     path.appendChild(b);});
   document.getElementById('cpBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
-  var rs=document.getElementById('cpReset');if(rs){var arm=0;rs.onclick=function(){if(!arm){arm=1;rs.textContent='Sure? Tap again to start over';rs.style.opacity=1;setTimeout(function(){arm=0;if(rs.isConnected){rs.textContent='Reset campaign';rs.style.opacity=.7;}},3000);return;}try{localStorage.setItem('cots-camp','0');localStorage.removeItem('cots-post');}catch(e){}showMap();};}
+  var rs=document.getElementById('cpReset');if(rs){var arm=0;rs.onclick=function(){if(!arm){arm=1;rs.textContent='Sure? Tap again to start over';rs.style.opacity=1;setTimeout(function(){arm=0;if(rs.isConnected){rs.textContent='Reset campaign';rs.style.opacity=.7;}},3000);return;}try{localStorage.setItem('cots-camp','0');localStorage.removeItem('cots-post2');localStorage.removeItem('cots-medal');localStorage.removeItem('cots-cf');}catch(e){}MED={};FAIL={};showMap();};}
   var re=document.getElementById('cpRe');if(re)re.onclick=function(){story(INTRO,showMap);};
   ovC.classList.add('show');}
 
-/* ---------- story panels (off the board) ---------- */
+/* ---------- story panels (off the board): David's canon ---------- */
 var INTRO=[
- ['🌩️','The <b>Storm Emperor</b> is dead. His children fought for the empty throne, until the Storm Planet broke apart.','p1'],
- ['💎','Its crystals rained down on the worlds around it. One shard fell on a frozen world... and woke <b>you</b>.','p2'],
- ['⚡','You are a <b>Stormchild</b>. A spark of the storm answers your hand. Prove you can use it.','p3'],
- ['🧙','An old man limps out of the ruins and leans on a crystal staff. <b>Orvan</b> has watched the storm longer than anyone. "Come, little one. Train with me."','orvan']];
-var OUTRO=[
- ['👑','Your sibling falls to one knee. The <b>crown shard</b> of this world rises and answers <b>you</b>. One of seven.'],
- ['🌀','A cold voice whispers: <b>"Which of you broke my world?"</b>'],
- ['❄️','<b>Chapter 2 · Frostveil</b><br>coming soon.']];
+ ['🌩️','On the <b>Storm Planet</b>, the strongest rules. For 3,000 years, that was the <b>Storm Emperor</b>.','p1'],
+ ['💎','When he died, his descendants fought so fiercely that the planet <b>cast them out</b>. It hurled its crystals to the surrounding worlds.','p2'],
+ ['⚡','One by one, the <b>Storm Children</b> wake in the ruins of the Storm Planet. The Emperor’s blood runs through <b>your</b> veins, too.','p3'],
+ ['🧙','<b>Orvan</b>: "Easy, little spark. Let’s see if your aim woke up too."','orvan']];
 function story(list,done){hideAll();var k=0;function show(){var p=list[k],im=p[2]&&window.CAMP_ART&&CAMP_ART[p[2]];ovS.innerHTML='<div class="pan">'+(im?'<img class="pic" src="'+im+'">':'<div class="art">'+p[0]+'</div>')+'<div class="txt">'+p[1]+'</div><div class="tap">TAP TO CONTINUE</div></div>';}
   show();ovS.classList.add('show');ovS.onclick=function(){k++;if(k>=list.length){ovS.onclick=null;ovS.classList.remove('show');done&&done();}else show();};}
 
-
-/* ---------- dialogue scenes before and after the hero duels (13-12) ----------
-   Script merged from ChatGPT (Astra 6.3) and Gemini drafts. Visual-novel style: one background per place,
-   the speaker's bust (the same art as the HUD) and one short line. */
-var SPK={me:{n:'You',side:'l',c:'#7fd8ff'},orvan:{n:'Orvan',side:'r',c:'#c9a8ff',k:'orvbust'},snowman:{n:'Snowman',side:'r',c:'#bfefff',k:'snowbust'},
- sniper:{n:'Sniper',side:'r',c:'#b6e36a',k:'snipbust'},ninja:{n:'Ninja',side:'r',c:'#ff7a8a',k:'ninbust'},sib:{n:'Your sibling',side:'r',c:'#d68bff'}};
+/* ---------- short dialogue scenes between the levels (max 2 lines, under 12 words each) ----------
+   A third value is the Witness: a dark figure that watches you from further away each level, and steps
+   forward after the duel with Orvan (sets up Chapter 2). Its look is a placeholder until David picks the hero. */
+var SPK={me:{n:'You',side:'l',c:'#7fd8ff'},orvan:{n:'Orvan',side:'r',c:'#c9a8ff',k:'orvbust'},wit:{n:'???',side:'l',c:'#a99be6',k:'snowbust',dark:1}};
 var SC={
- 0:{post:['bg_ruins',[['orvan','Seven worlds, seven crown shards. Whoever holds four becomes the new Storm Emperor.','bg_shards'],
-   ['orvan','This world\'s shard wakes tonight under the mountain. It only answers a Stormchild that three champions follow.'],
-   ['sib','Still practising with a pebble? Magma is my first champion. See you at the shard.'],
-   ['me','Enjoy your head start.'],
-   ['orvan','The village of Frostmug is close. Its champion is stubborn. So are you. Go.']]]},
- 1:{pre:['bg_frostmug',[['orvan','The mountain pass is buried under an avalanche. Only one ball here is big enough to break it.'],
-   ['me','Please help me reach the shard before my sibling does.'],
-   ['snowman','Your family\'s war dropped this endless winter on us. Why should I fight for another royal? Show me you don\'t quit.']]],
-  post:['bg_frostmug',[['snowman','Stubborn. I like stubborn. Beyond the pass lies the Ice Maze. Only the Sniper sees through it.']]]},
- 2:{pre:['bg_glasspeak',[['sniper','I watched your family fight. They never thought past the first bounce.'],
-   ['sniper','Your sibling went around the maze an hour ago. Vampire bats overhead. They are fast.'],
-   ['sniper','The maze is all reflections. Show me you can see seven bounces ahead.']]],
-  post:['bg_maze',[['sniper','Now that was a shot. Your sibling took the long road. There is a shortcut: a gate with three seals, struck at once.'],
-   ['sniper','Only the Ninja can be in three places at the same time.']]]},
- 3:{pre:['bg_whisperwood',[['ninja','Your sibling already came. They offered me a seat at their court.'],
-   ['ninja','Royals use shadows like me to open doors, then forget us. Why are you different?'],
-   ['me','I\'ll need someone brave enough to tell me when I\'m wrong. Duel me.']]],
-  post:['bg_gate',[['ninja','Three shadows, one answer. I choose you.'],['ninja','Three seals... now! The gate is open. The shard is just below.']]]},
- 4:{pre:['bg_cavern',[['orvan','Ah. I had hoped for one more day to practise this conversation.'],
-   ['sib','Magma, Vampire, Doctor. Three champions, same as you. Only one of us leaves with the shard.'],
-   ['me','If I hand you the crown, nobody can ever tell you no. That is how Father broke the world.'],
-   ['sib','I love you. I just don\'t trust you with the throne.']]]}};
-function G_seenPost(i){try{var s=JSON.parse(localStorage.getItem('cots-post')||'{}');if(s[i])return true;s[i]=1;localStorage.setItem('cots-post',JSON.stringify(s));}catch(e){}return false;}
+ 0:{post:['bg_ruins',[['orvan','Well, I rather liked that construct.'],['orvan','Try the gold crystals next. They hold far more energy.']],0.55]},
+ 1:{post:['bg_ruins',[['me','Where did the others go when they woke?'],['orvan','To nearby worlds. They need crystal energy to keep duelling.']],0.7]},
+ 2:{post:['bg_cavern',[['me','Do you teach every Storm Child who wakes here?'],['orvan','Every last one. Now, try my biggest construct.']],0.85]},
+ 3:{post:['bg_cavern',[['me','Someone\'s been watching us this whole time.'],['orvan','Good. I do enjoy an audience when I win.']],1]},
+ 4:{pre:['bg_cavern',[['orvan','Beat me, and you\'re ready to duel your kin.'],['me','Let\'s hope your aim woke up too.']]],
+    post:['bg_cavern',[['orvan','Well played. You\'re ready to face your brothers and sisters.'],['wit','You noticed me. Good. Find me where the crystals fell.']]]}};
+function G_seenPost(i){try{var s=JSON.parse(localStorage.getItem('cots-post2')||'{}');if(s[i])return true;s[i]=1;localStorage.setItem('cots-post2',JSON.stringify(s));}catch(e){}return false;}
 function art(k){return (window.CAMP_ART&&CAMP_ART[k])||'';}
-function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[0])||'';if(who==='sib')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[1])||'';return art(SPK[who].k);}
-function scene(def,done){if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]);
+function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[0])||'';return art(SPK[who].k);}
+function scene(def,done){if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]),ws=def[2];
   function fin(){ovSc.onclick=null;ovSc.classList.remove('show');done&&done();}
-  function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);if(l[2])bg=art(l[2]);else if(k>0&&lines[k-1][2])bg=art(def[0]);
-    ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(b?'<img class="who '+sp.side+'" src="'+b+'">':'')+
+  function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);
+    ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(ws&&l[0]!=='wit'?'<img class="wit" style="--ws:'+ws+'" src="'+art('snowbust')+'">':'')+(b?'<img class="who '+sp.side+(sp.dark?' dark':'')+'" src="'+b+'">':'')+
       '<div class="box"><div class="nm '+sp.side+'" style="--nc:'+sp.c+'">'+sp.n+'</div>'+l[1]+'<div class="tap2">TAP ▸</div></div>';
     var bx=ovSc.querySelector('.box');ovSc.style.setProperty('--box',(bx.offsetHeight+18)+'px');
     ovSc.querySelector('.skip').onclick=function(e){e.stopPropagation();fin();};}
   show();ovSc.classList.add('show');ovSc.onclick=function(){k++;if(k>=lines.length)fin();else show();};}
-/* ---------- playing a node ---------- */
+
+/* ---------- playing a level ---------- */
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 var SAVE=null,C=null;
-function play(i){var nd=NODES[i];hideAll();
+function play(i){var nd=NODES[i];hideAll();tst.classList.remove('on');
   if(!SAVE){SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};}
-  CFG.cpuLvl=nd.lvl;try{if(window.TEST&&TEST.setMap&&TEST.map)TEST.setMap('');}catch(e){}
-  SERIES.done=true;newGame('cpu',[nd.me,nd.op]);
-  G.camp={i:i,k:nd.k||null,noUlti:!!nd.noUlti,rv:nd.rv||null};G.hp=[nd.hp[0],nd.hp[1]];G.mx=[nd.hp[0],nd.hp[1]];G.names=['You',nd.rn];
+  CFG.cpuLvl=nd.lvl||'rookie';try{if(window.TEST&&TEST.setMap&&TEST.map)TEST.setMap('');}catch(e){}
+  var duel=nd.goal==='duel',eased=(FAIL[i]||0)>=2,e=eased&&nd.ease||{},hp=nd.hp,n=nd.n,balls=nd.balls,k=nd.k;
+  if(e.hp)hp=Math.round(hp*e.hp/1000)*1000;if(e.n)n=e.n;if(e.balls)balls=e.balls;if(e.k)k=[k[0],k[1]*e.k];
+  /* a retry gets the very same board, so the player can improve the shot they just tried */
+  if(!SEED[i])SEED[i]=1+Math.floor(Math.random()*2e9);
+  var R=Math.random;Math.random=mb(SEED[i]);try{SERIES.done=true;newGame('cpu',[SP,SP]);}finally{Math.random=R;}
+  G.camp={i:i,k:duel?k:null,noUlti:true,rv:nd.rv||'construct',goal:nd.goal,n:n,balls:balls,solo:!duel,eased:eased};
+  /* solo levels: your energy = the balls you have left; on goal levels the construct's bar counts down what is left to do */
+  var goalLvl=nd.goal==='gold'||nd.goal==='heart',H=duel?hp:(goalLvl?(nd.goal==='gold'?n:1):hp);
+  G.hp=[duel?H:balls,H];G.mx=[duel?H:balls,H];G.names=['You',nd.rn||'Construct'];if(goalLvl)G.camp.k=[0,1];
+  if(!duel){G.balls[1].forEach(function(b){b.used=true;});var ord=[5,3,1,4,2,0];for(var q=0;q<G.balls[0].length-balls;q++)G.balls[0][ord[q]].used=true;}
   if(G.turn!==0){G.turn=0;startTurn();}
-  try{updBar();}catch(e){}
+  try{updBar();}catch(x){}
   C={i:i,step:0,t:performance.now()};clearInterval(C.iv);C.iv=setInterval(tick,150);}
 function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(SAVE.map&&window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}}
+
+/* progress towards the goal, from the shot log of the player */
+function mine(){return (G&&G.log||[]).filter(function(l){return l.p===0;});}
+function goalNow(){var c=G.camp,L=mine();
+  if(c.goal==='gold'){var g=0;L.forEach(function(l){g+=l.gold||0;});return {v:Math.min(g,c.n),of:c.n,done:g>=c.n};}
+  if(c.goal==='heart'){var h=L.some(function(l){return l.jack;});return {v:h?1:0,of:1,done:h};}
+  if(c.goal==='dmg')return {done:G.hp[1]<=0};
+  return {done:false};}
+function ballsLeft(){return G.balls[0].filter(function(b){return !b.used;}).length;}
 
 /* coach card: reuse the tutorial's card element, placed just under the top of the field */
 function say(head,txt){var co=document.getElementById('cnCoach');if(!co)return;if(C){C.dis=C.dis||{};if(C.dis[head]){hush();hand(null);return;}if(C.cur!==head){C.cur=head;C.curAt=performance.now();}}var h='<span class="st">'+head+'</span>'+txt;if(co.innerHTML!==h)co.innerHTML=h;co.classList.remove('hide');
   var cv=document.querySelector('canvas');if(cv&&typeof FIELD_TOP!=='undefined'){var r=cv.getBoundingClientRect();co.style.top=(r.top+r.height*(FIELD_TOP/CH)+8)+'px';co.style.bottom='auto';}}
 function sayT(head,txt,ms){C.seen=C.seen||{};var now=performance.now();if(!C.seen[head])C.seen[head]=now;if(now-C.seen[head]<(ms||6000))say(head,txt);else hush();}
-/* the player touching the screen (aim, tap, shoot) closes the current card and the hand */
 document.addEventListener('pointerdown',function(e){if(!C||!G||!G.camp||!C.cur)return;if(e.target&&e.target.closest&&e.target.closest('.ov.show'))return;if(performance.now()-(C.curAt||0)<500)return;C.dis=C.dis||{};C.dis[C.cur]=1;C.touched=1;hush();hand(null);},true);
 function hush(){var co=document.getElementById('cnCoach');if(co)co.classList.add('hide');}
 function hand(el,kind){var h=document.getElementById('cnHand');if(!h)return;if(!el||(C&&C.dis&&C.cur&&C.dis[C.cur])){h.style.opacity=0;return;}var r=el.getBoundingClientRect();h.className=kind;h.style.left=(r.left+r.width/2-10)+'px';h.style.top=(r.top+r.height/2-6)+'px';h.style.opacity=1;}
-function selHero(){if(!G||!G.lock[0])return null;var b=G.balls[0][G.sel[0]];return b?b.h.id:null;}
-function hasSp(kind){return G&&G.pins&&G.pins.some(function(q){return q.alive&&q.sp&&q.sp.k===kind;});}
 
+var INFO=[null,
+ ['Gold crystals','Gold crystals hit harder. Hit 10 with 3 balls.'],
+ ['Stormheart','Hit the crystal inside the glowing ring.'],
+ ['Shatter it','Gold and the Stormheart hit hardest. 5 balls.'],
+ ['First duel','Take turns. End with more health than Orvan.']];
+var TIP=[['More bounces','Aim through the middle for more chances to bounce between crystals.'],['Golden chance','You need 8 gold crystals now. Aim for groups of them.'],['Direct hit','You have 6 balls now. Line up a direct hit on the ringed crystal.'],['Heavy hits','The construct is weaker now. Gold and the Stormheart deal the most damage.'],['Turn the tables','Orvan hits a little softer now. Make those gold crystals count.']];
 function tick(){if(!C)return;
   if(!G||!G.camp){clearInterval(C.iv);C=null;hush();hand(null);restore();return;}
   if(G.phase==='over'){hush();hand(null);return;}
-  var i=C.i,my=G.turn===0,aim=G.phase==='aim',now=performance.now(),dock=window.cnDockEl,cv=document.querySelector('canvas');
-  if(i===0){
-    if(C.step===0){say('Awaken','Tap your Storm Spark at the bottom.');hand(dock&&dock.children[0],'tap');if(G.lock[0]){C.step=1;C.a0=G.angle;}}
-    else if(C.step===1){say('Aim','Drag anywhere to aim. The line shows where the ball goes first.');hand(cv,'swipe');if(cv){var r=cv.getBoundingClientRect();var hd=document.getElementById('cnHand');hd.style.left=(r.left+r.width/2)+'px';hd.style.top=(r.top+r.height*0.55)+'px';}
+  var i=C.i,my=G.turn===0,aim=G.phase==='aim',dock=window.cnDockEl,cv=document.querySelector('canvas');
+  if(i===0&&!G.camp.eased){/* first lesson, step by step */
+    if(C.step===0){say('Your Spark','Tap your Storm Spark below.');hand(dock&&dock.children[0],'tap');if(G.lock[0]){C.step=1;C.a0=G.angle;}}
+    else if(C.step===1){say('Aim','Drag anywhere. The line shows your first bounce.');hand(cv,'swipe');if(cv){var r=cv.getBoundingClientRect();var hd=document.getElementById('cnHand');hd.style.left=(r.left+r.width/2)+'px';hd.style.top=(r.top+r.height*0.55)+'px';}
       if(Math.abs(G.angle-C.a0)>0.03||C.touched||!aim)C.step=2;}
-    else if(C.step===2){if(!aim||!my){C.step=3;}else{say('Shoot','Tap the orange button to shoot.');hand(document.getElementById('bShoot'),'tap');}}
-    else if(C.step===3){sayT('Damage','Every crystal you hit hurts your rival. Gold crystals are worth more.');hand(null);if(!my)C.step=4;}
-    else if(C.step===4){say('Safe','The construct cannot hurt you. Finish it!');}
-  }else if(i===1){
-    if(C.step===0){sayT('No powers','The Snowman wants to see your aim. The Spark has no power: bounce it through as many crystals as you can.');if(!aim||!my)C.step=1;}
-    else if(C.step===1){if(!my){sayT('Watch','See his ball leave ice behind? That is a hero\'s ball power. Win and he joins you.');}else hush();}
-  }else if(i===2){
-    if(C.step===0){say('New hero','Snowman joined you! Tap his ball: it is big and leaves an ice road that slows the rival next turn.');hand(dock&&dock.children[0],'tap');if(selHero()==='snowman')C.step=1;else if(G.lock[0])C.step=2;}
-    else if(C.step===1){say('Map power','Choosing Snowman also drops snow piles on the board. Hit one: it freezes the crystals around it for the rival\'s turn.');hand(null);if(!aim)C.step=2;}
-    else if(C.step===2){hush();}
-  }else if(i===3){
-    if(C.step===0){say('Sniper','The Sniper joined you! His ball sees further: its aim line shows many more bounces.');hand(dock&&dock.children[1],'tap');if(G.lock[0])C.step=1;}
-    else if(C.step===1){hand(null);if(G.meter[0]>=CFG.ulti&&!G.ultiUsed[0]&&my&&aim){C.step=2;}else sayT('Gold','Hit gold crystals to charge your Ultimate.');}
-    else if(C.step===2){say('Ultimate','Your Ultimate is charged! Tap the blue button, pick a hero and shoot.');hand(document.getElementById('bUlti'),'tap');if(G.ultiUsed[0]||G.armed){C.step=3;hand(null);}}
-    else if(C.step===3){hush();}
-  }else if(i===4){
-    if(C.step===0){sayT('Your sibling','Only one of you leaves with the crown shard. Use all three heroes.');if(!aim||!my)C.step=1;}
-    else hush();
-  }}
+    else if(C.step===2){if(!aim||!my){C.step=3;}else{say('Shoot','Tap the orange button to fire.');hand(document.getElementById('bShoot'),'tap');}}
+    else if(C.step===3){hand(null);if(aim&&my)C.step=4;}
+    else if(C.step===4){sayT('Break it','Every crystal you hit damages it. You have 4 balls.',6500);}
+    return;}
+  var card=G.camp.eased?TIP[i]:INFO[i];
+  if(card&&my&&aim){if(!G.lock[0]&&!C.touched)hand(dock&&dock.children[0],'tap');else hand(null);sayT(card[0],card[1],7000);}else{hand(null);if(!my)hush();}}
 
-/* no Ultimate in the first steps */
+/* goal chip at the top of the screen (outside the board) + body class that hides the Ultimate button */
+var lastV=-1;
+setInterval(function(){var on=!!(typeof G!=='undefined'&&G&&G.camp&&!G.camp.daily&&!G.daily);document.body.classList.toggle('cpOn',on);
+  if(!on||G.phase==='over'){chip.classList.remove('on');lastV=-1;return;}
+  var c=G.camp,b='',g=c.solo?goalNow():null,left=c.solo?ballsLeft():0,tot=c.balls||0;
+  if(c.solo){for(var q=0;q<tot;q++)b+='<i'+(q<tot-left?' class="u"':'')+'></i>';}
+  var txt=c.goal==='gold'?'<b>GOLD '+g.v+'/'+g.of+'</b>':c.goal==='heart'?'<b>'+(g.v?'STORMHEART ✔':'FIND THE STORMHEART')+'</b>':c.goal==='dmg'?'<b>BREAK IT</b>':'<b>BEAT ORVAN</b>';
+  var h=txt+(c.solo?'<span class="bl">'+b+'</span>':'');if(BARK&&performance.now()<BARK.until)h='<img src="'+((window.CAMP_ART&&CAMP_ART.orvic)||'')+'" style="width:22px;height:22px;border-radius:50%"><b style="color:#c9a8ff">'+BARK.t+'</b>';if(chip.innerHTML!==h)chip.innerHTML=h;
+  var v=g&&g.v!=null?g.v:-1;if(lastV>=0&&v>lastV){chip.classList.remove('pop');void chip.offsetWidth;chip.classList.add('pop');}lastV=v;
+  /* sit just under the skip pill when it is there */
+  var sk=document.getElementById('obSkip');chip.style.setProperty('--cpgt',sk&&sk.classList.contains('on')?'52px':'8px');
+  chip.classList.add('on');},200);
+
+/* the HP pills say what they mean on solo levels: your balls, and what is left of the goal */
+window.cnHpText=function(p){try{if(!G||!G.camp||!G.camp.solo||G.camp.daily||G.daily)return null;var c=G.camp;
+  if(p===0){var n=Math.max(0,Math.round(G.hp[0]));return n+(n===1?' BALL':' BALLS');}
+  if(c.goal==='gold')return Math.max(0,Math.round(G.hp[1]))+' GOLD';if(c.goal==='heart')return G.hp[1]>0?'1 HEART':'0 HEART';return null;}catch(e){return null;}};
+/* Orvan reacts to your shots in the goal pill for a moment (short barks, no text on the board) */
+var BARK=null;function bark(t){BARK={t:t,until:performance.now()+1700};lastV=-1;}
+function barkFor(l,c){if(!l)return null;if(l.jack)return 'Stormheart! Lovely.';if(l.dmg>=24000)return 'There it is!';if((l.gold||0)>=7)return 'Now that is gold.';if((l.n||0)<14)return 'Sloppy. Again.';return null;}
+/* silent assist: the targets of this level softly pulse (a ring, never text) */
+var _dh=drawHudCorner;drawHudCorner=function(dt){_dh(dt);try{if(!G||!G.camp||G.camp.daily||G.phase==='over'||!G.pins)return;var gl=G.camp.goal;
+  if(G.camp.k&&G.camp.k[0]===0&&floats.length)floats=floats.filter(function(f){return !(f.big&&f.txt==='-0');});if(gl!=='gold'&&gl!=='heart')return;
+  var t=performance.now()/1000,pr=(typeof L!=='undefined'&&L.pinR)||9;cx.save();
+  G.pins.forEach(function(p){if(!p.alive||(gl==='gold'&&!p.gold)||(gl==='heart'&&!p.jack))return;var hrt=gl==='heart',r=pr+(hrt?9:4)+Math.sin(t*(hrt?6:4)+p.x*0.05)*(hrt?3:1.6);
+    cx.globalAlpha=hrt?0.85:0.45+0.2*Math.sin(t*4+p.y*0.05);cx.strokeStyle=hrt?'#ffe39a':'#ffd75a';cx.lineWidth=hrt?3.5:2;cx.beginPath();cx.arc(p.x,p.y,r,0,6.2832);cx.stroke();
+    if(hrt){cx.globalAlpha=0.35;cx.beginPath();cx.arc(p.x,p.y,r+8+((t*30)%14),0,6.2832);cx.stroke();}});cx.restore();}catch(e){}};
+
+/* no Ultimate in Chapter 1 (it comes with the first hero in Chapter 2) */
 var _ur=ultiReady;ultiReady=function(p){if(G&&G.camp&&G.camp.noUlti)return false;return _ur(p);};
 
-/* end of a campaign match: our own screen instead of the series screen */
-var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.phase!=='over'||G.camp.shown)return;G.camp.shown=1;
-  var i=G.camp.i,nd=NODES[i],won=G.hp[0]>G.hp[1];
+/* solo levels: only you shoot; the level ends when the goal is met or the balls run out */
+var _nt=nextTurn;nextTurn=function(){
+  if(G&&G.camp&&G.camp.solo&&!G.camp.daily&&!G.daily&&G.phase!=='over'){var c=G.camp;
+    var gn=goalNow(),ml=mine();G.hp[0]=ballsLeft();var bk=barkFor(ml[ml.length-1],c);if(bk&&!gn.done)bark(bk);
+    if(c.goal==='gold'||c.goal==='heart'){var nv=Math.max(0,gn.of-gn.v);if(nv<G.hp[1]){G.drainAnim={p:1,from:G.hp[1],t:0};G.shake[1]=0.5;G.flash[1]=0.6;}G.hp[1]=nv;}
+    if(gn.done){c.res='win';G.hp[1]=0;return endGame();}
+    if(!ballsLeft()){c.res='lose';G.hp[0]=0;return endGame();}
+    try{placeJack();}catch(e){}G.turn=0;startTurn();return;}
+  if(G&&G.camp&&!G.camp.daily&&!G.daily&&G.turn===0&&G.phase!=='over'){var ml2=mine(),bk2=barkFor(ml2[ml2.length-1],G.camp);if(bk2)bark(bk2);}
+  return _nt.apply(this,arguments);};
+
+function flash(t,s){tst.innerHTML=t+(s?'<small>'+s+'</small>':'');tst.classList.add('on');setTimeout(function(){tst.classList.remove('on');},1200);}
+/* end of a campaign level: a miss restarts at once on the same board, a win shows the reward screen */
+var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.camp.daily||G.daily||G.phase!=='over'||G.camp.shown)return;G.camp.shown=1;
+  var c=G.camp,i=c.i,nd=NODES[i],won=c.res?c.res==='win':G.hp[0]>G.hp[1],used=mine().length,medal=won&&used<=nd.medal;
+  if(!won){FAIL[i]=(FAIL[i]||0)+1;sv('cots-cf',FAIL);var easy=FAIL[i]===2;
+    setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');G=null;try{updBar();}catch(e){}restore();
+      flash(i===4?(easy?'Let\'s go again!':'Orvan wins this round'):(easy?'Let\'s go again!':'Out of balls!'),'Orvan: '+(i===4?(easy?'Perhaps I got a little carried away.':'Still got it, apparently.'):(easy?'I\'ve adjusted the lesson a little.':'Same board. Try a different angle.')));setTimeout(function(){play(i);},1250);},700);return;}
+  setProg(i+1);delete SEED[i];FAIL[i]=0;sv('cots-cf',FAIL);if(medal){MED[i]=1;sv('cots-medal',MED);}
   setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');
-    if(won)setProg(i+1);
-    var ic=nd.reward&&nd.reward!=='end'?icon(nd.reward):icon('spark'),h=nd.reward&&nd.reward!=='end'?heroById(nd.reward):null;
-    if(won&&nd.reward==='end'){G=null;try{updBar();}catch(e){}restore();story(OUTRO,showMap);return;}
-    ovR.style.setProperty('--hc',h?h.col:'#5fe0ff');
-    ovR.innerHTML=won?
-      ((ic?'<img src="'+ic+'">':'<div style="font-size:72px">⚡</div>')+'<h2 style="color:'+(h?h.col:'#5fe0ff')+'">'+(h?h.name+' joins you!':'You are awake!')+'</h2>'+
-       '<div class="story">'+(h?h.ballP.split(':')[0]+' · '+h.mapP.split(':')[0]+' · '+h.ulti:'The Spark answers your hand. Now find three champions before your sibling does.')+'</div>'):
-      ('<h2 style="color:#ff8a8a">Not yet</h2><div class="story">The '+nd.rn+' wins this time. Try again: no penalty.</div>');
-    ovR.innerHTML+='<div class="col"><button class="big" id="cpNext">'+(won?'Next':'Try again')+'</button><button id="cpMap">Chapter map</button></div>';
     G=null;try{updBar();}catch(e){}restore();
-    document.getElementById('cpNext').onclick=function(){if(won&&i+1<NODES.length){var j=i+1;if(SC[j]&&SC[j].pre)scene(SC[j].pre,function(){play(j);});else play(j);}else if(won)showMap();else play(i);};
-    document.getElementById('cpMap').onclick=showMap;
-    hideAll();var post=won&&SC[i]&&SC[i].post&&!G_seenPost(i);if(post)scene(SC[i].post,function(){ovR.classList.add('show');});else ovR.classList.add('show');},1400);};
+    var last=i===NODES.length-1,post=SC[i]&&SC[i].post&&!G_seenPost(i);
+    function reward(){ovR.style.setProperty('--hc','#5fe0ff');
+      ovR.innerHTML=(last?'<img src="'+((window.CAMP_ART&&CAMP_ART.orvic)||icon('spark'))+'" style="border-radius:50%">':'<img src="'+icon('spark')+'">')+
+        '<h2 style="color:#5fe0ff">'+(last?'Chapter 1 complete!':nd.win)+'</h2>'+
+        '<div class="cpM'+(medal?'':' off')+'">'+(medal?'★ Medal: '+nd.mt:'☆ Medal: '+nd.mt+' (optional)')+'</div>'+
+        (last?'<div class="cpTease">You\'ve earned your first duel.<br><b>Chapter 2 · coming soon</b><br>Who was watching from the ruins? The answer lies beyond the Storm Planet.<br><b>Now unlocked:</b> Battle, Daily Challenge, Online</div>':'')+
+        '<div class="col">'+(last?'<button class="big" id="cpBattle">Battle</button><button id="cpDaily">Daily Challenge</button>':'<button class="big" id="cpNext">Next</button>')+'<button id="cpMap">Chapter map</button></div>';
+      var nx=document.getElementById('cpNext');if(nx)nx.onclick=function(){var j=i+1;if(SC[j]&&SC[j].pre)scene(SC[j].pre,function(){play(j);});else play(j);};
+      var bt=document.getElementById('cpBattle');if(bt)bt.onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');var b=document.getElementById('bCpu');if(b)b.click();};
+      var dl=document.getElementById('cpDaily');if(dl)dl.onclick=function(){hideAll();if(window.DAILY&&DAILY.show)DAILY.show();else document.getElementById('ovTitle').classList.add('show');};
+      document.getElementById('cpMap').onclick=showMap;
+      hideAll();ovR.classList.add('show');}
+    if(post)scene(SC[i].post,reward);else reward();},1400);};
 
 /* ---------- title button ---------- */
 var bc=document.getElementById('bCpu');
 if(bc){var b=document.createElement('button');b.id='bCamp';b.innerHTML='CAMPAIGN<small>Chapter 1 · The Awakening</small>';b.onclick=showMap;bc.insertAdjacentElement('beforebegin',b);}
 window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){story(INTRO,function(){document.getElementById('ovTitle').classList.add('show');});},
-  /* onboarding (14-12): chapter 1 from the very first panel, and a clean way out when the player skips */
   start:function(){story(INTRO,function(){play(0);});},
   quit:function(){try{if(C&&C.iv)clearInterval(C.iv);}catch(e){}C=null;restore();hideAll();}};
 })();
+
 
 /* ================= First-time hints in normal matches (13-12) =================
    The first time you pick a hero, arm its Ultimate, or play a new map, a coach card
