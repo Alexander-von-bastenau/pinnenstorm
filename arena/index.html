@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 11:46</div>
+  <div id="ver">arena v1 · 15-12 12:17</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3816,7 +3816,7 @@ var st=document.createElement('style');st.textContent=[
 '@keyframes cpPulse{50%{transform:scale(1.03)}}',
 '#ovStory{z-index:30;background:#05030f;justify-content:center}',
 '#ovStory .pan{max-width:330px;text-align:center;color:#fff;font:800 18px/1.45 Nunito,system-ui;animation:cpIn .6s ease}',
-'#ovStory .pan b{color:#ffd23a}#ovStory .art{font-size:64px;margin-bottom:10px;filter:drop-shadow(0 0 16px #5fe0ff)}',
+'#ovStory .pan b{color:#ffd23a}#ovStory .art{font-size:110px;line-height:1;margin:0 auto 18px;width:min(260px,70vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#3a2a9a 0%,#160f4a 60%,transparent 72%);filter:drop-shadow(0 0 22px #8b5cff)}',
 '#ovStory .pan .pic{display:block;width:min(320px,82vw);aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:2px solid #8b5cff;box-shadow:0 0 28px #8b5cff88;margin:0 auto 14px}',
 '#ovStory .tap{margin-top:22px;font:800 12px Nunito,system-ui;opacity:.85;letter-spacing:.1em}',
 '@keyframes cpIn{from{opacity:0;transform:translateY(14px)}}',
@@ -3867,19 +3867,31 @@ function showMap(){hideAll();var n=prog();
     var ic=i===4?((window.CAMP_ART&&CAMP_ART.orvic)||''):(i===0?icon('spark'):'');
     var med=i<n?(MED[i]?'<span class="cpMedal">★ Medal</span> · play again':'<span class="cpMedal off">☆ '+nd.mt+'</span>'):nd.s;
     b.innerHTML='<div class="dot">'+(ic?'<img src="'+ic+'">':'<span style="font-size:26px">'+NICO[i]+'</span>')+'</div><div><b>'+(i+1)+'. '+nd.t+'</b><span>'+med+'</span></div>';
-    if(i<=n)b.onclick=function(){if(i===0&&n===0)story(INTRO,function(){play(0);});else if(i===n&&SC[i]&&SC[i].pre)scene(SC[i].pre,function(){play(i);});else play(i);};
+    if(i<=n)b.onclick=function(){if(i===0&&n===0)intro(function(){play(0);});else if(i===n&&SC[i]&&SC[i].pre)scene(SC[i].pre,function(){play(i);});else play(i);};
     path.appendChild(b);});
   document.getElementById('cpBack').onclick=function(){hideAll();document.getElementById('ovTitle').classList.add('show');};
   var rs=document.getElementById('cpReset');if(rs){var arm=0;rs.onclick=function(){if(!arm){arm=1;rs.textContent='Sure? Tap again to start over';rs.style.opacity=1;setTimeout(function(){arm=0;if(rs.isConnected){rs.textContent='Reset campaign';rs.style.opacity=.7;}},3000);return;}try{localStorage.setItem('cots-camp','0');localStorage.removeItem('cots-post2');localStorage.removeItem('cots-medal');localStorage.removeItem('cots-cf');}catch(e){}MED={};FAIL={};showMap();};}
-  var re=document.getElementById('cpRe');if(re)re.onclick=function(){story(INTRO,showMap);};
+  var re=document.getElementById('cpRe');if(re)re.onclick=function(){intro(showMap);};
   ovC.classList.add('show');}
 
 /* ---------- story panels (off the board): David's canon ---------- */
 var INTRO=[
- ['🌩️','On the <b>Storm Planet</b>, the strongest rules. For 3,000 years, that was the <b>Storm Emperor</b>.','p1'],
- ['💎','When he died, his descendants fought so fiercely that the planet <b>cast them out</b>. It hurled its crystals to the surrounding worlds.','p2'],
- ['⚡','One by one, the <b>Storm Children</b> wake in the ruins of the Storm Planet. The Emperor’s blood runs through <b>your</b> veins, too.','p3'],
- ['🧙','<b>Orvan</b>: "Easy, little spark. Let’s see if your aim woke up too."','orvan']];
+ ['⚡','On the <b>Storm Planet</b>, the crystals made its people strong and long-lived. There, the <b>strongest</b> always rules.','bg_ruins'],
+ ['👑','For 3,000 years nobody was stronger than the <b>Storm Emperor</b>. Many challenged him. All of them lost.'],
+ ['🩸','His blood runs through countless descendants: the <b>Storm Children</b>. When he died, every one of them wanted his throne.'],
+ ['💥','They fought so hard and burned so much crystal energy that one day the planet <b>cast them all out</b>. An explosion hurled its crystals to the worlds around it.','p1'],
+ ['💎','Now the crystals lie on other worlds, among peoples who never asked for this war.','p2'],
+ ['✨','One by one, the Storm Children wake in the ruins of the Storm Planet. <b>Today, it is you.</b>','p3']];
+/* Orvan explains what happened (David's canon), right after the panels */
+var ORV=['bg_ruins',[['orvan','Easy, little spark. I\'m Orvan. I\'ve watched this planet longer than anyone.'],
+ ['me','Where is everyone? What happened here?'],
+ ['orvan','Your kin woke before you. They left for the worlds where the crystals fell.'],
+ ['orvan','The crystals cast you out. You can\'t draw their energy alone anymore.'],
+ ['orvan','The people of those worlds can. Prove yourself, and their heroes will fight beside you.'],
+ ['orvan','Then you duel the other Storm Children. The strongest becomes Emperor... for one season.'],
+ ['me','And the season after that?'],
+ ['orvan','You prove it all over again. First, let\'s see if your aim woke up too.']]];
+function intro(done){story(INTRO,function(){scene(ORV,done);});}
 function story(list,done){hideAll();var k=0;function show(){var p=list[k],im=p[2]&&window.CAMP_ART&&CAMP_ART[p[2]];ovS.innerHTML='<div class="pan">'+(im?'<img class="pic" src="'+im+'">':'<div class="art">'+p[0]+'</div>')+'<div class="txt">'+p[1]+'</div><div class="tap">TAP TO CONTINUE</div></div>';}
   show();ovS.classList.add('show');ovS.onclick=function(){k++;if(k>=list.length){ovS.onclick=null;ovS.classList.remove('show');done&&done();}else show();};}
 
@@ -3920,7 +3932,7 @@ function play(i){var nd=NODES[i];hideAll();tst.classList.remove('on');
   G.camp={i:i,k:duel?k:null,noUlti:true,rv:nd.rv||'construct',goal:nd.goal,n:n,balls:balls,solo:!duel,eased:eased};
   /* solo levels: your energy = the balls you have left; on goal levels the construct's bar counts down what is left to do */
   var goalLvl=nd.goal==='gold'||nd.goal==='heart',H=duel?hp:(goalLvl?(nd.goal==='gold'?n:1):hp);
-  G.hp=[duel?H:balls,H];G.mx=[duel?H:balls,H];G.names=['You',nd.rn||'Construct'];if(goalLvl)G.camp.k=[0,1];
+  G.hp=[duel?H:1,H];G.mx=[duel?H:1,H];G.names=['You',nd.rn||'Construct'];if(goalLvl)G.camp.k=[0,1];
   if(!duel){G.balls[1].forEach(function(b){b.used=true;});var ord=[5,3,1,4,2,0];for(var q=0;q<G.balls[0].length-balls;q++)G.balls[0][ord[q]].used=true;}
   if(G.turn!==0){G.turn=0;startTurn();}
   try{updBar();}catch(x){}
@@ -3980,7 +3992,7 @@ setInterval(function(){var on=!!(typeof G!=='undefined'&&G&&G.camp&&!G.camp.dail
 
 /* the HP pills say what they mean on solo levels: your balls, and what is left of the goal */
 window.cnHpText=function(p){try{if(!G||!G.camp||!G.camp.solo||G.camp.daily||G.daily)return null;var c=G.camp;
-  if(p===0){var n=Math.max(0,Math.round(G.hp[0]));return n+(n===1?' BALL':' BALLS');}
+  if(p===0)return 'SAFE';
   if(c.goal==='gold')return Math.max(0,Math.round(G.hp[1]))+' GOLD';if(c.goal==='heart')return G.hp[1]>0?'1 HEART':'0 HEART';return null;}catch(e){return null;}};
 /* Orvan reacts to your shots in the goal pill for a moment (short barks, no text on the board) */
 var BARK=null;function bark(t){BARK={t:t,until:performance.now()+1700};lastV=-1;}
@@ -3999,10 +4011,10 @@ var _ur=ultiReady;ultiReady=function(p){if(G&&G.camp&&G.camp.noUlti)return false
 /* solo levels: only you shoot; the level ends when the goal is met or the balls run out */
 var _nt=nextTurn;nextTurn=function(){
   if(G&&G.camp&&G.camp.solo&&!G.camp.daily&&!G.daily&&G.phase!=='over'){var c=G.camp;
-    var gn=goalNow(),ml=mine();G.hp[0]=ballsLeft();var bk=barkFor(ml[ml.length-1],c);if(bk&&!gn.done)bark(bk);
+    var gn=goalNow(),ml=mine();var bk=barkFor(ml[ml.length-1],c);if(bk&&!gn.done)bark(bk);
     if(c.goal==='gold'||c.goal==='heart'){var nv=Math.max(0,gn.of-gn.v);if(nv<G.hp[1]){G.drainAnim={p:1,from:G.hp[1],t:0};G.shake[1]=0.5;G.flash[1]=0.6;}G.hp[1]=nv;}
     if(gn.done){c.res='win';G.hp[1]=0;return endGame();}
-    if(!ballsLeft()){c.res='lose';G.hp[0]=0;return endGame();}
+    if(!ballsLeft()){c.res='lose';G.hp[1]=Math.max(G.hp[1],1.01);return endGame();}
     try{placeJack();}catch(e){}G.turn=0;startTurn();return;}
   if(G&&G.camp&&!G.camp.daily&&!G.daily&&G.turn===0&&G.phase!=='over'){var ml2=mine(),bk2=barkFor(ml2[ml2.length-1],G.camp);if(bk2)bark(bk2);}
   return _nt.apply(this,arguments);};
@@ -4034,8 +4046,8 @@ var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.c
 /* ---------- title button ---------- */
 var bc=document.getElementById('bCpu');
 if(bc){var b=document.createElement('button');b.id='bCamp';b.innerHTML='CAMPAIGN<small>Chapter 1 · The Awakening</small>';b.onclick=showMap;bc.insertAdjacentElement('beforebegin',b);}
-window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){story(INTRO,function(){document.getElementById('ovTitle').classList.add('show');});},
-  start:function(){story(INTRO,function(){play(0);});},
+window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){intro(function(){document.getElementById('ovTitle').classList.add('show');});},
+  start:function(){intro(function(){play(0);});},
   quit:function(){try{if(C&&C.iv)clearInterval(C.iv);}catch(e){}C=null;restore();hideAll();}};
 })();
 
