@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 14:26</div>
+  <div id="ver">arena v1 · 15-12 14:53</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3788,7 +3788,7 @@ try{window.CAMP_ART=window.CAMP_ART||{};if(!CAMP_ART.construct)CAMP_ART.construc
    hits ~4 gold; a careful shot ~16-20k and 5-6 gold; the Stormheart is hit ~17% at random, ~50-85% when aimed at. */
 var SP=['spark','spark','spark'];
 var NODES=[
- {t:'First Spark',s:'Break the construct with 4 balls',goal:'dmg',hp:45000,balls:4,medal:3,mt:'Break it with 3 balls',ease:{hp:0.8},win:'First Spark!'},
+ {t:'First Spark',s:'Break the construct with 4 balls',goal:'dmg',hp:34000,balls:4,medal:3,mt:'Break it with 3 balls',ease:{hp:0.8},win:'First Spark!'},
  {t:'Gold Rush',s:'Hit 10 gold crystals with 3 balls',goal:'gold',n:10,balls:3,medal:2,mt:'Do it with 2 balls',ease:{n:8},win:'Gold Rush!'},
  {t:'The Stormheart',s:'Strike the Stormheart within 5 balls',goal:'heart',balls:5,medal:2,mt:'Strike it within 2 balls',ease:{balls:6},win:'Stormheart Struck!'},
  {t:'The Construct',s:'Shatter the big one with 5 balls',goal:'dmg',hp:70000,balls:5,medal:4,mt:'Shatter it with 4 balls',ease:{hp:0.85},win:'Construct Shattered!'},
@@ -3930,7 +3930,9 @@ function scene(def,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;if(!def){do
 function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 var SAVE=null,C=null;
 function play(i){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;var nd=NODES[i];hideAll();tst.classList.remove('on');
-  if(!SAVE){SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};}
+  if(!SAVE){SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||'',gold:CFG.gold,jp:CFG.jackpot};}
+  /* 15-12: crystals are introduced one by one: level 1 plain crystals only, level 2 adds gold, level 3 adds the Stormheart */
+  CFG.gold=i===0?0:SAVE.gold;CFG.jackpot=i<=1?0:SAVE.jp;
   CFG.cpuLvl=nd.lvl||'rookie';try{if(window.TEST&&TEST.setMap&&TEST.map)TEST.setMap('');}catch(e){}
   var duel=nd.goal==='duel',eased=(FAIL[i]||0)>=2,e=eased&&nd.ease||{},hp=nd.hp,n=nd.n,balls=nd.balls,k=nd.k;
   if(e.hp)hp=Math.round(hp*e.hp/1000)*1000;if(e.n)n=e.n;if(e.balls)balls=e.balls;if(e.k)k=[k[0],k[1]*e.k];
@@ -3945,7 +3947,7 @@ function play(i){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;var nd=NODES[i];hid
   if(G.turn!==0){G.turn=0;startTurn();}
   try{updBar();}catch(x){}
   C={i:i,step:0,t:performance.now()};clearInterval(C.iv);C.iv=setInterval(tick,150);}
-function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(SAVE.map&&window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}}
+function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;CFG.gold=SAVE.gold;CFG.jackpot=SAVE.jp;try{if(SAVE.map&&window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}}
 
 /* progress towards the goal, from the shot log of the player */
 function mine(){return (G&&G.log||[]).filter(function(l){return l.p===0;});}
@@ -5187,7 +5189,25 @@ if(typeof _ss==='function'){saveStat=function(w){_ss(w);try{
   if(m){m.lvl=(typeof CFG!=='undefined'&&CFG.cpuLvl)||null;m.camp=!!G.camp;ls('pinstorm-stats',JSON.stringify(all));}
   if(G.mode==='cpu'&&!G.testMode&&!G.camp&&!G.tutorial&&m){var o=getP();addMatch(o,recFrom(m));saveP(o);}}catch(e){}};}
 
-window.CNPROF={claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
+/* ---------------- the computer opponent looks different every match (Jeffrey, 15-12) ----------------
+   Random boy or girl, hair, eyes and cape colour from the same palettes the profile uses. Own tiny PRNG on purpose:
+   Math.random is seeded in online and campaign matches and must not be consumed here. */
+var BOTSEED=(Date.now()^0x9e3779b9)>>>0;
+function brnd(n){BOTSEED=(Math.imul(BOTSEED^(BOTSEED>>>15),2246822507)+0x6D2B79F5)>>>0;BOTSEED^=BOTSEED>>>13;return (BOTSEED>>>0)%n;}
+var BOTAV=null;
+function botLook(){var me=getP().av||{r:0,hc:0,ec:0,cc:0},av,t=0;
+  do{av={r:brnd(2),hc:brnd(HAIR.length),ec:brnd(EYE.length),cc:brnd(CAPE.length)};t++;}while(t<20&&av.r===me.r&&av.hc===me.hc&&av.ec===me.ec&&av.cc===me.cc);
+  return av;}
+function setOpp(av){BOTAV=av;var me=getP().av||{r:0},plain=(av.hc===0&&av.ec===0&&av.cc===0);window.KIDBASE=[me.r,av.r];
+  [0,1].forEach(function(u){var A=u&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS,L=u?KIDULT:KIDIMG;
+    function put(src){A[1]=src;try{var im=new Image();im.onload=function(){L[1]=im;};im.src=src;if(!u){var b=document.querySelector('#cnBanner .k1');if(b)b.src=src;}}catch(e){}}
+    if(plain)put((u?ORIGU:ORIGK)[av.r]);else bake(av.r,av,!!u,put);});}
+var _ngBot=window.newGame;
+if(typeof _ngBot==='function'){window.newGame=newGame=function(mode){var r=_ngBot.apply(this,arguments);
+  try{if(mode==='online'){var me=getP().av||{r:0};setOpp({r:1-me.r,hc:0,ec:0,cc:0});}else if(mode==='cpu'){setOpp(botLook());}}catch(e){}return r;};}
+/* the match screen reads the pictures live, so the new look appears from the first frame; the title banner updates too */
+
+window.CNPROF={botLook:botLook,setOpp:setOpp,claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
 pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();if(nick())publish();},4000);
 (function(){var st=document.createElement('style');st.textContent='.pfRes,.pfFr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.frw{font:400 15px "Lilita One",sans-serif;color:#fff;background:#1a1450;border:2px solid #5a3fd0;border-radius:999px;padding:7px 14px;min-height:36px}.frw:active{transform:scale(.95)}.srw{border-color:#ffd23a}';document.head.appendChild(st);})();
 })();
