@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 09:46</div>
+  <div id="ver">arena v1 · 15-12 09:58</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -5943,7 +5943,7 @@ setTimeout(note,1500);
    same shot right away) and the full board after the shot; the rival's phone checks and corrects.
    Seats are fixed: challenger = p0, accepter = p1. Gameplay randomness is seeded per shot on both phones. */
 (function(){
-var PAUSED=true,PROTO=1,DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
+var PAUSED=false,PROTO=2,DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
     BASE='https://www.gstatic.com/firebasejs/10.12.2/',EMU=/[?&]emu=1/.test(location.search),
     SHOT_S=30,INV_S=20,OFF_S=60;
 var N={ready:false,uid:null,db:null,peers:{},code:null,role:null,room:{},myRef:null,
@@ -6074,16 +6074,19 @@ function onRoom(){if(!N.code)return;var me=mine(),o=opp(),ou=oppUid();
     if(!me.pk&&!N.picking){N.picking=true;hideWait();if(N.invRef){N.invRef.remove().catch(function(){});N.invRef=null;}openPick('online');return;}
     if(me.pk&&!o.pk){waitBox('Waiting for '+String(o.n||'your rival')+'…','They are picking their heroes.',0);}
     var host=N.role==='h'?me:o;
-    if(N.role==='h'&&me.pk&&o.pk&&!me.go){var go={seed:Math.floor(Math.random()*1e9)+1,first:Math.random()<0.5?0:1,cfg:JSON.stringify(CFG)};upd({go:go});return;}
+    if(N.role==='h'&&me.pk&&o.pk&&!me.go){try{if(window.TEST&&TEST.apply)TEST.apply();}catch(e){}var go={seed:Math.floor(Math.random()*1e9)+1,first:Math.random()<0.5?0:1,cfg:JSON.stringify(CFG),map:(window.TEST&&TEST.map)||'',fg:!!(window.TEST&&TEST.fg)};upd({go:go});return;}
     if(host.go&&me.pk&&o.pk){N.started=true;N.picking=false;hideWait();begin(host.go,N.role==='h'?[me.pk,o.pk]:[o.pk,me.pk],N.role==='h'?[me.n,o.n]:[o.n,me.n]);}
     return;}
   if(N.done)return;
+  if(!N.bhOk&&me.bh&&o.bh){if(me.bh!==o.bh){return cancelMatch('The two phones built a different board, so this duel was stopped. Both refresh the game and try again.');}N.bhOk=true;}
   if(o.quit){return forfeit(1-G.me,'quit');}
   if(!ou||o.off){if(!N.offSince)N.offSince=Date.now();}else if(N.offSince){N.offSince=0;chip(null);}
   checkRemote();}
 setInterval(function(){if(!N.code||!N.started||N.done||!G||!online())return;
   if(N.offSince){var s=Math.ceil(OFF_S-(Date.now()-N.offSince)/1000);if(s<=0){if(N.shotN===0)return cancelMatch('Your rival lost the connection before the first shot. No result.');return forfeit(1-G.me,'gone');}chip('Rival reconnecting… '+s,true);}
-  else if(G.phase==='aim'){var left=Math.max(0,Math.ceil((N.turnEnd-Date.now())/1000));chip(G.turn===G.me?('Your shot · '+left):('Rival is aiming · '+left),left<=5);
+  else if(N.holdSince&&Date.now()-N.holdSince>8000){var w=Math.ceil(45-(Date.now()-N.holdSince)/1000);if(w<=0)return forfeit(1-G.me,'gone');chip('Waiting for your rival’s phone… '+w,true);}
+  else if(N.waitRes!=null){if(!N.waitResSince)N.waitResSince=Date.now();var w2=Math.ceil(45-(Date.now()-N.waitResSince)/1000);if(w2<=0)return forfeit(1-G.me,'gone');if(w2<40)chip('Waiting for your rival’s phone… '+w2,true);}
+  else if(G.phase==='aim'){N.waitResSince=0;var left=Math.max(0,Math.ceil((N.turnEnd-Date.now())/1000));chip(G.turn===G.me?('Your shot · '+left):('Rival is aiming · '+left),left<=5);
     if(G.turn===G.me&&left<=0&&!N.skipSent)doSkip();}
   else chip(null);
   checkRemote();},300);
@@ -6093,17 +6096,24 @@ var _sp=window.showPick;if(_sp)showPick=function(){_sp.apply(this,arguments);try
 (function(){var b=$$('bPickBack');if(!b)return;var o=b.onclick;b.onclick=function(){if(pickState&&pickState.mode==='online'){upd({quit:true});cancelAll('');return;}return o&&o.apply(this,arguments);};})();
 
 function begin(go,picks,names){
-  N.seed=go.seed;N.shotN=0;N.lastShooter=-1;N.skips=[0,0];N.skipSent=false;
-  if(N.role==='g'&&go.cfg){try{N.cfgBak=JSON.stringify(CFG);var c=JSON.parse(go.cfg);for(var k in c)CFG[k]=c[k];if(window.pickBg)pickBg();}catch(e){}}
+  N.seed=go.seed;N.shotN=0;N.lastShooter=-1;N.skips=[0,0];N.skipSent=false;N.bhOk=false;N.go=go;
+  try{N.cfgBak=JSON.stringify(CFG);N.envBak={map:window.TEST?TEST.map:'',fg:window.TEST?TEST.fg:false};}catch(e){}
   var me=N.role==='h'?0:1;N.me=me;
   vsScreen(picks,names,me,function(){
     SERIES={w:[0,0],n:go.first,key:'online|'+JSON.stringify(picks),done:false};
-    var R=Math.random;Math.random=rng(go.seed);
-    try{newGame('online',picks);}finally{Math.random=R;}
+    var R=Math.random,TA=window.TEST&&TEST.apply;
+    if(TA){TEST.map=go.map||'';TEST.fg=!!go.fg;try{ORB.on=(TEST.map==='canopy');ORB.cur=0;}catch(e){}TEST.apply=function(){TA();applyCfg(go.cfg);try{layout();}catch(e){}};}else applyCfg(go.cfg);
+    Math.random=rng(go.seed);
+    try{newGame('online',picks);}finally{Math.random=R;if(TA)TEST.apply=TA;}
+    try{ORB.cur=0;if(G.pins.dyn)ORB.set(G.pins,0);}catch(e){}
     G.me=me;G.names=[0,1].map(function(p){return p===me?'You':String(names[p]||'Rival').slice(0,14);});G.netSeed=go.seed;
-    N.turnEnd=Date.now()+SHOT_S*1000;try{updBar();}catch(e){}});}
+    N.turnEnd=Date.now()+SHOT_S*1000;try{updBar();}catch(e){}
+    N.bh=boardHash();upd({bh:N.bh});});}
+function applyCfg(js){try{var c=typeof js==='string'?JSON.parse(js):js;for(var k in c)CFG[k]=c[k];if(window.pickBg)pickBg();}catch(e){}}
+function boardHash(){var t=JSON.stringify([G.pins.map(function(q){return [Math.round(q.x*10),Math.round(q.y*10),q.gold?1:0,q.alive?1:0];}),CFG.ver,CFG.bounce,CFG.gold,(L&&L.pinR),(L&&L.ballR),(L&&L.gap),window.TEST?TEST.map:'',G.hp,G.picks]),h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 function cancelMatch(msg){N.done=true;chip(null);restoreCfg();try{leaveToMenu();}catch(e){}leaveRoom();toastOn(msg,'#ffc93a');}
-function restoreCfg(){if(N.cfgBak){try{var c=JSON.parse(N.cfgBak);for(var k in c)CFG[k]=c[k];if(window.pickBg)pickBg();}catch(e){}N.cfgBak=null;}}
+function restoreCfg(){if(N.cfgBak){try{var c=JSON.parse(N.cfgBak);for(var k in c)CFG[k]=c[k];}catch(e){}N.cfgBak=null;}
+  if(N.envBak&&window.TEST){TEST.map=N.envBak.map;TEST.fg=N.envBak.fg;try{ORB.on=(TEST.map==='canopy');TEST.apply();}catch(e){}N.envBak=null;}try{if(window.pickBg)pickBg();}catch(e){}}
 
 /* VS screen A 'Storm Split' (Council card vs-screen): bolt, both Stormchildren, heroes slam in, VS, 3-2-1. Tap to skip. */
 function vsScreen(picks,names,me,done){ui();var V=$$('onVs'),o=1-me,kids=window.STORM_KIDS||[],kA=kids[me]||kids[0]||'',kB=kids[o]||kids[1]||kids[0]||'';
@@ -6141,20 +6151,42 @@ var _sh=shoot;shoot=function(){if(online()&&G.turn!==N.me&&!N.remoteFire)return;
 (function(){var b=$$('bShoot');if(!b)return;var o=b.onclick;b.onclick=function(){if(online())return shoot();return o&&o.apply(this,arguments);};})();
 var _ss=shotStart;shotStart=function(lv){
   if(online()&&lv){var p=lv.p;
-    if(p===N.me&&!N.remoteFire){var inp={n:N.shotN,sel:G.sel[p],a:G.angle,u:!!lv.ulti,c:(lv.call==null?-1:lv.call)};reseed();N.lastShooter=p;N.shotN++;N.skips[p]=0;upd({shot:inp,tap:null});N.myShot=inp;}
+    if(p===N.me&&!N.remoteFire){var inp={n:N.shotN,sel:G.sel[p],a:G.angle,u:!!lv.ulti,c:(lv.call==null?-1:lv.call),pins:JSON.stringify(G.pins),oc:(window.ORB?ORB.cur:0)};reseed();N.lastShooter=p;N.shotN++;N.skips[p]=0;N.rec=[];N.recSent=0;N.recPart=0;N.recN=inp.n;upd({shot:inp,tap:null,rec:{n:inp.n}});N.myShot=inp;}
     else if(N.remoteFire){reseed();N.lastShooter=p;N.shotN++;N.skips[p]=0;}}
   var r=_ss.apply(this,arguments);
   if(online()&&N.remoteFire&&lv&&lv.tapKind){lv.cpuTap=null;var tp=opp().tap;if(tp&&tp.n===N.shotN-1){if(tp.t>=0)lv.cpuTap=tp.t;N.hold=false;}else N.hold=true;}
   return r;};
 function checkRemote(){if(!online()||N.done||!N.started)return;var o=opp(),p=G.turn;
   if(N.hold&&G.live&&o.tap&&o.tap.n===N.shotN-1){if(o.tap.t>=0)G.live.cpuTap=o.tap.t;N.hold=false;}
+  if(o.shot&&o.shot.n>N.shotN&&o.res&&o.res.n===o.shot.n-1&&!G.live){applySnap(o.res.s);N.shotN=o.shot.n;N.waitRes=null;G.turn=1-G.me;G.phase='aim';N.resyncs=(N.resyncs||0)+1;p=G.turn;}
+  readRec(o);
   if(p!==G.me&&G.phase==='aim'&&o.shot&&o.shot.n===N.shotN){var s=o.shot;
     if(s.skip){applySkip(p);return;}
+    if(s.pins)setPins(s.pins);try{if(s.oc!=null){ORB.cur=s.oc;if(G.pins.dyn)ORB.set(G.pins,ORB.cur);}}catch(e){}N.rf={};N.rfParts=0;N.recMax=-1;N.recEnd=null;N.holdSince=0;N.maxCorr=N.maxCorr||0;
     G.sel[p]=s.sel;G.angle=s.a;G.armed=!!s.u;G.call=s.c>=0?s.c:null;G.lock[p]=true;N.remoteFire=true;try{shoot();}finally{N.remoteFire=false;}}
   if(N.waitRes!=null&&o.res&&o.res.n===N.waitRes){var n=N.waitRes;N.waitRes=null;finishTurn(n,o.res.s);}}
-var _stl=stepLive;stepLive=function(){if(online()&&N.hold)return;return _stl.apply(this,arguments);};
+
+/* ---- recorded shots: the shooter records the balls every 4 physics steps; the rival's phone snaps its balls to the recording ---- */
+function r2(v){return Math.round(v*100)/100;}
+function readRec(o){var r=o.rec;if(!r||r.n!==N.shotN-1||N.lastShooter===G.me)return;if(r.p){var ks=Object.keys(r.p).map(Number).sort(function(a,b){return a-b;});
+    ks.forEach(function(i){if(i<N.rfParts)return;try{JSON.parse(r.p[i]).forEach(function(f){N.rf[f[0]]=f[1];if(f[0]>N.recMax)N.recMax=f[0];});}catch(e){}N.rfParts=Math.max(N.rfParts,i+1);});}
+  if(r.end!=null)N.recEnd=r.end;}
+function flushRec(final){if(!N.myRef||!N.rec)return;if(N.rec.length>N.recSent){var part=N.rec.slice(N.recSent);N.recSent=N.rec.length;N.myRef.child('rec/p/'+(N.recPart++)).set(JSON.stringify(part)).catch(function(){});}
+  if(final)N.myRef.child('rec/end').set(N.rec.length?N.rec[N.rec.length-1][0]:0).catch(function(){});}
+setInterval(function(){if(online()&&G&&G.live&&G.live.p===N.me)flushRec(false);},250);
+(function(){var f=window.collectSpawn;window.collectSpawn=function(balls){var r=f.apply(this,arguments);var lv=G&&G.live;if(!online()||!lv||lv.balls!==balls)return r;
+  var k=Math.round(lv.s.t*240);
+  if(lv.p===N.me){if(k%4===0&&N.rec)N.rec.push([k,balls.map(function(b){return [r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),b.alive?1:0];})]);}
+  else{var fr=N.rf&&N.rf[k];if(fr){for(var i=0;i<fr.length&&i<balls.length;i++){var b=balls[i],q=fr[i];var d=Math.hypot(b.x-q[0],b.y-q[1]);if(d>N.maxCorr)N.maxCorr=d;b.x=q[0];b.y=q[1];b.vx=q[2];b.vy=q[3];if(!q[4]&&b.alive)b.alive=false;}}}
+  return r;};})();
+var _stl=stepLive;stepLive=function(dt){if(online()&&N.hold)return;var lv=G&&G.live;
+  if(online()&&lv&&lv.p!==N.me){readRec(opp());
+    if(N.recEnd==null&&(lv.s.t+0.06)*240>N.recMax){if(!N.holdSince)N.holdSince=Date.now();return;}
+    N.holdSince=0;
+    if(N.recEnd!=null&&lv.s.t*240>N.recEnd+120)lv.balls.forEach(function(b){b.alive=false;});}
+  return _stl.apply(this,arguments);};
 var _dt=window.doTap;if(_dt)doTap=function(){var lv=G&&G.live,r=_dt.apply(this,arguments);if(r&&online()&&lv&&lv.p===G.me)upd({tap:{n:N.shotN-1,t:lv.s.t}});return r;};
-var _rs=resolve;resolve=function(){var lv=G&&G.live,self=this,args=arguments;
+var _rs=resolve;resolve=function(){var lv=G&&G.live,self=this,args=arguments;if(online()&&lv&&lv.p===N.me&&!lv._fl){lv._fl=1;flushRec(true);}
   if(online()&&lv&&lv.p!==N.me&&!lv._waited){var po=opp().post;if(!(po&&po.n===N.shotN-1)){if(!lv._w0){lv._w0=Date.now();G.phase='resolve';}
       if(Date.now()-lv._w0<8000){setTimeout(function(){if(G&&G.live===lv)resolve.apply(self,args);},120);return;}}lv._waited=1;}
 if(online()&&lv&&lv.p===G.me&&lv.tapKind&&!lv.tapped)upd({tap:{n:N.shotN-1,t:-1}});return _rs.apply(this,arguments);};
