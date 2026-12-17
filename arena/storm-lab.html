@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Children of the Storm · Storm Lab</title>
+<style>body{margin:0;background:#100e26;color:#9ff;font:600 16px system-ui;text-align:center}iframe{border:none;width:100%;height:100%;pointer-events:none}main{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 0 0}header{padding-top:calc(12px + env(safe-area-inset-top))}pre{white-space:pre-wrap;user-select:text;font:18px/1.6 system-ui;color:white;margin:10vh auto;max-width:90%}</style>
+<header>⚡ Storm Lab · <span id="statusLine">Loading…</span></header><main><iframe sandbox="allow-scripts allow-same-origin"></iframe></main>
+<script>
+const frame=document.querySelector('iframe'), label=document.querySelector('span')
+let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
+function finish(reason){
+ if(done)return;done=true
+ label.textContent=reason
+ const p=document.createElement('pre')
+ dt.sort((a,b)=>a-b)
+ p.textContent=['Children of the Storm','Bot vs bot · '+shots+' shots',dt.length? (1000*dt.length/dt.reduce((a,b)=>a+b,0)).toFixed(1)+' frame callbacks/s · p95 '+Math.round(dt[Math.ceil(dt.length*.95)-1])+' ms':'No samples',dt.filter(x=>x>50).length+' intervals >50 ms',errors+' script errors',Math.round((performance.now()-begin)/1000)+' s',navigator.userAgent,'','Take a screenshot to share.','Reload to repeat.'].join('\n')
+ frame.replaceWith(p)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)finish('Interrupted')})
+async function run(){
+ begin=performance.now()
+ let r=await fetch('./index.html',{cache:'no-store'})
+ if(!r.ok)throw Error('Game unavailable')
+ let html=await r.text()
+ if(!html.includes('function newGame(mode,picks){'))throw Error('Game changed')
+ frame.srcdoc=html.replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; frame-src 'none'; img-src 'self' data: blob:; media-src 'self' data: blob:"><script>
+ for(const key of ['localStorage','sessionStorage']){
+ const m=new Map([['cots-gate-off','1']]);Object.defineProperty(window,key,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})}
+ <\/script>`).replace("navigator.serviceWorker.register('sw.js')","Promise.resolve()")
+ let timer=setInterval(()=>{
+ if(done)return clearInterval(timer)
+ try{
+ let w=frame.contentWindow,t=performance.now()
+ if(!started){
+ if(t-begin>30000)return finish('Load timeout')
+ if(!w.newGame||w.document.readyState==='loading')return
+ started=true;begin=change=t
+ w.addEventListener('error',()=>errors++)
+ w.addEventListener('unhandledrejection',()=>errors++)
+ w.human=()=>false
+ w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
+ function tick(now){if(done)return;if(last&&now>last)dt.push(now-last);last=now;w.requestAnimationFrame(tick)}
+ w.requestAnimationFrame(tick)
+ }
+ let g=w.G
+ shots=g.shots.length
+ let state=g.phase+' · '+shots+' shots'
+ if(state!==old){old=state;change=t;label.textContent=state}
+ if(g.phase==='over')finish('Match finished')
+ else if(t-change>60000)finish('Stalled')
+ }catch(e){finish(e.message)}
+ },250)
+}
+run().catch(e=>finish(e.message))
+</script>
