@@ -4,12 +4,23 @@
 <script>
 const frame=document.querySelector('iframe'), label=document.querySelector('span')
 let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
+const series=new URLSearchParams(location.search).get('matches')==='10', rows=[]
+let resume=0,base=0
+function record(){
+ dt.sort((a,b)=>a-b)
+ const rate=dt.length?(1000*dt.length/dt.reduce((a,b)=>a+b,0)).toFixed(1):'-'
+ rows.push([rows.length+1,shots,Math.round((performance.now()-begin)/1000),rate,Math.ceil(dt[Math.ceil(dt.length*.95)-1]||0),dt.filter(x=>x>50).length,errors-base].map((x,i)=>String(x).padStart([2,4,4,5,4,4,3][i])).join(' '))
+}
 function finish(reason){
- if(done)return;done=true;document.body.className="report"
+ if(done)return;done=true;document.getElementById('progress')?.remove();document.body.className="report"
  label.textContent=reason
  const p=document.createElement('pre')
  dt.sort((a,b)=>a-b)
  p.textContent=['Children of the Storm','Bot vs bot · '+shots+' shots',dt.length? (1000*dt.length/dt.reduce((a,b)=>a+b,0)).toFixed(1)+' frame callbacks/s · p95 '+Math.round(dt[Math.ceil(dt.length*.95)-1])+' ms':'No samples',dt.filter(x=>x>50).length+' intervals >50 ms',errors+' script errors',Math.round((performance.now()-begin)/1000)+' s',navigator.userAgent,'','Take a screenshot to share.','Reload to repeat.'].join('\n')
+ if(series){
+ p.style.cssText='font:clamp(11px,3.8vw,16px)/1.7 monospace;margin:2vh auto;max-width:100%'
+ p.textContent=['Children of the Storm',rows.length+'/10 completed · '+errors+' errors','',' #  hit  sec   rAF p95 >50 err'.replace('hit','sht'),...rows,'','sht = shots · rAF = callbacks/s','p95 in ms · >50 = long gaps','Take a screenshot to share.'].join('\n')
+ }
  frame.replaceWith(p)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)finish('Interrupted')})
@@ -30,19 +41,30 @@ async function run(){
  if(!started){
  if(t-begin>30000)return finish('Load timeout')
  if(!w.newGame||w.document.readyState==='loading')return
+ if(series){let badge=document.createElement('div');badge.id='progress';badge.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);background:#100e26cc;color:white;font:12px system-ui;padding:2px 6px;border-radius:8px';document.body.append(badge)}
  document.body.className="running";started=true;begin=change=t
  w.addEventListener('error',()=>errors++)
  w.addEventListener('unhandledrejection',()=>errors++)
  w.human=()=>false
  w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
- function tick(now){if(done)return;if(last&&now>last)dt.push(now-last);last=now;w.requestAnimationFrame(tick)}
+ function tick(now){if(done)return;if(resume)last=0;else if(last&&now>last)dt.push(now-last);last=now;w.requestAnimationFrame(tick)}
  w.requestAnimationFrame(tick)
+ }
+ if(resume){
+ if(t<resume)return
+ resume=0;last=0;dt=[];shots=0;begin=change=t;old=null;base=errors
+ w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
  }
  let g=w.G
  shots=g.shots.length
+ if(series)document.getElementById('progress').textContent=(rows.length+1)+'/10'
  let state=g.phase+' · '+shots+' shots'
  if(state!==old){old=state;change=t;label.textContent=state}
- if(g.phase==='over')finish('Match finished')
+ if(g.phase==='over'&&series){
+ record()
+ if(rows.length===10)return finish('10/10 finished')
+ resume=t+4000
+ }else if(g.phase==='over')finish('Match finished')
  else if(t-change>60000)finish('Stalled')
  }catch(e){finish(e.message)}
  },250)
