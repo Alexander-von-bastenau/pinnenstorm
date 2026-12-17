@@ -4,7 +4,8 @@
 <script>
 const frame=document.querySelector('iframe'), label=document.querySelector('span')
 let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
-const series=new URLSearchParams(location.search).get('matches')==='10', rows=[]
+const ab=new URLSearchParams(location.search).get('test')==='pixels'
+const series=!ab&&new URLSearchParams(location.search).get('matches')==='10', rows=[]
 let resume=0,base=0
 function record(){
  dt.sort((a,b)=>a-b)
@@ -21,6 +22,10 @@ function finish(reason){
  p.style.cssText='font:clamp(11px,3.8vw,16px)/1.7 monospace;margin:2vh auto;max-width:100%'
  p.textContent=['Children of the Storm',rows.length+'/10 completed · '+errors+' errors','',' #  hit  sec   rAF p95 >50 err'.replace('hit','sht'),...rows,'','sht = shots · rAF = callbacks/s','p95 in ms · >50 = long gaps','Take a screenshot to share.'].join('\n')
  }
+ if(ab){
+ p.style.cssText='font:clamp(12px,3.8vw,16px)/1.8 monospace;margin:3vh auto;max-width:100%'
+ p.textContent=['Children of the Storm','Resolution test · '+errors+' errors','A original · B ⅔ per side','','Run   px   rAF   p95   >50   hits',...rows,'','px = canvas width','rAF = callbacks/s · p95 in ms','>50 = gaps over 50 ms','Share a screenshot.'].join('\n')
+ }
  frame.replaceWith(p)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)finish('Interrupted')})
@@ -30,6 +35,11 @@ async function run(){
  if(!r.ok)throw Error('Game unavailable')
  let html=await r.text()
  if(!html.includes('function newGame(mode,picks){'))throw Error('Game changed')
+ if(ab){
+ const key='DPR=window.devicePixelRatio||1;'
+ if(!html.includes(key))throw Error('Resolution control unavailable')
+ html=html.replace(key,'DPR=(window.devicePixelRatio||1)*(window.labScale||1);')
+ }
  frame.srcdoc=html.replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; frame-src 'none'; img-src 'self' data: blob:; media-src 'self' data: blob:"><script>
  for(const key of ['localStorage','sessionStorage']){
  const m=new Map([['cots-gate-off','1']]);Object.defineProperty(window,key,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})}
@@ -41,10 +51,11 @@ async function run(){
  if(!started){
  if(t-begin>30000)return finish('Load timeout')
  if(!w.newGame||w.document.readyState==='loading')return
- if(series){let badge=document.createElement('div');badge.id='progress';badge.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);background:#100e26cc;color:white;font:12px system-ui;padding:2px 6px;border-radius:8px';document.body.append(badge)}
+ if(series||ab){let badge=document.createElement('div');badge.id='progress';badge.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);background:#100e26cc;color:white;font:12px system-ui;padding:2px 6px;border-radius:8px';document.body.append(badge)}
  document.body.className="running";started=true;begin=change=t
  w.addEventListener('error',()=>errors++)
  w.addEventListener('unhandledrejection',()=>errors++)
+ if(ab){clearInterval(timer);pixels(w);return}
  w.human=()=>false
  w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
  function tick(now){if(done)return;if(resume)last=0;else if(last&&now>last)dt.push(now-last);last=now;w.requestAnimationFrame(tick)}
@@ -68,6 +79,57 @@ async function run(){
  else if(t-change>60000)finish('Stalled')
  }catch(e){finish(e.message)}
  },250)
+}
+function pixels(w){
+ let index=0, g, start, fired, samples, previous, width, pending, mode
+ const badge=document.getElementById('progress')
+ function next(){
+  mode='ABBA'[index]
+  badge.textContent=mode+' · '+(index+1)+'/4'
+  w.labScale=mode==='A'?1:2/3
+  w.fit()
+  width=w.document.getElementById('cv').width
+  w.human=()=>true
+  const random=w.Math.random
+  try{
+   w.Math.random=w.rng(78123)
+   w.SERIES.done=true
+   w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
+  }finally{w.Math.random=random}
+  g=w.G;start=performance.now();samples=[];previous=0;fired=0;pending=0
+ }
+ function step(now){
+  if(done)return
+  try{
+   if(!g)next()
+   if(performance.now()-start>90000)return finish('Timeout · '+(index+1))
+   if(g.phase==='fly'){
+    if(previous&&now>previous)samples.push(now-previous)
+    previous=now
+   }else previous=0
+   if(g.shots.length>=2){
+    if(!samples.length)return finish('No frame samples')
+    samples.sort((a,b)=>a-b)
+    const hz=1000*samples.length/samples.reduce((a,b)=>a+b,0)
+    rows.push([mode+(index+1),width,hz.toFixed(1),Math.ceil(samples[Math.ceil(.95*samples.length)-1]),samples.filter(v=>v>50).length,g.shots.map(s=>s.n).join('/')].map((v,i)=>String(v).padStart([2,5,5,5,5,6][i])).join(' '))
+    if(++index===4)return finish('4/4 finished')
+    g=null
+    setTimeout(()=>{if(!done)w.requestAnimationFrame(step)},2500)
+    return
+   }
+   if(g.phase==='aim'&&g.shots.length===fired){
+    if(!pending)pending=now+1200
+    if(now>=pending){
+     w.lockBall(g.turn)
+     g.angle=[.31,-.42][fired++]
+     w.shoot();pending=0
+     if(g.phase!=='fly')return finish('Shot failed')
+    }
+   }
+   w.requestAnimationFrame(step)
+  }catch(e){finish(e.message)}
+ }
+ w.requestAnimationFrame(step)
 }
 run().catch(e=>finish(e.message))
 </script>
