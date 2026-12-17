@@ -6,6 +6,7 @@ const frame=document.querySelector('iframe'), label=document.querySelector('span
 let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
 const ab=new URLSearchParams(location.search).get('test')==='pixels'
 const series=!ab&&new URLSearchParams(location.search).get('matches')==='10', rows=[]
+const compare=new URLSearchParams(location.search).get('test')==='compare'
 const reduced=series&&new URLSearchParams(location.search).get('scale')==='2'
 let resolution=''
 let resume=0,base=0
@@ -30,14 +31,14 @@ function finish(reason){
  }
  frame.replaceWith(p)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)finish('Interrupted')})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!compare)finish('Interrupted')})
 async function run(){
  begin=performance.now()
  let r=await fetch('./index.html',{cache:'no-store'})
  if(!r.ok)throw Error('Game unavailable')
  let html=await r.text()
  if(!html.includes('function newGame(mode,picks){'))throw Error('Game changed')
- if(ab||reduced){
+ if(ab||reduced||compare){
  const key='DPR=window.devicePixelRatio||1;'
  if(!html.includes(key))throw Error('Resolution control unavailable')
  html=html.replace(key,'DPR=(window.devicePixelRatio||1)*(window.labScale||1);')
@@ -57,6 +58,7 @@ async function run(){
  document.body.className="running";started=true;begin=change=t
  w.addEventListener('error',()=>errors++)
  w.addEventListener('unhandledrejection',()=>errors++)
+ if(compare){clearInterval(timer);showComparison(w);return}
  if(ab){clearInterval(timer);pixels(w);return}
  if(reduced){
  const cv=w.document.getElementById('cv'),full=cv.width
@@ -138,6 +140,33 @@ function pixels(w){
   }catch(e){finish(e.message)}
  }
  w.requestAnimationFrame(step)
+}
+function showComparison(w){
+ w.human=()=>true
+ w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
+ const cv=w.document.getElementById('cv')
+ const panel=document.createElement('div')
+ panel.style.cssText='position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#100e26ee;border:1px solid #7366ac;padding:4px;display:flex;gap:4px;border-radius:20px;z-index:5'
+ document.body.append(panel)
+ let selected=0,revealed=false
+ const order=Math.random()<.5?[1,2/3]:[2/3,1]
+ const buttons=['A','B','Reveal'].map((name,i)=>{
+  let b=document.createElement('button')
+  b.style.cssText='font:bold 14px system-ui;min-width:55px;min-height:44px;padding:0 10px;border:none;border-radius:16px;touch-action:manipulation;white-space:nowrap'
+  b.onclick=()=>{if(i===2)revealed=!revealed;else selected=i;render()}
+  panel.append(b);return b
+ })
+ function render(){
+  w.labScale=order[selected];w.fit()
+  buttons.forEach((b,i)=>{
+   b.style.background=i===selected?'#81fff8':'#302556'
+   b.style.color=i===selected?'#100e26':'white'
+   b.textContent=i===2?(revealed?'Hide':'Reveal'):'AB'[i]+(revealed?(order[i]===1?' · Full':' · Eco'):'')
+   b.setAttribute('aria-pressed',String(i===2?revealed:i===selected))
+  })
+  if(revealed)buttons[selected].textContent+=' '+cv.width
+ }
+ render()
 }
 run().catch(e=>finish(e.message))
 </script>
