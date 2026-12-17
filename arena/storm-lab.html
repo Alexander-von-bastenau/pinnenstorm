@@ -1,11 +1,11 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Children of the Storm · Storm Lab</title>
-<style>body{margin:0;background:#100e26;color:#9ff;font:600 16px system-ui;text-align:center}iframe{border:none;width:100%;height:100%;pointer-events:none}main{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 0 0}header{padding-top:calc(12px + env(safe-area-inset-top))}pre{white-space:pre-wrap;user-select:text;font:18px/1.6 system-ui;color:white;margin:10vh auto;max-width:90%}</style>
+<style>body{margin:0;background:#100e26;color:#9ff;font:600 16px system-ui;text-align:center}iframe{border:none;width:100%;height:100%;pointer-events:none}main{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}header{padding-top:calc(12px + env(safe-area-inset-top))}pre{white-space:pre-wrap;user-select:text;font:18px/1.6 system-ui;color:white;margin:10vh auto;max-width:90%}iframe{display:block;position:absolute;inset:0;min-width:0;min-height:0}header{position:fixed;inset:0 0 auto;z-index:2;background:#100e26;padding-bottom:10px}body.running header{display:none}body.report main{top:calc(58px + env(safe-area-inset-top,0px));overflow:auto}pre{overflow-wrap:anywhere;margin:4vh auto}</style>
 <header>⚡ Storm Lab · <span id="statusLine">Loading…</span></header><main><iframe sandbox="allow-scripts allow-same-origin"></iframe></main>
 <script>
 const frame=document.querySelector('iframe'), label=document.querySelector('span')
 let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
 function finish(reason){
- if(done)return;done=true
+ if(done)return;done=true;document.body.className="report"
  label.textContent=reason
  const p=document.createElement('pre')
  dt.sort((a,b)=>a-b)
@@ -30,7 +30,7 @@ async function run(){
  if(!started){
  if(t-begin>30000)return finish('Load timeout')
  if(!w.newGame||w.document.readyState==='loading')return
- started=true;begin=change=t
+ document.body.className="running";started=true;begin=change=t
  w.addEventListener('error',()=>errors++)
  w.addEventListener('unhandledrejection',()=>errors++)
  w.human=()=>false
