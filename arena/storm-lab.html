@@ -6,6 +6,8 @@ const frame=document.querySelector('iframe'), label=document.querySelector('span
 let done=false, errors=0,last,dt=[],begin,shots=0,old,change,started=false
 const ab=new URLSearchParams(location.search).get('test')==='pixels'
 const series=!ab&&new URLSearchParams(location.search).get('matches')==='10', rows=[]
+const reduced=series&&new URLSearchParams(location.search).get('scale')==='2'
+let resolution=''
 let resume=0,base=0
 function record(){
  dt.sort((a,b)=>a-b)
@@ -20,7 +22,7 @@ function finish(reason){
  p.textContent=['Children of the Storm','Bot vs bot · '+shots+' shots',dt.length? (1000*dt.length/dt.reduce((a,b)=>a+b,0)).toFixed(1)+' frame callbacks/s · p95 '+Math.round(dt[Math.ceil(dt.length*.95)-1])+' ms':'No samples',dt.filter(x=>x>50).length+' intervals >50 ms',errors+' script errors',Math.round((performance.now()-begin)/1000)+' s',navigator.userAgent,'','Take a screenshot to share.','Reload to repeat.'].join('\n')
  if(series){
  p.style.cssText='font:clamp(11px,3.8vw,16px)/1.7 monospace;margin:2vh auto;max-width:100%'
- p.textContent=['Children of the Storm',rows.length+'/10 completed · '+errors+' errors','',' #  hit  sec   rAF p95 >50 err'.replace('hit','sht'),...rows,'','sht = shots · rAF = callbacks/s','p95 in ms · >50 = long gaps','Take a screenshot to share.'].join('\n')
+ p.textContent=['Children of the Storm',rows.length+'/10 completed · '+errors+' errors',resolution,' #  hit  sec   rAF p95 >50 err'.replace('hit','sht'),...rows,'','sht = shots · rAF = callbacks/s','p95 in ms · >50 = long gaps','Take a screenshot to share.'].join('\n')
  }
  if(ab){
  p.style.cssText='font:clamp(12px,3.8vw,16px)/1.8 monospace;margin:3vh auto;max-width:100%'
@@ -35,7 +37,7 @@ async function run(){
  if(!r.ok)throw Error('Game unavailable')
  let html=await r.text()
  if(!html.includes('function newGame(mode,picks){'))throw Error('Game changed')
- if(ab){
+ if(ab||reduced){
  const key='DPR=window.devicePixelRatio||1;'
  if(!html.includes(key))throw Error('Resolution control unavailable')
  html=html.replace(key,'DPR=(window.devicePixelRatio||1)*(window.labScale||1);')
@@ -56,6 +58,12 @@ async function run(){
  w.addEventListener('error',()=>errors++)
  w.addEventListener('unhandledrejection',()=>errors++)
  if(ab){clearInterval(timer);pixels(w);return}
+ if(reduced){
+ const cv=w.document.getElementById('cv'),full=cv.width
+ w.labScale=2/3;w.fit()
+ if(cv.width>=full)return finish('Scale failed')
+ resolution=full+' → '+cv.width+' px'
+ }
  w.human=()=>false
  w.newGame('cpu',[['ninja','snowman','sniper'],['snowman','doctor','druid']])
  function tick(now){if(done)return;if(resume)last=0;else if(last&&now>last)dt.push(now-last);last=now;w.requestAnimationFrame(tick)}
@@ -68,7 +76,7 @@ async function run(){
  }
  let g=w.G
  shots=g.shots.length
- if(series)document.getElementById('progress').textContent=(rows.length+1)+'/10'
+ if(series)document.getElementById('progress').textContent=(reduced?'B · ':'')+(rows.length+1)+'/10'
  let state=g.phase+' · '+shots+' shots'
  if(state!==old){old=state;change=t;label.textContent=state}
  if(g.phase==='over'&&series){
