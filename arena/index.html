@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 18:47</div>
+  <div id="ver">arena v1 · 18-12 20:00</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6392,18 +6392,19 @@ var _spz=setPause;setPause=function(on){var r=_spz.apply(this,arguments);if(onli
 var _ag=window.ultiReady;
 /* LIVE AIM: while a player aims, send only the INPUT (angle, ball, ability, call) ~10x/s into their own duel node (child 'aim').
    The rival's phone eases its aim line toward it. Visual only: never touches physics, seeds or the shot message. Old versions ignore it. */
-(function(){var la=null,lsel=-9,lu=-1,lc=-9,lt=0,seenN=-1,tgt=0,t0=performance.now();
+(function(){var la=null,lsel=-9,lu=-1,lc=-9,ll=-1,lt=0,seenN=-1,tgt=0,t0=performance.now();
 setInterval(function(){try{if(!online()||!N.started||N.done||!G||G.phase!=='aim'||G.turn!==G.me||N.skipSent||N.remoteFire)return;
-  var a=Math.round(G.angle*1000)/1000,sel=G.sel[G.me],u=G.armed?1:0,c=(G.call==null?-1:G.call),n=Date.now();
-  if(la!==null&&Math.abs(a-la)<0.012&&sel===lsel&&u===lu&&c===lc&&n-lt<4000)return;
-  la=a;lsel=sel;lu=u;lc=c;lt=n;upd({aim:{n:N.shotN,a:a,s:sel,u:u,c:c}});}catch(e){}},170);
+  var a=Math.round(G.angle*1000)/1000,sel=G.sel[G.me],u=G.armed?1:0,c=(G.call==null?-1:G.call),l=G.lock[G.me]?1:0,n=Date.now();
+  if(la!==null&&Math.abs(a-la)<0.012&&sel===lsel&&u===lu&&c===lc&&l===ll&&n-lt<4000)return;
+  la=a;lsel=sel;lu=u;lc=c;ll=l;lt=n;upd({aim:{n:N.shotN,a:a,s:sel,u:u,c:c,l:l}});}catch(e){}},170);
 setInterval(function(){try{var now=performance.now(),dt=Math.min(0.1,(now-t0)/1000);t0=now;
   if(!online()||!N.started||N.done||!G||G.phase!=='aim'||G.turn===G.me||N.remoteFire||G.live)return;
   var o=opp(),A=o.aim,p=G.turn;if(!A||A.n!==N.shotN||(o.shot&&o.shot.n===N.shotN)||typeof A.a!=='number'||!isFinite(A.a))return;
   var lim=(typeof ANG_MAX==='number'?ANG_MAX:1.5);tgt=Math.max(-lim,Math.min(lim,A.a));
   if(seenN!==N.shotN){seenN=N.shotN;G.angle=tgt;}else G.angle+=(tgt-G.angle)*(1-Math.exp(-16*dt));
-  var b=G.balls[p]&&G.balls[p][A.s];if(b&&!b.used)G.sel[p]=A.s;G.armed=!!A.u;G.call=(A.c>=0&&G.pins[A.c]&&G.pins[A.c].alive)?A.c:null;}catch(e){}},16);
+  var b=G.balls[p]&&G.balls[p][A.s];if(b&&!b.used)G.sel[p]=A.s;G.rlock=A.l?N.shotN:-1;G.armed=!!A.u;G.call=(A.c>=0&&G.pins[A.c]&&G.pins[A.c].alive)?A.c:null;}catch(e){}},16);
 })();
+window.CN_SHOTN=function(){try{return online()&&N.started?N.shotN:null;}catch(e){return null;}};
 if(!PAUSED)boot();
 })();
 /* ================= Glacier side quests + secret (experiment, 15-12) =================
@@ -6656,6 +6657,12 @@ function place(){try{
   var pz=document.getElementById('ovPause');if(pz&&!pz.querySelector('.cnRep')){pz.appendChild(btn());}
  }catch(e){}}
 place();setInterval(place,1500);
+})();
+/* aimgate_cn.js — no aim line until a hero ball is picked (Jeffrey + David 18-12).
+   Before you tap a ball this turn, the default ball's preview could leak abilities (e.g. Sniper's long line with another hero).
+   Online: the rival's line shows once their phone reports a picked ball (aim.l). Rendering only. */
+(function(){if(typeof drawAim!=='function')return;var _a=drawAim;
+drawAim=function(){try{if(G&&G.phase==='aim'&&G.lock&&!G.lock[G.turn]){var n=window.CN_SHOTN?CN_SHOTN():null;if(!(n!=null&&G.rlock===n)){window.AIM_H1=null;return;}}}catch(e){}return _a.apply(this,arguments);};
 })();
 </script>
 </body>
