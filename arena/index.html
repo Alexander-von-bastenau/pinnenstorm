@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 21:59</div>
+  <div id="ver">arena v1 · 18-12 22:22</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6874,6 +6874,56 @@ function render(m){var body=$('cnRBody'),sub=$('cnRSub');if(!body)return;var o=g
 function list(l,k,empty){if(!l)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!l.length)return '<div class="lbNote">'+empty+'</div>';
   var rk=0,prev=null;return '<div class="cnCard" style="padding:6px"><div class="lb">'+l.map(function(e,i){var v=e[k]!=null?e[k]:e.v;if(v!==prev){rk=i+1;prev=v;}return '<div class="r'+(e.me?' me':'')+'"><span class="n">'+rk+'</span><span class="nm">'+esc(e.name)+'</span><span class="sc">'+Number(v).toLocaleString('en')+'</span></div>';}).join('')+'</div></div>';}
 setInterval(rankPage,600);rankPage();
+})();
+/* homeorg_cn.js — home reorganised (18-12, Jeffrey chose option A "PvP first";
+   proposals from ChatGPT + Gemini, Grok reviewed).
+   Row 1: Campaign | Daily tiles. Row 2: big BATTLE (trophies). Row 3: two smaller buttons,
+   Challenge a friend (the old Online duel, unranked) | Training (no trophies).
+   New players (onboarding gate locked): only one big "Start the story" button until
+   Chapter 1 is done or skipped, instead of grey buttons with padlocks.
+   Shop and Guild tabs stay, with their "coming soon" pages (Jeffrey 18-12). */
+(function(){
+ var css=[
+ 'html body #ovTitle .col>#bOnline#bOnline,html body #ovTitle .col>#bTrain#bTrain{grid-column:auto!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;height:52px!important;min-height:52px!important;margin:0!important;padding:0 8px 2px!important;width:auto!important;border-radius:15px!important;border:3px solid #161233!important;color:#fff!important;text-align:center!important;font:400 17px/1 "Lilita One",system-ui!important;letter-spacing:.04em!important;text-transform:uppercase;text-shadow:none!important;opacity:1!important;filter:none!important;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(10,6,30,.35),0 4px 0 #161233,0 6px 8px rgba(0,0,0,.25)!important}',
+ 'html body #ovTitle .col>#bOnline#bOnline{background:linear-gradient(180deg,#4a3aa8 0%,#3a2a8c 55%,#2a1d6e 100%)!important;outline:2px solid #ff5ad8aa;outline-offset:-6px}',
+ 'html body #ovTitle .col>#bTrain#bTrain{background:linear-gradient(180deg,#3a3570 0%,#2b2758 55%,#201c46 100%)!important}',
+ 'html body #ovTitle .col>#bOnline .hoT,html body #ovTitle .col>#bTrain .hoT{display:block;color:#fff;-webkit-text-stroke:4px #161233;paint-order:stroke fill;text-shadow:0 2px 0 #161233;white-space:nowrap}',
+ 'html body #ovTitle .col>#bOnline .hoS,html body #ovTitle .col>#bTrain .hoS{display:block;margin-top:4px;font:800 11px/1.1 Nunito,system-ui;text-transform:none;letter-spacing:0;color:#e4dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+ 'html body #ovTitle .col>#bOnline>span:not(.hoT):not(.hoS){display:none!important}',
+ 'html body #ovTitle .col>#bOnline.hoPaused{filter:grayscale(.6)!important;opacity:.6!important}',
+ /* new player: only the story */
+ 'html body.hoNew #ovTitle .col>#bDaily#bDaily,html body.hoNew #ovTitle .col>#bCpu#bCpu,html body.hoNew #ovTitle .col>#bOnline#bOnline,html body.hoNew #ovTitle .col>#bTrain#bTrain{display:none!important}',
+ 'html body.hoNew #ovTitle .col>#bCamp#bCamp{grid-column:1/-1;height:72px!important;min-height:72px!important;padding-left:70px!important}',
+ 'html body.hoNew #ovTitle .col>#bCamp .cnT{font-size:26px;letter-spacing:.06em}',
+ 'html body.hoNew #ovTitle .col>#bCamp .cnIco{width:56px!important;height:56px!important}'
+ ].join('\n');
+ var st=document.createElement('style');st.id='hoCss';st.textContent=css;document.head.appendChild(st);
+ function $(i){return document.getElementById(i);}
+ function prog(){try{return (window.CAMP&&CAMP.prog)?CAMP.prog():0;}catch(e){return 0;}}
+ var campT=null,campS=null;
+ function tick(){
+  /* Challenge a friend (old Online duel) */
+  var o=$('bOnline');
+  if(o&&!o.dataset.ho){o.dataset.ho=1;var paused=o.style.getPropertyValue('opacity')!=='';o.removeAttribute('style');if(paused)o.classList.add('hoPaused');
+    var t=document.createElement('span');t.className='hoT';t.textContent='⚡ Challenge';var s=document.createElement('span');s.className='hoS';s.id='hoOnS';s.textContent='a friend';
+    o.insertBefore(s,o.firstChild);o.insertBefore(t,s);o.title='Duel a friend online. No trophies.';}
+  var n=$('bOnlineN'),hs=$('hoOnS');
+  if(n&&hs){var x=n.textContent||'',m=x.match(/^(\d+) friend/),v='a friend';
+    if(m)v='a friend · '+m[1]+' online';else if(/nobody/.test(x))v='a friend · nobody online';else if(/offline/.test(x))v='a friend · offline';else if(/rebuilt/.test(x))v='back soon';
+    if(hs.textContent!==v)hs.textContent=v;}
+  var tr=$('bTrain');
+  if(tr&&!tr.dataset.ho){tr.dataset.ho=1;tr.innerHTML='<span class="hoT">🎯 Training</span><span class="hoS">no trophies</span>';}
+  /* new player gate */
+  var L=!!(window.ONBOARD&&ONBOARD.locked&&ONBOARD.locked());
+  document.body.classList.toggle('hoNew',L);
+  var c=$('bCamp');if(c){var ct=c.querySelector('.cnT'),cs=c.querySelector('.cnS');
+    if(ct&&cs){if(L){if(campT===null){campT=ct.textContent;campS=cs.textContent;}
+        var a=prog()>0?'Continue the story':'Start the story',b='Chapter 1 · then Battle opens';
+        if(ct.textContent!==a)ct.textContent=a;if(cs.textContent!==b)cs.textContent=b;}
+      else if(campT!==null){ct.textContent=campT;cs.textContent=campS;campT=campS=null;}}}
+ }
+ tick();setInterval(tick,400);
+ window.COTS_HOME_ORG='A-18-12';
 })();
 </script>
 </body>
