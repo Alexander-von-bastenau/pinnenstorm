@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 20:00</div>
+  <div id="ver">arena v1 · 18-12 20:44</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4226,15 +4226,47 @@ function top(day){if(!fbOn())return Promise.resolve(null);
 function rankOf(day,k){if(!fbOn())return Promise.resolve(null);
   return fetch(docBase(day)+':runAggregationQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN',value:{integerValue:String(k)}}}},aggregations:[{alias:'n',count:{}}]}})})
    .then(function(r){return r.json();}).then(function(a){var n=a&&a[0]&&a[0].result&&a[0].result.aggregateFields&&a[0].result.aggregateFields.n;return n?(+n.integerValue)+1:null;}).catch(function(){return null;});}
+
+/* ---------- SEASON POINTS (Jeffrey 18-12, option B): monthly season, every played day counts.
+   Per finished day: 20 for playing + up to 80 by your place that day (1st of N = 80, last = 0; alone = 80).
+   Your phone adds finished days when you open the Daily. Rules limit it to max 100 per day and only forward. ---------- */
+function seasonOf(day){return day.slice(0,7);}
+function seasonDoc(m,u){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/dseason/'+m+'/p/'+u;}
+function countDay(day){return fetch(docBase(day)+':runAggregationQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}]},aggregations:[{alias:'n',count:{}}]}})})
+  .then(function(r){return r.json();}).then(function(a){var n=a&&a[0]&&a[0].result&&a[0].result.aggregateFields&&a[0].result.aggregateFields.n;return n?+n.integerValue:0;}).catch(function(){return null;});}
+function dayPoints(place,N){if(!place||!N)return 20;if(N<=1)return 100;place=Math.min(place,N);return 20+Math.round(80*(N-place)/(N-1));}
+var SEASON_BUSY=null;
+function seasonSync(){if(!fbOn()||!nick())return Promise.resolve();if(SEASON_BUSY)return SEASON_BUSY;
+  SEASON_BUSY=tok().then(function(a){var t=today(),y=prevDay(t),months={};
+    /* finished days of the current and the previous month that this phone (or this account) played */
+    for(var d=y,i=0;i<62;i++,d=prevDay(d)){var m=seasonOf(d);if(m!==seasonOf(y)&&m!==seasonOf(prevDay(t.slice(0,7)+'-01')))break;if(myBest(d))(months[m]=months[m]||[]).push(d);}
+    return Object.keys(months).reduce(function(pr,m){return pr.then(function(){
+      return fetch(seasonDoc(m,a.uid)+'?key='+FB.apiKey,{headers:{Authorization:'Bearer '+a.id}}).then(function(r){return r.status===404?null:(r.ok?r.json():Promise.reject('read'));}).then(function(doc){
+        var f=doc&&doc.fields,last=f?f.last.stringValue:'',pts=f?+f.pts.integerValue:0,n=f?+f.n.integerValue:0;
+        var todo=months[m].filter(function(d){return d>last;}).sort();if(!todo.length)return;
+        return Promise.all(todo.map(function(d){var b=myBest(d);return Promise.all([rankOf(d,b.k),countDay(d)]).then(function(r){return dayPoints(r[0],r[1]);});})).then(function(ps){
+          var add=ps.reduce(function(x,y){return x+y;},0);
+          return fetch(seasonDoc(m,a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
+            body:JSON.stringify({fields:{name:{stringValue:nick()},pts:{integerValue:String(pts+add)},n:{integerValue:String(n+todo.length)},last:{stringValue:todo[todo.length-1]}}})});});});}).catch(function(){});},Promise.resolve());
+  }).catch(function(){}).then(function(){SEASON_BUSY=null;});return SEASON_BUSY;}
+function seasonTop(){if(!fbOn())return Promise.resolve(null);var m=seasonOf(today()),me=myUid();
+  return fetch('https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/dseason/'+m+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'p'}],orderBy:[{field:{fieldPath:'pts'},direction:'DESCENDING'}],limit:30}})})
+   .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {u:id,name:f.name.stringValue,pts:+f.pts.integerValue,n:+f.n.integerValue,me:id===me};});}).catch(function(){return null;});}
+function seasonBody(list){var mn='';try{mn=new Date(today()+'T12:00:00Z').toLocaleString('en-GB',{month:'long',timeZone:'UTC'});}catch(e){}
+  var head='<div class="lbNote" style="margin-bottom:6px">Season '+esc(mn)+' · every finished day: 20 for playing + up to 80 for your place. New season every month.</div>';
+  if(!list)return head+'<div class="lbNote">Season ranking could not load (no internet?).</div>';
+  if(!list.length)return head+'<div class="lbNote">No points yet this season. Points arrive the day after you play.</div>';
+  var rk=0,prev=null;return head+'<div class="lb">'+list.map(function(e,i){if(e.pts!==prev){rk=i+1;prev=e.pts;}return '<div class="r'+(e.me?' me':'')+'"><span class="n">'+rk+'</span><span class="nm">'+esc(e.name)+'</span><span class="sc">'+fmt(e.pts)+'</span></div>';}).join('')+'</div>';}
+window.COTS_SEASON={sync:seasonSync,top:seasonTop,points:dayPoints};
 var LBM='all';
 function myUid(){try{if(window.CN_AUTH&&CN_AUTH.user)return CN_AUTH.user.uid;return JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid||'';}catch(e){return '';}}
 function friendsTop(day){if(!fbOn())return Promise.resolve(null);var me=myUid(),ids=[];
   try{ids=(CNPROF.get().fr||[]).map(function(f){return f.u;});}catch(e){}if(me&&ids.indexOf(me)<0)ids.push(me);
   return Promise.all(ids.map(function(u){return fetch(docBase(day)+'/scores/'+u+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}))
    .then(function(a){return a.filter(function(x){return x&&x.fields&&x.fields.k;}).map(function(x){var f=x.fields,id=x.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,me:id===me};}).sort(function(a,b){return b.k-a.k;});});}
-function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:8px;justify-content:center;margin:0 0 8px">'+[['all','Everyone'],['fr','Friends']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px 16px;min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
+function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:8px;justify-content:center;margin:0 0 8px">'+[['all','Today'],['fr','Friends'],['se','Season']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px 16px;min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ovDaily .lbTab');if(!b)return;LBM=b.getAttribute('data-m');var el=document.getElementById('dlyLb');if(!el)return;
-  el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
+  el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());if(LBM==='se'){seasonSync().then(function(){return seasonTop();}).then(function(l){el.innerHTML=lbTabs()+seasonBody(l);});return;}(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
 function boardHtml(list,P){return lbTabs()+boardBody(list,P);}
 function boardBody(list,P){if(!fbOn())return '<div class="lbNote">Online ranking switches on as soon as the server is connected. Your best today is saved on this phone.</div>';
   if(!list)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!list.length)return LBM==='fr'?'<div class="lbNote">None of your friends has a score today yet. Add friends in your Profile, or tap a name in the Everyone ranking.</div>':'<div class="lbNote">No scores yet today. Be the first!</div>';
@@ -4247,7 +4279,7 @@ function wireNick(){var ed=document.getElementById('dlyNickEd');if(ed)ed.onclick
   var ok=document.getElementById('dlyNickOk');if(ok)ok.onclick=function(){var v=(document.getElementById('dlyNick').value||'').trim().replace(/\s+/g,' ');var inp=document.getElementById('dlyNick');if(v.length<3){inp.placeholder='3 to 14 characters';inp.value='';inp.focus();return;}v=v.slice(0,14);
     (window.CNPROF&&CNPROF.claim?CNPROF.claim(v):Promise.resolve({ok:true})).then(function(r){if(!r.ok){inp.value='';inp.placeholder='Name taken, try another';inp.focus();return;}if(r.state==='claimed'){try{localStorage.setItem('cots-nick-ok',v);}catch(e){}}setNick(v);var P0=puzzle(today()),b0=myBest(P0.day);if(b0&&fbOn()){submit(P0.day,P0,b0.score,b0.tb).then(function(){showCard();});}else showCard();});};}
 
-function showCard(){LBM='all';hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
+function showCard(){LBM='all';try{seasonSync();}catch(e){}hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
   ov.innerHTML='<div class="ic">'+picon(P)+'</div><h2>Daily Challenge</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
    '<div class="goal">'+P.goal+'</div>'+
    '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 '+(s.streak||0)+'</span><span class="chip">Best: '+(b?fmt(b.score):'–')+'</span></div>'+
@@ -6663,6 +6695,23 @@ place();setInterval(place,1500);
    Online: the rival's line shows once their phone reports a picked ball (aim.l). Rendering only. */
 (function(){if(typeof drawAim!=='function')return;var _a=drawAim;
 drawAim=function(){try{if(G&&G.phase==='aim'&&G.lock&&!G.lock[G.turn]){var n=window.CN_SHOTN?CN_SHOTN():null;if(!(n!=null&&G.rlock===n)){window.AIM_H1=null;return;}}}catch(e){}return _a.apply(this,arguments);};
+})();
+/* devlock_cn.js — Developer settings and Test tools only for Jeffrey and David (18-12).
+   Shown only when logged in with Google as one of them. The e-mails are stored as SHA-256 hashes, not readable in the code.
+   Note: this hides the tools from testers; it is not real security (that needs a server). */
+(function(){
+var OK=['c82340b57a928dd30e1cc5a2286081d011a8bf19af04c493e5954a6bb35120ed',
+        'cd4052bbc39088f1bd7b07e32d7f610b4d59a9077189be1c9d44e5a6cedf10c9'];
+var css=document.createElement('style');css.textContent='body:not(.cnDevOK) details.cnDev{display:none!important}';document.head.appendChild(css);
+var last=null,allowed=false;
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+function check(){try{var a=window.CN_AUTH,u=a&&a.user,e=(u&&!u.isAnonymous&&u.email)?String(u.email).trim().toLowerCase():'';
+  if(e===last)return;last=e;
+  if(!e||!(window.crypto&&crypto.subtle)){allowed=false;document.body.classList.remove('cnDevOK');return;}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(e)).then(function(h){if(last!==e)return;allowed=OK.indexOf(hex(h))>=0;document.body.classList.toggle('cnDevOK',allowed);});
+ }catch(x){}}
+window.COTS_DEV=function(){return allowed;};
+check();setInterval(check,1500);
 })();
 </script>
 </body>
