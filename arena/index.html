@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 09:38</div>
+  <div id="ver">arena v1 · 18-12 12:11</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3394,13 +3394,33 @@ var HERO_VOX={"ninja": ["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAA
     if(show){var pw=Math.min(300,room-48);L.style.width=R.style.width=pw+'px';L.style.left=Math.max(16,room-pw-28)+'px';R.style.right=Math.max(16,room-pw-28)+'px';}
   }
   var lastArt='';
+  /* 18-12 (Jeffrey): in a match on a phone the art now continues to every screen edge: the arena art is mirrored outward (no blur wall, no dark bands) and lined up with the board, so the space around the board looks like more of the same scene */
+  var tile={src:'',url:'',w:0,h:0},bleedOn=false;
+  function buildTile(img){try{var tw=Math.min(img.naturalWidth,560),th=Math.round(tw*975/432),c=document.createElement('canvas');c.width=tw*2;c.height=th*2;var g=c.getContext('2d');
+    g.drawImage(img,0,0,tw,th);g.save();g.translate(tw*2,0);g.scale(-1,1);g.drawImage(img,0,0,tw,th);g.restore();
+    g.save();g.translate(0,th*2);g.scale(1,-1);g.drawImage(img,0,0,tw,th);g.restore();
+    g.save();g.translate(tw*2,th*2);g.scale(-1,-1);g.drawImage(img,0,0,tw,th);g.restore();
+    tile={src:img.src,url:c.toDataURL('image/jpeg',.8),w:tw,h:th};}catch(e){tile={src:img.src,url:'',w:0,h:0};}}
+  function placeBleed(){
+    var b=document.body,inM=b.classList.contains('inmatch'),touch=b.classList.contains('dev-touch'),cv=document.getElementById('cv');
+    var img=(typeof BGIMG!=='undefined'&&BGIMG&&BGIMG.complete&&BGIMG.naturalWidth)?BGIMG:null;
+    if(inM&&touch&&cv&&img){
+      if(tile.src!==img.src)buildTile(img);
+      if(tile.url){var r=cv.getBoundingClientRect();
+        bleed.style.inset='0';bleed.style.transform='none';bleed.style.filter='blur(3px) brightness(.9) saturate(1.1)';bleed.style.transition='none';
+        bleed.style.backgroundImage='url("'+tile.url+'")';bleed.style.backgroundRepeat='repeat';
+        bleed.style.backgroundSize=(r.width*2)+'px '+(r.height*2)+'px';
+        bleed.style.backgroundPosition=r.left+'px '+r.top+'px';bleedOn=true;lastArt='';return;}}
+    if(bleedOn){bleedOn=false;['inset','transform','filter','transition','backgroundRepeat','backgroundSize','backgroundPosition'].forEach(function(k){bleed.style[k]='';});lastArt='';}
+  }
+
   function art(){
     var inMatch=typeof G!=='undefined'&&G&&G.phase&&G.phase!=='over'&&!document.querySelector('#ovTitle.show,#ovPick.show,#ovEnd.show');
     document.body.classList.toggle('inmatch',!!inMatch);
     var src=inMatch&&typeof ARENA_CN!=='undefined'?((typeof BGIMG!=='undefined'&&BGIMG&&BGIMG.complete&&BGIMG.naturalWidth&&BGIMG.src)||ARENA_CN):(typeof TITLE_BG!=='undefined'?TITLE_BG:(typeof ARENA_CN!=='undefined'?ARENA_CN:''));
-    if(src&&src!==lastArt){lastArt=src;bleed.style.backgroundImage='url("'+src+'")';}
+    if(!bleedOn&&src&&src!==lastArt){lastArt=src;bleed.style.backgroundImage='url("'+src+'")';}try{placeBleed();}catch(e){}
   }
-  if(typeof fit==='function'){var _fit=fit;fit=function(){try{fullH();}catch(e){}_fit();try{classify();feather();}catch(e){}};}
+  if(typeof fit==='function'){var _fit=fit;fit=function(){try{fullH();}catch(e){}_fit();try{classify();feather();placeBleed();}catch(e){}};}
   window.addEventListener('resize',function(){setTimeout(classify,0);});
   /* iOS reports the wrong height right after launch or after the toolbar collapses: fit again a few times */
   [250,900,2200,4500].forEach(function(t){setTimeout(function(){try{fit();}catch(e){}},t);});
@@ -4158,7 +4178,9 @@ var st=document.createElement('style');st.textContent=[
 '#ovDaily .chip{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;background:#1a1250;border:2px solid #3b2d8a;font:800 13px Nunito,system-ui;color:#fff}',
 '#ovDaily .chip img{width:26px;height:26px}',
 '#ovDaily .rew{max-width:320px;margin:4px auto 14px;padding:10px 14px;border-radius:16px;background:#2a1a0a;border:2px solid #ffd23a;color:#ffe9a8;font:800 13px/1.4 Nunito,system-ui}',
-'#dlyBar{position:fixed;left:50%;transform:translateX(-50%);z-index:40;padding:5px 14px;border-radius:14px;background:#0b0726e6;border:2px solid #5fe0ff;box-shadow:0 0 14px #5fe0ff66;color:#fff;font:800 13px Nunito,system-ui;white-space:nowrap;pointer-events:none;display:none}',
+'#dlyBar{position:fixed;left:50%;transform:translateX(-50%);z-index:40;padding:3px 12px 4px;border-radius:14px;background:#0b0726d9;border:2px solid #5fe0ff;box-shadow:0 0 14px #5fe0ff66;color:#fff;font:800 10.5px/1.15 Nunito,system-ui;text-align:center;letter-spacing:.3px;white-space:nowrap;pointer-events:none;display:none}',
+'#dlyBar .big{display:block;font:400 21px/1.05 "Lilita One",Nunito,system-ui;color:#fff}',
+'#dlyBar .sm{display:block;color:#c9c3ff;opacity:.95}',
 '#dlyBar b{color:#ffd23a}',
 '#ovDaily .nick{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 10px;font:800 13px Nunito,system-ui;color:#c9c3ff}',
 '#ovDaily .nick b{color:#fff}#ovDaily .nick input{width:180px;padding:9px 12px;border-radius:12px;border:2px solid #5a48c8;background:#120c3a;color:#fff;font:800 14px Nunito,system-ui}',
@@ -4255,9 +4277,10 @@ window.cotsDailyPlay=function(P){play(P);};
 window.cotsRank={board:function(mode){LBM=mode;var P=puzzle(today());return (mode==='fr'?friendsTop:top)(P.day).then(function(l){return {html:boardBody(l,P),title:P.title,goal:P.goal,unit:P.unit};});},me:function(){var s=load(),P=puzzle(today()),b=myBest(P.day);return {streak:s.streak||0,best:b?b.score:null,unit:P.unit,title:P.title};}};
 function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(SAVE.map||'');}catch(e){}SAVE=null;}bar.style.display='none';}
 function score(){var P=D.P;if(P.type==='rush')return D.crys;if(P.type==='ducks')return D.ducks;if(P.type==='gold')return D.gold;return Math.max(0,(G&&G.dealt?G.dealt[0]:0)-D.t0);}
-function progress(){var P=D.P,b=myBest(P.day),u=P.type==='ducks'?(' / '+P.n):'';
-  return 'Shot <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b> · '+P.title+' <b>'+fmt(score())+u+'</b>'+(b?' · Best <b>'+fmt(b.score)+'</b>':'');}
-function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*(FIELD_TOP/CH)-30)+'px';}
+function progress(){var P=D.P,b=myBest(P.day),u=P.type==='ducks'?('/'+P.n):'';
+  /* 18-12 (Jeffrey): compact two-line badge over the planet (it used to sit on the first crystal row) */
+  return '<span class="big"><b>'+fmt(score())+u+'</b> '+(P.type==='ducks'?'\ud83e\udd86':'')+'</span><span class="sm">'+P.title.toUpperCase()+' \u00b7 SHOT <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b>'+(b?' \u00b7 BEST <b>'+fmt(b.score)+'</b>':'')+'</span>';}
+function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*0.052)+'px';}
 function tick(){if(!D)return;
   if(!G||!G.daily){clearInterval(D.iv);D=null;restore();return;}
   bar.style.display=G.phase==='over'?'none':'block';place();bar.innerHTML=progress();
