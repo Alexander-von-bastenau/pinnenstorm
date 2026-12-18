@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 17:16</div>
+  <div id="ver">arena v1 · 18-12 17:30</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -886,8 +886,15 @@ if(!('speed' in CFG))CFG.speed=10;
 function saveCfg(){try{localStorage.setItem('pinstorm7-cfg-v8',JSON.stringify(CFG));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function safeIns(){var d=document.getElementById('safeProbe');if(!d){d=document.createElement('div');d.id='safeProbe';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);}var cs=getComputedStyle(d);return [parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];}
+/* RENDER SCALE switch (staging test, 18-12): renderer only, game coordinates/physics/input untouched.
+   ?rs=2 caps devicePixelRatio at 2 · ?rs=x0.8 multiplies it (min 1) · ?rs=native turns it off. Remembered for this tab only (sessionStorage cots-rs). DEFAULT = cap 2 (decided 18-12). Storm Lab (labScale) keeps full control. */
+function rsMode(){if(window.labScale!=null||location.href==='about:srcdoc')return null;/* Storm Lab (srcdoc iframe) sets its own scale */var v=null;try{var m=/[?&]rs=([^&#]+)/.exec(location.search);if(m){v=decodeURIComponent(m[1]);if(v==='native'||v==='off'){sessionStorage.setItem('cots-rs','native');v='native';}else sessionStorage.setItem('cots-rs',v);}else v=sessionStorage.getItem('cots-rs');}catch(e){}
+  if(!v)v='2';/* DEFAULT since 18-12: cap at 2 (Jeffrey saw no visual difference on iPhone 17; ~41 -> 57 fps). ?rs=native = full sharpness */
+  if(v==='native')return null;var r=null;if(/^x0?\.\d+$/.test(v)){var x=parseFloat(v.slice(1));if(x>=0.5&&x<1)r={x:x,chip:1};}else if(/^[123](\.\d+)?$/.test(v)){r={cap:parseFloat(v),chip:v!=='2'};}
+  try{var b=document.getElementById('rsChip');if(r&&r.chip&&!b){b=document.createElement('div');b.id='rsChip';b.style.cssText='position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:99999;font:700 10px system-ui;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(b);}if(b){b.style.display=(r&&r.chip)?'':'none';if(r&&r.chip)b.textContent='RS '+v;}}catch(e){}
+  return r;}
 function fit(){var vv=window.visualViewport,vp=document.getElementById('vhProbe');if(!vp){vp=document.createElement('div');vp.id='vhProbe';vp.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;z-index:-1';document.body.appendChild(vp);}var ph=vp.clientHeight||0,vh=window.COTS_FORCE_H||(ph>100?ph:Math.max(vv?vv.height:0,window.innerHeight||0)),vw=Math.max(vv?vv.width:0,window.innerWidth||0),si=safeIns(),bh=0,ah=vh-6-si[0]-si[1],aw=vw-4;var ap=document.getElementById('app');if(ap){ap.style.paddingTop=si[0]+'px';ap.style.paddingBottom=si[1]+'px';ap.style.boxSizing='border-box';}SCALE=Math.min(ah/CH,aw/W);
-  var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;
+  var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(vw,vh)<=520;$('ovRotate').classList.toggle('show',!!phone&&vw>vh*1.15);$('keys').textContent=touch?'':'← → aim · Shift = 1° · Space = shoot · U = Ulti';DPR=window.devicePixelRatio||1;var _rs=rsMode();if(_rs){var _n=DPR;DPR=_rs.cap?Math.min(DPR,_rs.cap):Math.max(1,DPR*_rs.x);}window.COTS_RS={mode:_rs?(_rs.cap?'cap'+_rs.cap:'x'+_rs.x):'native',dprNative:window.devicePixelRatio||1,dpr:DPR};
   cv.width=Math.round(W*SCALE*DPR);cv.height=Math.round(CH*SCALE*DPR);cv.style.width=Math.round(W*SCALE)+'px';cv.style.height=Math.round(CH*SCALE)+'px';
   document.getElementById('stage').style.width=Math.round(W*SCALE)+'px';
   /* final check: the field must fit the real screen (installed-app mode adds top padding) */
