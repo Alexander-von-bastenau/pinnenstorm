@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 17:30</div>
+  <div id="ver">arena v1 · 18-12 18:47</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -798,7 +798,7 @@ function simShot(pins,angle,hero,ulti,att){
   var dt=1/240;
   while(balls.some(function(x){return x.alive;})){
     balls.forEach(function(x){if(!x.alive)return;stepBall(x,pins,dt,function(i){x.hits.push(i);if(s.hit.indexOf(i)<0){s.hit.push(i);addPin(s,pins,i,x);pinHit(ctx,x,i);}});});
-    collectSpawn(balls);s.t+=dt;if(s.t>16)break;
+    collectSpawn(balls);s.t+=dt;if(s.t>(window.SIM_MAX||30))break;/* was 16 s: long Druid Ultimate shots (up to ~22.5 s) were cut short, so the bot misjudged them (audit 18-12). 30 s keeps a safety stop */
   }
   pins._b=null;return s;
 }
@@ -4290,7 +4290,7 @@ function progress(){var P=D.P,b=myBest(P.day),u=P.type==='ducks'?('/'+P.n):'';
 function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*0.052)+'px';}
 function tick(){if(!D)return;
   if(!G||!G.daily){clearInterval(D.iv);D=null;restore();return;}
-  bar.style.display=G.phase==='over'?'none':'block';place();bar.innerHTML=progress();
+  bar.style.display=(G.phase==='over'||document.querySelector('.ov.show'))?'none':'block';/* hide under the pause screen and other cards (18-12) */place();bar.innerHTML=progress();
   var lv=G.live;
   if(lv&&lv.p===0){if(!D.inShot){D.inShot=true;D.hitsNow=[];}
     lv.s.hit.forEach(function(i){if(D.hitsNow.indexOf(i)>=0)return;D.hitsNow.push(i);var q=G.pins[i];if(q&&!q.wall){D.crys++;if(q.gold)D.gold++;}});}
@@ -6075,7 +6075,7 @@ setTimeout(function(){var q=jget(QK,[]);q.forEach(function(r){delete r.hold;});j
 window.COTS_TEL={flush:flush,queue:function(){return jget(QK,[]);},tester:tester};
 
 /* ---------- one honest line at the first start ---------- */
-function onHome(){var t=document.getElementById('ovTitle');if(!t||!t.classList.contains('show'))return false;var o=document.querySelectorAll('.ov.show,#onLobby.show,#onWait.show,#onVs.show');for(var i=0;i<o.length;i++)if(o[i].id!=='ovTitle')return false;return true;}
+function onHome(){var t=document.getElementById('ovTitle');if(!t||!t.classList.contains('show'))return false;try{var n=document.getElementById('cnTelNote'),pv=n?n.style.pointerEvents:'';if(n)n.style.pointerEvents='none';var e=document.elementFromPoint(innerWidth/2,innerHeight-90);if(n)n.style.pointerEvents=pv;if(e&&!t.contains(e)&&!(document.getElementById('cnTab')||{contains:function(){return false;}}).contains(e))return false;}catch(x){}/* another card (Daily, profile...) lies over the home screen: don't cover its buttons (18-12) */var o=document.querySelectorAll('.ov.show,#onLobby.show,#onWait.show,#onVs.show');for(var i=0;i<o.length;i++)if(o[i].id!=='ovTitle')return false;return true;}
 function note(){if(ls(NOTE))return;var ri=document.getElementById('rkIntro'),g=window.G;
   if((ri&&ri.offsetParent!==null)||(g&&g.phase&&g.phase!=='over')||!onHome()){setTimeout(note,800);return;}
   var b=document.createElement('div');b.id='cnTelNote';b.setAttribute('role','status');
@@ -6607,6 +6607,55 @@ window.GLQ={state:function(){return ST;},list:openList,quests:Q,reset:function()
  [600,1800,4000].forEach(function(t){setTimeout(heal,t);});
  setInterval(function(){if(tries<20)heal();},3000);
  window.COTS_VFIX={stuck:stuck,heal:heal,force:force,info:function(){return {inner:window.innerHeight,screen:expected(),tries:tries};}};
+})();
+/* report_cn.js — "Report a problem" for testers (Jeffrey 18-12).
+   One tap builds a short report (build, device, screen, render mode, where you are, last script errors)
+   and opens the phone's share sheet (WhatsApp, Mail...). Without a share sheet it is copied to the clipboard.
+   Nothing is sent by itself; no name, no e-mail, no location. */
+(function(){
+var ERRS=[];
+function keep(m){try{m=String(m||'').slice(0,160);if(!m)return;ERRS.push(new Date().toISOString().slice(11,19)+' '+m);if(ERRS.length>3)ERRS.shift();}catch(e){}}
+window.addEventListener('error',function(e){keep((e&&e.message||'error')+(e&&e.lineno?' @'+e.lineno:''));});
+window.addEventListener('unhandledrejection',function(e){keep('promise: '+(e&&e.reason&&(e.reason.message||e.reason)||''));});
+function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function where(){try{
+  var g=window.G,sh=function(id){var e=document.getElementById(id);return e&&e.classList.contains('show');};
+  if(g&&g.phase&&g.phase!=='over'){var m=(g.daily?'Daily':g.camp?'Campaign':g.online?'Online':'Battle');var map='';try{map=(window.MAPS&&MAPS.cur&&MAPS.cur.name)||'';}catch(e){}
+    var hs='';try{hs=[0,1].map(function(p){var s={};g.balls[p].forEach(function(b){s[b.h.id]=1;});return Object.keys(s).join('+');}).join(' vs ');}catch(e){}
+    return 'in a match ('+m+(map?', '+map:'')+(hs?', '+hs:'')+')';}
+  if(sh('ovEnd'))return 'end screen';if(sh('ovTitle'))return 'home screen';return 'menu';}catch(e){return '?';}}
+function device(){var u=navigator.userAgent||'';var os=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iOS':/Windows/i.test(u)?'Windows':/Mac OS X/i.test(u)?'Mac':'other';
+  var m=/(iPhone|iPad|Android [0-9.]+;[^;)]*)/.exec(u);var app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){}
+  var br=/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/SamsungBrowser/.test(u)?'Samsung':/Safari/.test(u)?'Safari':'browser';
+  return os+(m?' ('+m[1].trim()+')':'')+' · '+br+(app?' · installed app':'');}
+function text(){var vv=window.visualViewport,ver=(document.getElementById('ver')||{}).textContent||'?',rs=(window.COTS_RS||{}).mode||'?';
+  return ['Children of the Storm: problem report',
+   'Build: '+ver.trim(),
+   'Device: '+device(),
+   'Screen: '+Math.round(vv?vv.width:innerWidth)+'x'+Math.round(vv?vv.height:innerHeight)+' @'+(Math.round((devicePixelRatio||1)*100)/100)+'x · render '+rs,
+   'Where: '+where(),
+   'Errors: '+(ERRS.length?ERRS.join(' | '):'none seen'),
+   'Tester: '+(ls('cots-tester')||'-'),
+   '',
+   'What happened? (write it here, a screenshot helps):',''].join('\n');}
+function say(m){try{if(typeof toast==='function'){toast(m,'#ffffff');return;}}catch(e){}
+  var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99999;padding:12px 16px;border-radius:14px;background:#120c3af2;border:2px solid #8b5cff;color:#fff;font:700 14px Nunito,system-ui;max-width:86vw;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
+function report(){var t=text();
+  if(navigator.share){navigator.share({title:'Children of the Storm: problem',text:t}).catch(function(e){if(e&&e.name==='AbortError')return;copy(t);});return;}
+  copy(t);}
+function copy(t){var ok=function(){say('Report copied. Paste it in the testers chat and add what happened.');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok();});return;}}catch(e){}
+  fallback(t);ok();}
+function fallback(t){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}catch(e){}}
+window.COTS_REPORT={text:text,open:report};
+var css=document.createElement('style');css.textContent='.cnRep{display:block;margin:10px auto 2px;padding:9px 16px!important;min-height:44px;border-radius:14px!important;border:2px solid #6b5bd6!important;background:#1b1550!important;color:#d9d3ff!important;font:800 14px Nunito,system-ui!important;box-shadow:none!important;letter-spacing:0}.cnRep:active{transform:translateY(2px)}';
+document.head.appendChild(css);
+function btn(){var b=document.createElement('button');b.className='cnRep';b.type='button';b.textContent='🐞 Report a problem';b.onclick=function(e){e.stopPropagation();report();};return b;}
+function place(){try{
+  var card=document.getElementById('cnSetCard');if(card&&!card.querySelector('.cnRep'))card.appendChild(btn());
+  var pz=document.getElementById('ovPause');if(pz&&!pz.querySelector('.cnRep')){pz.appendChild(btn());}
+ }catch(e){}}
+place();setInterval(place,1500);
 })();
 </script>
 </body>
