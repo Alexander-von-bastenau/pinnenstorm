@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 15-12 23:30</div>
+  <div id="ver">arena v1 · 18-12 09:38</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4099,7 +4099,7 @@ window.DUCK_IMG="data:image/webp;base64,UklGRq41AABXRUJQVlA4WAoAAAAQAAAAnwAAswAA
 window.COTS_FB={apiKey:"AIzaSyA1sia70CuYP9BQT3SMkFvfRAXPpLtKYXw",authDomain:"pinnenstorm.firebaseapp.com",projectId:"pinnenstorm",appId:"1:996175401875:web:f5fc265be3918a1bdf0e66",messagingSenderId:"996175401875"};
 /* ================= Daily Challenge (13-12, v2: score challenges + daily ranking) =================
    v2 (Jeffrey, designed with ChatGPT Astra 6.3 + Gemini): every day (Brussels date, new one at 00:00 Brussels time) a random SCORE challenge:
-   Crystal Rush, Duck Hunt (12 storm ducks, art by Gemini), Gold Rush, Big Damage. 3 shots per try,
+   Crystal Rush, Duck Hunt (20 storm ducks, art by Gemini), Gold Rush, Big Damage. 3 shots per try,
    unlimited tries, best score counts. Daily ranking online (Firebase, see COTS_FB) or on this phone.
    Ties: higher tie-break (crystals) first, then shared rank. Blessing + streak for finishing a try.
    ---- old v1 notes below ----
@@ -4135,7 +4135,7 @@ function puzzle(day){var r=mul(hash('cots-'+day)),types=['rush','ducks','gold','
   var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=mapOf(day);
   var P={day:day,type:t,hero:h,map:m,seed:Math.floor(r()*1e9)};
   if(t==='rush'){P.title='Crystal Rush';P.icon='💎';P.goal='Hit as many crystals as you can in 3 shots.';P.unit='crystals';}
-  if(t==='ducks'){P.title='Duck Hunt';P.icon='🦆';P.goal='Hit as many of the 12 storm ducks as you can in 3 shots.';P.unit='ducks';P.n=12;}
+  if(t==='ducks'){P.title='Duck Hunt';P.icon='🦆';P.goal='Hit as many of the 20 storm ducks as you can in 3 shots.';P.unit='ducks';P.n=20;}
   if(t==='gold'){P.title='Gold Rush';P.icon='👑';P.goal='Hit as many gold crystals as you can in 3 shots.';P.unit='gold';}
   if(t==='damage'){P.title='Big Damage';P.icon='💥';P.goal='Deal as much damage as you can in 3 shots.';P.unit='damage';}
   return P;}
@@ -4293,6 +4293,10 @@ var DUCK=new Image();if(window.DUCK_IMG)DUCK.src=DUCK_IMG;
 var _dh=drawHudCorner;drawHudCorner=function(dt){_dh(dt);if(!G||!G.daily||!D||!D.dk.length)return;
   var t=performance.now()/1000,lv=G.live;
   if(lv&&lv.p===0&&lv.balls)lv.balls.forEach(function(b){if(!b.alive)return;D.dk.forEach(function(d){if(!d.hit&&Math.hypot(b.x-d.x,b.y-d.y)<(b.r||11)+11){d.hit=true;d.ht=t;D.ducks++;try{burst(d.x,d.y,'#ffd23a',28,240);burst(d.x,d.y,'#7fe6ff',14,180);RINGS.push({x:d.x,y:d.y,t:0,gold:true,big:1});SND.hit&&SND.hit(2);}catch(e){}}});});
+};
+
+/* 18-12 (Jeffrey): ducks are drawn in WORLD space (inside the zoom), so they stay on their spot when the camera zooms in/out */
+var _dfxD=drawFx3;drawFx3=function(dt){_dfxD(dt);if(!G||!G.daily||!D||!D.dk.length)return;var t=performance.now()/1000;
   D.dk.forEach(function(d){var a=1,yy=d.y+Math.sin(t*2.2+d.ph)*2.5,sz=26;if(d.hit){var k=(t-d.ht)/0.5;if(k>1)return;a=1-k;yy-=k*30;sz*=1+k*0.6;}
     cx.save();cx.globalAlpha=a;if(DUCK.complete&&DUCK.naturalWidth)cx.drawImage(DUCK,d.x-sz/2,yy-sz*0.56,sz,sz*1.125);else{cx.fillStyle='#ffd23a';cx.beginPath();cx.arc(d.x,yy,10,0,6.283);cx.fill();}cx.restore();});};
 
@@ -4305,7 +4309,7 @@ function refreshBtn(){var s=load(),d=s.done===today();bD.className=d?'done':'';v
 refreshBtn();bD.onclick=showCard;
 var lastDay=today();setInterval(function(){var d=today();if(d!==lastDay){lastDay=d;try{refreshBtn();}catch(e){}}},20000);
 var anchor=document.getElementById('bCamp')||document.getElementById('bCpu');if(anchor)anchor.insertAdjacentElement('afterend',bD);
-window.DAILY={playDay:function(d){play(puzzle(d));},show:showCard,play:function(){play(puzzle(today()));},puzzle:puzzle,today:today};
+window.DAILY={dk:function(){return D&&D.dk;},playDay:function(d){play(puzzle(d));},show:showCard,play:function(){play(puzzle(today()));},puzzle:puzzle,today:today};
 })();
 /* ================= Menu polish (13-12) =================
    Title fits one screen: logo + art, then Campaign, Daily, Battle.
