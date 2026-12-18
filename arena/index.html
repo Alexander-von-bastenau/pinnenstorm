@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 18-12 21:46</div>
+  <div id="ver">arena v1 · 18-12 21:59</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3105,11 +3105,15 @@ if(s){var h2=s.querySelector('h2');var tg=document.createElement('label');tg.cla
 
 /* ---- end screen: win/lose haptics + a 3-question survey saved with the match stats ---- */
 var e=document.getElementById('ovEnd');
-if(e){var sv=document.createElement('div');sv.id='cnSurvey';var Q=[['understood','Did you understand what to do?',['Yes','Partly','No']],['again','Want to play another match?',['Yes','Maybe','No']],['loss','Losing (or winning) felt like…',['Skill','Both','Luck']]];
-  function render(){var ans={};sv.innerHTML=Q.map(function(q){return '<div class="q">'+q[1]+'</div><div class="a" data-k="'+q[0]+'">'+q[2].map(function(a){return '<button data-v="'+a+'">'+a+'</button>';}).join('')+'</div>';}).join('');
-    sv.querySelectorAll('.a button').forEach(function(b){b.onclick=function(){var k=b.parentNode.getAttribute('data-k');ans[k]=b.getAttribute('data-v');b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+if(e){var sv=document.createElement('div');sv.id='cnSurvey';/* 18-12 (Jeffrey + David, card 'Questions after the match'): 1 fixed + 1 rotating question. 'Play again?' is measured from real rematches. */
+  var ROT=[['fair','Did this match feel fair?',['Yes','Mostly','No']],['luck','Did skill or luck decide it?',['Skill','Both','Luck']],['clear','Was anything unclear?',['No','A bit','Yes']],['shots','How did your shots feel?',['Great','OK','Bad']],['rival','How strong was your opponent?',['Too weak','Just right','Too strong']]];
+  window.COTS_QROT=ROT;var Q=[];
+  function render(){var ans={},nn=0;try{nn=JSON.parse(localStorage.getItem('pinstorm-stats')||'[]').length;}catch(x){}var r=ROT[nn%ROT.length];
+    Q=[['fun','How fun was this match? (1 = boring, 5 = great)',['1','2','3','4','5'],''],['rot',r[1],r[2],r[0]]];
+    sv.innerHTML=Q.map(function(q){return '<div class="q">'+q[1]+'</div><div class="a" data-k="'+q[0]+'" data-q="'+q[3]+'">'+q[2].map(function(a){return '<button data-v="'+a+'">'+a+'</button>';}).join('')+'</div>';}).join('');
+    sv.querySelectorAll('.a button').forEach(function(b){b.onclick=function(){var k=b.parentNode.getAttribute('data-k');ans[k]=b.getAttribute('data-v');if(k==='rot')ans.rotQ=b.parentNode.getAttribute('data-q');b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
       try{var L2=JSON.parse(localStorage.getItem('pinstorm-stats')||'[]');if(L2.length){L2[L2.length-1].survey=Object.assign(L2[L2.length-1].survey||{},ans);localStorage.setItem('pinstorm-stats',JSON.stringify(L2));}}catch(x){}
-      if(Object.keys(ans).length===Q.length&&!sv.querySelector('.thx')){var th=document.createElement('div');th.className='thx';th.textContent='Thanks! Saved with your results.';sv.appendChild(th);}};});}
+      if(ans.fun&&ans.rot&&!sv.querySelector('.thx')){var th=document.createElement('div');th.className='thx';th.textContent='Thanks! Saved with your results.';sv.appendChild(th);}};});}
   var colE=e.querySelector('.col');if(colE)colE.insertAdjacentElement('beforebegin',sv);
   new MutationObserver(function(){if(!e.classList.contains('show')){return;}render();var w=-1;try{w=G.hp[0]<=0?1:G.hp[1]<=0?0:(G.hp[0]>G.hp[1]?0:1);}catch(x){}
     var won=G&&G.mode==='cpu'?w===0:true;buzz2(won?[30,60,50,60,30]:[35]);sv.style.display=(G&&G.tutorial)?'none':'block';}).observe(e,{attributes:true,attributeFilter:['class']});}
@@ -6062,10 +6066,10 @@ function watch(){try{var g=window.G;
 setInterval(watch,400);
 
 /* survey answers on the end screen go into the match that is still held */
-var SK={understood:'q1',again:'q2',loss:'q3'};
+var SK={fun:'q1',rot:'q2'}; /* 18-12: q1 = fun 1-5, q2 = answer to the rotating question, q3 = which rotating question */
 document.addEventListener('click',function(ev){try{var b=ev.target&&ev.target.closest&&ev.target.closest('#cnSurvey .a button');if(!b)return;
   var k=SK[b.parentNode.getAttribute('data-k')];if(!k)return;var q=jget(QK,[]);
-  for(var i=q.length-1;i>=0;i--){if(q[i].hold){q[i].d[k]=str(b.getAttribute('data-v'),10);jset(QK,q);break;}}}catch(e){}},true);
+  for(var i=q.length-1;i>=0;i--){if(q[i].hold){q[i].d[k]=str(b.getAttribute('data-v'),10);if(k==='q2')q[i].d.q3=str(b.parentNode.getAttribute('data-q'),10);jset(QK,q);break;}}}catch(e){}},true);
 
 /* ---------- anonymous sign-in (separate from the Google login) ---------- */
 function tok(){var a=jget(TK,null);if(a&&a.id&&a.exp>Date.now()+60000)return Promise.resolve(a);
@@ -6648,8 +6652,21 @@ window.GLQ={state:function(){return ST;},list:openList,quests:Q,reset:function()
 (function(){
 var ERRS=[];
 function keep(m){try{m=String(m||'').slice(0,160);if(!m)return;ERRS.push(new Date().toISOString().slice(11,19)+' '+m);if(ERRS.length>3)ERRS.shift();}catch(e){}}
-window.addEventListener('error',function(e){keep((e&&e.message||'error')+(e&&e.lineno?' @'+e.lineno:''));});
-window.addEventListener('unhandledrejection',function(e){keep('promise: '+(e&&e.reason&&(e.reason.message||e.reason)||''));});
+window.addEventListener('error',function(e){var m=(e&&e.message||'error');keep(m+(e&&e.lineno?' @'+e.lineno:''));send(m,(e&&e.lineno?'line '+e.lineno+':'+(e.colno||0):'')+(e&&e.error&&e.error.stack?' '+String(e.error.stack).split('\n').slice(1,3).join(' | '):''));});
+window.addEventListener('unhandledrejection',function(e){var m='promise: '+(e&&e.reason&&(e.reason.message||e.reason)||'');keep(m);send(m,e&&e.reason&&e.reason.stack?String(e.reason.stack).split('\n').slice(0,2).join(' | '):'');});
+/* ---- script errors go to the makers (18-12, Jeffrey's yes): Firestore terr/{id}, add-only, max 20 per phone per day, each message once per session ---- */
+var EQ='cots-terrq',EN='cots-terr-n',SEEN={};
+function rid(n){var a='abcdefghijklmnopqrstuvwxyz0123456789',o='',r=null;try{r=crypto.getRandomValues(new Uint8Array(n));}catch(x){}for(var i=0;i<n;i++)o+=a[(r?r[i]:Math.floor(Math.random()*256))%36];return o;}
+function jg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(x){return d;}}function js(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}}
+function send(msg,src){try{msg=String(msg||'').slice(0,300);if(!msg||SEEN[msg])return;SEEN[msg]=1;var day=new Date().toISOString().slice(0,10),c=jg(EN,{d:'',n:0});if(c.d!==day)c={d:day,n:0};if(c.n>=20)return;c.n++;js(EN,c);
+  var vv=window.visualViewport,q=jg(EQ,[]);q.push({id:rid(20),v:String((document.getElementById('ver')||{}).textContent||'').trim().slice(0,40),at:new Date().toISOString().slice(0,30),tc:(/^[a-z0-9]{12}$/.test(ls('cots-tester')||'')?ls('cots-tester'):''),
+    dev:device().slice(0,40),scr:(Math.round(vv?vv.width:innerWidth)+'x'+Math.round(vv?vv.height:innerHeight)+'@'+(Math.round((devicePixelRatio||1)*100)/100)).slice(0,24),msg:msg,src:String(src||'').slice(0,160),wh:where().slice(0,80)});
+  js(EQ,q.slice(-10));setTimeout(flushE,3000);}catch(x){}}
+var EB=false;function flushE(){var FB=window.COTS_FB;if(EB||!FB||!FB.apiKey||!window.CN_TOK)return;var q=jg(EQ,[]);if(!q.length)return;EB=true;var r=q[0];
+  CN_TOK().then(function(a){var f={};['v','at','tc','dev','scr','msg','src','wh'].forEach(function(k){f[k]={stringValue:String(r[k]||'')};});
+    return fetch('https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/terr/'+r.id+'?currentDocument.exists=false&key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},body:JSON.stringify({fields:f})});})
+   .then(function(res){if(res&&(res.ok||res.status===400||res.status===403||res.status===409)){var q2=jg(EQ,[]).filter(function(x){return x.id!==r.id;});js(EQ,q2);}}).catch(function(){}).then(function(){EB=false;if(jg(EQ,[]).length)setTimeout(flushE,4000);});}
+setTimeout(flushE,8000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushE();});
 function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function where(){try{
   var g=window.G,sh=function(id){var e=document.getElementById(id);return e&&e.classList.contains('show');};

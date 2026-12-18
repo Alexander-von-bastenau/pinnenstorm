@@ -72,6 +72,7 @@ auth.onAuthStateChanged(function(u){
   if(!u||u.isAnonymous){who.textContent='';gate();return;}
   who.innerHTML=esc(u.email)+' · <a href="#" id="out" style="color:var(--cy)">sign out</a>';document.getElementById('out').onclick=function(e){e.preventDefault();auth.signOut();};
   app.innerHTML='<div class="gate"><p>Reading matches…</p></div>';
+  db.collection('terr').get().then(function(q){window.TERR=q.docs.map(function(d){return d.data();}).sort(function(a,b){return a.at<b.at?-1:1;});}).catch(function(){window.TERR=null;}).then(function(){if(ALL.length)render();});
   db.collection('tmatches').get().then(function(s){ALL=s.docs.map(function(d){var o=d.data();o.id=d.id;return o;});
     ALL.sort(function(a,b){return a.at<b.at?-1:1;});render();})
   .catch(function(e){gate('<span class="err">This account has no access ('+esc(e.code||e.message)+').</span> Use Jeffrey\'s or David\'s Google account.');});});
@@ -103,10 +104,26 @@ function render(){var R=rows(),ended=R.filter(function(r){return r.fin==='end';}
   var hk=Object.keys(H).sort(function(a,b){return H[b].w/H[b].n-H[a].w/H[a].n;});
   html+='<div class="card"><h2>Win rate per hero</h2>'+(hk.length?hk.map(function(h){var o=H[h];return bar(h,o.w/o.n,pct(o.w,o.n)+' · '+o.n);}).join(''):'<div class="empty">No duels yet.</div>')+'<div class="note">A hero counts once per team it was in. Few matches = noisy numbers.</div></div>';
   /* questions */
+  var OLDQ=function(r){return ['Yes','Partly','No'].indexOf(r.q1)>=0||(!/^[1-5]$/.test(r.q1||'')&&(r.q2||r.q3));};var R0=R;R=R0.filter(OLDQ);
   var Q=[['q1','Did you understand what to do?',['Yes','Partly','No']],['q2','Want to play another match?',['Yes','Maybe','No']],['q3','Losing (or winning) felt like…',['Skill','Both','Luck']]];
   var COL=['#3cf9c2','#ffd23a','#ff5fa8'];
-  html+='<div class="card"><h2>The 3 questions</h2>'+Q.map(function(q){var c={},n=0;R.forEach(function(r){if(r[q[0]]){c[r[q[0]]]=(c[r[q[0]]]||0)+1;n++;}});
+  html+='<div class="card"><h2>The 3 questions (until 18-12)</h2>'+Q.map(function(q){var c={},n=0;R.forEach(function(r){if(r[q[0]]){c[r[q[0]]]=(c[r[q[0]]]||0)+1;n++;}});
     return '<div class="q"><b>'+q[1]+' <span style="color:var(--dim);font-weight:600">('+n+' answers)</span></b><div class="stack">'+(n?q[2].map(function(a,i){var v=c[a]||0;return v?'<span style="width:'+(v/n*100)+'%;background:'+COL[i]+'">'+a+' '+pct(v,n)+'</span>':'';}).join(''):'<span style="width:100%;color:var(--dim)">no answers yet</span>')+'</div></div>';}).join('')+'</div>';
+  R=R0;
+  /* 18-12: 1 fixed + 1 rotating question; 'play again' measured from real rematches */
+  var NQ=R.filter(function(r){return /^[1-5]$/.test(r.q1||'')||r.q3;});
+  var funs=NQ.filter(function(r){return /^[1-5]$/.test(r.q1||'');}).map(function(r){return +r.q1;});
+  var ROT=[['fair','Did this match feel fair?',['Yes','Mostly','No']],['luck','Did skill or luck decide it?',['Skill','Both','Luck']],['clear','Was anything unclear?',['No','A bit','Yes']],['shots','How did your shots feel?',['Great','OK','Bad']],['rival','How strong was your opponent?',['Too weak','Just right','Too strong']]];
+  var byT={};R.forEach(function(r){(byT[r.tc]=byT[r.tc]||[]).push(r);});var ends=0,again=0;
+  Object.keys(byT).forEach(function(t){var L=byT[t].slice().sort(function(a,b){return a.at<b.at?-1:1;});for(var i=0;i<L.length;i++){if(L[i].fin!=='end')continue;ends++;var e=Date.parse(L[i].at)+((L[i].dur||0)*1000);if(L[i+1]&&Date.parse(L[i+1].at)-e<=180000)again++;}});
+  html+='<div class="card"><h2>After the match (since 18-12)</h2>'+
+    '<div class="q"><b>How fun was this match? <span style="color:var(--dim);font-weight:600">('+funs.length+' answers'+(funs.length?', average '+(funs.reduce(function(a,b){return a+b;},0)/funs.length).toFixed(1)+' / 5':'')+')</span></b><div class="stack">'+(funs.length?[1,2,3,4,5].map(function(v,i){var n=funs.filter(function(x){return x===v;}).length;return n?'<span style="width:'+(n/funs.length*100)+'%;background:'+['#ff5fa8','#ff9a5a','#ffd23a','#9be36b','#3cf9c2'][i]+'">'+v+' · '+pct(n,funs.length)+'</span>':'';}).join(''):'<span style="width:100%;color:var(--dim)">no answers yet</span>')+'</div></div>'+
+    ROT.map(function(q){var rs=NQ.filter(function(r){return r.q3===q[0]&&r.q2;}),c={};rs.forEach(function(r){c[r.q2]=(c[r.q2]||0)+1;});var n=rs.length;
+      return '<div class="q"><b>'+q[1]+' <span style="color:var(--dim);font-weight:600">('+n+' answers)</span></b><div class="stack">'+(n?q[2].map(function(a,i){var v=c[a]||0;return v?'<span style="width:'+(v/n*100)+'%;background:'+COL[i]+'">'+a+' '+pct(v,n)+'</span>':'';}).join(''):'<span style="width:100%;color:var(--dim)">no answers yet</span>')+'</div></div>';}).join('')+
+    '<div class="note">Played another match within 3 minutes: <b>'+pct(again,ends)+'</b> ('+again+' of '+ends+' finished matches). This replaces the question "Want to play another match?".</div></div>';
+  /* 18-12: script errors from players' phones */
+  var EG={};(window.TERR||[]).forEach(function(e){var k=e.msg;(EG[k]=EG[k]||[]).push(e);});var ek=Object.keys(EG).sort(function(a,b){return EG[b].length-EG[a].length;});
+  html+='<div class="card"><h2>Script errors on players\' phones</h2>'+(window.TERR==null?'<div class="empty">Could not read errors (rule not published yet?).</div>':ek.length?ek.slice(0,30).map(function(k){var L=EG[k],l=L[L.length-1];return '<div class="q"><b>'+esc(k)+'</b><div class="note">'+L.length+'× · last '+esc(l.at.slice(0,16).replace('T',' '))+' · '+esc(l.dev)+' · '+esc(l.scr)+' · '+esc(l.wh)+' · '+esc(l.v)+(l.src?'<br><code style="font-size:11px">'+esc(l.src)+'</code>':'')+'</div></div>';}).join(''):'<div class="empty">No errors reported. 🎉</div>')+'</div>';
   /* retention */
   var f=[1,2,3,4,5,6].map(function(k){return T.filter(function(t){return testers[t].length>=k;}).length;});
   html+='<div class="card"><h2>Who keeps playing</h2><div class="funnel">'+[[1,f[0]],[3,f[2]],[5,f[4]]].map(function(x,i){var after=[f[1],f[3],f[5]][i];return '<div style="height:'+(T.length?Math.max(4,after/T.length*100):4)+'%"><b>'+pct(after,x[1])+'</b><span>after match '+x[0]+'</span></div>';}).join('')+
