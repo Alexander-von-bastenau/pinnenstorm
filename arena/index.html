@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 19-12 12:54</div>
+  <div id="ver">arena v1 · 19-12 13:02</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6946,7 +6946,7 @@ setInterval(rankPage,600);rankPage();
  function diag(){var vv=window.visualViewport,p=$('vhProbe'),de=document.documentElement,o={};
   function r(id){var e=$(id);if(!e)return'-';var b=e.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom);}
   var t=document.createElement('div');t.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(t);var cs=getComputedStyle(t),ins=cs.paddingTop+'/'+cs.paddingBottom;t.remove();
-  return ['screen '+screen.width+'x'+screen.height,'inner '+innerWidth+'x'+innerHeight,'visualVP '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' off '+Math.round(vv.offsetTop):'-'),'probe '+(p?p.clientHeight:'-'),'docEl '+de.clientHeight,'safe '+ins,'dpr '+(devicePixelRatio||1),'mode '+(iosApp()?'iOS app':(matchMedia('(display-mode: standalone)').matches?'app':'browser')),'app '+r('app'),'stage '+r('stage'),'ovTitle '+r('ovTitle'),'tab '+r('cnTab'),'train '+r('bTrain'),'fixes '+fixes+' ['+fixLog.join(',')+']','icb '+(icb||'no change'),'home '+lastHome,'ua '+navigator.userAgent.replace(/.*(iPhone OS [\d_]+|Android [\d.]+).*/,'$1')].join('\n');}
+  return ['screen '+screen.width+'x'+screen.height,'inner '+innerWidth+'x'+innerHeight,'visualVP '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' off '+Math.round(vv.offsetTop):'-'),'probe '+(p?p.clientHeight:'-'),'docEl '+de.clientHeight,'safe '+ins,'dpr '+(devicePixelRatio||1),'mode '+(iosApp()?'iOS app':(matchMedia('(display-mode: standalone)').matches?'app':'browser')),'app '+r('app'),'stage '+r('stage'),'ovTitle '+r('ovTitle'),'tab '+r('cnTab'),'train '+r('bTrain'),'fixes '+fixes+' ['+fixLog.join(',')+']','icb '+(icb||'no change'),'topAnchor '+(topKey||'off'),'home '+lastHome,'ua '+navigator.userAgent.replace(/.*(iPhone OS [\d_]+|Android [\d.]+).*/,'$1')].join('\n');}
  function showDiag(){var x=$('lgDiag');if(x){x.remove();return;}var txt=diag();x=document.createElement('div');x.id='lgDiag';x.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:99999;background:#0a0630f2;border:2px solid #8b5cff;border-radius:14px;padding:12px;color:#fff;font:600 12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap';x.textContent='Screen info (send a screenshot to Claude)\n\n'+txt;
   var c=document.createElement('button');c.textContent='Copy + close';c.style.cssText='margin-top:10px;padding:8px 14px;border-radius:10px;border:2px solid #161233;background:#ffd23a;font:800 13px Nunito,system-ui';c.onclick=function(e){e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(txt);}catch(_){}x.remove();};x.appendChild(document.createElement('br'));x.appendChild(c);document.body.appendChild(x);}
  function placeBtn(){try{var card=$('cnSetCard');if(card&&!card.querySelector('.lgBtn')){var b=document.createElement('button');b.className='cnRep lgBtn';b.type='button';b.textContent='📐 Screen info';b.onclick=function(e){e.stopPropagation();showDiag();};card.appendChild(b);}}catch(e){}}
@@ -6977,8 +6977,23 @@ setInterval(rankPage,600);rankPage();
  function snap(){try{var ov=$('ovTitle');if(!ov)return;var r=ov.getBoundingClientRect();if(r.height<50)return;
   function q(id){var e=$(id);if(!e)return'-';var b=e.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom);}
   lastHome='tab '+q('cnTab')+' tabBottomCss '+(($('cnTab')||{}).style||{}).bottom+' train '+q('bTrain')+' ovTitle '+q('ovTitle')+' docEl '+document.documentElement.clientHeight;}catch(e){}}
+ /* 19-12 (3rd try, evidence from Jeffrey's screenshots): on his iPhone app everything placed
+    from the TOP is exactly right, only things anchored to the BOTTOM sink below the glass.
+    So in iOS app mode, place the bottom bar (and other bottom bits) from the top instead. */
+ var topCss=document.createElement('style');topCss.id='lgTopCss';document.head.appendChild(topCss);var topKey='';
+ function topAnchor(){try{
+  if(!iosApp())return;
+  var H=Math.round(screenH()),tab=$('cnTab'),th=tab?tab.offsetHeight:0,ind=$('cnInd'),ih=ind?ind.offsetHeight:0,tn=$('cnTelNote'),nh=tn?tn.offsetHeight:0,hd=$('cnHand'),hh=hd?hd.offsetHeight:0;
+  var sb=0;try{var t=document.createElement('div');t.style.cssText='position:absolute;height:env(safe-area-inset-bottom,0px)';document.body.appendChild(t);sb=t.offsetHeight;t.remove();}catch(e){}
+  var key=[H,th,ih,nh,hh,sb].join('/');if(key===topKey||!H)return;topKey=key;
+  document.documentElement.classList.add('lgTop');
+  topCss.textContent=(th?'html.lgTop #cnTab{top:'+(H-th)+'px!important;bottom:auto!important}':'')+
+   (ih?'html.lgTop #cnInd{top:'+(H-ih-1-sb)+'px!important;bottom:auto!important}':'')+
+   (nh?'html.lgTop #cnTelNote{top:'+(H-nh-52)+'px!important;bottom:auto!important}':'')+
+   (hh?'html.lgTop #cnHand{top:'+(H-hh-16)+'px!important;bottom:auto!important}':'');
+ }catch(e){}}
  function check(){
-  icbFix();cap();snap();
+  icbFix();cap();topAnchor();snap();
   try{
    var tab=$('cnTab'),ov=$('ovTitle');
    if(!tab||!ov||!document.body.classList.contains('cnCar'))return;
