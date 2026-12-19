@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 19-12 13:02</div>
+  <div id="ver">arena v1 · 19-12 13:11</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6884,6 +6884,8 @@ setInterval(rankPage,600);rankPage();
    Shop and Guild tabs stay, with their "coming soon" pages (Jeffrey 18-12). */
 (function(){
  var css=[
+ /* 19-12 Jeffrey: tab icons sat high on phones with a home bar; centre them (top gets a quarter, bottom keeps half of the home-bar space) */
+ 'html body #cnTab#cnTab{padding-top:calc(6px + env(safe-area-inset-bottom,0px) * 0.25)!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px) * 0.5)!important}',
  'html body #ovTitle .col>#bOnline#bOnline,html body #ovTitle .col>#bTrain#bTrain{grid-column:auto!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;height:52px!important;min-height:52px!important;margin:0!important;padding:0 8px 2px!important;width:auto!important;border-radius:15px!important;border:3px solid #161233!important;color:#fff!important;text-align:center!important;font:400 17px/1 "Lilita One",system-ui!important;letter-spacing:.04em!important;text-transform:uppercase;text-shadow:none!important;opacity:1!important;filter:none!important;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(10,6,30,.35),0 4px 0 #161233,0 6px 8px rgba(0,0,0,.25)!important}',
  'html body #ovTitle .col>#bOnline#bOnline{background:linear-gradient(180deg,#4a3aa8 0%,#3a2a8c 55%,#2a1d6e 100%)!important;outline:2px solid #ff5ad8aa;outline-offset:-6px}',
  'html body #ovTitle .col>#bTrain#bTrain{background:linear-gradient(180deg,#3a3570 0%,#2b2758 55%,#201c46 100%)!important}',
