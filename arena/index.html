@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 19-12 09:02</div>
+  <div id="ver">arena v1 · 19-12 12:54</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6934,7 +6934,7 @@ setInterval(rankPage,600);rankPage();
    of the visible screen. If a fix was needed, report the device sizes once per session
    (admin-only error log) so we see real phones, not only simulations. */
 (function(){
- var reported=false,fixes=0;
+ var reported=false,fixes=0,fixLog=[],lastHome='(not seen yet)',icb='';
  function $(i){return document.getElementById(i);}
  function iosApp(){return navigator.standalone===true;}
  /* iOS installed app (WebKit bug 313800, e.g. iPhone 16/17 Pro 402x874): the sizes the page
@@ -6946,7 +6946,7 @@ setInterval(rankPage,600);rankPage();
  function diag(){var vv=window.visualViewport,p=$('vhProbe'),de=document.documentElement,o={};
   function r(id){var e=$(id);if(!e)return'-';var b=e.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom);}
   var t=document.createElement('div');t.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(t);var cs=getComputedStyle(t),ins=cs.paddingTop+'/'+cs.paddingBottom;t.remove();
-  return ['screen '+screen.width+'x'+screen.height,'inner '+innerWidth+'x'+innerHeight,'visualVP '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' off '+Math.round(vv.offsetTop):'-'),'probe '+(p?p.clientHeight:'-'),'docEl '+de.clientHeight,'safe '+ins,'dpr '+(devicePixelRatio||1),'mode '+(iosApp()?'iOS app':(matchMedia('(display-mode: standalone)').matches?'app':'browser')),'app '+r('app'),'stage '+r('stage'),'ovTitle '+r('ovTitle'),'tab '+r('cnTab'),'train '+r('bTrain'),'fixes '+fixes,'ua '+navigator.userAgent.replace(/.*(iPhone OS [\d_]+|Android [\d.]+).*/,'$1')].join('\n');}
+  return ['screen '+screen.width+'x'+screen.height,'inner '+innerWidth+'x'+innerHeight,'visualVP '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' off '+Math.round(vv.offsetTop):'-'),'probe '+(p?p.clientHeight:'-'),'docEl '+de.clientHeight,'safe '+ins,'dpr '+(devicePixelRatio||1),'mode '+(iosApp()?'iOS app':(matchMedia('(display-mode: standalone)').matches?'app':'browser')),'app '+r('app'),'stage '+r('stage'),'ovTitle '+r('ovTitle'),'tab '+r('cnTab'),'train '+r('bTrain'),'fixes '+fixes+' ['+fixLog.join(',')+']','icb '+(icb||'no change'),'home '+lastHome,'ua '+navigator.userAgent.replace(/.*(iPhone OS [\d_]+|Android [\d.]+).*/,'$1')].join('\n');}
  function showDiag(){var x=$('lgDiag');if(x){x.remove();return;}var txt=diag();x=document.createElement('div');x.id='lgDiag';x.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:99999;background:#0a0630f2;border:2px solid #8b5cff;border-radius:14px;padding:12px;color:#fff;font:600 12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap';x.textContent='Screen info (send a screenshot to Claude)\n\n'+txt;
   var c=document.createElement('button');c.textContent='Copy + close';c.style.cssText='margin-top:10px;padding:8px 14px;border-radius:10px;border:2px solid #161233;background:#ffd23a;font:800 13px Nunito,system-ui';c.onclick=function(e){e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(txt);}catch(_){}x.remove();};x.appendChild(document.createElement('br'));x.appendChild(c);document.body.appendChild(x);}
  function placeBtn(){try{var card=$('cnSetCard');if(card&&!card.querySelector('.lgBtn')){var b=document.createElement('button');b.className='cnRep lgBtn';b.type='button';b.textContent='📐 Screen info';b.onclick=function(e){e.stopPropagation();showDiag();};card.appendChild(b);}}catch(e){}}
@@ -6966,8 +6966,19 @@ setInterval(rankPage,600);rankPage();
   try{if(typeof fit==='function')fit();}catch(e){}
   setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
  }catch(e){}}
+ /* WebKit bug (seen on Jeffrey's iPhone, iOS 18.7, 19-12): documentElement.clientHeight 812
+    while innerHeight 874 (missing = status-bar 62). Known workaround: make the root as tall as the
+    real viewport so bottom-anchored things line up with the glass. */
+ function icbFix(){try{var de=document.documentElement,ih=window.innerHeight||0;
+  if(!iosApp()||!ih)return;
+  if(de.clientHeight<ih-2||de.dataset.lgIcb){de.style.setProperty('min-height',ih+'px','important');de.style.setProperty('height',ih+'px','important');document.body.style.setProperty('min-height',ih+'px','important');
+   if(!de.dataset.lgIcb){de.dataset.lgIcb=1;icb='root '+de.clientHeight+' -> '+ih;}}
+ }catch(e){}}
+ function snap(){try{var ov=$('ovTitle');if(!ov)return;var r=ov.getBoundingClientRect();if(r.height<50)return;
+  function q(id){var e=$(id);if(!e)return'-';var b=e.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom);}
+  lastHome='tab '+q('cnTab')+' tabBottomCss '+(($('cnTab')||{}).style||{}).bottom+' train '+q('bTrain')+' ovTitle '+q('ovTitle')+' docEl '+document.documentElement.clientHeight;}catch(e){}}
  function check(){
-  cap();
+  icbFix();cap();snap();
   try{
    var tab=$('cnTab'),ov=$('ovTitle');
    if(!tab||!ov||!document.body.classList.contains('cnCar'))return;
@@ -6975,7 +6986,7 @@ setInterval(rankPage,600);rankPage();
    var r=tab.getBoundingClientRect(),o=ov.getBoundingClientRect();
    var target=Math.min(screenH(),o.bottom>0?o.bottom:screenH());
    var d=r.bottom-target;
-   if(Math.abs(d)>1.5){
+   if(Math.abs(d)>1.5&&fixes<6){fixLog.push(Math.round(d));
     if(cs.position==='fixed'){tab.style.bottom='0px';}
     else{var b=parseFloat(tab.style.bottom);if(isNaN(b))b=parseFloat(cs.bottom)||0;tab.style.bottom=(b+d)+'px';}
     fixes++;
