@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 20-12 13:19</div>
+  <div id="ver">arena v1 · 20-12 14:06</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -3769,10 +3769,10 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
  try{var host=document.getElementById('bCpu');if(host){var box=document.createElement('div');box.id='mapPick';box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;width:100%';
   var mk=function(id,name,sub){var el=document.createElement('div');el.dataset.m=id;el.style.cssText='flex:1 1 42%;cursor:pointer;border-radius:14px;padding:9px 6px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.15;color:#fff;border:2px solid rgba(255,255,255,0.18);background:rgba(20,10,50,0.55);transition:all .15s;user-select:none;-webkit-tap-highlight-color:transparent';
    el.innerHTML=name+'<div style="font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em;margin-top:2px">'+sub+'</div>';el.onclick=function(){TEST.setMap(id);paint();try{AU.tick&&AU.tick();}catch(e){}};box.appendChild(el);return el;};
-  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','GRAVITON \u00b7 NEW'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW'),mk('caldera','Hungry Caldera','MAGMANIAC \u00b7 NEW'),mk('glacier','Shifting Glacier','SNOWMAN \u00b7 NEW')];
+  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','GRAVITON \u00b7 NEW'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW'),mk('caldera','Hungry Caldera','MAGMANIAC \u00b7 NEW'),mk('glacier','Frost Anchor','SNOWMAN \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
-  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: three seals lock the black hole. Break the last one and the SUPERNOVA hits every crystal around it. Broken seals stay broken for your rival.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')==='1'}catch(e){return false}})()?'Goal (Frost Anchor test): land your ball in an ice anchor. It freezes, you aim again and launch a second time. Same shot, everything keeps counting.':'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.'},canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
+  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: three seals lock the black hole. Break the last one and the SUPERNOVA hits every crystal around it. Broken seals stay broken for your rival.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')!=='0'}catch(e){return true}})()?'Goal: land your ball in an ice anchor. It freezes, you aim again and launch a second time. Same shot, everything keeps counting.':'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.'},canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
   var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
  /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
@@ -4109,7 +4109,7 @@ function first(t){t=String(t||'');var i=t.indexOf(':');if(i>=0)t=t.slice(i+1);t=
 function nm(t){t=String(t||'');var i=t.indexOf(':');return i>0?t.slice(0,i):t;}
 var MAPD={orbit:'Event Horizon: break the seals on the black hole; the last one sets off a supernova.',
  crown:'Shattered Crown: your first hit cracks the ice. Hit the left side and the crack runs right, the right side runs left, the middle runs straight down.',
- canopy:'Spore-Lung Canopy: hit a flower first and it spits your ball back up hard for extra hits.',caldera:'Hungry Caldera: hit a vent to erupt it along its veins. Its pressure moves to the other vents.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')==='1'}catch(e){return false}})()?'Frost Anchor (test): land in an ice anchor to freeze your ball and aim again.':'Shifting Glacier: every ice shelf you hit flips after your shot.'}};
+ canopy:'Spore-Lung Canopy: hit a flower first and it spits your ball back up hard for extra hits.',caldera:'Hungry Caldera: hit a vent to erupt it along its veins. Its pressure moves to the other vents.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')!=='0'}catch(e){return true}})()?'Frost Anchor: land in an ice anchor to freeze your ball and aim again.':'Shifting Glacier: every ice shelf you hit flips after your shot.'}};
 var Q=[],until=0,cur='',shownAt=0,a0=0;
 function card(h,txt,ms){Q.push([h,txt,ms||6500]);}
 setInterval(function(){var co=document.getElementById('cnCoach');if(!co)return;
@@ -4141,7 +4141,7 @@ window.COTS_FB={apiKey:"AIzaSyA1sia70CuYP9BQT3SMkFvfRAXPpLtKYXw",authDomain:"pin
    Markers are drawn as rings around crystals, never text on the board. */
 (function(){
 var HEROLIST=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid'];
-var MAPS=['','orbit','crown','canopy'],MAPS6=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Shifting Glacier'};
+var MAPS=['','orbit','crown','canopy'],MAPS6=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',get glacier(){return Date.now()<Date.UTC(2026,11,20,23,0)?'Shifting Glacier':'Frost Anchor';}};
 var SEQC=['#3ad8ff','#ffd23a','#ff5fb4'];
 /* 14-12 (Jeffrey): the day always changes at 00:00 Brussels time, for everyone (was UTC = 01:00 in winter) */
 function today(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
@@ -4475,7 +4475,7 @@ function closeB(){ov.classList.remove('show');t.classList.add('show');}
 if(bc){bc.onclick=function(){t.classList.remove('show');ov.classList.add('show');};}
 $id('bbBack').onclick=closeB;
 /* live preview: copy the arena the game is drawing behind the menus into the gate (one canvas, ~30 fps, only while visible) */
-var pc=$id('bbPrev'),pcx=pc.getContext('2d'),last=0,NAMES={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Shifting Glacier'};
+var pc=$id('bbPrev'),pcx=pc.getContext('2d'),last=0,NAMES={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
 function prevLoop(ts){if(!ov.classList.contains('show'))return;requestAnimationFrame(prevLoop);if(ts-last<33)return;last=ts;
   var src=document.getElementById('cv');if(!src||!src.width)return;var r=pc.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W2=Math.round(r.width*dpr),H2=Math.round(r.height*dpr);if(pc.width!==W2||pc.height!==H2){pc.width=W2;pc.height=H2;}
   var sw=src.width,sh=sw*(H2/W2),sy=Math.max(0,Math.min(src.height-sh,src.height*0.55-sh/2));pcx.drawImage(src,0,sy,sw,sh,0,0,W2,H2);}
@@ -5631,7 +5631,7 @@ var CN_TABICO={"shop": "data:image/webp;base64,UklGRqgnAABXRUJQVlA4WAoAAAAQAAAAf
   {id:'',n:'Storm Arena',t:'The classic duel. Crystals everywhere, one storm.',bg:null},
   {id:'orbit',n:'Event Horizon',t:'Graviton. Break the three seals on the black hole. The last one sets off a supernova.',bg:6},
   {id:'crown',n:'The Shattered Crown',t:'Frostveil. A ring of crown shards and the race for the throne.',bg:7},
-  {id:'canopy',n:'Spore-Lung Canopy',t:'Wildheart. A living jungle that breathes and shifts.',bg:8},{id:'caldera',n:'The Hungry Caldera',t:'Magmaniac. Erupt a vent, but its pressure moves to the others.',bg:9},{id:'glacier',n:'The Shifting Glacier',t:'Snowman. Every shelf you hit flips for the next shot.',bg:10}];
+  {id:'canopy',n:'Spore-Lung Canopy',t:'Wildheart. A living jungle that breathes and shifts.',bg:8},{id:'caldera',n:'The Hungry Caldera',t:'Magmaniac. Erupt a vent, but its pressure moves to the others.',bg:9},{id:'glacier',n:'Frost Anchor',t:'Snowman. Land in an ice anchor, freeze, and aim a second time.',bg:10}];
  function bgSrc(i){try{var b=window.BGS||[];if(i==null)i=(window.CFG&&CFG.bg)||0;return b[i]&&b[i].src||'';}catch(e){return '';}}
  function renderH(){var body=document.getElementById('cnHBody');if(!body)return;var sub=document.getElementById('cnHSub');
   if(hv==='h'){sub.textContent='Tap a hero to read its powers';
@@ -6585,7 +6585,7 @@ function card(got){if(!got.length)return;var sec=got.indexOf('*secret')>=0,list=
   try{if(window.AU&&AU.ultiReady)AU.ultiReady();}catch(e){}}
 /* the wordless hint: four little paths, each touching exactly one shelf */
 var HINT='<svg viewBox="0 0 160 110" width="160" height="110" style="display:block;margin:6px auto"><g stroke="#9fe3ff" stroke-width="5" stroke-linecap="round"><line x1="22" y1="34" x2="58" y2="22"/><line x1="102" y1="22" x2="138" y2="34"/><line x1="22" y1="76" x2="58" y2="88"/><line x1="102" y1="88" x2="138" y2="76"/></g><g fill="none" stroke="#ffd23a" stroke-width="1.6" stroke-dasharray="3 4"><path d="M80 4 L40 27 L10 60"/><path d="M80 4 L120 27 L150 60"/><path d="M80 4 L34 80 L60 108"/><path d="M80 4 L126 80 L100 108"/></g><circle cx="80" cy="6" r="4" fill="#ffd23a"/><text x="80" y="62" font-size="18" text-anchor="middle" fill="#ffd23a">🏆</text></svg>';
-function openList(){var n=nDone(),h='<h3>❄ The Shifting Glacier</h3><div class="sub">Map completion <b style="color:#bff3ff">'+(n*5)+'%</b> · '+n+'/20 side quests · brutal '+nBrutal()+'/4'+(ST.secret?' · ✨ secret':'')+'</div><div class="bar"><i style="width:'+(n*5)+'%"></i></div>';
+function openList(){var n=nDone(),h='<h3>❄ Frost Anchor</h3><div class="sub" style="color:#ffd23a">New quests for the ice anchors are coming. These were for the old flipping shelves: they are paused, and everything you earned stays saved.</div><div class="sub">Map completion <b style="color:#bff3ff">'+(n*5)+'%</b> · '+n+'/20 side quests · brutal '+nBrutal()+'/4'+(ST.secret?' · ✨ secret':'')+'</div><div class="bar"><i style="width:'+(n*5)+'%"></i></div>';
   ['e','m','h','b'].forEach(function(t){h+='<div class="tier" style="color:'+TIERC[t]+'">'+TIERN[t]+(t==='h'?'<small>not vs the Rookie bot</small>':t==='b'?'<small>only vs Hard, Master or online</small>':'')+'</div>';
     Q.filter(function(q){return q[1]===t;}).forEach(function(q){var ok=!!ST.done[q[0]];h+='<div class="it'+(ok?' ok':'')+'"><span class="c">'+(ok?'✅':(t==='b'?'💀':'⬜'))+'</span><div><b>'+q[2]+'</b><span>'+q[3]+'</span></div></div>';});});
   h+='<div class="tier" style="color:#ffd23a">Rewards</div>'+REW.map(function(r){return '<div class="rw'+(n>=r[0]?' ok':'')+'"><span>'+(n>=r[0]?'★':'☆')+' '+r[0]+' quests</span><span>'+r[1]+'</span></div>';}).join('')+
@@ -6787,7 +6787,7 @@ function put(o){ls(K,JSON.stringify(o));}
 var BANDS=[[0,'rookie','Rookie'],[100,'normal','Normal'],[250,'hard','Hard'],[500,'master','Master']];
 function band(t){var b=BANDS[0];BANDS.forEach(function(x){if(t>=x[0])b=x;});return b;}
 var NAMES=['Kael','Nyx','Riven','Sora','Vex','Iris','Taro','Mira','Zed','Luna','Odin','Kira','Rook','Ash','Juno','Pax','Ember','Vale','Quill','Tess'];
-var MAPS=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Shifting Glacier'};
+var MAPS=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
 var PEND=null,CUR=null,SAVE=null;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
@@ -7089,6 +7089,8 @@ setInterval(rankPage,600);rankPage();
   'html body #bCpu .rkChip{display:none!important}',
   '#cnProf span.fxTr{display:flex!important;flex-direction:column;justify-content:center;line-height:1.05;min-width:0}',
   '#cnProf span.fxTr>em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}',
+  /* 20-12 Jeffrey: the fine-aim arrows sat behind the hero balls of the dock. Now they float just above the bottom bar, left and right of the exit swirl */
+  'html body #bar:not(.noArrows) #bL,html body #bar:not(.noArrows) #bR{position:absolute!important;top:var(--arrT,-56px);width:62px;height:var(--arrH,44px);min-width:0;min-height:0;padding:0;margin:0;z-index:8;border-radius:14px;background:rgba(22,16,70,.88);border:2px solid #8b5cff;color:#fff;font:900 18px/1 Nunito,system-ui;box-shadow:0 0 12px #8b5cff66;touch-action:none}html body #bar:not(.noArrows) #bL{left:calc(50% - 138px)}html body #bar:not(.noArrows) #bR{left:calc(50% + 76px)}html body #bar:not(.noArrows) #bL:active,html body #bar:not(.noArrows) #bR:active{background:#8b5cff}',
   /* 20-12 review: on iPad/laptop the neighbouring tab pages showed beside the game frame */
   'html body #stage{overflow-x:clip}',
   /* 20-12 review: story text was cut off on small Androids (image 82vw wider than the story frame) */
@@ -7178,15 +7180,20 @@ setInterval(rankPage,600);rankPage();
    Shifting Glacier variant: two ice anchors halfway down the field replace the four flipping shelves.
    If your ball lands in an anchor it freezes; you aim again from there and launch a second time.
    Same shot, same ball: crystals, gold and damage keep adding up. One anchor per shot.
-   Only active when the tester switched it on (link ?frost, or Settings > Test tools), never online or in the Daily. */
+   20-12 13:50 (Jeffrey): Frost Anchor REPLACES Shifting Glacier for everyone. Online: the rival's phone replays the shooter's
+   recorded ball path, so the frozen ball and the second launch sync by themselves. Daily: from 21-12 (today's Daily keeps
+   its board so today's scores stay fair). Test tools can switch back to the old shelves (?frost=0) for comparison. */
 (function(){
  if(typeof MAPX==='undefined'||!MAPX.glacier)return;
  var KEY='cots-frost';
- try{var q=location.search;if(/[?&]frost=0\b/.test(q))localStorage.removeItem(KEY);else if(/[?&]frost\b/.test(q))localStorage.setItem(KEY,'1');}catch(e){}
- function on(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
- function allowed(){return on()&&!(G&&(G.mode==='online'||G.daily||G.tutorial));}
+ try{var q=location.search;if(/[?&]frost=0\b/.test(q))localStorage.setItem(KEY,'0');else if(/[?&]frost\b/.test(q))localStorage.removeItem(KEY);}catch(e){}
+ function on(){try{return localStorage.getItem(KEY)!=='0';}catch(e){return true;}}
+ var DAILY_FROM=Date.UTC(2026,11,20,23,0);
+ function isDaily(){var pk=window._faNG&&window._faNG.picks;return !!(pk&&pk[1]&&pk[1][0]==='spark');}
+ function allowed(){return on()&&!(isDaily()&&Date.now()<DAILY_FROM);}
+ function remote(lv){try{return typeof online==='function'&&online()&&typeof N!=='undefined'&&lv.p!==N.me;}catch(e){return false;}}
  var AN=[{x:116,y:450},{x:316,y:450}],R=25,HOLD=6,CPU_T=0.9,ACLAMP=1.25,SP2=SPEED*0.92;
- window.COTS_FROST={on:on,set:function(v){try{if(v)localStorage.setItem(KEY,'1');else localStorage.removeItem(KEY);}catch(e){}},anchors:AN};
+ window.COTS_FROST={on:on,set:function(v){try{if(v)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(e){}},anchors:AN};
 
  /* the angle from the portal whose free flight passes through an anchor (used to keep a clear lane to it) */
  function lane(a){var best=null;for(var ang=-1.3;ang<=1.3;ang+=0.002){var vx=Math.sin(ang)*SPEED,vy=Math.cos(ang)*SPEED,dy=a.y-PORTAL.y,t=(-vy+Math.sqrt(vy*vy+2*GRAV*dy))/GRAV,x=PORTAL.x+vx*t,d=Math.abs(x-a.x);if(!best||d<best.d)best={ang:ang,d:d};}return best.ang;}
@@ -7224,7 +7231,8 @@ setInterval(rankPage,600);rankPage();
  function freeze(lv,b,k){var a=AN[k];lv.fz={b:b,k:k,a:a,t:0,ang:a.x<W/2?0.35:-0.35,drag:null};lv.fzUsed=1;lv.fzK=k;
   b.x=a.x;b.y=a.y;b.vx=0;b.vy=0;b.trail=[];
   try{burst(a.x,a.y,'#dff8ff',26,240);RINGS.push({x:a.x,y:a.y,t:0,big:1});AU.tick&&AU.tick();navigator.vibrate&&navigator.vibrate([15,30,15]);}catch(e){}
-  try{if(typeof human==='function'&&human(lv.p))toast('❄ Frozen! Drag to aim, release to launch',PCOL[lv.p]);}catch(e){}
+  try{if(!remote(lv)&&typeof human==='function'&&human(lv.p))toast('❄ Frozen! Drag to aim, release to launch',PCOL[lv.p]);}catch(e){}
+  if(remote(lv)){lv.fz.remote=1;return;}
   if(!(typeof human==='function'&&human(lv.p)))lv.fz.cpu=cpuAngle(lv,b,a);}
 
  function release(){var lv=live();if(!lv||!lv.fz)return;var f=lv.fz,b=f.b,a=f.a,ang=Math.max(-ACLAMP,Math.min(ACLAMP,f.ang));lv.fz=null;lv.acc=0;
@@ -7243,6 +7251,7 @@ setInterval(rankPage,600);rankPage();
 
  /* while frozen: no physics, just the aim timer */
  var _sl=stepLive;stepLive=function(dt){var lv=G&&G.live;if(lv&&lv.fz){var f=lv.fz;f.t+=dt;lv.acc=0;
+   if(f.remote){release();return;} /* online, rival's phone: the shooter's recording drives the ball (it waits for it) */
    if(f.cpu!=null){var u=Math.min(1,f.t/CPU_T);f.ang=f.ang+(f.cpu-f.ang)*Math.min(1,dt*6);if(f.t>=CPU_T+0.25)release();}
    else if(f.t>=HOLD)release();
    return;}
@@ -7257,7 +7266,7 @@ setInterval(rankPage,600);rankPage();
 
  /* input while frozen: tap = point the aim there, drag sideways = fine aim (same feel as the normal aim), release after a drag = launch.
     A tap on the anchor itself or the shoot button also launches. */
- function mine(){var lv=live();return lv&&lv.fz&&lv.fz.cpu==null&&typeof human==='function'&&human(lv.p);}
+ function mine(){var lv=live();return lv&&lv.fz&&lv.fz.cpu==null&&!lv.fz.remote&&typeof human==='function'&&human(lv.p);}
  window.addEventListener('pointerdown',function(e){if(!mine()||e.target!==cv)return;e.stopImmediatePropagation();e.preventDefault();var f=live().fz,q=toLocal(e);
   if(Math.hypot(q.x-f.a.x,q.y-f.a.y)<R+6&&!f.drag){release();return;}
   if(q.y>f.a.y+8)f.ang=Math.max(-ACLAMP,Math.min(ACLAMP,Math.atan2(q.x-f.a.x,q.y-f.a.y)));
@@ -7269,13 +7278,21 @@ setInterval(rankPage,600);rankPage();
  try{var bs=$('bShoot'),_bo=bs.onclick;bs.onclick=function(){if(mine()){release();return;}return _bo&&_bo.apply(this,arguments);};}catch(e){}
 
  /* start of a Frost match: say it once */
- var _ng=newGame;newGame=function(){var r=_ng.apply(this,arguments);try{if(G&&G.pins&&G.pins.kind==='frostAnchor')setTimeout(function(){toast('❄ Frost Anchor test map: land in an anchor to aim again','#bff3ff');},900);}catch(e){}return r;};
+ var _ng=newGame;newGame=function(mode,picks){window._faNG={mode:mode,picks:picks};var r=_ng.apply(this,arguments);try{if(G&&G.pins&&G.pins.kind==='frostAnchor'&&!window._faHint){window._faHint=1;setTimeout(function(){toast('❄ Frost Anchor: land in an anchor to aim again','#bff3ff');},900);}}catch(e){}return r;};
 
  /* Settings > Test tools: switch */
  function placeBtn(){try{var card=$('cnSetCard');if(!card||card.querySelector('.faBtn'))return;var b=document.createElement('button');b.className='cnRep faBtn';b.type='button';
-   function lab(){b.textContent=on()?'❄ Frost Anchor test map: ON':'❄ Frost Anchor test map: off';}lab();
-   b.onclick=function(e){e.stopPropagation();window.COTS_FROST.set(!on());lab();try{toast(on()?'Glacier is now Frost Anchor (test)':'Glacier is back to normal','#bff3ff');}catch(x){}};card.appendChild(b);}catch(e){}}
+   function lab(){b.textContent=on()?'❄ Glacier map: Frost Anchor (tap for old shelves)':'❄ Glacier map: OLD shelves (tap for Frost Anchor)';}lab();
+   b.onclick=function(e){e.stopPropagation();window.COTS_FROST.set(!on());lab();try{toast(on()?'Frost Anchor is back':'Old shelves (comparison only)','#bff3ff');}catch(x){}};card.appendChild(b);}catch(e){}}
  setInterval(placeBtn,1500);setTimeout(placeBtn,500);
+})();
+/* 20-12 (Jeffrey): fine-aim arrows ◀ ▶ live in the empty strip between the last crystal row and the exit, on every phone */
+(function(){
+ function place(){try{var bar=document.getElementById('bar');if(!bar||bar.classList.contains('noArrows')||typeof cv==='undefined'||typeof SCALE==='undefined')return;
+  var c=cv.getBoundingClientRect(),br=bar.getBoundingClientRect(),yLast=(window.L&&L.yLast)||742,ex=(typeof EXIT_Y!=='undefined'?EXIT_Y:812);
+  var dk=document.getElementById('cnDock'),dt=dk&&dk.getBoundingClientRect().height?dk.getBoundingClientRect().top:br.top,top=c.top+(yLast+12)*SCALE,bot=Math.min(c.top+(ex-2)*SCALE,dt-8,br.top-4),h=Math.max(30,Math.min(44,bot-top)),mid=(top+bot)/2;
+  bar.style.setProperty('--arrH',Math.round(h)+'px');bar.style.setProperty('--arrT',Math.round(mid-h/2-br.top)+'px');}catch(e){}}
+ setInterval(place,400);window.addEventListener('resize',place);
 })();
 </script>
 </body>
