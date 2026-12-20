@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 19-12 13:11</div>
+  <div id="ver">arena v1 · 20-12 09:41</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4322,8 +4322,11 @@ function restore(){if(SAVE){CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)
 function score(){var P=D.P;if(P.type==='rush')return D.crys;if(P.type==='ducks')return D.ducks;if(P.type==='gold')return D.gold;return Math.max(0,(G&&G.dealt?G.dealt[0]:0)-D.t0);}
 function progress(){var P=D.P,b=myBest(P.day),u=P.type==='ducks'?('/'+P.n):'';
   /* 18-12 (Jeffrey): compact two-line badge over the planet (it used to sit on the first crystal row) */
-  return '<span class="big"><b>'+fmt(score())+u+'</b> '+(P.type==='ducks'?'\ud83e\udd86':'')+'</span><span class="sm">'+P.title.toUpperCase()+' \u00b7 SHOT <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b>'+(b?' \u00b7 BEST <b>'+fmt(b.score)+'</b>':'')+'</span>';}
-function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*0.052)+'px';}
+  /* 20-12 (David): same rubber duck as on the field (was a 🦆 emoji); narrower so it never covers the avatars: no title, shot + best only */
+  var ic=P.type==='ducks'&&window.DUCK_IMG?' <img src="'+DUCK_IMG+'" alt="" style="height:20px;width:auto;vertical-align:-4px">':'';
+  return '<span class="big"><b>'+fmt(score())+u+'</b>'+ic+'</span><span class="sm">SHOT <b>'+Math.min(3,D.shot+(D.inShot?1:0))+'/3</b>'+(b?' \u00b7 BEST <b>'+fmt(b.score)+'</b>':'')+'</span>';}
+function place(){var cv=document.querySelector('canvas');if(!cv||typeof FIELD_TOP==='undefined')return;var r=cv.getBoundingClientRect();bar.style.top=(r.top+r.height*0.052)+'px';
+  try{var max=r.width*0.46,w=bar.scrollWidth||bar.offsetWidth;bar.style.transformOrigin='50% 0';bar.style.transform='translateX(-50%)'+(w>max&&w>0?' scale('+(max/w).toFixed(3)+')':'');}catch(e){}}
 function tick(){if(!D)return;
   if(!G||!G.daily){clearInterval(D.iv);D=null;restore();return;}
   bar.style.display=(G.phase==='over'||document.querySelector('.ov.show'))?'none':'block';/* hide under the pause screen and other cards (18-12) */place();bar.innerHTML=progress();
@@ -6690,9 +6693,24 @@ function text(){var vv=window.visualViewport,ver=(document.getElementById('ver')
    'What happened? (write it here, a screenshot helps):',''].join('\n');}
 function say(m){try{if(typeof toast==='function'){toast(m,'#ffffff');return;}}catch(e){}
   var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99999;padding:12px 16px;border-radius:14px;background:#120c3af2;border:2px solid #8b5cff;color:#fff;font:700 14px Nunito,system-ui;max-width:86vw;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
-function report(){var t=text();
-  if(navigator.share){navigator.share({title:'Children of the Storm: problem',text:t}).catch(function(e){if(e&&e.name==='AbortError')return;copy(t);});return;}
-  copy(t);}
+/* 20-12 (David): the report goes straight to the makers (no share sheet, no need to know our WhatsApp).
+   Typing what happened is optional. Stored in the admin-only error log (terr) with src 'report'. */
+function report(){try{var o=document.getElementById('cnRepBox');if(o)o.remove();
+  o=document.createElement('div');o.id='cnRepBox';o.style.cssText='position:fixed;inset:0;z-index:99998;background:#05031acc;display:flex;align-items:center;justify-content:center;padding:18px';
+  o.innerHTML='<div style="width:min(360px,92vw);background:#1b1550;border:3px solid #8b5cff;border-radius:18px;padding:16px;color:#fff;font:700 14px/1.35 Nunito,system-ui;text-align:left">'+
+   '<div style="font:400 22px \'Lilita One\',system-ui;margin-bottom:6px">\ud83d\udc1e Report a problem</div>'+
+   '<div style="color:#d9d3ff;margin-bottom:8px">We automatically send what screen you are on, your phone type and any errors. Want to add something? (optional)</div>'+
+   '<textarea id="cnRepTx" maxlength="200" rows="3" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #6b5bd6;background:#0b0726;color:#fff;font:600 14px Nunito,system-ui;padding:8px"></textarea>'+
+   '<div style="display:flex;gap:10px;margin-top:12px"><button id="cnRepNo" type="button" style="flex:1;min-height:44px;border-radius:12px;border:2px solid #6b5bd6;background:transparent;color:#d9d3ff;font:800 14px Nunito,system-ui">Cancel</button>'+
+   '<button id="cnRepGo" type="button" style="flex:2;min-height:44px;border-radius:12px;border:2px solid #161233;background:#ffd23a;color:#161233;font:900 15px Nunito,system-ui">Send to the makers</button></div></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+  document.getElementById('cnRepNo').onclick=function(e){e.stopPropagation();o.remove();};
+  document.getElementById('cnRepGo').onclick=function(e){e.stopPropagation();var tx=(document.getElementById('cnRepTx').value||'').replace(/\s+/g,' ').trim();
+    var msg=('REPORT '+new Date().toISOString().slice(11,19)+': '+(tx||'(no text)')+' | errors: '+(ERRS.length?ERRS.join(' | '):'none')).slice(0,300);
+    var rs=(window.COTS_RS||{}).mode||'?';send(msg,('report · '+device()+' · render '+rs).slice(0,160));try{flushE();}catch(_){}
+    o.remove();say('Thanks! Your report was sent to the makers.');};
+ }catch(e){var t=text();if(navigator.share){navigator.share({title:'Children of the Storm: problem',text:t}).catch(function(){copy(t);});return;}copy(t);}}
 function copy(t){var ok=function(){say('Report copied. Paste it in the testers chat and add what happened.');};
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok();});return;}}catch(e){}
   fallback(t);ok();}
@@ -7022,6 +7040,48 @@ setInterval(rankPage,600);rankPage();
  document.addEventListener('visibilitychange',function(){if(!document.hidden)soon();});
  setInterval(check,1000);
  window.COTS_LAYOUT={check:check,diag:function(){return diag();},show:showDiag,fixes:function(){return fixes;}};
+})();
+/* fixes1220_cn.js — David's WhatsApp points of 19/20-12.
+   1) Trophies move from the BATTLE button (they covered the word on narrow phones) to under the
+      player's name in the profile chip, as David suggested.
+   2) Old version after the app sat in the background: when the game comes back to the front
+      (or every 10 minutes while open), it checks if a newer build is online. On the home screen it
+      reloads right away; in a match it waits and reloads after the match. */
+(function(){
+ function $(i){return document.getElementById(i);}
+ /* ---------- 1. trophies under the name ---------- */
+ var st=document.createElement('style');st.id='fx1220css';st.textContent=[
+  'html body #bCpu .rkChip{display:none!important}',
+  '#cnProf span.fxTr{display:flex!important;flex-direction:column;justify-content:center;line-height:1.05;min-width:0}',
+  '#cnProf span.fxTr>em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}',
+  '#cnProf span.fxTr>small{display:block;margin-top:2px;font:400 14px/1 "Lilita One",system-ui;color:#ffd23a;letter-spacing:.02em;white-space:nowrap}'
+ ].join('\n');document.head.appendChild(st);
+ function trophies(){try{var r=window.COTS_TROPHY_TOP;var v=null;
+   try{var o=JSON.parse(localStorage.getItem('cots-troph')||'null');if(o&&typeof o.t==='number')v=o.t;}catch(e){}
+   if(v==null){var c=document.querySelector('#bCpu .rkChip');if(c){var m=(c.textContent||'').match(/\d+/);if(m)v=+m[0];}}
+   return v;}catch(e){return null;}}
+ function chip(){try{var p=$('cnProf');if(!p)return;var s=p.querySelector('span');if(!s)return;var t=trophies();if(t==null)return;
+   var em=s.querySelector('em'),sm=s.querySelector('small');
+   if(!em){var name=s.textContent;s.textContent='';em=document.createElement('em');em.textContent=name;sm=document.createElement('small');s.appendChild(em);s.appendChild(sm);s.classList.add('fxTr');}
+   var txt='\uD83C\uDFC6 '+t;if(sm.textContent!==txt)sm.textContent=txt;}catch(e){}}
+ chip();setInterval(chip,1000);
+ /* ---------- 2. never stay on an old version ---------- */
+ var mine=(($('ver')||{}).textContent||'').trim(),hiddenAt=0,pending=false,busy=false;
+ function inMatch(){var g=window.G;return !!(g&&g.phase&&g.phase!=='over');}
+ function onHome(){var t=$('ovTitle');return !!(t&&t.classList.contains('show'));}
+ function reload(){try{sessionStorage.setItem('cots-upd',Date.now());}catch(e){}location.reload();}
+ function check(){if(busy||!mine||location.protocol==='file:')return;busy=true;
+  fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(h){busy=false;
+    var m=h.match(/id="ver">([^<]+)</);if(!m)return;var live=m[1].trim();
+    if(live&&live!==mine){pending=true;if(!inMatch()&&onHome())reload();}
+  }).catch(function(){busy=false;});}
+ setInterval(function(){if(pending&&!inMatch()&&onHome())reload();},1500);
+ document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();}else{if(!hiddenAt||Date.now()-hiddenAt>30000)check();}});
+ window.addEventListener('pageshow',function(e){if(e.persisted)check();});
+ setInterval(function(){if(!document.hidden)check();},600000);
+ setTimeout(check,15000);
+ try{if(sessionStorage.getItem('cots-upd')){sessionStorage.removeItem('cots-upd');setTimeout(function(){try{if(typeof toast==='function')toast('Updated to the newest version','#ffffff');}catch(e){}},2500);}}catch(e){}
+ window.COTS_UPD={check:check,mine:mine,pending:function(){return pending;}};
 })();
 </script>
 </body>
