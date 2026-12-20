@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 20-12 10:51</div>
+  <div id="ver">arena v1 · 20-12 11:58</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4834,7 +4834,8 @@ var sc=document.getElementById('cnSetCard');if(sc){frame(sc);sc.classList.add('c
 (function(){
 var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
 var VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
-var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof'];
+/* 20-12 review: trophies, campaign medals/misses, glacier quests and sound/aim settings were not in the profile, so they were lost on a new phone and survived a logout */
+var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens'];
 var PREFIX=['cots-dbest-'];
 var A={user:null,state:'loading',err:''};window.CN_AUTH=A;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
@@ -4846,8 +4847,16 @@ function snap(){var o={};KEYS.forEach(function(k){var v=ls(k);if(v!=null)o[k]=v;
 function hash(o){var s=JSON.stringify(o),h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
 function apply(o){Object.keys(o).forEach(function(k){if(KEYS.indexOf(k)>=0||PREFIX.some(function(p){return k.indexOf(p)===0;}))ls(k,o[k]);});}
 /* merge: never lose progress. Campaign = highest; daily bests = best per day; the rest from the newer side */
+function deep(a,b){if(a===null||a===undefined)return b;if(b===null||b===undefined)return a;
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);if(typeof a==='boolean'||typeof b==='boolean')return !!(a||b);
+  if(Array.isArray(a)&&Array.isArray(b)){var u=a.slice();b.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return u;}
+  if(typeof a==='object'&&typeof b==='object'){var o={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){o[k]=deep(a[k],b[k]);});return o;}return a;}
 function merge(loc,rem,remNewer){var o={};Object.keys(rem).forEach(function(k){o[k]=rem[k];});Object.keys(loc).forEach(function(k){if(!(k in o)||!remNewer)o[k]=loc[k];});
   if(loc['cots-camp']||rem['cots-camp'])o['cots-camp']=String(Math.max(+loc['cots-camp']||0,+rem['cots-camp']||0));
+  /* 20-12 review: medals, campaign misses and glacier quests are combined (nothing earned on either phone is lost) */
+  ['cots-medal','cots-cf','cots-glq'].forEach(function(k){if(!(k in loc)||!(k in rem))return;var a=null,b=null;try{a=JSON.parse(loc[k]);b=JSON.parse(rem[k]);}catch(e){return;}o[k]=JSON.stringify(deep(a,b));});
+  /* trophies: the side with more matches played wins (ties: newer) */
+  if(loc['cots-troph']||rem['cots-troph']){var ta=null,tb=null;try{ta=JSON.parse(loc['cots-troph']||'null');tb=JSON.parse(rem['cots-troph']||'null');}catch(e){}var ga=ta?(ta.w||0)+(ta.l||0)+(ta.d||0):-1,gb=tb?(tb.w||0)+(tb.l||0)+(tb.d||0):-1;var tw=(gb>ga||(gb===ga&&tb&&ta&&(tb.ts||0)>(ta.ts||0)))?tb:ta;if(tw)o['cots-troph']=JSON.stringify(tw);}
   Object.keys(o).forEach(function(k){if(k.indexOf('cots-dbest-')===0){var a=null,b=null;try{a=JSON.parse(loc[k]||'null');b=JSON.parse(rem[k]||'null');}catch(e){}var w=(!a||(b&&b.k>a.k))?b:a;if(w)o[k]=JSON.stringify(w);}});
   return o;}
 
@@ -4856,18 +4865,26 @@ function docUrl(uid){return 'https://firestore.googleapis.com/v1/projects/'+FB.p
 function bridge(u){return u.getIdToken().then(function(t){try{ls('cots-fbauth',JSON.stringify({id:t,refresh:u.refreshToken,uid:u.uid,exp:Date.now()+50*60000}));}catch(e){}return t;});}
 function pull(u){return bridge(u).then(function(t){return fetch(docUrl(u.uid),{headers:{Authorization:'Bearer '+t}});}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('read '+r.status);/* a failed read must never look like an empty profile (it would upload over the cloud copy) 18-12 */return r.json();})
   .then(function(j){if(!j||!j.fields||!j.fields.data)return null;var d={};try{d=JSON.parse(j.fields.data.stringValue||'{}');}catch(e){}return {data:d,ts:+(j.fields.ts&&j.fields.ts.integerValue)||0};});}
-function push(u){var o=snap();return bridge(u).then(function(t){return fetch(docUrl(u.uid),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},
+/* 20-12 review: one save at a time (no overlapping writes), and routine saves first read the cloud copy and merge,
+   so a second phone can never overwrite progress made on the first one */
+var LOCK=Promise.resolve();function serial(fn){var r=LOCK.then(fn,fn);LOCK=r.catch(function(){});return r;}
+function put(u,o){return bridge(u).then(function(t){return fetch(docUrl(u.uid),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},
   body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o)},ts:{integerValue:String(Date.now())},name:{stringValue:(u.displayName||'').slice(0,40)}}})});})
   .then(function(r){if(r.ok){ls('cots-sync-ts',String(Date.now()));ls('cots-sync-h',String(hash(o)));}return r.ok;}).catch(function(){return false;});}
+function push(u){return serial(function(){return pull(u).then(function(rem){var loc=snap(),m=rem?merge(loc,rem.data,false):loc;
+    if(hash(m)!==hash(loc))apply(m);return put(u,m);}).catch(function(){return false;});});}
 function isGoogle(u){return !!(u&&!u.isAnonymous&&u.providerData.some(function(p){return p.providerId==='google.com';}));}
 
 /* sync on start / after login: bring both sides together, reload once if this phone changed */
-function sync(u,fresh){if(!isGoogle(u))return Promise.resolve();A.synced=false;
+function inMatch(){var g=window.G;return !!(g&&g.phase&&g.phase!=='over');}
+function softReload(){if(sessionStorage.getItem('cots-sync-reload'))return;var go=function(){if(inMatch())return setTimeout(go,2000);sessionStorage.setItem('cots-sync-reload','1');location.reload();};go();}
+function sync(u,fresh){if(!isGoogle(u))return Promise.resolve();
+  return serial(function(){A.synced=false;
   return pull(u).then(function(rem){A.synced=true;var loc=snap(),lts=+ls('cots-sync-ts')||0;
-    if(!rem){return push(u);}
+    if(!rem){return put(u,loc);}
     var remNewer=rem.ts>lts,m=merge(loc,rem.data,remNewer||fresh);
-    if(hash(m)!==hash(loc)){apply(m);ls('cots-sync-ts',String(Date.now()));return push(u).then(function(){if(!sessionStorage.getItem('cots-sync-reload')){sessionStorage.setItem('cots-sync-reload','1');location.reload();}});}
-    if(hash(m)!==hash(rem.data))return push(u);}).catch(function(){A.err='sync';paint();});}
+    if(hash(m)!==hash(loc)){apply(m);ls('cots-sync-ts',String(Date.now()));return put(u,m).then(function(){softReload();});}
+    if(hash(m)!==hash(rem.data))return put(u,m);}).catch(function(){A.err='sync';paint();});});}
 /* push small changes while playing (only for Google accounts) */
 setInterval(function(){var u=A.user;if(!isGoogle(u))return;if(!A.synced){if(!A.syncing){A.syncing=1;sync(u,false).then(function(){A.syncing=0;if(A.synced){A.err='';paint();}});}return;}/* retry a failed read every 20 s; nothing is pushed until a read succeeds */var h=String(hash(snap()));if(h!==ls('cots-sync-h'))push(u);},20000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&isGoogle(A.user)&&A.synced){var h=String(hash(snap()));if(h!==ls('cots-sync-h'))push(A.user);}});
@@ -4888,7 +4905,7 @@ function provider(){var p=new firebase.auth.GoogleAuthProvider();p.setCustomPara
 function afterLogin(u,fresh){A.user=u;A.state='google';
   if(!ls('cots-nick')&&u.displayName)ls('cots-nick',u.displayName.split(' ')[0].slice(0,14));
   paint();return sync(u,fresh);}
-function loginErr(e){var c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){A.err='';paint();return;}A.err=c||'error';paint();}
+function loginErr(e){var c=(e&&e.code)||'';try{if(A.state==='busy')A.state=isGoogle(auth&&auth.currentUser)?'google':'guest';}catch(x){}if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){A.err='';paint();return;}A.err=c||'error';paint();}
 A.google=function(){if(!auth)return;A.err='';A.state='busy';paint();var cur=auth.currentUser,p=provider();
   var go=cur&&cur.isAnonymous?cur.linkWithPopup(p):auth.signInWithPopup(p);
   go.then(function(r){return afterLogin(r.user,true);}).catch(function(e){var c=e&&e.code;
@@ -4900,10 +4917,10 @@ A.logout=function(){if(!auth)return;var u=auth.currentUser;A.err='';
   /* logout = save first, then wipe this phone's progress so the next player or account starts clean (Jeffrey 18-12).
      If the save fails, or the cloud copy was never read, we do NOT log out: nothing is lost. */
   if(isGoogle(u)&&!A.synced){A.err='nosave';paint();return;}
-  A.state='busy';paint();var p=isGoogle(u)?push(u):Promise.resolve(true);
+  A.state='busy';paint();var p=isGoogle(u)?push(u):Promise.resolve(true);/* push() runs in the save queue, so logout waits for any save in flight */
   p.then(function(ok){if(!ok){A.state='google';A.err='nosave';paint();return;}
     return auth.signOut().then(function(){wipe();location.reload();});}).catch(function(){A.state=isGoogle(auth.currentUser)?'google':'guest';A.err='nosave';paint();});};
-function wipe(){try{KEYS.concat(['cots-fbauth','cots-sync-ts','cots-sync-h','cots-nick-ok','cots-gate-at']).forEach(function(k){ls(k,null);});
+function wipe(){try{KEYS.concat(['cots-fbauth','cots-sync-ts','cots-sync-h','cots-nick-ok','cots-gate-at','cots-troph-sync','cots-post2']).forEach(function(k){ls(k,null);});
   var del=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREFIX.some(function(x){return k.indexOf(x)===0;}))del.push(k);}del.forEach(function(k){ls(k,null);});}catch(e){}}
 
 /* ---- account block in Settings ---- */
@@ -6661,14 +6678,19 @@ window.addEventListener('unhandledrejection',function(e){var m='promise: '+(e&&e
 var EQ='cots-terrq',EN='cots-terr-n',SEEN={};
 function rid(n){var a='abcdefghijklmnopqrstuvwxyz0123456789',o='',r=null;try{r=crypto.getRandomValues(new Uint8Array(n));}catch(x){}for(var i=0;i<n;i++)o+=a[(r?r[i]:Math.floor(Math.random()*256))%36];return o;}
 function jg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(x){return d;}}function js(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}}
-function send(msg,src){try{msg=String(msg||'').slice(0,300);if(!msg||SEEN[msg])return;SEEN[msg]=1;var day=new Date().toISOString().slice(0,10),c=jg(EN,{d:'',n:0});if(c.d!==day)c={d:day,n:0};if(c.n>=20)return;c.n++;js(EN,c);
+function send(msg,src,force){try{msg=String(msg||'').slice(0,300);if(!msg||SEEN[msg])return;SEEN[msg]=1;var day=new Date().toISOString().slice(0,10),c=jg(EN,{d:'',n:0});if(c.d!==day)c={d:day,n:0};if(c.n>=20&&!force)return;/* a report the player asks for is never blocked by the daily cap of automatic errors */if(!force){c.n++;js(EN,c);}
   var vv=window.visualViewport,q=jg(EQ,[]);q.push({id:rid(20),v:String((document.getElementById('ver')||{}).textContent||'').trim().slice(0,40),at:new Date().toISOString().slice(0,30),tc:(/^[a-z0-9]{12}$/.test(ls('cots-tester')||'')?ls('cots-tester'):''),
     dev:device().slice(0,40),scr:(Math.round(vv?vv.width:innerWidth)+'x'+Math.round(vv?vv.height:innerHeight)+'@'+(Math.round((devicePixelRatio||1)*100)/100)).slice(0,24),msg:msg,src:String(src||'').slice(0,160),wh:where().slice(0,80)});
-  js(EQ,q.slice(-10));setTimeout(flushE,3000);}catch(x){}}
+  js(EQ,q.slice(-15));setTimeout(flushE,3000);}catch(x){}}
 var EB=false;function flushE(){var FB=window.COTS_FB;if(EB||!FB||!FB.apiKey||!window.CN_TOK)return;var q=jg(EQ,[]);if(!q.length)return;EB=true;var r=q[0];
   CN_TOK().then(function(a){var f={};['v','at','tc','dev','scr','msg','src','wh'].forEach(function(k){f[k]={stringValue:String(r[k]||'')};});
     return fetch('https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/terr/'+r.id+'?currentDocument.exists=false&key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},body:JSON.stringify({fields:f})});})
-   .then(function(res){if(res&&(res.ok||res.status===400||res.status===403||res.status===409)){var q2=jg(EQ,[]).filter(function(x){return x.id!==r.id;});js(EQ,q2);}}).catch(function(){}).then(function(){EB=false;if(jg(EQ,[]).length)setTimeout(flushE,4000);});}
+   .then(function(res){var st=res?res.status:0;
+     /* 20-12 review: only drop a report when it arrived (2xx), already exists (409) or can never be stored (400);
+        a 401/403 (token not ready yet) is retried up to 6 times instead of being thrown away */
+     var q2=jg(EQ,[]);if(res&&(res.ok||st===409||st===400)){q2=q2.filter(function(x){return x.id!==r.id;});if(res.ok||st===409)SENT[r.id]=1;}
+     else{q2.forEach(function(x){if(x.id===r.id)x.tries=(x.tries||0)+1;});q2=q2.filter(function(x){return (x.tries||0)<6;});}js(EQ,q2);}).catch(function(){}).then(function(){EB=false;if(jg(EQ,[]).length)setTimeout(flushE,4000);});}
+var SENT={};
 setTimeout(flushE,8000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushE();});
 function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function where(){try{
@@ -6707,9 +6729,11 @@ function report(){try{var o=document.getElementById('cnRepBox');if(o)o.remove();
   o.addEventListener('click',function(e){if(e.target===o)o.remove();});
   document.getElementById('cnRepNo').onclick=function(e){e.stopPropagation();o.remove();};
   document.getElementById('cnRepGo').onclick=function(e){e.stopPropagation();var tx=(document.getElementById('cnRepTx').value||'').replace(/\s+/g,' ').trim();
-    var msg=('REPORT '+new Date().toISOString().slice(11,19)+': '+(tx||'(no text)')+' | errors: '+(ERRS.length?ERRS.join(' | '):'none')).slice(0,300);
-    var rs=(window.COTS_RS||{}).mode||'?';send(msg,('report · '+device()+' · render '+rs).slice(0,160));try{flushE();}catch(_){}
-    o.remove();say('Thanks! Your report was sent to the makers.');};
+    var msg=('REPORT: '+(tx?tx.slice(0,200):'(no text)')+' | '+new Date().toISOString().slice(11,19)+' | errors: '+(ERRS.length?ERRS.slice(-2).join(' | '):'none')).slice(0,300);
+    var rs=(window.COTS_RS||{}).mode||'?';var before=jg(EQ,[]).map(function(x){return x.id;});send(msg,('report · '+device()+' · render '+rs).slice(0,160),true);
+    var mine=jg(EQ,[]).filter(function(x){return before.indexOf(x.id)<0;}).map(function(x){return x.id;})[0];
+    o.remove();if(!mine){say('Thanks! Report noted.');return;}EB=false;try{flushE();}catch(_){}
+    var t0=Date.now();(function wait(){if(SENT[mine])return say('Thanks! Your report reached the makers.');if(Date.now()-t0>8000)return say('Thanks! Saved on your phone, it is sent as soon as you are online.');setTimeout(wait,400);})();};
  }catch(e){var t=text();if(navigator.share){navigator.share({title:'Children of the Storm: problem',text:t}).catch(function(){copy(t);});return;}copy(t);}}
 function copy(t){var ok=function(){say('Report copied. Paste it in the testers chat and add what happened.');};
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok();});return;}}catch(e){}
@@ -6863,7 +6887,17 @@ var busy=false;
 function push(){if(!FB||!FB.apiKey||!window.CN_TOK||busy)return;var n=nick();if(n.length<2)return;var o=get();if(!(o.w+o.l+(o.d||0)))return;busy=true;
   CN_TOK().then(function(a){return fetch(doc(a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
     body:JSON.stringify({fields:{name:{stringValue:n},t:{integerValue:String(o.t)},h:{integerValue:String(o.h)},w:{integerValue:String(o.w)},l:{integerValue:String(o.l)},d:{integerValue:String(o.d||0)},ts:{integerValue:String(o.ts)}}})});})
-   .then(function(r){if(r&&r.ok)ls('cots-troph-sync',String(get().ts));}).catch(function(){}).then(function(){busy=false;});}
+   .then(function(r){if(r&&r.ok){ls('cots-troph-sync',String(o.ts));/* 20-12 review: mark what was really sent, not a newer match */return;}
+     /* 20-12 review: refused (e.g. new phone started at 0 while the server has more matches): adopt the server row instead of retrying forever */
+     if(r&&r.status===403)return CN_TOK().then(function(a){return fetch(doc(a.uid)+'?key='+FB.apiKey,{headers:{Authorization:'Bearer '+a.id}});}).then(function(x){return x.ok?x.json():null;}).then(function(j){
+       var f=j&&j.fields;if(!f)return;var sv={t:+f.t.integerValue,h:+f.h.integerValue,w:+f.w.integerValue,l:+f.l.integerValue,d:+((f.d||{}).integerValue||0),ts:+f.ts.integerValue};
+       var me=get(),gs=sv.w+sv.l+sv.d,gm=me.w+me.l+(me.d||0);
+       /* server has at least as many matches: take it (keep the higher protection floors). Otherwise (two phones played
+          at the same time) combine: highest win/loss/draw counts so every counter only goes up, which the rules accept */
+       var o2=gs>=gm?Object.assign({},me,sv):Object.assign({},me,{w:Math.max(me.w,sv.w),l:Math.max(me.l,sv.l),d:Math.max(me.d||0,sv.d),ts:Math.max(me.ts||0,sv.ts)+1});
+       if(gs<gm){var dg=(o2.w+o2.l+o2.d)-gs;var cl=function(v,b){return Math.max(b-20*dg,Math.min(b+30*dg,v));};o2.t=Math.max(0,cl(me.t,sv.t));o2.h=Math.max(0,cl(me.h||0,sv.h));}/* stay inside what the rules allow per added match */
+       o2.fl=Math.floor(o2.t/100)*100;o2.hfl=Math.floor(o2.h/100)*100;/* floors follow the adopted trophies, never above them */
+       ls(K,JSON.stringify(o2));if(gs>=gm)ls('cots-troph-sync',String(o2.ts));});}).catch(function(){}).then(function(){busy=false;});}
 setInterval(function(){var o=get();if(o.ts&&ls('cots-troph-sync')!==String(o.ts))push();},30000);
 function topList(field){if(!FB||!FB.apiKey)return Promise.resolve(null);var me='';try{me=(window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(ls('cots-fbauth')||'{}').uid||'';}catch(e){}
   return fetch('https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents:runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -6881,14 +6915,15 @@ function rankPage(){var pg=document.querySelector('.cnRk');if(!pg)return;var roo
     RM=m;if(m==='all')return; /* the existing Daily ranking handles it */
     e.stopImmediatePropagation();render(m);},true);
   render('tro');}
-function render(m){var body=$('cnRBody'),sub=$('cnRSub');if(!body)return;var o=get();body.dataset.rkBusy=1;var done=function(h){body.innerHTML='<i class="rkMine" style="display:none"></i>'+h;delete body.dataset.rkBusy;};
+var RSEQ=0;/* 20-12 review: a slow answer for an older tab must not overwrite the tab the player switched to */
+function render(m){var body=$('cnRBody'),sub=$('cnRSub');if(!body)return;var o=get(),my=++RSEQ;body.dataset.rkBusy=1;var done=function(h){if(my!==RSEQ)return;body.innerHTML='<i class="rkMine" style="display:none"></i>'+h;delete body.dataset.rkBusy;};
   if(m==='se'){if(sub)sub.textContent='Daily Challenge season';body.innerHTML='<div class="lbNote">Loading…</div>';
     var S=window.COTS_SEASON;if(!S){body.innerHTML='<div class="lbNote">Season ranking not available.</div>';return;}
     S.sync().then(function(){return S.top();}).then(function(l){done(list(l,'pts','No points yet this season. Points arrive the day after you play the Daily.'));});return;}
   var f=m==='hum'?'h':'t';if(sub)sub.textContent=m==='hum'?'Trophies from duels against people':'Trophies · Battle and online duels';
   var head='<div class="cnCard"><div class="big3"><div><b>🏆 '+(f==='h'?o.h:o.t)+'</b><small>Your trophies</small></div><div><b>'+o.w+' – '+o.l+'</b><small>Won – lost</small></div></div></div>';
   body.innerHTML=head+'<div class="lbNote">Loading…</div>';
-  topList(f).then(function(l){done(head+list(l,'v',f==='h'?'No duels against people yet. Play an Online duel.':'No trophies yet. Play a Battle!'));});}
+  topList(f).then(function(l){done(head+list(l,'v',f==='h'?'No duels against people yet. Challenge a friend!':'No trophies yet. Play a Battle!'));});}
 function list(l,k,empty){if(!l)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!l.length)return '<div class="lbNote">'+empty+'</div>';
   var rk=0,prev=null;return '<div class="cnCard" style="padding:6px"><div class="lb">'+l.map(function(e,i){var v=e[k]!=null?e[k]:e.v;if(v!==prev){rk=i+1;prev=v;}return '<div class="r'+(e.me?' me':'')+'"><span class="n">'+rk+'</span><span class="nm">'+esc(e.name)+'</span><span class="sc">'+Number(v).toLocaleString('en')+'</span></div>';}).join('')+'</div></div>';}
 setInterval(rankPage,600);rankPage();
@@ -7054,6 +7089,10 @@ setInterval(rankPage,600);rankPage();
   'html body #bCpu .rkChip{display:none!important}',
   '#cnProf span.fxTr{display:flex!important;flex-direction:column;justify-content:center;line-height:1.05;min-width:0}',
   '#cnProf span.fxTr>em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}',
+  /* 20-12 review: on iPad/laptop the neighbouring tab pages showed beside the game frame */
+  'html body #stage{overflow-x:clip}',
+  /* 20-12 review: story text was cut off on small Androids (image 82vw wider than the story frame) */
+  'html body #ovStory .pan{max-width:min(330px,100%)!important;width:100%;box-sizing:border-box}html body #ovStory .pan .pic{width:min(320px,82vw,100%)!important;height:auto}html body #ovStory .txt{overflow-wrap:anywhere}',
   '#cnProf span.fxTr>small{display:block;margin-top:2px;font:400 14px/1 "Lilita One",system-ui;color:#ffd23a;letter-spacing:.02em;white-space:nowrap}'
  ].join('\n');document.head.appendChild(st);
  function trophies(){try{var r=window.COTS_TROPHY_TOP;var v=null;
@@ -7069,10 +7108,15 @@ setInterval(rankPage,600);rankPage();
  var mine=(($('ver')||{}).textContent||'').trim(),hiddenAt=0,pending=false,busy=false;
  function inMatch(){var g=window.G;return !!(g&&g.phase&&g.phase!=='over');}
  function onHome(){var t=$('ovTitle');return !!(t&&t.classList.contains('show'));}
- function reload(){try{sessionStorage.setItem('cots-upd',Date.now());}catch(e){}location.reload();}
+ var LIVE='';
+ /* 20-12 review: load the new version with a fresh address (bypasses GitHub's 10-minute cache) and try at most twice per
+    new version, so a cache that still serves the old file can never cause a reload loop */
+ function reload(){try{var k='cots-upd-try',t=JSON.parse(sessionStorage.getItem(k)||'{}');if(t.v===LIVE&&t.n>=2){pending=false;return;}
+   sessionStorage.setItem(k,JSON.stringify({v:LIVE,n:(t.v===LIVE?t.n:0)+1}));sessionStorage.setItem('cots-upd',Date.now());}catch(e){}
+  var q=location.search.replace(/([?&])v=[^&]*&?/,'$1').replace(/[?&]$/,'');location.replace(location.pathname+(q?q+'&':'?')+'v='+Date.now()+location.hash);}
  function check(){if(busy||!mine||location.protocol==='file:')return;busy=true;
   fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(h){busy=false;
-    var m=h.match(/id="ver">([^<]+)</);if(!m)return;var live=m[1].trim();
+    var m=h.match(/id="ver">([^<]+)</);if(!m)return;var live=m[1].trim();LIVE=live;
     if(live&&live!==mine){pending=true;if(!inMatch()&&onHome())reload();}
   }).catch(function(){busy=false;});}
  setInterval(function(){if(pending&&!inMatch()&&onHome())reload();},1500);
@@ -7124,7 +7168,10 @@ setInterval(rankPage,600);rankPage();
    if(!matchSeen){matchSeen=Date.now();return;}if(Date.now()-matchSeen<3000)return;
    var out=[],cv=document.querySelector('canvas');if(cv){var r=cv.getBoundingClientRect();if(r.bottom>H()+2||r.right>innerWidth+2||r.left<-2)out.push('field off screen ('+R(r)+' vs '+innerWidth+'x'+H()+')');}
    onScreen(MATCH,out);pairOverlap(['bShoot','bUlti'],out);hscroll(out);done.match=1;save();report('match',out);}
- setTimeout(function(){setInterval(function(){try{homeCheck();matchCheck();}catch(e){}},1500);},4000);
+ /* 20-12 review: story/dialogue screens: text must stay inside its frame */
+ function storyCheck(){var o=$('ovStory');if(done.story||!o||!o.classList.contains('show'))return;var t=o.querySelector('.txt,.pan');if(!vis(t))return;
+   var a=t.getBoundingClientRect(),b=o.getBoundingClientRect(),out=[];if(a.left<b.left-1||a.right>b.right+1)out.push('story text wider than its frame ('+Math.round(a.width)+' vs '+Math.round(b.width)+')');hscroll(out);done.story=1;save();report('story',out);}
+ setTimeout(function(){setInterval(function(){try{homeCheck();matchCheck();storyCheck();}catch(e){}},1500);},4000);
  window.COTS_SELFCHECK={run:function(){done={v:VER};homeCheck();return window.COTS_SELFCHECK_LAST||'ok';},reset:function(){done={v:VER};save();}};
 })();
 </script>
