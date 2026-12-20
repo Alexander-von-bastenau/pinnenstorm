@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 20-12 09:41</div>
+  <div id="ver">arena v1 · 20-12 10:51</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6715,7 +6715,7 @@ function copy(t){var ok=function(){say('Report copied. Paste it in the testers c
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok();});return;}}catch(e){}
   fallback(t);ok();}
 function fallback(t){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}catch(e){}}
-window.COTS_TERR=function(m){try{send(m,"layout")}catch(e){}};window.COTS_REPORT={text:text,open:report};
+window.COTS_TERR=function(m){try{send(m,"layout")}catch(e){}};window.COTS_TERR2=function(m,s){try{send(m,s)}catch(e){}};window.COTS_REPORT={text:text,open:report};
 var css=document.createElement('style');css.textContent='.cnRep{display:block;margin:10px auto 2px;padding:9px 16px!important;min-height:44px;border-radius:14px!important;border:2px solid #6b5bd6!important;background:#1b1550!important;color:#d9d3ff!important;font:800 14px Nunito,system-ui!important;box-shadow:none!important;letter-spacing:0}.cnRep:active{transform:translateY(2px)}';
 document.head.appendChild(css);
 function btn(){var b=document.createElement('button');b.className='cnRep';b.type='button';b.textContent='🐞 Report a problem';b.onclick=function(e){e.stopPropagation();report();};return b;}
@@ -7082,6 +7082,50 @@ setInterval(rankPage,600);rankPage();
  setTimeout(check,15000);
  try{if(sessionStorage.getItem('cots-upd')){sessionStorage.removeItem('cots-upd');setTimeout(function(){try{if(typeof toast==='function')toast('Updated to the newest version','#ffffff');}catch(e){}},2500);}}catch(e){}
  window.COTS_UPD={check:check,mine:mine,pending:function(){return pending;}};
+})();
+/* selfcheck_cn.js (20-12, Jeffrey): every phone checks its own layout and reports problems.
+   Once per build per phone, on the home screen and in the first match, the game checks:
+   - key buttons and bars are fully on the visible screen,
+   - texts/icons inside a button do not lie on top of each other (the trophy-over-BATTLE bug),
+   - neighbouring buttons do not overlap,
+   - there is no sideways scrolling.
+   Problems go to the makers' admin-only error log (Storm Lab → Script errors, starts with "SELFCHECK")
+   together with the phone's real sizes (same data as Settings → Test tools → Screen info). */
+(function(){
+ function $(i){return document.getElementById(i);}
+ var VER=(($('ver')||{}).textContent||'').trim(),KEY='cots-selfchk',done={};
+ try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){done={};}
+ if(done.v!==VER)done={v:VER};
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+ function vis(e){if(!e)return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;var r=e.getBoundingClientRect();return r.width>2&&r.height>2;}
+ function H(){try{var p=$('vhProbe'),h=p&&p.clientHeight>100?p.clientHeight:innerHeight;if(navigator.standalone===true&&window.screen){var sh=innerHeight>=innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(sh>100&&sh<h)h=sh;}return h;}catch(e){return innerHeight;}}
+ function inter(a,b){var w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return(w>0&&h>0)?w*h:0;}
+ function R(r){return Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height);}
+ function onScreen(ids,out){var W=innerWidth,h=H();ids.forEach(function(id){var e=$(id);if(!vis(e))return;var r=e.getBoundingClientRect();
+   if(r.left<-1||r.top<-1||r.right>W+1||r.bottom>h+1)out.push(id+' off screen ('+R(r)+' vs '+W+'x'+h+')');});}
+ function leaves(el){var o=[];el.querySelectorAll('*').forEach(function(c){if(!vis(c))return;var hasText=false;for(var n=c.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.textContent.trim()){hasText=true;break;}
+   if(hasText||c.tagName==='IMG'||c.tagName==='CANVAS'||c.tagName==='svg')o.push(c);});return o;}
+ function innerOverlap(ids,out){ids.forEach(function(id){var e=$(id);if(!vis(e))return;var L=leaves(e);
+   for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){if(L[i].contains(L[j])||L[j].contains(L[i]))continue;var a=L[i].getBoundingClientRect(),b=L[j].getBoundingClientRect(),s=inter(a,b),m=Math.min(a.width*a.height,b.width*b.height);
+     if(m>0&&s/m>0.3){out.push(id+': "'+(L[i].textContent||L[i].tagName).trim().slice(0,14)+'" overlaps "'+(L[j].textContent||L[j].tagName).trim().slice(0,14)+'"');return;}}
+   if(e.scrollWidth>e.clientWidth+3&&getComputedStyle(e).overflow!=='visible')out.push(id+': text cut off');});}
+ function pairOverlap(ids,out){var E=ids.map($).filter(vis);for(var i=0;i<E.length;i++)for(var j=i+1;j<E.length;j++){var a=E[i].getBoundingClientRect(),b=E[j].getBoundingClientRect();if(inter(a,b)>16)out.push(E[i].id+' overlaps '+E[j].id);}}
+ function hscroll(out){var d=document.documentElement;if(d.scrollWidth>innerWidth+2)out.push('sideways scroll ('+d.scrollWidth+' > '+innerWidth+')');}
+ function report(where,out){if(!out.length)return;var info='';try{info=window.COTS_LAYOUT&&COTS_LAYOUT.diag?COTS_LAYOUT.diag().split('\n').slice(0,8).join('; '):'';}catch(e){}
+   var msg=('SELFCHECK '+where+': '+out.slice(0,4).join(' | ')).slice(0,300);
+   try{if(window.COTS_TERR2)COTS_TERR2(msg,('selfcheck · '+info).slice(0,160));else if(window.COTS_TERR)COTS_TERR(msg);}catch(e){}
+   window.COTS_SELFCHECK_LAST={where:where,issues:out,info:info};}
+ var HOME=['cnProf','bCamp','bDaily','bCpu','bOnline','bTrain','cnTab'],MATCH=['bShoot','bUlti','cnDock','dlyBar'];
+ function homeCheck(){var t=$('ovTitle');if(done.home||!t||!t.classList.contains('show')||document.querySelector('.ov.show:not(#ovTitle)'))return;
+   var out=[];onScreen(HOME,out);innerOverlap(['cnProf','bCamp','bDaily','bCpu','bOnline','bTrain'],out);pairOverlap(['bCamp','bDaily','bCpu','bOnline','bTrain','cnTab'],out);hscroll(out);
+   done.home=1;save();report('home',out);}
+ var matchSeen=0;
+ function matchCheck(){var g=window.G;if(done.match||!g||!g.phase||g.phase==='over'||document.querySelector('.ov.show'))return;
+   if(!matchSeen){matchSeen=Date.now();return;}if(Date.now()-matchSeen<3000)return;
+   var out=[],cv=document.querySelector('canvas');if(cv){var r=cv.getBoundingClientRect();if(r.bottom>H()+2||r.right>innerWidth+2||r.left<-2)out.push('field off screen ('+R(r)+' vs '+innerWidth+'x'+H()+')');}
+   onScreen(MATCH,out);pairOverlap(['bShoot','bUlti'],out);hscroll(out);done.match=1;save();report('match',out);}
+ setTimeout(function(){setInterval(function(){try{homeCheck();matchCheck();}catch(e){}},1500);},4000);
+ window.COTS_SELFCHECK={run:function(){done={v:VER};homeCheck();return window.COTS_SELFCHECK_LAST||'ok';},reset:function(){done={v:VER};save();}};
 })();
 </script>
 </body>
