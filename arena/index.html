@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 16:10</div>
+  <div id="ver">arena v1 · 21-12 17:53</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4183,7 +4183,11 @@ function puzzle(day){var r=mul(hash('cots-'+day)),types=day>='2026-12-21'?['rush
 function picon(P){return P.type==='ducks'&&window.DUCK_IMG?'<img src="'+DUCK_IMG+'" style="width:72px;height:81px;filter:drop-shadow(0 0 16px #ffd23a88)">':P.icon;}
 function fmt(n){return Math.round(n).toLocaleString('en-US');}
 function bestKey(day){return 'cots-dbest-'+day;}
-function myBest(day){try{return JSON.parse(localStorage.getItem(bestKey(day))||'null');}catch(e){return null;}}
+/* 21-12 (David): a best score saved by an older version can belong to another Daily type (David: 145,381 Big Damage shown as
+   'banked gold' in Storm Heist). A best only counts if it was made in today's real type. Old saves without a type count
+   only for days before 21-12 (when the new types started). */
+function myBest(day){try{var b=JSON.parse(localStorage.getItem(bestKey(day))||'null');if(!b)return null;var T=puzzle(day).type;
+  if(b.t?b.t!==T:day>='2026-12-21')return null;return b;}catch(e){return null;}}
 
 /* ---------- styles + screens ---------- */
 var st=document.createElement('style');st.textContent=[
@@ -4230,7 +4234,7 @@ function tok(){if(window.CN_AUTH&&CN_AUTH.user){var cu=CN_AUTH.user;return cu.ge
 window.CN_TOK=tok;
 function docBase(day){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/daily/'+day;}
 function submit(day,P,score,tb){var k=Math.round(score)*1000+Math.min(999,Math.round(tb));
-  var b=myBest(day);if(!b||k>b.k){b={k:k,score:Math.round(score),tb:Math.round(tb)};try{localStorage.setItem(bestKey(day),JSON.stringify(b));}catch(e){}}
+  var b=myBest(day);if(!b||k>b.k){b={k:k,score:Math.round(score),tb:Math.round(tb),t:P.type};try{localStorage.setItem(bestKey(day),JSON.stringify(b));}catch(e){}}
   if(!fbOn()||!nick())return Promise.resolve(b);
   return tok().then(function(a){return fetch(docBase(day)+'/scores/'+a.uid+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.id},
     body:JSON.stringify({fields:{name:{stringValue:nick()},score:{integerValue:String(b.score)},tb:{integerValue:String(b.tb)},k:{integerValue:String(b.k)},type:{stringValue:P.type}}})});}).then(function(){return b;}).catch(function(){return b;});}
