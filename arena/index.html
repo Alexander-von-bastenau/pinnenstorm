@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 18:46</div>
+  <div id="ver">arena v1 · 21-12 19:21</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4243,9 +4243,8 @@ function top(day){if(!fbOn())return Promise.resolve(null);
    .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,t:f.type&&f.type.stringValue,me:id===((window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid)};})
      /* 21-12: a phone on an old version can play a different Daily that day; only scores of today's real type are ranked */
      .filter(function(x){var T=puzzle(day).type;return !x.t||x.t===T;});}).catch(function(){return null;});}
-function rankOf(day,k){if(!fbOn())return Promise.resolve(null);
-  return fetch(docBase(day)+':runAggregationQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN',value:{integerValue:String(k)}}}},aggregations:[{alias:'n',count:{}}]}})})
-   .then(function(r){return r.json();}).then(function(a){var n=a&&a[0]&&a[0].result&&a[0].result.aggregateFields&&a[0].result.aggregateFields.n;return n?(+n.integerValue)+1:null;}).catch(function(){return null;});}
+/* 21-12: rank among scores of today's real type only (the server count also counted David's old Big Damage score) */
+function rankOf(day,k){return top(day).then(function(l){return l?1+l.filter(function(x){return x.k>k&&!x.me;}).length:null;}).catch(function(){return null;});}
 
 /* ---------- SEASON POINTS (Jeffrey 18-12, option B): monthly season, every played day counts.
    Per finished day: 20 for playing + up to 80 by your place that day (1st of N = 80, last = 0; alone = 80).
@@ -4283,7 +4282,9 @@ function myUid(){try{if(window.CN_AUTH&&CN_AUTH.user)return CN_AUTH.user.uid;ret
 function friendsTop(day){if(!fbOn())return Promise.resolve(null);var me=myUid(),ids=[];
   try{ids=(CNPROF.get().fr||[]).map(function(f){return f.u;});}catch(e){}if(me&&ids.indexOf(me)<0)ids.push(me);
   return Promise.all(ids.map(function(u){return fetch(docBase(day)+'/scores/'+u+'?key='+FB.apiKey).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}))
-   .then(function(a){return a.filter(function(x){return x&&x.fields&&x.fields.k;}).map(function(x){var f=x.fields,id=x.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,me:id===me};}).sort(function(a,b){return b.k-a.k;});});}
+   .then(function(a){return a.filter(function(x){return x&&x.fields&&x.fields.k;}).map(function(x){var f=x.fields,id=x.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,t:f.type&&f.type.stringValue,me:id===me};})
+     /* 21-12: same type filter as the Everyone ranking (Friends showed David's old Big Damage score) */
+     .filter(function(x){var T=puzzle(day).type;return !x.t||x.t===T;}).sort(function(a,b){return b.k-a.k;});});}
 function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:8px;justify-content:center;margin:0 0 8px">'+[['all','Today'],['fr','Friends'],['se','Season']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px 16px;min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ovDaily .lbTab');if(!b)return;LBM=b.getAttribute('data-m');var el=document.getElementById('dlyLb');if(!el)return;
   el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());if(LBM==='se'){seasonSync().then(function(){return seasonTop();}).then(function(l){el.innerHTML=lbTabs()+seasonBody(l);});return;}(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
