@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 20:26</div>
+  <div id="ver">arena v1 · 21-12 23:40</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1945,7 +1945,7 @@ function drawImpacts(dt){for(var i=IMP.length-1;i>=0;i--){var f=IMP[i];f.t+=dt;v
 pickHud();
 /* installable app: always the newest version (network first), easy to share */
 (function(){var URL_='https://alexander-von-bastenau.github.io/pinnenstorm/arena/';
- if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
+ if('serviceWorker' in navigator&&location.protocol==='https:'){/* 21-12: answer the worker, so only versions that are too old to answer get reloaded */navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='cots-alive?'&&e.ports&&e.ports[0])e.ports[0].postMessage(1);});try{navigator.serviceWorker.startMessages();}catch(e){}navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(g){g.update().catch(function(){});/* now, not when the browser feels like it */document.addEventListener('visibilitychange',function(){if(!document.hidden)g.update().catch(function(){});});}).catch(function(){});}
  var b=document.getElementById('bShare');if(b)b.onclick=function(){var d={title:'Children of the Storm',text:'Speel Children of the Storm met mij: 1v1 Children of the Storm',url:URL_};
   if(navigator.share){navigator.share(d).catch(function(){});}else{try{navigator.clipboard.writeText(URL_);toast('Link copied','#ffffff');}catch(e){prompt('Link',URL_);}}};
  var st=window.matchMedia&&window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone;var h=document.getElementById('installHint');
@@ -4182,11 +4182,12 @@ function puzzle(day){var r=mul(hash('cots-'+day)),types=day>='2026-12-21'?['rush
   return P;}
 function picon(P){return P.type==='ducks'&&window.DUCK_IMG?'<img src="'+DUCK_IMG+'" style="width:72px;height:81px;filter:drop-shadow(0 0 16px #ffd23a88)">':P.icon;}
 function fmt(n){return Math.round(n).toLocaleString('en-US');}
-function bestKey(day){return 'cots-dbest-'+day;}
+/* 21-12: from the new types on, the best is kept per type, so an old version (own type, higher number) can never replace it */
+function bestKey(day){return 'cots-dbest-'+day+(day>='2026-12-21'?'-'+puzzle(day).type:'');}
 /* 21-12 (David): a best score saved by an older version can belong to another Daily type (David: 145,381 Big Damage shown as
    'banked gold' in Storm Heist). A best only counts if it was made in today's real type. Old saves without a type count
    only for days before 21-12 (when the new types started). */
-function myBest(day){try{var b=JSON.parse(localStorage.getItem(bestKey(day))||'null');if(!b)return null;var T=puzzle(day).type;
+function myBest(day){try{var b=JSON.parse(localStorage.getItem(bestKey(day))||localStorage.getItem('cots-dbest-'+day)||'null');if(!b)return null;var T=puzzle(day).type;
   if(b.t?b.t!==T:day>='2026-12-21')return null;return b;}catch(e){return null;}}
 
 /* ---------- styles + screens ---------- */
