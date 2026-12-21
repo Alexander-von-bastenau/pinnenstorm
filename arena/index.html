@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 19:21</div>
+  <div id="ver">arena v1 · 21-12 20:26</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4303,7 +4303,7 @@ function wireNick(){var ed=document.getElementById('dlyNickEd');if(ed)ed.onclick
 function showCard(){LBM='all';try{seasonSync();}catch(e){}hideAll();var P=puzzle(today()),s=load(),h=heroById(P.hero),done=s.done===P.day,b=myBest(P.day);
   ov.innerHTML='<div class="ic">'+picon(P)+'</div><h2>Daily Challenge</h2><div class="sub">'+P.title.toUpperCase()+' · '+P.day+'</div>'+
    '<div class="goal">'+P.goal+'</div>'+
-   '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 '+(s.streak||0)+'</span><span class="chip">Best: '+(b?fmt(b.score):'–')+'</span></div>'+
+   '<div class="meta"><span class="chip"><img src="'+icon(P.hero)+'">'+h.name+'</span><span class="chip">'+MAPN[P.map]+'</span><span class="chip">🔥 '+(s.streak||0)+'</span><span class="chip" id="dlyBestChip">Best: '+(b?fmt(b.score):'–')+'</span></div>'+
    nickRow()+'<div id="dlyMy" class="goal" style="font-size:15px;margin:0 auto 8px">'+(b?'Your best today: <b>'+fmt(b.score)+' '+P.unit+'</b>'+(fbOn()?(nick()?' · checking rank…':' · pick a name to get ranked'):''):'No score yet today. Play to get ranked!')+'</div>'+'<div id="dlyLb"><div class="lbNote">Loading today\'s ranking…</div></div>'+
    '<div class="rew">'+(done?'✅ <b>Storm Blessing</b> active today. Keep playing to beat your best.':'Finish one try today for the <b>Storm Blessing</b>: your matches against the computer start with 1 Ultimate charge.')+'</div>'+
    '<div class="col"><button class="big" id="dlyGo">'+(b?'Play again':'Start')+'</button><button id="dlyBack">Back</button></div>';
@@ -4312,6 +4312,9 @@ function showCard(){LBM='all';try{seasonSync();}catch(e){}hideAll();var P=puzzle
   wireNick();ov.classList.add('show');
   var mine=(b&&fbOn()&&nick())?submit(P.day,P,b.score,b.tb):Promise.resolve(b);
   mine.then(function(){return Promise.all([top(P.day),(b&&fbOn()&&nick())?rankOf(P.day,b.k):Promise.resolve(null)]);}).then(function(a){var el=document.getElementById('dlyLb');if(el)el.innerHTML=boardHtml(a[0],P);
+    /* 21-12 (Jeffrey): if the online ranking holds a higher score of today's type for me (fixed by hand, or saved from another session), show and keep that one */
+    try{var on=(a[0]||[]).filter(function(x){return x.me&&(!x.t||x.t===P.type);})[0];if(on&&(!b||on.k>b.k)){b={k:on.k,score:on.score,tb:on.tb,t:P.type};localStorage.setItem(bestKey(P.day),JSON.stringify(b));
+      a[1]=1+(a[0]||[]).filter(function(x){return x.k>on.k&&!x.me;}).length;var bc=document.getElementById('dlyBestChip');if(bc)bc.textContent='Best: '+fmt(b.score);var gb=document.getElementById('dlyGo');if(gb)gb.textContent='Play again';}}catch(e){}
     var my=document.getElementById('dlyMy');if(my&&b&&fbOn()&&nick()){my.innerHTML='Your best today: <b>'+fmt(b.score)+' '+P.unit+'</b>'+(a[1]?' · rank <b>#'+a[1]+'</b>':' · rank unavailable (offline?)');}});}
 
 /* ---------- playing ---------- */
