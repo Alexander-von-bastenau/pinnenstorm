@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 17:53</div>
+  <div id="ver">arena v1 · 21-12 18:08</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6968,7 +6968,7 @@ window.COTS_TROPHY_TOP=topList;
 var RM='tro';
 function rankPage(){var pg=document.querySelector('.cnRk');if(!pg)return;var root=pg.parentNode,seg=root&&root.querySelector('.cnSeg');if(!seg)return;
   if(seg.dataset.rk){if(RM!=='all'&&!pg.querySelector('.rkMine')&&!pg.dataset.rkBusy)render(RM);return;}seg.dataset.rk=1;
-  seg.innerHTML='<button data-m="tro" class="on">Trophies</button><button data-m="hum">Players only</button><button data-m="all">Daily</button><button data-m="se">Season</button>';
+  seg.innerHTML='<button data-m="tro" class="on">Trophies</button><button data-m="hum">Players</button><button data-m="all">Daily</button><button data-m="se">Season</button>';
   root.addEventListener('click',function(e){var b=e.target.closest('.cnSeg button');if(!b)return;var m=b.getAttribute('data-m');
     [].forEach.call(seg.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
     RM=m;if(m==='all')return; /* the existing Daily ranking handles it */
@@ -7150,6 +7150,8 @@ setInterval(rankPage,600);rankPage();
   '#cnProf span.fxTr>em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}',
   /* 20-12 Jeffrey: the fine-aim arrows sat behind the hero balls of the dock. Now they float just above the bottom bar, left and right of the exit swirl */
   'html body #bar:not(.noArrows) #bL,html body #bar:not(.noArrows) #bR{position:absolute!important;top:var(--arrT,-56px);width:62px;height:var(--arrH,44px);min-width:0;min-height:0;padding:0;margin:0;z-index:8;border-radius:14px;background:rgba(22,16,70,.88);border:2px solid #8b5cff;color:#fff;font:900 18px/1 Nunito,system-ui;box-shadow:0 0 12px #8b5cff66;touch-action:none}html body #bar:not(.noArrows) #bL{left:calc(50% - 138px)}html body #bar:not(.noArrows) #bR{left:calc(50% + 76px)}html body #bar:not(.noArrows) #bL:active,html body #bar:not(.noArrows) #bR:active{background:#8b5cff}',
+  /* 21-12 (David): ranking buttons: text never wraps, 4 equal buttons that always fit, label centred both ways */
+  'html body .cnSeg[data-rk]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:420px;margin-left:auto;margin-right:auto;box-sizing:border-box;padding:0 6px}html body .cnSeg[data-rk]>button{display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:nowrap;min-width:0;height:40px;padding:0 4px!important;line-height:1!important;font-size:clamp(12px,3.6vw,15px)!important;overflow:hidden;text-overflow:ellipsis;margin:0!important}',
   /* 20-12 review: on iPad/laptop the neighbouring tab pages showed beside the game frame */
   'html body #stage{overflow-x:clip}',
   /* 20-12 review: story text was cut off on small Androids (image 82vw wider than the story frame) */
