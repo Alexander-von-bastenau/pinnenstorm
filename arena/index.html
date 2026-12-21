@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 20-12 14:56</div>
+  <div id="ver">arena v1 · 21-12 16:10</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4236,7 +4236,9 @@ function submit(day,P,score,tb){var k=Math.round(score)*1000+Math.min(999,Math.r
     body:JSON.stringify({fields:{name:{stringValue:nick()},score:{integerValue:String(b.score)},tb:{integerValue:String(b.tb)},k:{integerValue:String(b.k)},type:{stringValue:P.type}}})});}).then(function(){return b;}).catch(function(){return b;});}
 function top(day){if(!fbOn())return Promise.resolve(null);
   return fetch(docBase(day)+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'k'},direction:'DESCENDING'}],limit:20}})})
-   .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,me:id===((window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid)};});}).catch(function(){return null;});}
+   .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,t:f.type&&f.type.stringValue,me:id===((window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid)};})
+     /* 21-12: a phone on an old version can play a different Daily that day; only scores of today's real type are ranked */
+     .filter(function(x){var T=puzzle(day).type;return !x.t||x.t===T;});}).catch(function(){return null;});}
 function rankOf(day,k){if(!fbOn())return Promise.resolve(null);
   return fetch(docBase(day)+':runAggregationQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'GREATER_THAN',value:{integerValue:String(k)}}}},aggregations:[{alias:'n',count:{}}]}})})
    .then(function(r){return r.json();}).then(function(a){var n=a&&a[0]&&a[0].result&&a[0].result.aggregateFields&&a[0].result.aggregateFields.n;return n?(+n.integerValue)+1:null;}).catch(function(){return null;});}
@@ -7161,7 +7163,8 @@ setInterval(rankPage,600);rankPage();
  chip();setInterval(chip,1000);
  /* ---------- 2. never stay on an old version ---------- */
  var mine=(($('ver')||{}).textContent||'').trim(),hiddenAt=0,pending=false,busy=false;
- function inMatch(){var g=window.G;return !!(g&&g.phase&&g.phase!=='over');}
+ function onHome0(){var t=$('ovTitle');return !!(t&&t.classList.contains('show'));}
+ function inMatch(){var g=window.G;if(onHome0())return false;return !!(g&&g.phase&&g.phase!=='over');} /* 21-12: on the home screen nothing is running, even if a match was left unfinished (David kept an old version because of this) */
  function onHome(){var t=$('ovTitle');return !!(t&&t.classList.contains('show'));}
  var LIVE='';
  /* 20-12 review: load the new version with a fresh address (bypasses GitHub's 10-minute cache) and try at most twice per
@@ -7170,7 +7173,8 @@ setInterval(rankPage,600);rankPage();
    sessionStorage.setItem(k,JSON.stringify({v:LIVE,n:(t.v===LIVE?t.n:0)+1}));sessionStorage.setItem('cots-upd',Date.now());}catch(e){}
   var q=location.search.replace(/([?&])v=[^&]*&?/,'$1').replace(/[?&]$/,'');location.replace(location.pathname+(q?q+'&':'?')+'v='+Date.now()+location.hash);}
  function check(){if(busy||!mine||location.protocol==='file:')return;busy=true;
-  fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(h){busy=false;
+  /* 21-12: only the first 16 KB (the version stamp is at ~10 KB) instead of the whole 3.8 MB file: no stutter when you come back to the app */
+  fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-16383'}}).then(function(r){return (r.ok||r.status===206)?r.text():'';}).then(function(h){busy=false;
     var m=h.match(/id="ver">([^<]+)</);if(!m)return;var live=m[1].trim();LIVE=live;
     if(live&&live!==mine){pending=true;if(!inMatch()&&onHome())reload();}
   }).catch(function(){busy=false;});}
@@ -7178,7 +7182,9 @@ setInterval(rankPage,600);rankPage();
  document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();}else{if(!hiddenAt||Date.now()-hiddenAt>30000)check();}});
  window.addEventListener('pageshow',function(e){if(e.persisted)check();});
  setInterval(function(){if(!document.hidden)check();},600000);
- setTimeout(check,15000);
+ setTimeout(check,4000);
+ /* 21-12: before the Daily starts, make sure this phone has the newest version (otherwise it may play another Daily than everyone else) */
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#bDaily');if(!t)return;if(pending){e.stopImmediatePropagation();e.preventDefault();try{toast('Updating to today\'s Daily…','#ffffff');}catch(x){}setTimeout(reload,400);}else check();},true);
  try{if(sessionStorage.getItem('cots-upd')){sessionStorage.removeItem('cots-upd');setTimeout(function(){try{if(typeof toast==='function')toast('Updated to the newest version','#ffffff');}catch(e){}},2500);}}catch(e){}
  window.COTS_UPD={check:check,mine:mine,pending:function(){return pending;}};
 })();
@@ -7246,6 +7252,8 @@ setInterval(rankPage,600);rankPage();
  function allowed(){return on()&&!(isDaily()&&Date.now()<DAILY_FROM);}
  function remote(lv){try{return typeof online==='function'&&online()&&typeof N!=='undefined'&&lv.p!==N.me;}catch(e){return false;}}
  var AN=[{x:116,y:450},{x:316,y:450}],R=25,HOLD=12,CPU_T=0.9,ACLAMP=1.25,SP2=SPEED*0.92;
+ /* 21-12 (Jeffrey): from the anchor you can aim all the way round (360°) */
+ function wrap(a){while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a;}
  window.COTS_FROST={on:on,set:function(v){try{if(v)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(e){}},anchors:AN};
 
  /* the angle from the portal whose free flight passes through an anchor (used to keep a clear lane to it) */
@@ -7288,7 +7296,7 @@ setInterval(rankPage,600);rankPage();
   if(remote(lv)){lv.fz.remote=1;return;}
   if(!(typeof human==='function'&&human(lv.p)))lv.fz.cpu=cpuAngle(lv,b,a);}
 
- function release(){var lv=live();if(!lv||!lv.fz)return;var f=lv.fz,b=f.b,a=f.a,ang=Math.max(-ACLAMP,Math.min(ACLAMP,f.ang));lv.fz=null;lv.acc=0;
+ function release(){var lv=live();if(!lv||!lv.fz)return;var f=lv.fz,b=f.b,a=f.a,ang=wrap(f.ang);lv.fz=null;lv.acc=0;
   b.x=a.x;b.y=a.y;b.vx=Math.sin(ang)*SP2;b.vy=Math.cos(ang)*SP2;b.still=0;b.tp=0;b.chk=0;b.lx=b.x;b.ly=b.y;b.exiting=false;if(b.t>6)b.t=6;b.trail=[];
   lv.relaunch=(lv.relaunch||0)+1;
   try{burst(a.x,a.y,'#c7f7ff',30,280);AU.tick&&AU.tick();navigator.vibrate&&navigator.vibrate(14);}catch(e){}}
@@ -7296,16 +7304,16 @@ setInterval(rankPage,600);rankPage();
 
  /* computer: try angles from the anchor and pick the one that hits the most new crystals (gold counts triple) */
  function cpuAngle(lv,b,a){var best={v:-1,ang:0},hero=b.hero||lv.h,done=lv.s.hit;
-  for(var ang=-1.15;ang<=1.151;ang+=0.05){var t=newBall(ang,hero,false,lv.p);t.x=a.x;t.y=a.y;t.vx=Math.sin(ang)*SP2;t.vy=Math.cos(ang)*SP2;t.pv=true;var seen={},v=0;G.pins._b=null;
+  for(var ang=-Math.PI+0.04;ang<=Math.PI;ang+=0.08){var t=newBall(ang,hero,false,lv.p);t.x=a.x;t.y=a.y;t.vx=Math.sin(ang)*SP2;t.vy=Math.cos(ang)*SP2;t.pv=true;var seen={},v=0;G.pins._b=null;
    for(var i=0;i<1400&&t.alive&&!t.exiting;i++)stepBall(t,G.pins,1/240,function(j){var p=G.pins[j];if(seen[j]||p.wall||done.indexOf(j)>=0)return;seen[j]=1;v+=p.gold?3:1;});
    if(v>best.v)best={v:v,ang:ang};}
   G.pins._b=null;var lvl=(window.CFG&&CFG.cpuLvl)||'rookie',noise=lvl==='rookie'?0.22:lvl==='pro'?0.06:0.12;
-  return Math.max(-ACLAMP,Math.min(ACLAMP,best.ang+(Math.random()-0.5)*2*noise));}
+  return wrap(best.ang+(Math.random()-0.5)*2*noise);}
 
  /* while frozen: no physics, just the aim timer */
  var _sl=stepLive;stepLive=function(dt){var lv=G&&G.live;if(lv&&lv.fz){var f=lv.fz;f.t+=dt;lv.acc=0;
    if(f.remote){release();return;} /* online, rival's phone: the shooter's recording drives the ball (it waits for it) */
-   if(f.cpu!=null){var u=Math.min(1,f.t/CPU_T);f.ang=f.ang+(f.cpu-f.ang)*Math.min(1,dt*6);if(f.t>=CPU_T+0.25)release();}
+   if(f.cpu!=null){var u=Math.min(1,f.t/CPU_T);f.ang=wrap(f.ang+wrap(f.cpu-f.ang)*Math.min(1,dt*6));if(f.t>=CPU_T+0.25)release();}
    else if(f.t>=HOLD)release();
    return;}
   return _sl.apply(this,arguments);};
@@ -7321,14 +7329,19 @@ setInterval(rankPage,600);rankPage();
     A tap on the anchor itself or the shoot button also launches. */
  function mine(){var lv=live();return lv&&lv.fz&&lv.fz.cpu==null&&!lv.fz.remote&&typeof human==='function'&&human(lv.p);}
  window.addEventListener('pointerdown',function(e){if(!mine()||e.target!==cv)return;e.stopImmediatePropagation();e.preventDefault();var f=live().fz,q=toLocal(e);
-  if(q.y>f.a.y+8)f.ang=Math.max(-ACLAMP,Math.min(ACLAMP,Math.atan2(q.x-f.a.x,q.y-f.a.y)));
-  f.drag={cx:e.clientX,sx:e.clientX,sy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(x){}},true);
+  /* 21-12: like the normal aim, touching does not move the aim; only the swipe does */
+  f.drag={cx:e.clientX,ct:e.timeStamp,sv:0,sx:e.clientX,sy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(x){}},true);
  window.addEventListener('pointermove',function(e){if(!mine())return;var f=live().fz,d=f.drag;if(!d)return;e.stopImmediatePropagation();
-  if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5)return;d.moved=true;var W0=Math.max(200,cv.getBoundingClientRect().width),dx=e.clientX-d.cx;d.cx=e.clientX;
-  f.ang=Math.max(-ACLAMP,Math.min(ACLAMP,f.ang+dx/W0*1.6*(window.COTS_AIMSENS||1.35)));},true);
+  if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4){d.cx=e.clientX;d.ct=e.timeStamp;return;}d.moved=true;
+  /* 21-12 (Jeffrey): exactly the feel of the normal aim: slow finger = precise, fast swipe = big turn (same formula as ui.js) */
+  var W0=Math.max(200,cv.getBoundingClientRect().width),evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];if(!evs.length)evs=[e];
+  for(var k=0;k<evs.length;k++){var ev=evs[k],dtm=Math.max(1,ev.timeStamp-d.ct),dxc=ev.clientX-d.cx;d.cx=ev.clientX;d.ct=ev.timeStamp;
+   var inst=Math.abs(dxc)/W0/dtm*1000,al=1-Math.exp(-dtm/45);d.sv+=(inst-d.sv)*al;
+   var tt=Math.max(0,Math.min(1,(d.sv-0.3)/(2.4-0.3))),sm=tt*tt*(3-2*tt),gain=(0.5+(3.4-0.5)*sm)*(window.COTS_AIMSENS||1.35);
+   f.ang=wrap(f.ang+dxc/W0*gain);}},true);
  window.addEventListener('pointerup',function(e){if(!mine())return;var f=live().fz,d=f.drag;f.drag=null;if(d)e.stopImmediatePropagation();},true);
  /* 20-12 14:34 (Jeffrey): aiming never fires by itself any more. Touch/drag only aims; the SHOOT button launches. The ◀ ▶ arrows fine-aim here too. */
- if(typeof nudge==='function'){var _nu=nudge;nudge=function(d){if(mine()){var f=live().fz;f.ang=Math.max(-ACLAMP,Math.min(ACLAMP,f.ang+d*Math.PI/1800));return;}return _nu.apply(this,arguments);};}
+ if(typeof nudge==='function'){var _nu=nudge;nudge=function(d){if(mine()){var f=live().fz;f.ang=wrap(f.ang+d*Math.PI/1800);return;}return _nu.apply(this,arguments);};}
  try{var bs=$('bShoot'),_bo=bs.onclick;bs.onclick=function(){if(mine()){release();return;}return _bo&&_bo.apply(this,arguments);};}catch(e){}
 
  /* while frozen the SHOOT button and the ◀ ▶ arrows must work (updBar disables them outside the aim phase) */
@@ -7349,7 +7362,7 @@ setInterval(rankPage,600);rankPage();
  function place(){try{var bar=document.getElementById('bar');if(!bar||bar.classList.contains('noArrows')||typeof cv==='undefined'||typeof SCALE==='undefined')return;
   var c=cv.getBoundingClientRect(),br=bar.getBoundingClientRect(),yLast=(window.L&&L.yLast)||742,ex=(typeof EXIT_Y!=='undefined'?EXIT_Y:812);
   var dk=document.getElementById('cnDock'),dt=dk&&dk.getBoundingClientRect().height?dk.getBoundingClientRect().top:br.top,top=c.top+(yLast+12)*SCALE,bot=Math.min(c.top+(ex-2)*SCALE,dt-8,br.top-4),h=Math.max(30,Math.min(44,bot-top)),mid=(top+bot)/2;
-  bar.style.setProperty('--arrH',Math.round(h)+'px');bar.style.setProperty('--arrT',Math.round(mid-h/2-br.top)+'px');}catch(e){}}
+  var hv=Math.round(h)+'px',tv=Math.round(mid-h/2-br.top)+'px';if(bar._arr!==hv+tv){bar._arr=hv+tv;bar.style.setProperty('--arrH',hv);bar.style.setProperty('--arrT',tv);}}catch(e){}}
  setInterval(place,400);window.addEventListener('resize',place);
 })();
 /* 20-12 Daily "Map Master" + "Combo Chain" support.
@@ -7372,6 +7385,22 @@ setInterval(rankPage,600);rankPage();
    return r;};});
  /* Ricochet Master: a ball 'touched a side wall' when its sideways speed flips right at the left or right edge */
  if(typeof stepBall==='function'){var _sbw=stepBall;stepBall=function(b,pins,dt,cb){var vx=b.vx,r=_sbw.apply(this,arguments);try{if(!b.pv&&vx&&b.vx&&(vx>0)!==(b.vx>0)&&(b.x<(b.r||10)+6||b.x>W-(b.r||10)-6))b._wall=1;}catch(e){}return r;};}
+ /* 21-12 (Jeffrey: 'make sure the ball doesn't get stuck'): the core already frees a ball that stands still. This also catches a ball
+    that rattles back and forth inside a small pocket (it moves, but goes nowhere): if it stays inside a 36 px box for 1.8 s it is pushed
+    through, and after 3.5 s it leaves the field. Each time this fires, the phone reports where (map + spot), so we can fix that spot. */
+ var REP={};
+ if(typeof stepBall==='function'){var _sbs=stepBall;stepBall=function(b,pins,dt,cb){var r=_sbs.apply(this,arguments);
+   try{if(b.pv||!b.alive||b.exiting||b.log||window.AIMING||typeof G==='undefined'||!G||!G.live)return r;
+    var k=b._bx;if(!k||b.t<k.t0){k=b._bx={t0:b.t,x0:b.x,x1:b.x,y0:b.y,y1:b.y};}
+    k.x0=Math.min(k.x0,b.x);k.x1=Math.max(k.x1,b.x);k.y0=Math.min(k.y0,b.y);k.y1=Math.max(k.y1,b.y);
+    if(k.x1-k.x0>36||k.y1-k.y0>36){b._bx={t0:b.t,x0:b.x,x1:b.x,y0:b.y,y1:b.y};b._rat=0;}
+    else{var dur=b.t-k.t0;
+     if(dur>1.8&&!b._rat){b._rat=1;b.phz=b.phz||{};pins.forEach(function(q,j){if(q.alive&&Math.hypot(b.x-q.x,b.y-q.y)<(q.r||L.pinR)+(b.r||10)+8)b.phz[j]=1;});
+       b.wpass=b.t+0.3;b.vy=Math.max(b.vy,180);b.vx+=(b.x<W/2?1:-1)*60;
+       var key=(pins.kind||'arena')+':'+Math.round(b.x/20)*20+','+Math.round(b.y/20)*20;
+       if(!REP[key]){REP[key]=1;try{window.COTS_TERR2&&COTS_TERR2('STUCK-RATTLE '+key+' hero '+(b.hero&&b.hero.id),'stuck');}catch(e){}}}
+     if(dur>3.5){b.exiting=true;b.stuckOut=1;}}}catch(e){}
+   return r;};}
  if(typeof addPin==='function'){var _ap=addPin;addPin=function(s,pins,i,b){try{if(s&&(!b||!b.pv)){(s._ht=s._ht||{});if(s._ht[i]==null)s._ht[i]=s.t;var p=pins&&pins[i];if(b&&p&&!p.wall){(s._wl=s._wl||{});s._wl[i]=b._wall?1:0;b._wall=0;}}}catch(e){}return _ap.apply(this,arguments);};}
 })();
 </script>
