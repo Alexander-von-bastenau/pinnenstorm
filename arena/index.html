@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 18:21</div>
+  <div id="ver">arena v1 · 21-12 18:46</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -4349,7 +4349,7 @@ function tick(){if(!D)return;
   var lv=G.live;
   function eat(lv){lv.s.hit.forEach(function(i){if(D.hitsNow.indexOf(i)>=0)return;D.hitsNow.push(i);var q=G.pins[i];if(q&&!q.wall){D.crys++;if(q.gold)D.gold++;countX(lv,i,q);
       var t=(lv.s._ht&&lv.s._ht[i]!=null)?lv.s._ht[i]:lv.s.t;if(D.lastT!=null&&t-D.lastT<=0.5)D.cur++;else D.cur=1;D.lastT=t;if(D.cur>D.best)D.best=D.cur;}});}
-  if(lv&&lv.p===0){if(!D.inShot){D.inShot=true;D.hitsNow=[];D.lastT=null;D.cur=0;D.lv=lv;}eat(lv);}
+  if(lv&&lv.p===0){if(!D.inShot){D.inShot=true;D.hitsNow=[];D.banked={};D.lastT=null;D.cur=0;D.lv=lv;}eat(lv);}
   else if(D.inShot&&!lv){D.inShot=false;D.shot++;if(D.lv){eat(D.lv);if(D.P.type==='heist')lostGold(D.lv);D.tw+=D.lv._twc||0;D.lv=null;}if(D.shot>=3){D.wait=0;}}
   if(D.shot>=3&&!G.live&&!D.end){D.wait=(D.wait||0)+1;if(D.wait>6)finish();}}
 function ringFx(q,c){try{burst(q.x,q.y,c,30,260);RINGS.push({x:q.x,y:q.y,t:0,gold:true,big:1});}catch(e){}}
@@ -4388,6 +4388,9 @@ var _dfxD=drawFx3;drawFx3=function(dt){_dfxD(dt);if(!G||!G.daily||!D||!D.dk.leng
 
 
 /* ===== 20-12: the 5 voted Dailies with markers (Clean Sweep, Ricochet Master, Storm Heist, Bounty Hunt, Storm Route) ===== */
+/* 21-12 (Jeffrey): Storm Heist gets about twice the gold, topped up again before every shot */
+var HEIST_GOLD=20;
+var _rgH=regrow;regrow=function(pins,n,g,rand){_rgH(pins,n,g,rand);try{if(G&&G.daily&&D&&D.P&&D.P.type==='heist'&&!D.end&&D.goldN){var miss=D.goldN-goldLeft(pins);if(miss>0)placeGold(pins,miss,rand);}}catch(e){}};
 function setupX(P){var t=P.type,r=mul(P.seed+77),pins=G.pins,ok=[];pins.forEach(function(q,i){if(q.alive&&!q.wall&&!q.solid)ok.push(i);});
   function pick(n,f){var a=ok.filter(f||function(){return true;}),out=[];while(out.length<n&&a.length){out.push(a.splice(Math.floor(r()*a.length),1)[0]);}return out;}
   var top=FIELD_TOP+30,bot=(L.yLast||742);
@@ -4396,7 +4399,7 @@ function setupX(P){var t=P.type,r=mul(P.seed+77),pins=G.pins,ok=[];pins.forEach(
     D.zone={x0:c.x-hw,x1:c.x+hw,y0:c.y-hh,y1:c.y+hh};D.zp={};zp.forEach(function(i){D.zp[i]=1;});D.zn=zp.length;}
   if(t==='ricochet'){D.mark={};pick(10,function(i){var q=pins[i];return q.y>top+40;}).forEach(function(i){D.mark[i]=1;});}
   if(t==='bounty'){D.bnt={};var mid=(top+bot)/2;pick(9).forEach(function(i){var q=pins[i],v=100+(q.y>mid?100:0)+(Math.abs(q.x-W/2)>W*0.3?100:0);D.bnt[i]=v;});}
-  if(t==='heist'){D.vault={x:80+r()*(W-160),y:bot-90-r()*80,r:24};}
+  if(t==='heist'){D.vault={x:80+r()*(W-160),y:bot-90-r()*80,r:24};D.goldN=HEIST_GOLD;var miss=HEIST_GOLD-goldLeft(pins);if(miss>0)placeGold(pins,miss,r);}
   if(t==='route'){D.rt=[];var tries=0;while(D.rt.length<9&&tries<3000){tries++;var x=40+r()*(W-80),y=top+20+r()*(bot-top-20);
       if(D.rt.some(function(c){return Math.hypot(c.x-x,c.y-y)<70;}))continue;D.rt.push({x:x,y:y});}
     D.rt.sort(function(a,b){return a.y-b.y;});}}
@@ -4404,12 +4407,14 @@ function countX(lv,i,q){var t=D.P.type;
   if(t==='sweep'&&D.zp&&D.zp[i])D.sw++;
   if(t==='ricochet'&&D.mark&&D.mark[i]&&lv.s._wl&&lv.s._wl[i]){D.rc++;try{burst(q.x,q.y,'#c78bff',24,240);}catch(e){}}
   if(t==='bounty'&&D.bnt&&D.bnt[i]){D.bp+=D.bnt[i];D.bc++;try{burst(q.x,q.y,'#ffd23a',26,260);}catch(e){}}}
+function segD(ax,ay,bx,by,cx,cy){var dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((cx-ax)*dx+(cy-ay)*dy)/l)):0;return Math.hypot(ax+dx*t-cx,ay+dy*t-cy);}
 function purse(lv){var n=0;if(!lv)return 0;lv.s.hit.forEach(function(i){var q=G.pins[i];if(q&&q.gold&&!D.banked[i])n++;});return n;}
 function lostGold(lv){lv.s.hit.forEach(function(i){var q=G.pins[i];if(q&&q.gold&&!D.banked[i])D.banked[i]=-1;});}
 /* vault + checkpoints are touched by the ball itself (checked every frame, like the ducks) */
 var _dhX=drawHudCorner;drawHudCorner=function(dt){_dhX(dt);if(!G||!G.daily||!D)return;var lv=G.live;if(!lv||lv.p!==0||!lv.balls)return;
   lv.balls.forEach(function(b){if(!b.alive)return;
-    if(D.vault&&Math.hypot(b.x-D.vault.x,b.y-D.vault.y)<D.vault.r+(b.r||10)){var n=0;lv.s.hit.forEach(function(i){var q=G.pins[i];if(q&&q.gold&&!D.banked[i]){D.banked[i]=1;n++;}});
+    var px=b._vpx==null?b.x:b._vpx,py=b._vpy==null?b.y:b._vpy;b._vpx=b.x;b._vpy=b.y;if(Math.hypot(b.x-px,b.y-py)>60){px=b.x;py=b.y;} /* portal jump: no sweep */
+    if(D.vault&&segD(px,py,b.x,b.y,D.vault.x,D.vault.y)<D.vault.r+(b.r||10)){var n=0;lv.s.hit.forEach(function(i){var q=G.pins[i];if(q&&q.gold&&!D.banked[i]){D.banked[i]=1;n++;}});
       if(n){D.bank+=n;D.vflash=performance.now()/1000;try{burst(D.vault.x,D.vault.y,'#ffd23a',40,320);RINGS.push({x:D.vault.x,y:D.vault.y,t:0,gold:true,big:1});SND.hit&&SND.hit(3);}catch(e){}}}
     if(D.rt&&D.next<D.rt.length){var c=D.rt[D.next];if(Math.hypot(b.x-c.x,b.y-c.y)<16+(b.r||10)){D.next++;try{burst(c.x,c.y,'#7fe6ff',30,280);RINGS.push({x:c.x,y:c.y,t:0,big:1});SND.hit&&SND.hit(2);}catch(e){}}}});};
 var _dfxX=drawFx3;drawFx3=function(dt){_dfxX(dt);if(!G||!G.daily||!D)return;var t=performance.now()/1000,P=D.P;cx.save();
