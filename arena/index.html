@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 21-12 18:08</div>
+  <div id="ver">arena v1 · 21-12 18:21</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -7194,6 +7194,12 @@ setInterval(rankPage,600);rankPage();
  try{if(sessionStorage.getItem('cots-upd')){sessionStorage.removeItem('cots-upd');setTimeout(function(){try{if(typeof toast==='function')toast('Updated to the newest version','#ffffff');}catch(e){}},2500);}}catch(e){}
  window.COTS_UPD={check:check,mine:mine,pending:function(){return pending;}};
 })();
+
+/* 21-12: show the build stamp in Settings, so anyone can check they have the newest version */
+(function(){function put(){var o=document.getElementById('ovSet'),v=document.getElementById('ver');if(!o||!v||document.getElementById('setVer'))return;
+  var d=document.createElement('div');d.id='setVer';d.className='small';d.style.cssText='margin:-2px 0 8px;opacity:.75;font-weight:700;text-align:center';
+  d.textContent='Version: '+(v.textContent||'').replace(/^arena v1 · /,'');var h=o.querySelector('h2');if(h)h.insertAdjacentElement('afterend',d);else o.insertBefore(d,o.firstChild);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,3000);})();
 /* selfcheck_cn.js (20-12, Jeffrey): every phone checks its own layout and reports problems.
    Once per build per phone, on the home screen and in the first match, the game checks:
    - key buttons and bars are fully on the visible screen,
