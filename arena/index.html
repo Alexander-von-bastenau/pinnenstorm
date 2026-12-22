@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 22-12 18:26</div>
+  <div id="ver">arena v1 · 22-12 18:48</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1150,12 +1150,12 @@ function stepLive(dt){var lv=G.live,slow=1;
     lv.balls.forEach(function(b){if(!b.alive)return;any=true;stepBall(b,G.pins,step,function(i){b.hits.push(i);
       if(lv.s.hit.indexOf(i)<0){lv.s.hit.push(i);addPin(lv.s,G.pins,i,b);pinHit(lv.ctx,b,i);var pn=G.pins[i];pn.lit=NOW;if(lv.call===i&&!lv.called){lv.called=true;burst(pn.x,pn.y,PCOL[lv.p],40,340);burst(pn.x,pn.y,'#ffffff',24,260);RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:1});strike(true,pn.x,pn.y);SND.say('Bullseye!',3);shout('Called it!',60);}if(ZOOM&&ZOOM.pin===i&&!ZOOM.hit){ZOOM.hit=true;SLOWFLASH=1;burst(pn.x,pn.y,'#fff4c0',40,420);RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:1});thunder=Math.max(thunder,0.35);try{navigator.vibrate&&navigator.vibrate(35);}catch(e){}}if(pn.sp)spFx(pn,lv,b);if(pn.jack)jackFx(pn,lv);if(pn.trap!=null&&pn.trap!==lv.p)trapFx(pn,lv);if(pn.sigil!=null&&pn.sigil!==lv.p)sigilFx(pn);if(CFG.combos&&pn.mark===lv.p&&DETON[lv.h.id])detFx(pn,lv);if(pn.gold&&CFG.goldPush)RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:0});
         burst(pn.x,pn.y,pn.gold?'#ffd75a':'#bfe8ff',pn.gold?10:4,120);RINGS.push({x:pn.x,y:pn.y,t:0,gold:pn.gold});lv.pop=1;sndHit(lv,pn);heroHit(b.hero||lv.h,pn,b,lv.p);var op=orbPos();parts.push({x:pn.x,y:pn.y,vx:(Math.random()-0.5)*60,vy:20+Math.random()*40,life:0.9,max:0.9,col:pn.gold?'#ffd75a':PCOL[lv.p],sz:2.2,tx:op.x,ty:op.y,delay:0.05});if(pn.gold)floats.push({x:pn.x,y:pn.y-14,t:0,txt:'+2',col:'#ffc93a'});checkStage(lv,b);
-        if(pn.gold&&!lv.ulti&&!G.ultiUsed[lv.p]){G.meter[lv.p]=Math.min(CFG.ulti,G.meter[lv.p]+1);if(G.meter[lv.p]===CFG.ulti){toast('ULTI CHARGED','#ffc93a');AU.ultiReady();}updBar();}}});if(!b.alive&&b.y>EXIT_Y-20&&!b.log&&!b.clone)AU.drain();});collectSpawn(lv.balls);trailTick(lv);if(lv.cpuTap!=null&&!lv.tapped&&lv.s.t>=lv.cpuTap)doTap();
+        if(pn.gold&&!lv.ulti&&!G.ultiUsed[lv.p]){G.meter[lv.p]=Math.min(CFG.ulti,G.meter[lv.p]+1);if(G.meter[lv.p]===CFG.ulti){toast('ULTI CHARGED','#ffc93a');if(!lv.chg)AU.ultiReady();if(window.midCharged)midCharged(lv);}updBar();}}});if(!b.alive&&b.y>EXIT_Y-20&&!b.log&&!b.clone)AU.drain();});collectSpawn(lv.balls);trailTick(lv);if(lv.cpuTap!=null&&!lv.tapped&&lv.s.t>=lv.cpuTap)doTap();
     if(!any){resolve();return;}}
   lv.balls.forEach(function(b){while(b.ev&&b.ev.length){var ev0=b.ev.shift();powerFx(ev0,lv.h,b);powerFx2(ev0,lv.h,b);}if(!b.alive||b.log)return;(b.trail=b.trail||[]).push([b.x,b.y]);if(b.trail.length>16)b.trail.shift();if(Math.random()<0.8)shed(lv.h,b.x,b.y,b.ulti?3:1,b.r*(b.ulti?1:0.7));if(b.ulti&&b.netted>(b.vined||0)){b.vined=b.netted;VINES.push({x:b.x,t:0});burst(b.x,EXIT_Y-10,'#7ddc4a',30,300);}});}
 function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolve';
   var dmg=Math.round(shotEnergy(s)*lv.h.dmg*ultiMult(lv.h,lv.ulti));
-  if(lv.ulti){var av=G.max/5,uid=lv.h.ultiId,heals=uid==='transfusion'||uid==='bloodmoon'||uid==='iceage'||uid==='hot'||uid==='toxic'||uid==='zone',lo=av*(heals?1.3:1.9),hi=av*(heals?2.1:2.7);dmg=Math.round(Math.max(lo,Math.min(hi,dmg)));}
+  if(lv.ulti){var av=G.max/5,uid=lv.h.ultiId,heals=uid==='transfusion'||uid==='bloodmoon'||uid==='iceage'||uid==='hot'||uid==='toxic'||uid==='zone',lo=av*(heals?1.3:1.9),hi=av*(heals?2.1:2.7);/* fired during the fall: no guaranteed minimum, same upper limit */dmg=lv.mid?Math.round(Math.min(Math.max(hi,lv.mid.d),dmg)):Math.round(Math.max(lo,Math.min(hi,dmg)));}
   if(s.trapped&&CFG.traps)dmg=Math.round(dmg*0.6);
   if(lv.weak)dmg=Math.round(dmg*0.6);
   var zm=zoneMult(p);if(zm!==1){dmg=Math.round(dmg*zm);toast((zm>1?'ZONES +':'ZONES ')+Math.round((zm-1)*100)+'%',zm>1?PCOL[p]:'#ff8a8a');}
@@ -1654,17 +1654,17 @@ function heal2(q,v,why){v=Math.round(v);if(v<=0)return;G.hp[q]=Math.min(G.mx[q],
 function hurt2(q,v,why){v=Math.round(Math.min(v,G.hp[q]-1));if(v<=0)return;G.hp[q]-=v;G.dealt[1-q]+=v;floats.push({x:portrait(q).x,y:portrait(q).y+46+FLOFF(q),t:0,txt:'-'+v.toLocaleString('en-US')+' '+why,col:'#ff9a5a',big:true});}
 var _flo=[0,0,0];function FLOFF(q){_flo[q]=(_flo[q]+22)%88;return _flo[q];}
 /* after the shot: heals, self-damage from hazards, what stays on the board */
-function heroes2Resolve(lv,s,p,o,dmg,crys){var h=lv.h,pins=G.pins,u=lv.ulti?h.ultiId:null;
+function heroes2Resolve(lv,s,p,o,dmg,crys){var h=lv.h,pins=G.pins,u=lv.ulti?h.ultiId:null;/* Ultimate fired during the fall: only the crystals and damage after the press count for it */var uc=lv.mid?s.hit.slice(lv.mid.n).filter(function(i){return !pins[i].wall;}):crys,ud=lv.mid?Math.max(0,dmg-lv.mid.d):dmg;
   if(h.id==='doctor'){heal2(p,crys.length*T2.apple*G.mx[p],'');abil('BALL',h,'An Apple a Day');
     var np=(s.sp||[]).filter(function(o){return o.k==='pill'&&o.own===p;}).length;if(np){var pv=Math.round(G.max*T2.pillPct*np);G.mx[p]+=pv;G.hp[p]+=pv;floats.push({x:portrait(p).x,y:portrait(p).y+70,t:0,txt:'+'+pv.toLocaleString('en-US')+' max health',col:'#7dffb0',big:true});abil('MAP',h,'Enhancement Pills ×'+np);AU.heal();if(window.pillFx)pillFx(p);}}
   if(h.id==='vampire')abil('BALL',h,'Blood Drain');if(h.id==='vampire'){/* Blood Drain now heals live on every hit (abil_v5.js) */if(!(lv.vh>0)&&crys.length&&G.hp[p]>=G.mx[p]-1)floats.push({x:portrait(p).x,y:portrait(p).y+46,t:0,txt:'♥ MAX',col:'#ff6080',big:true});}
-  if(u==='transfusion')abil('ULTI',h,'Blood Transfusion');if(u==='transfusion')heal2(p,Math.min(dmg*T2.transf,T2.transfCap*G.mx[p]),'transfusion');
+  if(u==='transfusion')abil('ULTI',h,'Blood Transfusion');if(u==='transfusion')heal2(p,Math.min(ud*T2.transf,T2.transfCap*G.mx[p]),'transfusion');
   /* Toxic Waste fumes now hurt live while the ball is in the cloud (abil_v5.js) */
   if(s.burn){hurt2(p,Math.min(T2.hotCap,s.burn*T2.hotDmg)*G.mx[p],'burned');abil('ULTI',heroById('magma'),'Hot Hot Hot burns you ×'+s.burn);}
   var keep={};
-  if(u==='iceage'){var nI=0,iceI=[];crys.forEach(function(i){var q=pins[i];if(nI<T2.iceAgeMax&&!q.gold&&!q.jack&&q.fz==null&&!q.melted&&!q.sp){q.fz=p;q.fzNew=1;q.born=NOW;q.block=1;keep[i]=1;nI++;iceI.push(i);}});if(iceI.length>1){linkWalls(pins,iceI,p,'ice');if(window.iceAgeFx)iceAgeFx(iceI);}if(nI){abil('ULTI',h,'Ice Age: '+nI+' frozen');vignette('rgba(190,235,255,0.7)',1.4);}}
-  if(u==='hot'){var nH=0;crys.forEach(function(i){var q=pins[i];if(nH<T2.hotMax&&!q.gold&&!q.jack&&q.fz==null&&!q.sp&&!q.melt){q.hot=p;keep[i]=1;nH++;}});if(nH){abil('ULTI',h,'Hot Hot Hot: '+nH+' red hot');vignette('rgba(255,70,0,0.6)',1.4);}}
-  if(u==='toxic'){var nT=0;crys.forEach(function(i){var q=pins[i];if(!q.gold&&!q.jack&&q.fz==null&&!q.sp&&!q.melt){q.toxN=Math.min(T2.toxMax,(q.tox===p?(q.toxN||0):0)+1);q.tox=p;keep[i]=1;nT++;}});if(nT){abil('ULTI',h,'Toxic Touch: '+nT+' poisoned');vignette('rgba(120,200,20,0.6)',1.4);}}
+  if(u==='iceage'){var nI=0,iceI=[];uc.forEach(function(i){var q=pins[i];if(nI<T2.iceAgeMax&&!q.gold&&!q.jack&&q.fz==null&&!q.melted&&!q.sp){q.fz=p;q.fzNew=1;q.born=NOW;q.block=1;keep[i]=1;nI++;iceI.push(i);}});if(iceI.length>1){linkWalls(pins,iceI,p,'ice');if(window.iceAgeFx)iceAgeFx(iceI);}if(nI){abil('ULTI',h,'Ice Age: '+nI+' frozen');vignette('rgba(190,235,255,0.7)',1.4);}}
+  if(u==='hot'){var nH=0;uc.forEach(function(i){var q=pins[i];if(nH<T2.hotMax&&!q.gold&&!q.jack&&q.fz==null&&!q.sp&&!q.melt){q.hot=p;keep[i]=1;nH++;}});if(nH){abil('ULTI',h,'Hot Hot Hot: '+nH+' red hot');vignette('rgba(255,70,0,0.6)',1.4);}}
+  if(u==='toxic'){var nT=0;uc.forEach(function(i){var q=pins[i];if(!q.gold&&!q.jack&&q.fz==null&&!q.sp&&!q.melt){q.toxN=Math.min(T2.toxMax,(q.tox===p?(q.toxN||0):0)+1);q.tox=p;keep[i]=1;nT++;}});if(nT){abil('ULTI',h,'Toxic Touch: '+nT+' poisoned');vignette('rgba(120,200,20,0.6)',1.4);}}
   if(h.id==='druid'&&s.flower){var vI=[],cand=crys.filter(function(i){var q=pins[i];return !q.gold&&!q.jack&&q.fz==null&&!q.melted&&!q.sp&&!q.wall&&!keep[i];});cand.slice(-T2.vineMax).forEach(function(i){var q=pins[i];q.fz=p;q.vine=1;q.fzNew=1;q.born=NOW;keep[i]=1;vI.push(i);});if(vI.length){if(vI.length>1)linkWalls(pins,vI,p,'vine');abil('MAP',h,'Vines: '+vI.length+' overgrown');if(window.vineFx)vineFx(vI);}}
   crys.forEach(function(i){var q=pins[i];if(q.melted){q.vine=0;q.block=0;q.fz=null;q.melted=0;if(q.sp==='vine'||q.sp==='iceblock')clearSp(q);}else if(q.fz!=null||q.tox===p)keep[i]=1;});
   for(var ki in keep){pins[ki].lit=0;pins[ki].melt=false;}
@@ -6235,6 +6235,41 @@ function note(){if(ls(NOTE))return;var ri=document.getElementById('rkIntro'),g=w
     shown+=300;if(shown>=14000){clearInterval(iv);close();}},300);}
 setTimeout(note,1500);
 })();
+/* midulti_cn.js (Jeffrey, 22-12): fire the Ultimate DURING the fall, as soon as there is enough gold.
+   - Press the same blue button while your ball falls: works when the gold was complete before the shot, or gets complete in this very fall.
+   - The Ultimate itself is unchanged, but it only works on what you hit AFTER the press.
+   - No guaranteed minimum damage (that belongs to an Ultimate fired from the start); the normal upper limit of an Ultimate shot stays.
+   Loaded before online_cn.js, which sends the exact moment to the rival's phone. */
+function midBall(lv){return lv&&lv.balls.find(function(b){return b.alive&&!b.log&&!b.clone&&!b.exiting&&b.y<EXIT_Y-24;});}
+function canMidUlti(){var lv=G&&G.live;return !!(lv&&G.phase==='fly'&&!G.paused&&!lv.ulti&&ultiReady(lv.p)&&midBall(lv));}
+function midUlti(){if(!canMidUlti())return false;var lv=G.live,p=lv.p,h=lv.h,u=h.ultiId,mb=midBall(lv);
+  lv.mid={n:lv.s.hit.length,t:lv.s.t,d:Math.round(shotEnergy(lv.s)*h.dmg)};lv.ulti=true;lv._slow=0;
+  G.meter[p]=0;G.ultiCount=G.ultiCount||[0,0];G.ultiCount[p]++;
+  lv.balls.forEach(function(b){if(b.alive&&!b.log&&!b.clone){b.ulti=true;applyUlti(b);}});
+  if(u==='bloodmoon'){pickSpread(freePins(2,L.rows-3),T2.moonBats).forEach(function(i){setSp(i,'bat',p);});MOON=1;abil('ULTI',h,'Blood Moon');vignette('rgba(200,0,30,0.6)',1.4);}
+  if(u==='zone'){var m=Math.floor(L.rows/2),y0=L.y0+(m-T2.zoneRows/2)*L.dy-L.dy*0.5;HZ.zone={own:p,y0:y0,y1:y0+T2.zoneRows*L.dy};abil('ULTI',h,'Gravity Zone');vignette('rgba(120,80,255,0.55)',1.2);}
+  G.pins._b=null;
+  if(u==='replace'){lv.tapKind='replace';lv.tapped=0;doTap();}/* the press itself plants the Ninja's copy */
+  try{if(REP&&REP.cur)REP.cur.ulti=true;}catch(e){}
+  try{SPLASH={h:h,t:0.5};burst(mb.x,mb.y,'#fff6c8',40,380);burst(mb.x,mb.y,h.col,40,300);RINGS.push({x:mb.x,y:mb.y,t:0,gold:true,big:1});RINGS.push({x:mb.x,y:mb.y,t:-0.12,gold:true,big:1});strike(true,mb.x,mb.y);thunder=Math.max(thunder,0.6);AU.ulti();if(human(p))heroSay(h,'ulti');navigator.vibrate&&navigator.vibrate([30,30,80]);}catch(e){}
+  updBar();return true;}
+/* called by ui.js when a gold crystal completes the charge in the middle of a fall */
+function midCharged(lv){if(lv.chg)return;lv.chg=lv.s.t+0.0001;
+  if(human(lv.p)){lv._slow=0.8;/* a breath of slow motion: time to decide */try{var b=midBall(lv);if(b){RINGS.push({x:b.x,y:b.y,t:0,gold:true,big:1});burst(b.x,b.y,'#ffd75a',24,220);}navigator.vibrate&&navigator.vibrate([20,40,20,40,50]);}catch(e){}}}
+(function(){
+ var _sl=stepLive;stepLive=function(dt){var lv=G&&G.live;
+  if(lv&&lv._slow>0&&!lv.ulti){lv._slow-=dt;dt*=0.25;}
+  /* the computer: saves a fresh Ultimate for a full shot, unless this was its last ball or it can finish the match now */
+  if(lv&&lv.chg&&!lv.ulti&&!human(lv.p)&&G.mode==='cpu'&&!lv._mq&&lv.s.t>lv.chg+0.3){lv._mq=1;var L0=(window.CPU_LVLS&&CPU_LVLS[CFG.cpuLvl])||{ulti:1},d=shotEnergy(lv.s)*lv.h.dmg,o=G.hp[1-lv.p],last=!G.balls[lv.p].some(function(b){return !b.used;});
+    if((last||(d<o&&d*1.6>=o))&&Math.random()<=L0.ulti)midUlti();}
+  return _sl.call(this,dt);};
+ var bu=document.getElementById('bUlti'),_o=bu.onclick;
+ bu.onclick=function(){if(G&&G.phase==='fly'){if(G.live&&human(G.live.p))midUlti();return;}return _o&&_o.apply(this,arguments);};
+ var _ub=updBar;updBar=function(){var r=_ub.apply(this,arguments);var on=!!(G&&G.live&&human(G.live.p)&&canMidUlti());bu.classList.toggle('mid',on);if(on){bu.disabled=false;bu.classList.add('ready');}return r;};
+ /* keep the button honest while the ball moves (it switches off when the ball is out) */
+ var was=false,_dh=drawHud;drawHud=function(){var on=!!(G&&G.live&&G.phase==='fly'&&human(G.live.p)&&canMidUlti());if(on!==was){was=on;try{updBar();}catch(e){}}return _dh.apply(this,arguments);};
+ var st=document.createElement('style');st.textContent='@keyframes cnMid{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.13);filter:brightness(1.35)}}#bar #bUlti.mid{animation:cnMid .42s ease-in-out infinite;opacity:1!important;box-shadow:0 0 0 5px #ffd23a99,0 0 44px #ffd23a,0 5px 0 #0a1f5c!important}@media (prefers-reduced-motion:reduce){#bar #bUlti.mid{animation:none}}';document.head.appendChild(st);
+})();
 /* online_cn.js — live online duels between friends (14-12, design reviewed with ChatGPT + Gemini).
    Firebase Realtime Database (own named app 'net', anonymous sign-in):
      hall/{uid}        who is online (removed on disconnect)
@@ -6245,7 +6280,7 @@ setTimeout(note,1500);
    same shot right away) and the full board after the shot; the rival's phone checks and corrects.
    Seats are fixed: challenger = p0, accepter = p1. Gameplay randomness is seeded per shot on both phones. */
 (function(){
-var PAUSED=false,PROTO=2,DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
+var PAUSED=false,PROTO=3,/* 3 = 22-12, Ultimate during the fall */DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
     BASE='https://www.gstatic.com/firebasejs/10.12.2/',EMU=/[?&]emu=1/.test(location.search),
     SHOT_S=30,INV_S=20,OFF_S=60;
 var N={ready:false,uid:null,db:null,peers:{},code:null,role:null,room:{},myRef:null,
@@ -6443,7 +6478,7 @@ var _h=human;human=function(p){if(G&&G.mode==='online')return p===N.me;return _h
 var _ct=cpuTurn;cpuTurn=function(){if(online())return;return _ct.apply(this,arguments);};
 var _stt=startTurn;startTurn=function(){var r=_stt.apply(this,arguments);if(online()){N.turnEnd=Date.now()+SHOT_S*1000;N.skipSent=false;}return r;};
 function reseed(){G.rand=rng((N.seed+N.shotN*7919+1)>>>0);N.rr=rng((N.seed+N.shotN*104729+3)>>>0);N.fr=rng((N.seed+N.shotN*15485863+5)>>>0);}
-['stepBall','collectSpawn','doTap'].forEach(function(nm){var f=window[nm];if(typeof f!=='function')return;
+['stepBall','collectSpawn','doTap','midUlti'].forEach(function(nm){var f=window[nm];if(typeof f!=='function')return;
   window[nm]=function(){if(!online()||!N.fr||!G||!G.live)return f.apply(this,arguments);var R=Math.random;Math.random=N.fr;try{return f.apply(this,arguments);}finally{Math.random=R;}};});
 /* the shooter sends the finished board right after the shot is resolved; the rival's phone uses it in the same frame, so both boards show the same regrowth */
 (function(){var f=window.placeSpecial;if(typeof f!=='function')return;
@@ -6485,6 +6520,7 @@ function flushRec(final){if(!N.myRef||!N.rec)return;if(N.rec.length>N.recSent){v
 setInterval(function(){if(online()&&G&&G.live&&G.live.p===N.me)flushRec(false);},250);
 (function(){var f=window.collectSpawn;window.collectSpawn=function(balls){var r=f.apply(this,arguments);var lv=G&&G.live;if(!online()||!lv||lv.balls!==balls)return r;
   var k=Math.round(lv.s.t*240);
+  if(lv.p!==N.me&&!lv.ulti){var mu=opp().mu;if(mu&&mu.n===N.shotN-1&&lv.s.t>=mu.t-0.001){G.meter[lv.p]=Math.max(G.meter[lv.p],CFG.ulti);if(!midUlti()){lv.mid={n:lv.s.hit.length,t:lv.s.t,d:0};lv.ulti=true;}}}
   if(lv.p===N.me){if(k%4===0&&N.rec)N.rec.push([k,balls.map(function(b){return [r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),b.alive?1:0];})]);}
   else{var fr=N.rf&&N.rf[k];if(fr){for(var i=0;i<fr.length&&i<balls.length;i++){var b=balls[i],q=fr[i];var d=Math.hypot(b.x-q[0],b.y-q[1]);if(d>N.maxCorr)N.maxCorr=d;b.x=q[0];b.y=q[1];b.vx=q[2];b.vy=q[3];if(!q[4]&&b.alive)b.alive=false;}}}
   return r;};})();
@@ -6494,6 +6530,8 @@ var _stl=stepLive;stepLive=function(dt){if(online()&&N.hold)return;var lv=G&&G.l
     N.holdSince=0;
     if(N.recEnd!=null&&lv.s.t*240>N.recEnd+120)lv.balls.forEach(function(b){b.alive=false;});}
   return _stl.apply(this,arguments);};
+/* Ultimate during the fall: the shooter sends the exact moment, before any later ball position */
+var _mu=window.midUlti;if(_mu)midUlti=function(){var lv=G&&G.live,r=_mu.apply(this,arguments);if(r&&online()&&lv&&lv.p===G.me)upd({mu:{n:N.shotN-1,t:lv.mid.t}});return r;};
 var _dt=window.doTap;if(_dt)doTap=function(){var lv=G&&G.live,r=_dt.apply(this,arguments);if(r&&online()&&lv&&lv.p===G.me)upd({tap:{n:N.shotN-1,t:lv.s.t}});return r;};
 var _rs=resolve;resolve=function(){var lv=G&&G.live,self=this,args=arguments;if(online()&&lv&&lv.p===N.me&&!lv._fl){lv._fl=1;flushRec(true);}
   if(online()&&lv&&lv.p!==N.me&&!lv._waited){var po=opp().post;if(!(po&&po.n===N.shotN-1)){if(!lv._w0){lv._w0=Date.now();G.phase='resolve';}
