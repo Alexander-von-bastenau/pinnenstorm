@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 22-12 18:48</div>
+  <div id="ver">arena v1 · 23-12 00:53</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -149,6 +149,8 @@ label.set input{width:120px}
    <label class="set">Crystal shape <input type="range" min="0" max="1" id="sRound"><span id="vRound"></span></label>
    <div class="small" style="margin:6px 0 2px;font-weight:800">New ideas to test (on/off)</div>
    <label class="set">Aim line to 2nd bounce <input type="range" min="0" max="1" id="sPreview2"><span id="vPreview2"></span></label>
+   <label class="set">Aim line: extra crystals <input type="range" min="0" max="6" id="sAimX"><span id="vAimX"></span></label>
+   <label class="set">Sniper aim line <input type="range" min="1" max="14" id="sAimS"><span id="vAimS"></span></label>
    <label class="set">Gold push <input type="range" min="0" max="1" id="sGoldPush"><span id="vGoldPush"></span></label>
    <label class="set">Hero combos <input type="range" min="0" max="1" id="sCombos"><span id="vCombos"></span></label>
    <label class="set">Growing Stormheart <input type="range" min="0" max="1" id="sGrowJack"><span id="vGrowJack"></span></label>
@@ -630,7 +632,7 @@ var VERSIONS={
   C:{name:'C',pinR:4,ballR:13,gap:48},
   D:{name:'D',pinR:3.5,ballR:15,gap:52}
 };
-var CFG_DEFAULT={goldJump:1,mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,callShot:0,goldPush:1,traps:0,combos:0,growJack:1,tele:0,fury:1,goldStay:1,hpX:175,p2hp:15};
+var CFG_DEFAULT={goldJump:1,mode:'classic',jackpot:1,ver:'B',gold:18,ulti:12,remove:1,regrow:100,regold:1,bounce:95,portal:3,bg:4,arrows:0,labels:0,hud:4,round:0,preview2:1,aimX:0,aimS:8,callShot:0,goldPush:1,traps:0,combos:0,growJack:1,tele:0,fury:1,goldStay:1,hpX:175,p2hp:15};
 var CFG=JSON.parse(JSON.stringify(CFG_DEFAULT));
 var L={};
 var FIELD_TOP=232,FIELD_BOT=880,EXIT_Y=930;
@@ -1095,7 +1097,8 @@ function newGame(mode,picks){var key=mode+'|'+JSON.stringify(picks);if(SERIES.ke
      live:null,cpu:null,round:0,inRound:0,ctrl:[],trapLeft:[1,1],trapMode:false,ultiPend:[null,null]};
   G.mx=[hp,hp];G.lock=[false,false];HZ.trails=[];HZ.zone=null;HZ.walls=[];FX2=[];MOON=0;var op2=orbPos();HZ.tgt=[{x:op2.x,y:op2.y},{x:op2.x,y:op2.y}];G.angle=0.2;G.turn=SERIES.n%2;
   /* BALANCE: the player who shoots SECOND starts with +CFG.p2hp % HP (Council card p1-advantage, decided 15-12: +15%). RULE: whenever damage, HP, crystals or match length change, re-measure and review this bonus. */
-  if(CFG.p2hp){var _sb=1-G.turn,_h2=Math.round(hp*(1+CFG.p2hp/100));G.hp[_sb]=_h2;G.mx[_sb]=_h2;}G.combo=[0,0];G.crys=[0,0];G.zones=null;parts=[];floats=[];placeJack();
+  var _pb=(window.TEST&&TEST.map==='storm'&&window.LW&&LW.P2!=null)?LW.P2:CFG.p2hp;/* 23-12: Eye of the Storm has its own measured bonus */
+  if(_pb){var _sb=1-G.turn,_h2=Math.round(hp*(1+_pb/100));G.hp[_sb]=_h2;G.mx[_sb]=_h2;}G.combo=[0,0];G.crys=[0,0];G.zones=null;parts=[];floats=[];placeJack();
   ['ovTitle','ovPick','ovSet','ovEnd'].forEach(function(id){$(id).classList.remove('show');});
   startTurn();
 }
@@ -1390,12 +1393,13 @@ function drawAim(){window.AIM_H1=null;var p=G.turn;if(!human(p)&&!G.armed&&false
   var b=newBall(G.angle,bl.h,false),hit=(b.pv=true,false),pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1;G.pins._b=null;
   var plen=0,hits2=[],lx=0,ly=0,seen={};
   /* after the first crystal, keep tracing until at least ~150px of path or 3 crystals, so the second line never ends right next to the first hit */
-  var hid=bl.h.id;for(var i=0;i<(hid==='sniper'?3600:1400)&&b.alive;i++){if(hid==='ninja'?nh>=1:hid==='sniper'?(nh>=8||plen>1400):(nh>=want&&(!CFG.preview2||plen>150||nh>=3)))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1){h1={x:b.x,y:b.y,r:b.r};window.AIM_H1={j:j,px:G.pins[j].x,py:G.pins[j].y,g:G.pins[j].gold};}else hits2.push({x:b.x,y:b.y,r:b.r});});}
+  var hid=bl.h.id,std=G.daily||G.ranked,ax=hid==='sniper'||std?0:Math.max(0,CFG.aimX|0),wantS=std?8:(CFG.aimS|0||8);/* 22-12: aimX = extra crystals on the aim line for every hero except Sniper (developer setting, 0 = the normal game); aimS = Sniper's own number. Never in the Daily or in Battle for trophies: rankings stay equal for everyone. Online the host's setting goes to both phones */
+  for(var i=0;i<(hid==='sniper'?3600:1400+ax*400)&&b.alive;i++){if(hid==='ninja'?nh>=1+ax:hid==='sniper'?(nh>=wantS||plen>1400):(nh>=want+ax&&(!CFG.preview2||plen>150||nh>=3+ax)))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1){h1={x:b.x,y:b.y,r:b.r};window.AIM_H1={j:j,px:G.pins[j].x,py:G.pins[j].y,g:G.pins[j].gold};}else hits2.push({x:b.x,y:b.y,r:b.r});});}
   G.pins._b=null;cx.save();
   if(pts2.length>1){cx.save();cx.lineCap='round';cx.lineJoin='round';
     var seg=function(w,col,a){cx.lineWidth=w;cx.strokeStyle=col;for(var k=1;k<pts2.length;k++){cx.globalAlpha=a*(1-k/pts2.length*0.6);cx.beginPath();cx.moveTo(pts2[k-1][0],pts2[k-1][1]);cx.lineTo(pts2[k][0],pts2[k][1]);cx.stroke();}};
     seg(6,'rgba(20,8,50,0.55)',1);cx.shadowColor=PCOL[p];cx.shadowBlur=10;seg(3.2,PCOL[p],0.95);cx.shadowBlur=0;seg(1.2,'#ffffff',0.9);
-    hits2.forEach(function(h,k){cx.globalAlpha=0.9-k*0.25;cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([4,3]);cx.lineDashOffset=-NOW*12;cx.beginPath();cx.arc(h.x,h.y,h.r,0,6.28);cx.stroke();cx.setLineDash([]);});
+    hits2.forEach(function(h,k){cx.globalAlpha=Math.max(0.22,0.9-k*(hits2.length>3?0.6/hits2.length:0.25));cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([4,3]);cx.lineDashOffset=-NOW*12;cx.beginPath();cx.arc(h.x,h.y,h.r,0,6.28);cx.stroke();cx.setLineDash([]);});
     var e=pts2[pts2.length-1],e0=pts2[Math.max(0,pts2.length-6)],an=Math.atan2(e[1]-e0[1],e[0]-e0[0]);cx.globalAlpha=0.8;cx.fillStyle=PCOL[p];cx.translate(e[0],e[1]);cx.rotate(an);cx.beginPath();cx.moveTo(7,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.closePath();cx.fill();cx.restore();}
   if(h1){b={x:h1.x,y:h1.y,r:h1.r};}cx.fillStyle=PCOL[p];cx.shadowColor=PCOL[p];cx.shadowBlur=6;cx.strokeStyle='rgba(20,8,50,0.75)';cx.lineWidth=1.3;for(i=0;i<pts.length;i+=4){cx.globalAlpha=0.95-i/pts.length*0.5;cx.beginPath();cx.arc(pts[i][0],pts[i][1],3-i/pts.length*1.2,0,6.28);cx.stroke();cx.fill();}cx.shadowBlur=0;
   if(hit){var pr=1+0.15*Math.sin(NOW*8);cx.globalAlpha=0.9;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,b.r*pr,0,6.28);cx.stroke();cx.globalAlpha=0.5;cx.strokeStyle=PCOL[p];cx.lineWidth=4;cx.beginPath();cx.arc(b.x,b.y,b.r*pr+3,0,6.28);cx.stroke();}cx.restore();
@@ -1564,8 +1568,8 @@ $('bCpu').onclick=function(){openPick('cpu');};if($('bTest'))$('bTest').onclick=
 $('bAgain').onclick=function(){newGame(G.mode,G.picks);};
 $('bMenu').onclick=function(){$('ovEnd').classList.remove('show');$('ovTitle').classList.add('show');G=null;updBar();};
 CFG.traps=0;CFG.callShot=0;
-var SETS=[['sHud','hud'],['sRound','round'],['sPreview2','preview2'],['sGoldPush','goldPush'],['sCombos','combos'],['sGrowJack','growJack'],['sTele','tele'],['sFury','fury'],['sArrows','arrows'],['sBg','bg'],['sPortal','portal'],['sGold','gold'],['sUlti','ulti'],['sRegrow','regrow'],['sBounce','bounce'],['sSpeed','speed']];
-function showSet(){SETS.forEach(function(s){var el=$(s[0]);el.value=CFG[s[1]];$('v'+s[0].slice(1)).textContent=s[1]==='speed'?(CFG.speed/10).toFixed(1)+'×':s[1]==='portal'?PORTAL_NAMES[CFG.portal]:s[1]==='bg'?BG_NAMES[CFG.bg]:s[1]==='hud'?['Dark painted','Cute','Armoured','Open (no frame)','Corners'][CFG.hud]:s[1]==='round'?(CFG.round?'Round':'Diamond'):s[1]==='arrows'?(CFG.arrows?'Buttons':'Clean (tap the portal)'):/^(preview2|callShot|goldPush|traps|combos|growJack|tele|fury)$/.test(s[1])?(CFG[s[1]]?'On':'Off'):CFG[s[1]];
+var SETS=[['sHud','hud'],['sRound','round'],['sPreview2','preview2'],['sAimX','aimX'],['sAimS','aimS'],['sGoldPush','goldPush'],['sCombos','combos'],['sGrowJack','growJack'],['sTele','tele'],['sFury','fury'],['sArrows','arrows'],['sBg','bg'],['sPortal','portal'],['sGold','gold'],['sUlti','ulti'],['sRegrow','regrow'],['sBounce','bounce'],['sSpeed','speed']];
+function showSet(){SETS.forEach(function(s){var el=$(s[0]);el.value=CFG[s[1]];$('v'+s[0].slice(1)).textContent=s[1]==='speed'?(CFG.speed/10).toFixed(1)+'×':s[1]==='portal'?PORTAL_NAMES[CFG.portal]:s[1]==='bg'?BG_NAMES[CFG.bg]:s[1]==='hud'?['Dark painted','Cute','Armoured','Open (no frame)','Corners'][CFG.hud]:s[1]==='round'?(CFG.round?'Round':'Diamond'):s[1]==='aimX'?(CFG.aimX?'+'+CFG.aimX:'normal'):s[1]==='aimS'?(CFG.aimS+(CFG.aimS==8?' (normal)':'')):s[1]==='arrows'?(CFG.arrows?'Buttons':'Clean (tap the portal)'):/^(preview2|callShot|goldPush|traps|combos|growJack|tele|fury)$/.test(s[1])?(CFG[s[1]]?'On':'Off'):CFG[s[1]];
   el.oninput=function(){CFG[s[1]]=+el.value;saveCfg();if(s[1]==='bg'){pickBg();if(typeof L!=='undefined'&&L)makeSprites();}if(s[1]==='hud')pickHud();if(s[1]==='round')makeSprites();applyArrows();showSet();};});}
 $('bSet').onclick=function(){$('ovTitle').classList.remove('show');$('ovSet').classList.add('show');showSet();};
 $('bSetOk').onclick=function(){$('ovSet').classList.remove('show');$('ovTitle').classList.add('show');};
@@ -3722,7 +3726,7 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   set:function(pins,T){if(!pins||!pins.dyn)return;for(var i=0;i<pins.length;i++){var p=pins[i],a;if(p.orb){a=p.a0+p.w*T;p.x=ORB.cx+p.rad*Math.cos(a);p.y=ORB.cy+p.rad*Math.sin(a);}else if(p.pend){a=p.a0+p.amp*Math.sin(p.w*T+p.ph);p.x=p.ocx+p.rad*Math.cos(a);p.y=p.ocy+p.rad*Math.sin(a);}else continue;p.row=Math.max(0,Math.round((p.y-FIELD_TOP)/L.gap));}pins._b=null;},
   tick:function(pins){var t=performance.now()/1000,dt=Math.min(0.05,t-(ORB.last||t));ORB.last=t;var fly=typeof G!=='undefined'&&G&&(G.phase==='fly'||G.paused);if(!fly)ORB.cur+=dt;ORB.set(pins,ORB.cur);}};
 (function(){var URLT=false,ORIG={};try{var q=new URLSearchParams(location.search),p=+q.get('pin'),b=+q.get('ball'),k=q.get('bounce'),g=+q.get('gap');
- TEST.fg=q.get('fg')==='1';var mp=q.get('map')||'';try{if(!mp)mp=localStorage.getItem('cots-map')||'';}catch(e){}if(['orbit','crown','canopy','caldera','glacier'].indexOf(mp)<0)mp='';TEST.map=mp;ORB.on=(mp==='canopy');
+ TEST.fg=q.get('fg')==='1';var mp=q.get('map')||'';try{if(!mp)mp=localStorage.getItem('cots-map')||'';}catch(e){}if(['orbit','crown','canopy','caldera','glacier','storm'].indexOf(mp)<0)mp='';TEST.map=mp;ORB.on=(mp==='canopy');
  if(!VERSIONS[CFG.ver])CFG.ver='B';ORIG={ver:CFG.ver,bounce:CFG.bounce,gold:CFG.gold,bg:CFG.bg};
  if(p||b||k!=null||g||TEST.fg){URLT=true;var base=VERSIONS.B;VERSIONS.U={name:'U',pinR:p||base.pinR,ballR:b||base.ballR,gap:g||base.gap};TEST.ub=k!=null?+k:null;}
  var sv=saveCfg;saveCfg=function(){var v=CFG.ver,bo=CFG.bounce,go=CFG.gold,bg=CFG.bg;CFG.ver=ORIG.ver;CFG.bounce=ORIG.bounce;CFG.gold=ORIG.gold;CFG.bg=ORIG.bg;sv();CFG.ver=v;CFG.bounce=bo;CFG.gold=go;CFG.bg=bg;};
@@ -3790,10 +3794,10 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
  try{var host=document.getElementById('bCpu');if(host){var box=document.createElement('div');box.id='mapPick';box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;width:100%';
   var mk=function(id,name,sub){var el=document.createElement('div');el.dataset.m=id;el.style.cssText='flex:1 1 42%;cursor:pointer;border-radius:14px;padding:9px 6px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.15;color:#fff;border:2px solid rgba(255,255,255,0.18);background:rgba(20,10,50,0.55);transition:all .15s;user-select:none;-webkit-tap-highlight-color:transparent';
    el.innerHTML=name+'<div style="font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em;margin-top:2px">'+sub+'</div>';el.onclick=function(){TEST.setMap(id);paint();try{AU.tick&&AU.tick();}catch(e){}};box.appendChild(el);return el;};
-  var els=[mk('','Storm Arena','CLASSIC'),mk('orbit','Event Horizon','GRAVITON \u00b7 NEW'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW'),mk('caldera','Hungry Caldera','MAGMANIAC \u00b7 NEW'),mk('glacier','Frost Anchor','SNOWMAN \u00b7 NEW')];
+  var els=[mk('','Storm Arena','CLASSIC'),mk('storm','Eye of the Storm','STORM \u00b7 NEW'),mk('orbit','Event Horizon','GRAVITON \u00b7 NEW'),mk('crown','Shattered Crown','FROSTVEIL \u00b7 NEW'),mk('canopy','Spore-Lung Canopy','WILDHEART \u00b7 NEW'),mk('caldera','Hungry Caldera','MAGMANIAC \u00b7 NEW'),mk('glacier','Frost Anchor','SNOWMAN \u00b7 NEW')];
   var paint=function(){els.forEach(function(el){var on=el.dataset.m===TEST.map;el.style.borderColor=on?'#ffd75a':'rgba(255,255,255,0.18)';el.style.boxShadow=on?'0 0 14px rgba(255,215,90,0.55)':'none';el.style.background=on?'rgba(70,40,140,0.8)':'rgba(20,10,50,0.55)';});};
   var info=document.createElement('div');info.style.cssText='flex:1 1 100%;text-align:center;font-size:12.5px;line-height:1.3;font-weight:600;color:#e9e4ff;opacity:.92;min-height:32px;padding:0 6px';box.appendChild(info);
-  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',orbit:'Goal: three seals lock the black hole. Break the last one and the SUPERNOVA hits every crystal around it. Broken seals stay broken for your rival.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')!=='0'}catch(e){return true}})()?'Goal: land your ball in an ice anchor. It freezes, you aim again and launch a second time. Same shot, everything keeps counting.':'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.'},canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
+  var DESC={'':'Goal: hit as many crystals as you can. Gold is worth more.',storm:'Goal: your ball starts charged. Hit a storm rod with your first two crystals and the bolt runs down the whole wire. Wires grow every turn, and your rival can take them too.',orbit:'Goal: three seals lock the black hole. Break the last one and the SUPERNOVA hits every crystal around it. Broken seals stay broken for your rival.',crown:'Goal: your first hit cracks the ice. Where you hit the crystal decides where the crack runs. Aim it at gold.',caldera:'Goal: hit a vent and it erupts along its glowing veins. More pressure, more crystals, but the other vents get hotter for your rival.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')!=='0'}catch(e){return true}})()?'Goal: land your ball in an ice anchor. It freezes, you aim again and launch a second time. Same shot, everything keeps counting.':'Goal: every ice shelf you hit flips after your shot. The dotted line shows where it lands. Bank your shot and reshape the board for your rival.'},canopy:'Goal: hit a flower first and it spits your ball back up for extra hits.'};
   var _p=paint;paint=function(){_p();info.textContent=DESC[TEST.map]||'';};
   host.parentNode.insertBefore(box,host);paint();}}catch(e){}
  /* the round shoot button follows the size of the stage, so it never covers the hero dock on small screens */
@@ -4128,7 +4132,7 @@ window.CAMP={show:showMap,play:play,nodes:NODES,prog:prog,intro:function(){intro
 function seen(k){try{var s=JSON.parse(localStorage.getItem('cots-seen')||'{}');if(s[k])return true;s[k]=1;localStorage.setItem('cots-seen',JSON.stringify(s));}catch(e){}return false;}
 function first(t){t=String(t||'');var i=t.indexOf(':');if(i>=0)t=t.slice(i+1);t=t.trim();var j=t.search(/[.;](\s|$)/);return j>0?t.slice(0,j+1):t;}
 function nm(t){t=String(t||'');var i=t.indexOf(':');return i>0?t.slice(0,i):t;}
-var MAPD={orbit:'Event Horizon: break the seals on the black hole; the last one sets off a supernova.',
+var MAPD={storm:'Eye of the Storm: your ball starts charged. Hit a storm rod with your first two crystals and lightning runs down the whole wire.',orbit:'Event Horizon: break the seals on the black hole; the last one sets off a supernova.',
  crown:'Shattered Crown: your first hit cracks the ice. Hit the left side and the crack runs right, the right side runs left, the middle runs straight down.',
  canopy:'Spore-Lung Canopy: hit a flower first and it spits your ball back up hard for extra hits.',caldera:'Hungry Caldera: hit a vent to erupt it along its veins. Its pressure moves to the other vents.',get glacier(){return (function(){try{return localStorage.getItem('cots-frost')!=='0'}catch(e){return true}})()?'Frost Anchor: land in an ice anchor to freeze your ball and aim again.':'Shifting Glacier: every ice shelf you hit flips after your shot.'}};
 var Q=[],until=0,cur='',shownAt=0,a0=0;
@@ -4162,7 +4166,7 @@ window.COTS_FB={apiKey:"AIzaSyA1sia70CuYP9BQT3SMkFvfRAXPpLtKYXw",authDomain:"pin
    Markers are drawn as rings around crystals, never text on the board. */
 (function(){
 var HEROLIST=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid'];
-var MAPS=['','orbit','crown','canopy'],MAPS6=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',get glacier(){return Date.now()<Date.UTC(2026,11,20,23,0)?'Shifting Glacier':'Frost Anchor';}};
+var MAPS=['','orbit','crown','canopy'],MAPS6=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',storm:'Eye of the Storm',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',get glacier(){return Date.now()<Date.UTC(2026,11,20,23,0)?'Shifting Glacier':'Frost Anchor';}};
 var SEQC=['#3ad8ff','#ffd23a','#ff5fb4'];
 /* 14-12 (Jeffrey): the day always changes at 00:00 Brussels time, for everyone (was UTC = 01:00 in winter) */
 function today(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
@@ -4565,7 +4569,7 @@ function closeB(){ov.classList.remove('show');t.classList.add('show');}
 if(bc){bc.onclick=function(){t.classList.remove('show');ov.classList.add('show');};}
 $id('bbBack').onclick=closeB;
 /* live preview: copy the arena the game is drawing behind the menus into the gate (one canvas, ~30 fps, only while visible) */
-var pc=$id('bbPrev'),pcx=pc.getContext('2d'),last=0,NAMES={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
+var pc=$id('bbPrev'),pcx=pc.getContext('2d'),last=0,NAMES={'':'Storm Arena',storm:'Eye of the Storm',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
 function prevLoop(ts){if(!ov.classList.contains('show'))return;requestAnimationFrame(prevLoop);if(ts-last<33)return;last=ts;
   var src=document.getElementById('cv');if(!src||!src.width)return;var r=pc.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W2=Math.round(r.width*dpr),H2=Math.round(r.height*dpr);if(pc.width!==W2||pc.height!==H2){pc.width=W2;pc.height=H2;}
   var sw=src.width,sh=sw*(H2/W2),sy=Math.max(0,Math.min(src.height-sh,src.height*0.55-sh/2));pcx.drawImage(src,0,sy,sw,sh,0,0,W2,H2);}
@@ -5718,7 +5722,8 @@ var CN_TABICO={"shop": "data:image/webp;base64,UklGRqgnAABXRUJQVlA4WAoAAAAQAAAAf
  new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:['class']});sync();
  /* ---- heroes + maps page ---- */
  var hv='h',MAPD=[
-  {id:'',n:'Storm Arena',t:'The classic duel. Crystals everywhere, one storm.',bg:null},
+  {id:'',n:'Storm Arena',t:'The classic duel. Crystals everywhere, one storm.',bg:5},
+  {id:'storm',n:'Eye of the Storm',t:'New. Your ball starts charged: hit a storm rod first and lightning runs down the whole wire.',bg:11},
   {id:'orbit',n:'Event Horizon',t:'Graviton. Break the three seals on the black hole. The last one sets off a supernova.',bg:6},
   {id:'crown',n:'The Shattered Crown',t:'Frostveil. A ring of crown shards and the race for the throne.',bg:7},
   {id:'canopy',n:'Spore-Lung Canopy',t:'Wildheart. A living jungle that breathes and shifts.',bg:8},{id:'caldera',n:'The Hungry Caldera',t:'Magmaniac. Erupt a vent, but its pressure moves to the others.',bg:9},{id:'glacier',n:'Frost Anchor',t:'Snowman. Land in an ice anchor, freeze, and aim a second time.',bg:10}];
@@ -6280,7 +6285,7 @@ function midCharged(lv){if(lv.chg)return;lv.chg=lv.s.t+0.0001;
    same shot right away) and the full board after the shot; the rival's phone checks and corrects.
    Seats are fixed: challenger = p0, accepter = p1. Gameplay randomness is seeded per shot on both phones. */
 (function(){
-var PAUSED=false,PROTO=3,/* 3 = 22-12, Ultimate during the fall */DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
+var PAUSED=false,PROTO=4,/* 4 = 23-12, Eye of the Storm map + aim line setting; 3 = 22-12, Ultimate during the fall */DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
     BASE='https://www.gstatic.com/firebasejs/10.12.2/',EMU=/[?&]emu=1/.test(location.search),
     SHOT_S=30,INV_S=20,OFF_S=60;
 var N={ready:false,uid:null,db:null,peers:{},code:null,role:null,room:{},myRef:null,
@@ -6915,7 +6920,7 @@ function put(o){ls(K,JSON.stringify(o));}
 var BANDS=[[0,'rookie','Rookie'],[100,'normal','Normal'],[250,'hard','Hard'],[500,'master','Master']];
 function band(t){var b=BANDS[0];BANDS.forEach(function(x){if(t>=x[0])b=x;});return b;}
 var NAMES=['Kael','Nyx','Riven','Sora','Vex','Iris','Taro','Mira','Zed','Luna','Odin','Kira','Rook','Ash','Juno','Pax','Ember','Vale','Quill','Tess'];
-var MAPS=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
+var MAPS=['','orbit','crown','canopy','caldera','glacier'],MAPN={'':'Storm Arena',storm:'Eye of the Storm',orbit:'Event Horizon',crown:'Shattered Crown',canopy:'Spore-Lung Canopy',caldera:'Hungry Caldera',glacier:'Frost Anchor'};
 var PEND=null,CUR=null,SAVE=null;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
@@ -7498,7 +7503,7 @@ var StormEye=(function(){
  var Q=[],R=null,V=null,I=[],P=[],EYE=null,DM=0;
  function eye(){return {x:W/2,y:EXIT_Y};}
  function now(){return performance.now()/1000;}
- function on(){return !OFF&&typeof G!=='undefined'&&!!G&&!G.daily&&!(window.TEST&&TEST.map);}
+ function on(){return !OFF&&typeof G!=='undefined'&&!!G&&!G.daily&&!(window.TEST&&TEST.map&&TEST.map!=='storm');}
  function cl(x){return x<0?0:x>1?1:x;}
  function rnd(a){return (Math.random()-0.5)*a;}
  function reset(){Q=[];R=null;V=null;I=[];P=[];}
@@ -7649,6 +7654,128 @@ var StormEye=(function(){
  var _dp=drawParts;drawParts=function(dt){try{if(Q.length)drawIn();if(V)drawRoots(true);}catch(e){window.__seErr=String(e);}return _dp.apply(this,arguments);};
  var _db=drawBeam;drawBeam=function(dt){try{if(R||I.length||P.length){cx.save();drawFly(dt);cx.restore();cx.save();drawHit(dt);cx.restore();cx.save();drawP(dt);cx.restore();}}catch(e){window.__seErr=String(e);}return _db.apply(this,arguments);};
  return {on:on,release:release,cnt:function(){return R?1-cl((now()-R.t0)/0.3):1;},busy:function(){return !!R;},reset:reset,_s:function(){return {Q:Q,R:R,V:V,I:I,P:P};}};
+})();
+/* livewire_cn.js — "Eye of the Storm", the new storm map (22-12, Jeffrey: "it must really be about the storm, skill before luck", next to the old Storm Arena).
+   The rule in one sentence: your ball starts charged with lightning; hit a storm rod while it still sparks and the bolt runs down the whole wire: every crystal on it counts.
+   - Two rods: one high and easy with a short wire, one deeper and hard with a long wire. Every turn both wires grow toward the Eye.
+   - The charge is gone after the ball's first LW.CH crystals, so only aim can trigger it, never a lucky bounce.
+   - RETURN STROKE: a wire that reached the Eye is live to the bottom. Its strike goes through the Eye and back up the other wire too.
+   - Both players can take both rods. A used rod recharges for one turn and comes back somewhere else as the other kind (easy <-> hard).
+   State lives in the pins themselves (p.rod = {s:side, d:0 easy/1 hard, c:[crystal ids from the rod down], n:how many are live, x:used}), so the online copy of the board carries it. */
+var LW=(function(){
+ var S={CH:2,CHN:4,ROW:[1,2],N0:[3,6],RR:[8,10],GR:2,K:0.82,P2:10,NAP:1,SHAPES:1,on:true};
+ var ARC=[],SKY=0,AIMR=null,BIG=null,LASTR=null,FEEL=[],ZAP=[],LINK=0,EYEF=0,VEIL=0;
+ function live(pins){return !!(pins&&pins.lw)&&!(typeof G!=='undefined'&&G&&G.pins===pins&&(G.daily||G.camp||G.tutorial));}
+ function want(){return !!(window.TEST&&TEST.map==='storm');}
+ function at(pins,row,x){var b=-1,bd=30;for(var i=0;i<pins.length;i++){var p=pins[i];if(p.wall||p.burnt||p.row!==row)continue;var d=Math.abs(p.x-x);if(d<bd){bd=d;b=i;}}return b;}
+ function rods(pins){var o=[];for(var i=0;i<pins.length;i++)if(pins[i].rod)o.push(i);return o;}
+ /* d = 0 easy (high, short wire) or 1 hard (deeper, long wire) */
+ function spawn(pins,side,d,rand,nap){for(var t=0;t<14;t++){var row=S.ROW[d],lo=d?(side?283:63):(side?238:52),x=lo+rand()*(d?86:142),i=at(pins,row,x);/* hard rods only where every ball size can reach them (measured) */if(i<0||pins[i].jack||pins[i].sp||pins[i].wall||pins[i].rod)continue;
+   /* four shapes, so no two boards read the same: 0 loose zigzag, 1 across the whole board, 2 big curves, 3 tight zigzag */
+   var sh=S.SHAPES?Math.floor(rand()*4):0,c=[i],dir=sh===1?(side?-1:1):rand()<0.5?-1:1,run=0,per=3+Math.floor(rand()*2);x=pins[i].x;
+   var x0=sh===1?20:side?228:20,x1=sh===1?412:side?412:204;
+   for(var r=row+1;r<L.rows;r++){run++;var q=rand();if(sh===0&&q<0.42||sh===3||sh===2&&run>per&&(run=1))dir=-dir;if(x-L.gap/2<x0){dir=1;run=1;}if(x+L.gap/2>x1){dir=-1;run=1;}x+=dir*L.gap/2;var j=at(pins,r,x);if(j<0)break;c.push(j);x=pins[j].x;}
+   if(c.length<L.rows-row)continue;/* the wire must be able to reach the Eye */
+   var p=pins[i];if(p.gold){p.gold=false;placeGold(pins,1,rand);}p.alive=true;p.rod={s:side,d:d,c:c,n:Math.min(S.N0[d],c.length-1),x:0,z:nap?1:0};p.r=S.RR[d];p.born=typeof NOW!=='undefined'?NOW:0;return i;}return -1;}
+ function full(p){return p.rod.n>=p.rod.c.length-1;}
+ function charge(b){return b.hero&&b.hero.id==='ninja'?S.CHN:S.CH;}
+ function strip(pins){pins.forEach(function(p){if(p.rod){delete p.rod;p.r=0;}});pins.lw=0;pins._b=null;}
+ /* same start on both phones: the seed comes from the board itself */
+ function start(pins){if(pins.lw)return;var h=2166136261;pins.forEach(function(p,i){if(p.gold)h=Math.imul(h^i,16777619)>>>0;});pins.lw=1;var R=rng(h||7);for(var k=0;k<5;k++)R();var f=R()<0.5?0:1;spawn(pins,f,0,R);spawn(pins,1-f,1,R);pins._b=null;}
+ if(typeof newGame==='function'){var _ng=newGame;newGame=window.newGame=function(){var r=_ng.apply(this,arguments);ARC=[];SKY=0;BIG=null;FEEL=[];ZAP=[];EYEF=0;try{if(typeof G!=='undefined'&&G&&G.pins&&want())start(G.pins);}catch(e){console.error(e);}return r;};}
+ /* gold, the Stormheart and hero crystals never land on a rod */
+ function guard(f){return function(){var P=arguments[0]&&arguments[0].forEach?arguments[0]:(typeof G!=='undefined'&&G?G.pins:null),ids=P&&P.lw?rods(P).filter(function(i){return !P[i].ice;}):[];ids.forEach(function(i){P[i].ice=true;});try{return f.apply(this,arguments);}finally{ids.forEach(function(i){P[i].ice=false;});}};}
+ freeSpots=guard(freeSpots);placeJack=guard(placeJack);placeSpecial=guard(placeSpecial);
+
+ /* ---------- the rule ---------- */
+ function touch(ctx,b,i){var pins=ctx.pins;if(!live(pins)||b.clone||b.log||b.zp)return;var p=pins[i];if(p.wall)return;b.ct=(b.ct||0)+1;
+   if(p.rod&&!p.rod.x&&!p.rod.z&&b.ct<=charge(b)){var c=p.rod.c.slice(1,p.rod.n+1),q=c.map(function(j,k){return {i:j,f:k?c[k-1]:i,t:b.t+0.06+0.05*k,k:k,m:c.length,r:i};}),two=-1;
+     if(full(p)){two=rods(pins).filter(function(j){return j!==i&&!pins[j].rod.x&&!pins[j].rod.z;})[0];if(two==null)two=-1;
+       if(two>=0){var R2=pins[two].rod,u=R2.c.slice(0,R2.n+1).reverse(),t1=b.t+0.06+0.05*c.length+0.16;u.forEach(function(j,k){q.push({i:j,f:k?u[k-1]:-1,t:t1+0.05*k,k:k,m:u.length,r:two,up:1});});}}
+     b.zq=(b.zq||[]).concat(q);b.zn=(b.zn||0)+q.length;ctx.s.lwn=(ctx.s.lwn||0)+q.length;if(two>=0)ctx.s.lw2=1;
+     if(!b.pv){p.rod.x=1;if(two>=0)pins[two].rod.x=1;boom(p,q.length);}}
+   else if(!b.pv&&b.ct===charge(b)&&!b.zn)fizz(b);}
+ var _ph=pinHit;pinHit=function(ctx,b,i){var r=_ph.apply(this,arguments);try{touch(ctx,b,i);}catch(e){}return r;};
+ function run(b,pins,cb,all){b.zp=1;while(b.zq.length&&(all||b.zq[0].t<=b.t)){var e=b.zq.shift(),q=pins[e.i];if(!b.pv)arc(pins,e);if(q.alive&&!q.burnt&&!q.wall&&b.hits.indexOf(e.i)<0)cb(e.i);}b.zp=0;}
+ var _st=stepBall;stepBall=function(b,pins,dt,cb){if(!pins.lw||!live(pins))return _st.apply(this,arguments);
+   if(window.AIMING){var c2=function(j){var nw=b.hits.indexOf(j)<0;if(cb)cb(j);if(nw&&!pins[j].wall){b.ct=(b.ct||0)+1;if(pins[j].rod&&!pins[j].rod.z&&b.ct<=charge(b))AIMR=j;}};return _st(b,pins,dt,c2);}
+   if(b.zq&&b.zq.length&&cb)run(b,pins,cb,false);
+   var r=_st.apply(this,arguments);if(b.zq&&b.zq.length&&cb&&(!b.alive||b.exiting))run(b,pins,cb,true);return r;};
+ var _ap=addPin;addPin=function(s,pins,i,b){if(pins.lw&&!s.lw&&live(pins))s.lw=1;return _ap.apply(this,arguments);};
+ var _se=shotEnergy;shotEnergy=function(s){var e=_se.apply(this,arguments);return s.lw?Math.round(e*S.K):e;};
+ /* end of a shot: a used rod is replaced, the other wire grows one crystal */
+ var _rg=regrow;regrow=function(pins,n,g,rand){if(!pins.lw||!live(pins))return _rg.apply(this,arguments);
+   var used=[],back=0;rods(pins).forEach(function(i){var p=pins[i];if(p.rod.x||p.burnt){used.push(p.rod);delete p.rod;p.r=0;}else{if(!p.alive){p.alive=true;back++;}if(p.rod.z){p.rod.z=0;return;}var was=full(p);p.rod.n=Math.min(p.rod.n+S.GR,p.rod.c.length-1);if(!was&&full(p))link(p);}});
+   var r=_rg.call(this,pins,Math.max(0,n-back),g,rand);
+   if(used.length===2){var f=rand()<0.5?0:1;spawn(pins,f,0,rand,S.NAP);spawn(pins,1-f,1,rand,S.NAP);}else used.forEach(function(o){spawn(pins,o.s,1-o.d,rand,S.NAP);});/* the used rod comes back as the other kind: two players who never miss both get long and short wires */pins._b=null;return r;};
+
+ /* the hero's own line follows the ball only; crystals struck by lightning keep a storm mark instead */
+ if(typeof skinHit==='function'){var _sh=skinHit;skinHit=function(k,pn,b,h){if(b&&b.zp){ZAP.push({p:pn,t:0,s:Math.random()*99});return;}return _sh.apply(this,arguments);};}
+ /* ---------- effects ---------- */
+ function boom(p,n){try{SKY=1;thunder=Math.max(thunder,0.55+n*0.04);if(typeof SLOWFLASH!=='undefined')SLOWFLASH=0.5;if(G.live)G.live.hitstop=0.09;strike(true,p.x,p.y);burst(p.x,p.y,'#ffffff',26,340);burst(p.x,p.y,'#b98bff',34,240);RINGS.push({x:p.x,y:p.y,t:0,gold:false,big:1});navigator.vibrate&&navigator.vibrate([18,20,40]);}catch(e){}}
+ function link(p){try{LINK=1;thunder=Math.max(thunder,0.6);SKY=Math.max(SKY,0.6);AU.riser&&AU.riser(1);}catch(e){}}
+ function fizz(b){try{burst(b.x,b.y,'#c9b0ff',6,90);}catch(e){}}
+ function arc(pins,e){var c=pins[e.i],a=e.f>=0?pins[e.f]:{x:W/2,y:EXIT_Y};if(e.f<0){EYEF=1;AU.whomp&&AU.whomp();thunder=Math.max(thunder,0.9);burst(W/2,EXIT_Y-6,'#ffffff',40,420);burst(W/2,EXIT_Y-6,'#5fe0ff',40,300);navigator.vibrate&&navigator.vibrate([30,20,60]);}ARC.push({a:[a.x,a.y],c:[c.x,c.y],t:0,s:Math.random()*99});try{burst(c.x,c.y,'#ffffff',9,220);burst(c.x,c.y,c.gold?'#ffd75a':'#a874ff',10,160);RINGS.push({x:c.x,y:c.y,t:0,gold:c.gold,big:0});thunder=Math.max(thunder,0.3);if(e.k===e.m-1){var ch=pins[e.r]&&pins[e.r].rod;if(ch){var ids=[e.r].concat(ch.c.slice(1,(e.up?e.m-1:e.m)+1)),pp=ids.map(function(j){return [pins[j].x,pins[j].y];});if(e.up){pp.push([W/2,EXIT_Y]);BIG=BIG&&BIG.pts?{t:0,s:BIG.s,pts:BIG.pts,p2:pp,au:1}:{t:0,s:Math.random()*99,pts:pp,au:1};}else{if(ctxFull(ch))pp.push([W/2,EXIT_Y]);BIG={t:0,s:Math.random()*99,pts:pp,au:ctxFull(ch)?1:0,hold:ctxFull(ch)?1:0};}}SKY=1;thunder=Math.max(thunder,0.85);if(typeof SLOWFLASH!=='undefined')SLOWFLASH=0.7;AU.whomp&&AU.whomp();burst(c.x,c.y,'#e9dcff',30,320);}}catch(x){}}
+ function ctxFull(r){return r.n>=r.c.length-1;}
+ function jag(x0,y0,x1,y1,amp,sd,st){var dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,n=st||4;cx.moveTo(x0,y0);for(var k=1;k<n;k++){var u=k/n,o=Math.sin(sd*7.3+k*4.1)*amp;cx.lineTo(x0+dx*u-dy/l*o,y0+dy*u+dx/l*o);}cx.lineTo(x1,y1);}
+ function sky(pins){/* the storm above answers: glow in the spiral, thin feelers that search for the rods */
+   if(SKY>0){cx.save();cx.globalCompositeOperation='lighter';var g=cx.createRadialGradient(W/2,40,10,W/2,40,330);g.addColorStop(0,'rgba(214,170,255,'+(0.55*SKY)+')');g.addColorStop(0.5,'rgba(120,60,255,'+(0.28*SKY)+')');g.addColorStop(1,'rgba(60,10,200,0)');cx.fillStyle=g;cx.fillRect(0,0,W,380);cx.restore();SKY=Math.max(0,SKY-1/45);}
+   if(G&&G.phase==='aim'&&Math.random()<0.012&&FEEL.length<2){var r=rods(pins).filter(function(i){return !pins[i].rod.x&&!pins[i].rod.z;});if(r.length){var p=pins[r[Math.floor(Math.random()*r.length)]];FEEL.push({t:0,s:Math.random()*99,a:[W/2+(p.x<W/2?-1:1)*(20+Math.random()*50),58],c:[p.x,p.y-10]});}}
+   cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(var i=FEEL.length-1;i>=0;i--){var f=FEEL[i];f.t+=1/60;if(f.t>0.42){FEEL.splice(i,1);continue;}var a=Math.sin(Math.min(1,f.t/0.42)*3.14)*0.55;cx.globalAlpha=a;cx.strokeStyle='rgba(150,96,255,0.8)';cx.lineWidth=5;cx.beginPath();jag(f.a[0],f.a[1],f.c[0],f.c[1],16,f.s+Math.floor(f.t*12),9);cx.stroke();cx.strokeStyle='#f1e8ff';cx.lineWidth=1.3;cx.stroke();}cx.restore();}
+ /* pillar of light + burning Eye, painted once at low resolution */
+ var GL=null;function glow(){if(GL)return GL;var h=CH-L.yLast+90;GL=document.createElement('canvas');GL.width=190;GL.height=Math.round(h/2);var g=GL.getContext('2d');g.scale(0.5,0.5);var pg=g.createLinearGradient(0,h,0,0);pg.addColorStop(0,'rgba(255,214,120,0.55)');pg.addColorStop(0.45,'rgba(255,170,60,0.22)');pg.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=pg;g.beginPath();g.moveTo(40,h);g.lineTo(144,0);g.lineTo(236,0);g.lineTo(340,h);g.closePath();g.fill();
+   g.translate(190,EXIT_Y-8-(L.yLast-90));g.scale(1,0.34);var eg=g.createRadialGradient(0,0,4,0,0,190);eg.addColorStop(0,'rgba(255,248,225,0.95)');eg.addColorStop(0.4,'rgba(255,200,90,0.5)');eg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=eg;g.beginPath();g.arc(0,0,190,0,6.28);g.fill();return GL;}
+ function under(pins){/* wires, below the crystals */var fl=Math.floor(NOW*11),aim=G&&G.phase==='aim';sky(pins);cx.save();cx.lineCap='round';cx.lineJoin='round';
+   rods(pins).forEach(function(i){var p=pins[i],R=p.rod;if(R.x)return;var hot=AIMR===i&&aim,fu=full(p)&&!R.z,m=R.n,pts=[[p.x,p.y]];for(var k=1;k<=m;k++)pts.push([pins[R.c[k]].x,pins[R.c[k]].y]);
+     var pu=0.5+0.5*Math.sin(NOW*3+R.s*2);
+     if(R.z){/* recharging: only a faint dotted plan of the wire that will be live next turn */cx.globalAlpha=0.35+0.15*pu;cx.setLineDash([2,6]);cx.strokeStyle='#a98bff';cx.lineWidth=1.6;cx.beginPath();pts.forEach(function(q,k){k?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);});cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;return;}
+     /* violet = live wire, white-gold = reached the Eye (return stroke) */
+     var C=fu?['rgba(255,196,84,','#fff3cf','rgba(255,224,150,']:['rgba(140,84,255,','#efe4ff','rgba(200,164,255,'];
+     cx.globalCompositeOperation='lighter';cx.strokeStyle=C[0]+(hot?0.62:fu?0.36+0.16*pu:0.32+0.10*pu)+')';cx.lineWidth=hot?17:fu?15:13;cx.beginPath();pts.forEach(function(q,k){k?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);});cx.stroke();
+     cx.strokeStyle=hot?'#ffffff':C[1];cx.globalAlpha=hot?1:0.8+0.2*pu;cx.lineWidth=hot?3.4:fu?3:2.4;cx.beginPath();for(k=1;k<pts.length;k++)jag(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],hot?5:3,(hot||fu?fl:Math.floor(fl/3))+k*1.7+i,4);cx.stroke();cx.globalAlpha=1;
+     var sp=(NOW*(hot?2.6:0.9)+R.s*0.4)%1*m,q0=Math.min(m-1,Math.floor(sp)),u=sp-q0;if(m>0){var A=pts[q0],B=pts[q0+1],sx=A[0]+(B[0]-A[0])*u,sy=A[1]+(B[1]-A[1])*u,g=cx.createRadialGradient(sx,sy,0,sx,sy,13);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(0.35,'rgba(190,150,255,0.6)');g.addColorStop(1,'rgba(120,60,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy,13,0,6.28);cx.fill();}
+     /* the crystals that count, and the place where the wire grows next */
+     for(k=1;k<=m;k++){var c=pins[R.c[k]];if(!c.alive)continue;cx.strokeStyle=hot?'rgba(255,255,255,0.95)':C[2]+'0.75)';cx.lineWidth=hot?2.4:1.6;cx.beginPath();cx.arc(c.x,c.y,L.pinR+(hot?6.5:5),0,6.28);cx.stroke();}
+     var nx=R.c.slice(m+1,m+1+S.GR);if(nx.length){cx.globalAlpha=0.22+0.25*pu;cx.setLineDash([2,5]);cx.strokeStyle='#b99aff';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(pts[m][0],pts[m][1]);nx.forEach(function(j){cx.lineTo(pins[j].x,pins[j].y);});cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;}
+     else{/* the wire reached the Eye: a pillar of light stands on it until somebody takes it */var last=pts[m],lp=0.65+0.35*Math.sin(NOW*9);
+       cx.globalAlpha=lp;cx.drawImage(glow(),W/2-190,L.yLast-90,380,CH-L.yLast+90);cx.globalAlpha=1;
+       cx.strokeStyle='rgba(255,206,110,'+0.6*lp+')';cx.lineWidth=13;cx.beginPath();jag(last[0],last[1],W/2,EXIT_Y-6,7,fl+i,5);cx.stroke();cx.strokeStyle='#fffaf0';cx.lineWidth=2.8;cx.stroke();
+}});
+   cx.restore();}
+ function over(pins){var fl=Math.floor(NOW*14);cx.save();cx.lineCap='round';
+   var vt=G&&G.live&&(BIG||ARC.length)?1:0;VEIL+=(vt-VEIL)*0.16;if(VEIL>0.02){var vg=cx.createLinearGradient(0,FIELD_TOP-60,0,FIELD_TOP+20);vg.addColorStop(0,'rgba(6,3,30,0)');vg.addColorStop(1,'rgba(6,3,30,'+0.62*VEIL+')');cx.fillStyle=vg;cx.fillRect(0,FIELD_TOP-60,W,CH);}
+   if(!(G&&G.live)||!(BIG||ARC.length))rods(pins).forEach(function(i){var p=pins[i];if(p.rod.x)return;if(p.rod.z){var zz=0.5+0.5*Math.sin(NOW*4+i);cx.save();cx.translate(p.x,p.y);cx.strokeStyle='rgba(255,214,107,0.55)';cx.lineWidth=2;for(var kk=0;kk<3;kk++){cx.save();cx.rotate(kk*2.094-NOW*0.4);cx.beginPath();cx.arc(0,0,11.5,-0.42,0.42);cx.stroke();cx.restore();}cx.fillStyle='rgba(150,130,210,0.9)';cx.strokeStyle='#5b46a8';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(0,-7);cx.lineTo(4.6,0);cx.lineTo(0,7);cx.lineTo(-4.6,0);cx.closePath();cx.fill();cx.stroke();cx.globalCompositeOperation='lighter';for(kk=0;kk<4;kk++){var ph=(NOW*0.9+kk*0.25)%1,an=kk*1.57+i;cx.fillStyle='rgba(206,176,255,'+ph*0.9+')';cx.beginPath();cx.arc(Math.cos(an)*26*(1-ph),Math.sin(an)*26*(1-ph),1.8,0,6.28);cx.fill();}cx.restore();return;}
+     var fu=full(p),hot=AIMR===i&&G.phase==='aim',big=1+0.05*Math.min(8,p.rod.n),R=(hot?25:20)*big,pu=0.5+0.5*Math.sin(NOW*5+i);cx.save();cx.translate(p.x,p.y);
+     cx.globalCompositeOperation='lighter';var g=cx.createRadialGradient(0,0,1,0,0,R*1.5);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(0.22,fu?'rgba(255,214,120,0.9)':'rgba(196,150,255,0.85)');g.addColorStop(0.6,fu?'rgba(255,150,40,0.35)':'rgba(120,60,255,0.32)');g.addColorStop(1,'rgba(80,20,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,R*1.5,0,6.28);cx.fill();
+     cx.globalCompositeOperation='source-over';
+     /* the rod: a gold claw that holds a white-hot storm crystal */
+     cx.lineWidth=2.6;cx.strokeStyle='#ffd66b';for(var k=0;k<3;k++){cx.save();cx.rotate(k*2.094+NOW*0.7*(p.rod.s?-1:1));cx.beginPath();cx.arc(0,0,11.5,-0.42,0.42);cx.stroke();cx.beginPath();cx.moveTo(11.5,0);cx.lineTo(15.5+pu,0);cx.stroke();cx.restore();}
+     cx.fillStyle='#ffffff';cx.strokeStyle='#8a4dff';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-9.5);cx.lineTo(6.2,0);cx.lineTo(0,9.5);cx.lineTo(-6.2,0);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='rgba(176,124,255,0.75)';cx.beginPath();cx.moveTo(0,-9.5);cx.lineTo(6.2,0);cx.lineTo(0,2);cx.closePath();cx.fill();
+     cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(230,214,255,0.95)';cx.lineWidth=1.3;for(k=0;k<(hot?5:3);k++){var a=(Math.sin(fl*3.7+k*2.4+i)*0.5+0.5)*6.28;cx.beginPath();jag(Math.cos(a)*7,Math.sin(a)*7,Math.cos(a+0.35)*R,Math.sin(a+0.35)*R,4,fl+k,4);cx.stroke();}
+     cx.restore();});
+   if(!(G&&G.live))ZAP.length=0;
+   ZAP.forEach(function(z,zi){z.t+=1/60;var q=z.p,pu2=0.6+0.4*Math.sin(NOW*13+zi*1.7),pop=1+Math.max(0,0.35-z.t)*2.2;cx.save();cx.translate(q.x,q.y);cx.globalCompositeOperation='lighter';var g2=cx.createRadialGradient(0,0,1,0,0,17*pop);g2.addColorStop(0,'rgba(255,255,255,'+(0.9*pu2)+')');g2.addColorStop(0.35,'rgba(178,120,255,'+(0.6*pu2)+')');g2.addColorStop(1,'rgba(90,20,255,0)');cx.fillStyle=g2;cx.beginPath();cx.arc(0,0,17*pop,0,6.28);cx.fill();
+     cx.strokeStyle='rgba(236,224,255,0.9)';cx.lineWidth=1.2;for(var j=0;j<2;j++){var a=Math.sin(fl*2.9+zi*2.2+j*3)*3.14;cx.beginPath();jag(0,0,Math.cos(a)*14,Math.sin(a)*14,3,fl+zi+j,3);cx.stroke();}cx.restore();});
+   for(var i=ARC.length-1;i>=0;i--){var A=ARC[i];A.t+=1/60;if(A.t>0.75){ARC.splice(i,1);continue;}var al=1-A.t/0.75,s=A.s+Math.floor(A.t*24);cx.globalCompositeOperation='lighter';cx.globalAlpha=al;cx.strokeStyle='rgba(140,80,255,0.75)';cx.lineWidth=12*al+3;cx.beginPath();jag(A.a[0],A.a[1],A.c[0],A.c[1],8,s,5);cx.stroke();cx.strokeStyle='#ffffff';cx.lineWidth=3.6*al+0.8;cx.beginPath();jag(A.a[0],A.a[1],A.c[0],A.c[1],8,s,5);cx.stroke();
+     cx.strokeStyle='rgba(214,190,255,0.8)';cx.lineWidth=1.2;for(var k=0;k<2;k++){var an=Math.sin(s*2.1+k*3)*3.14;cx.beginPath();jag(A.c[0],A.c[1],A.c[0]+Math.cos(an)*24,A.c[1]+Math.sin(an)*24,5,s+k,4);cx.stroke();}cx.globalAlpha=1;}
+   /* the return stroke: the whole wire burns at once */
+   if(BIG){BIG.t+=1/60;var bu=BIG.t/(BIG.hold?1.5:0.7);if(bu>=1)BIG=null;else{var ba=(1-bu)*(Math.floor(BIG.t*26)%3===1?0.45:1),P=BIG.pts;cx.globalCompositeOperation='lighter';cx.lineJoin='round';[[34*(1-bu)+6,(BIG.au?'rgba(255,150,30,':'rgba(120,50,255,')+0.42*ba+')'],[15*(1-bu)+4,(BIG.au?'rgba(255,220,130,':'rgba(196,150,255,')+0.85*ba+')'],[5*(1-bu)+1.5,'rgba(255,255,255,'+ba+')']].forEach(function(l){cx.lineWidth=l[0];cx.strokeStyle=l[1];cx.beginPath();jag(W/2,30,P[0][0],P[0][1],16,BIG.s+Math.floor(BIG.t*20),9);for(var k=1;k<P.length;k++)jag(P[k-1][0],P[k-1][1],P[k][0],P[k][1],7,BIG.s+k+Math.floor(BIG.t*20),4);if(BIG.p2)for(k=1;k<BIG.p2.length;k++){var fr=Math.hypot(BIG.p2[k][0]-BIG.p2[k-1][0],BIG.p2[k][1]-BIG.p2[k-1][1])>90;jag(BIG.p2[k-1][0],BIG.p2[k-1][1],BIG.p2[k][0],BIG.p2[k][1],fr?20:7,BIG.s+k*2+Math.floor(BIG.t*20),fr?10:4);}cx.stroke();});}}
+   if(EYEF>0){cx.globalCompositeOperation='lighter';cx.save();cx.translate(W/2,EXIT_Y-8);cx.scale(1,0.34);var eg=cx.createRadialGradient(0,0,4,0,0,190);eg.addColorStop(0,'rgba(255,255,255,'+EYEF+')');eg.addColorStop(0.3,'rgba(110,226,255,'+0.8*EYEF+')');eg.addColorStop(1,'rgba(90,40,255,0)');cx.fillStyle=eg;cx.beginPath();cx.arc(0,0,190,0,6.28);cx.fill();cx.restore();EYEF=Math.max(0,EYEF-1/40);}
+   /* sparks around the ball for as long as it is charged */
+   if(G&&G.live)G.live.balls.forEach(function(b){if(b.alive&&!b.clone&&!b.log&&(b.ct||0)<charge(b))sparks(b.x,b.y,b.r,1-(b.ct||0)/charge(b)*0.45,fl);});
+   else if(G&&G.phase==='aim'&&G.balls)sparks(PORTAL.x,PORTAL.y,11,1,fl);
+   cx.restore();}
+ function sparks(x,y,r,k,fl){cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';var n=Math.round(6*k)+1;for(var j=0;j<n;j++){var a=(Math.sin(fl*5.1+j*1.9)*0.5+0.5)*6.28+j,a2=a+0.7;cx.strokeStyle='rgba(150,96,255,0.7)';cx.lineWidth=4*k;cx.beginPath();jag(x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a2)*(r+11*k),y+Math.sin(a2)*(r+11*k),4,fl+j,4);cx.stroke();cx.strokeStyle='rgba(255,255,255,0.95)';cx.lineWidth=1.4;cx.stroke();}cx.restore();}
+ var _dp=drawPins;drawPins=function(pins){if(!pins.lw||!live(pins))return _dp.apply(this,arguments);try{under(pins);}catch(e){}var hid=rods(pins).filter(function(i){return pins[i].alive&&!pins[i].rod.x;});hid.forEach(function(i){pins[i].alive=false;});try{_dp.apply(this,arguments);}finally{hid.forEach(function(i){pins[i].alive=true;});}if(!(G&&G.pins===pins))try{over(pins);}catch(e){}};
+ if(typeof drawSkins==='function'){var _ds=drawSkins;drawSkins=function(){var r=_ds.apply(this,arguments);try{if(G&&G.pins&&live(G.pins))over(G.pins);}catch(e){}return r;};}
+ var _da=drawAim;drawAim=function(){AIMR=null;var r=_da.apply(this,arguments);if(AIMR!==LASTR){if(AIMR!=null){try{AU.tick&&AU.tick();navigator.vibrate&&navigator.vibrate(9);}catch(e){}}LASTR=AIMR;}return r;};
+
+ /* ---------- the storm world behind it (own image next to the game) ---------- */
+ /* map id 'storm': same crystals, bounce and gold as the Storm Arena, own world behind it */
+ try{var BI=11,im=new Image();im.onload=function(){BGS[BI]=im;BG_NAMES[BI]='storm';BG_DARK[BI]=0;VORTEX[BI]=[216,905,150,50];if(want()){CFG.bg=BI;pickBg();}};im.src='bg_storm.jpg';
+  var _tap=TEST.apply;TEST.apply=function(){if(TEST.map!=='storm')return _tap.apply(this,arguments);TEST.map='';try{_tap.apply(this,arguments);}finally{TEST.map='storm';}if(BGS[BI]&&CFG.bg!==BI){CFG.bg=BI;pickBg();}};
+  if(TEST.map==='storm')TEST.apply();}catch(e){}
+ S.start=start;S.strip=strip;S.rods=rods;S.live=live;S.aim=function(){return AIMR;};return S;
 })();
 </script>
 </body>
