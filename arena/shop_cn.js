@@ -108,7 +108,8 @@ wrap('drawHeroIn',function(){return HERO_IN?HERO_IN.p:G.turn;});wrap('drawHeroIc
 /* ---------------- Storm Children outfits: match portrait, title banner, versus screen ---------------- */
 var KS={slot:-1,key:'',keep:null};
 function boy(){try{return CNPROF.get().av.r|0;}catch(e){return 0;}}
-function kidTick(){var s=MINE.kid,slot=online()?meIdx():0,r=boy(),key=s?s.id+'.'+r:'';
+function rvLook(){try{var a=CNPROF.get().av;return !!(a.k&&window.AVA&&AVA.known(a.k));}catch(e){return false;}}/* 23-12: outfits are drawn for the two Storm Children, not for the look of a rival */
+function kidTick(){var s=rvLook()?null:MINE.kid,slot=online()?meIdx():0,r=boy(),key=s?s.id+'.'+r:'';
   if(KS.slot>=0&&(KS.slot!==slot||!s)){/* give the picture back */var i0=KS.slot;if(KS.keep&&STORM_KIDS[i0]===KS.src){STORM_KIDS[i0]=KS.keep[0];STORM_KIDS_ULT[i0]=KS.keep[1];KIDIMG[i0]=KS.keep[2];KIDULT[i0]=KS.keep[3];ban(i0,KS.keep[0]);}KS={slot:-1,key:'',keep:null};
     var pb=$('cnProf');if(pb){pb.removeAttribute('data-k');try{CNPROF.pill();}catch(e){}}}
   if(!s)return;var n=img(s,String(r)),u=img(s,r+'u');if(!ready(n)||!ready(u))return;
