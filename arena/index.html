@@ -4942,7 +4942,7 @@ var sc=document.getElementById('cnSetCard');if(sc){frame(sc);sc.classList.add('c
 var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
 var VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 /* 20-12 review: trophies, campaign medals/misses, glacier quests and sound/aim settings were not in the profile, so they were lost on a new phone and survived a logout */
-var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens'];
+var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop'];
 var PREFIX=['cots-dbest-'];
 var A={user:null,state:'loading',err:''};window.CN_AUTH=A;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
@@ -4964,6 +4964,8 @@ function merge(loc,rem,remNewer){var o={};Object.keys(rem).forEach(function(k){o
   ['cots-medal','cots-cf','cots-glq'].forEach(function(k){if(!(k in loc)||!(k in rem))return;var a=null,b=null;try{a=JSON.parse(loc[k]);b=JSON.parse(rem[k]);}catch(e){return;}o[k]=JSON.stringify(deep(a,b));});
   /* trophies: the side with more matches played wins (ties: newer) */
   if(loc['cots-troph']||rem['cots-troph']){var ta=null,tb=null;try{ta=JSON.parse(loc['cots-troph']||'null');tb=JSON.parse(rem['cots-troph']||'null');}catch(e){}var ga=ta?(ta.w||0)+(ta.l||0)+(ta.d||0):-1,gb=tb?(tb.w||0)+(tb.l||0)+(tb.d||0):-1;var tw=(gb>ga||(gb===ga&&tb&&ta&&(tb.ts||0)>(ta.ts||0)))?tb:ta;if(tw)o['cots-troph']=JSON.stringify(tw);}
+  /* 23-12 shop: Flux and looks of both phones are combined (shop_cn.js) */
+  if(window.COTS_SHOP_MERGE&&('cots-shop' in loc)&&('cots-shop' in rem))o['cots-shop']=COTS_SHOP_MERGE(loc['cots-shop'],rem['cots-shop']);
   Object.keys(o).forEach(function(k){if(k.indexOf('cots-dbest-')===0){var a=null,b=null;try{a=JSON.parse(loc[k]||'null');b=JSON.parse(rem[k]||'null');}catch(e){}var w=(!a||(b&&b.k>a.k))?b:a;if(w)o[k]=JSON.stringify(w);}});
   return o;}
 
@@ -6454,7 +6456,7 @@ setInterval(function(){if(!N.code||!N.started||N.done||!G||!online())return;
   else chip(null);
   checkRemote();},300);
 var _op=window.openPick;
-$$('bPickOk')&&(function(){var b=$$('bPickOk'),o=b.onclick;b.onclick=function(){if(pickState&&pickState.mode==='online'){if(pickState.picks[0].length!==3)return;upd({pk:pickState.picks[0].slice()});$$('ovPick').classList.remove('show');N.picking=false;onRoom();return;}return o.apply(this,arguments);};})();
+$$('bPickOk')&&(function(){var b=$$('bPickOk'),o=b.onclick;b.onclick=function(){if(pickState&&pickState.mode==='online'){if(pickState.picks[0].length!==3)return;upd({pk:pickState.picks[0].slice()});try{var _sk=window.COTS_SKINS&&COTS_SKINS.mine();if(_sk)upd({sk:_sk});}catch(e){}$$('ovPick').classList.remove('show');N.picking=false;onRoom();return;}return o.apply(this,arguments);};})();
 var _sp=window.showPick;if(_sp)showPick=function(){_sp.apply(this,arguments);try{if(pickState&&pickState.mode==='online'){var T=$$('pickTitle');T.textContent='Online duel: pick 3 heroes';T.style.color='#3ad7ff';}}catch(e){}};
 (function(){var b=$$('bPickBack');if(!b)return;var o=b.onclick;b.onclick=function(){if(pickState&&pickState.mode==='online'){upd({quit:true});cancelAll('');return;}return o&&o.apply(this,arguments);};})();
 
@@ -6607,6 +6609,7 @@ setInterval(function(){try{var now=performance.now(),dt=Math.min(0.1,(now-t0)/10
   if(seenN!==N.shotN){seenN=N.shotN;G.angle=tgt;}else G.angle+=(tgt-G.angle)*(1-Math.exp(-16*dt));
   var b=G.balls[p]&&G.balls[p][A.s];if(b&&!b.used)G.sel[p]=A.s;G.rlock=A.l?N.shotN:-1;G.armed=!!A.u;G.call=(A.c>=0&&G.pins[A.c]&&G.pins[A.c].alive)?A.c:null;}catch(e){}},16);
 })();
+window.CN_NET=function(){return {on:!!N.code,opp:opp()};};
 window.CN_SHOTN=function(){try{return online()&&N.started?N.shotN:null;}catch(e){return null;}};
 if(!PAUSED)boot();
 })();
@@ -8737,5 +8740,6 @@ window.WSG=(function(){
  return {intro:intro,open:open,render:render,sheet:sheet,result:result,published:published,share:share,remix:remix,close:close,KID:KID,house:house,invited:joinSheet};
 })();
 </script>
+<script src="shop_cn.js"></script>
 </body>
 </html>
