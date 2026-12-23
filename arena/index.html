@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 23-12 18:43</div>
+  <div id="ver">arena v1 · 23-12 22:15</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -8435,6 +8435,7 @@ window.WSE=(function(){
  function loc(e){var c=cv.getBoundingClientRect();return [((e.clientX-c.left)/SCALE-E.ox)/E.z,((e.clientY-c.top)/SCALE-E.oy)/E.z];}
  hit.addEventListener('pointerdown',function(e){if(!E.on)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId);}catch(x){}closeSheet();var p=loc(e);E.down=1;if(window.WSL){WSL.touched();if(WSL.tapped(p[0],p[1]))return;}
   if(E.mode==='test'){var h=E.balls.filter(function(b){return b.alive&&b.w&&b.w.hold;});if(h.length){h.forEach(function(b){b.w.tap=1;});return;}D={k:'aim',x:e.clientX};return;}
+  if(E.mode==='fit'){E.ptr=p;D={k:'fix',t:NOW};WSF.over(p[0],p[1]);return;}
   if(E.mode!=='edit')return;E.note=0;var x=p[0],y=p[1],i;
   if(E.tool==='erase'){snap();D={k:'erase'};i=at(x,y,14);if(i>=0)del(i);return;}
   if(E.sel>=0){var q=E.def.p[E.sel],hd=handle(q);if(hd&&Math.hypot(x-hd[0],y-hd[1])<24){snap();D={k:'turn',i:E.sel};return;}}
@@ -8444,7 +8445,7 @@ window.WSE=(function(){
   if(BIG[E.tool]){snap();D={k:'brush',lx:x,ly:y,n:0};if(add(make(E.tool,x,y)))D.n++;upd();return;}
   if(E.tool==='w'){if(!room('w',1))return;D={k:'rail',a:[sn(x),sy(y)],b:[sn(x),sy(y)]};return;}
   snap();var nq=make(E.tool,x,y);if(add(nq)){E.sel=E.def.p.indexOf(nq);if(E.sel<0)E.sel=E.def.p.length-1;D={k:'move',i:E.sel,j:twinOf(E.sel),dx:0,dy:0,end:nq[0]==='o'?1:0,o:clone(E.def.p),x0:x,y0:y,mv:false,fresh:1};}else{E.undo.pop();if(WS.count(E.def,E.tool)<WS.P[E.tool].max&&cost()+WS.P[E.tool].e<=WS.BUDGET){msg('No room here','#ff9ab0');buzz([20,40,20]);}}upd();});
- hit.addEventListener('pointermove',function(e){if(!E.on)return;var p=loc(e),x=p[0],y=p[1];E.ptr=[x,y];if(!D)return;
+ hit.addEventListener('pointermove',function(e){if(!E.on)return;var p=loc(e),x=p[0],y=p[1];E.ptr=[x,y];if(!D)return;if(D.k==='fix'){WSF.over(x,y);return;}
   if(D.k==='aim'){var w=cv.getBoundingClientRect().width;E.ang=Math.max(-ANG_MAX,Math.min(ANG_MAX,E.ang+(e.clientX-D.x)/w*1.5));D.x=e.clientX;return;}
   if(D.k==='erase'){var i=at(x,y,12);if(i>=0)del(i);return;}
   if(D.k==='brush'){var g=35,dx=x-D.lx,dy=y-D.ly,d=Math.hypot(dx,dy);while(d>=g){for(;g<=41;g++)if(Math.hypot(sn(D.lx+dx/d*g)-sn(D.lx),sy(D.ly+dy/d*g)-sy(D.ly))>=34.4)break;if(d<g)break;D.lx=sn(D.lx+dx/d*g);D.ly=sy(D.ly+dy/d*g);if(add(make(E.tool,D.lx,D.ly)))D.n++;g=35;dx=x-D.lx;dy=y-D.ly;d=Math.hypot(dx,dy);}return;}
@@ -8455,7 +8456,7 @@ window.WSE=(function(){
    else if(o[0]==='w'){var mx=nx-o[1],my=ny-o[2];if(o[1]+mx<6||o[3]+mx<6||o[1]+mx>426||o[3]+mx>426||o[2]+my<234||o[4]+my<234||o[2]+my>870||o[4]+my>870)return;z[1]=o[1]+mx;z[2]=o[2]+my;z[3]=o[3]+mx;z[4]=o[4]+my;}
    else{if(E.mir&&Math.abs(nx-216)<7&&D.j<0)nx=216;if(!free(z[0],nx,ny,[D.i,D.j]))return;z[1]=nx;z[2]=ny;}
    if(D.j>=0)E.def.p[D.j]=twin(z);E.pins=WS.build(E.def);}});
- function up(){E.down=0;if(!D)return;var d=D;D=null;if(d.k==='rail'){if(Math.hypot(d.a[0]-d.b[0],d.a[1]-d.b[1])>=30){snap();add(['w',d.a[0],d.a[1],d.b[0],d.b[1]]);E.sel=E.def.p.length-1;upd();}else msg('Drag to draw a rail','#d9d2ff');return;}
+ function up(e){E.down=0;if(!D)return;var d=D;D=null;if(d.k==='fix'){WSF.let(!(e&&e.type==='pointercancel'));return;}if(d.k==='rail'){if(Math.hypot(d.a[0]-d.b[0],d.a[1]-d.b[1])>=30){snap();add(['w',d.a[0],d.a[1],d.b[0],d.b[1]]);E.sel=E.def.p.length-1;upd();}else msg('Drag to draw a rail','#d9d2ff');return;}
   if(d.k==='move'){if(d.mv)changed();else{if(!d.fresh)E.undo.pop();upd();}}if(d.k==='turn')changed();if(d.k==='erase'||d.k==='brush'){if(E.undo.length&&E.undo[E.undo.length-1]===JSON.stringify(E.def.p))E.undo.pop();upd();}}
  hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);
  function handle(q){if(!q||'sykv'.indexOf(q[0])<0)return null;var d=WS.dirv(q[3]||0),l=q[0]==='k'?62:50;return [q[1]+d[0]*l,q[2]+d[1]*l];}
@@ -8518,7 +8519,7 @@ window.WSE=(function(){
   if(E.mode==='test'){z=1;}else{z=Math.min(1,(Bm-T)/(900-92));ox=(432-432*z)/2;oy=T-92*z;}if(E.inst){E.z=z;E.ox=ox;E.oy=oy;E.inst=0;}var k=Math.min(1,dt*9);E.z+=(z-E.z)*k;E.ox+=(ox-E.ox)*k;E.oy+=(oy-E.oy)*k;}
  var _draw=draw;draw=function(dt){if(!E.on)return _draw.apply(this,arguments);view(dt);var g0=G,dm=window.DEMO,PT=CanvasRenderingContext2D.prototype,k=SCALE*DPR;G=null;window.DEMO=null;PT.setTransform.call(cx,1,0,0,1,0,0);cx.fillStyle='#0a0630';cx.fillRect(0,0,cv.width,cv.height);
   cx.setTransform=function(a,b,c,d,e,f){PT.setTransform.call(cx,a*E.z,b*E.z,c*E.z,d*E.z,e*E.z+E.ox*k,f*E.z+E.oy*k);};cx.save();try{cx.beginPath();PT.setTransform.call(cx,k*E.z,0,0,k*E.z,E.ox*k,E.oy*k);if(E.mode!=='test'){rr(0,CEIL-6,432,814,16);cx.clip();}_draw.call(this,dt);}catch(e){}cx.restore();delete cx.setTransform;G=g0;window.DEMO=dm;
-  PT.setTransform.call(cx,k*E.z,0,0,k*E.z,E.ox*k,E.oy*k);cx.globalAlpha=1;try{scene(dt);}catch(e){window.WSE_ERR=e;}PT.setTransform.call(cx,k,0,0,k,0,0);if(E.mode==='edit'&&!(window.WSL&&WSL.T&&WSL.T.s<5))loupe();};
+  PT.setTransform.call(cx,k*E.z,0,0,k*E.z,E.ox*k,E.oy*k);cx.globalAlpha=1;try{scene(dt);}catch(e){window.WSE_ERR=e;}PT.setTransform.call(cx,k,0,0,k,0,0);if(E.mode==='edit'&&!(window.WSL&&WSL.T&&WSL.T.s<5)||E.mode==='fit'&&D&&NOW-D.t>0.14)loupe();};
  function scene(dt){var t=NOW,i;if(E.mode!=='test'){cx.save();cx.strokeStyle='rgba(160,140,255,0.55)';cx.lineWidth=2/E.z;rr(1,CEIL-6,430,814,16);cx.stroke();
     if(E.mode==='edit'){cx.fillStyle='rgba(190,200,255,0.13)';for(var gx=36;gx<432;gx+=36)for(var gy=258;gy<870;gy+=36){cx.beginPath();cx.arc(gx,gy,1.3,0,6.283);cx.fill();}cx.setLineDash([6,8]);cx.strokeStyle='rgba(255,120,140,0.30)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(10,228);cx.lineTo(422,228);cx.moveTo(10,876);cx.lineTo(422,876);cx.stroke();cx.setLineDash([]);
      if(E.mir){var fl=Math.max(0,1-(t-MIRR)/0.4);cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(130,230,255,'+(0.22+fl*0.75)+')';cx.lineWidth=1.5+fl*3;cx.beginPath();cx.moveTo(216,232);for(gy=232;gy<=872;gy+=16)cx.lineTo(216+(fl>0?Math.sin(gy*2.3+Math.floor(t*30))*6*fl:0),gy);cx.stroke();}}cx.restore();}
@@ -8554,12 +8555,13 @@ window.WSE=(function(){
  function put(q){snap();E.def.p.push(q.slice());plop(q);E.sel=-1;changed();}
  function all(){WSM.db().allParts=1;WSM.save();tray();upd();}
  function replace(p){snap();E.def.p=p;E.sel=-1;changed();}
- return {diff:diff,replace:replace,msg:msg,upd:upd,put:put,all:all,open:open,close:close,E:E,get on(){return E.on;},get pins(){return E.pins;},SHAPES:SHAPES,shape:shape,test:test,fire:fire,check:check,pick:pick,clone:clone};
+ return {screen:function(x,y){var c=cv.getBoundingClientRect();return [c.left+(x*E.z+E.ox)*SCALE,c.top+(y*E.z+E.oy)*SCALE];},twinOf:twinOf,diff:diff,replace:replace,msg:msg,upd:upd,put:put,all:all,open:open,close:close,E:E,get on(){return E.on;},get pins(){return E.pins;},SHAPES:SHAPES,shape:shape,test:test,fire:fire,check:check,pick:pick,clone:clone};
 })();
 /* workshop_fit_cn.js — FIT CHECK in the map builder (23-12, Jeffrey: "one button that calculates at once if there is enough space between all pins, crystals and objects for every size of ball").
    Every map is played with one ball, but anybody can remix it with another one, so all nine balls are checked.
    - tight spot: two parts closer than the ball is wide, but not touching. Parts that (almost) touch are a wall on purpose.
-   - closed in: crystals behind gaps that are all too small, or no open way down. Found by letting a ball of that size flood the board from the top. (In play a ball sometimes squeezes through: compared with 90 simulated shots per map on 23-12.)
+   - closed in: crystals behind gaps that are all too small, or no open way down. Every gap that is too small is drawn as a wall and the board is flooded from the top. (23-12 evening: the first version measured on a coarse grid and called crystals closed in while every gap was wide enough. In play a ball sometimes squeezes through.)
+   - tap a red part to select it, tap more, then Remove. With Mirror on the twin goes along, when it is red too.
    - Fix it: pushes the parts apart (touching parts stay together as one piece), and only if that is not enough takes a crystal out. */
 window.WSF=(function(){
  var E,WALL=4,R0,H=null,Wd=432;
@@ -8576,22 +8578,32 @@ window.WSF=(function(){
   else{var s=a.k==='s'?a:b.k==='s'?b:null,n=24,k,z;for(k=0;k<=n;k++){if(s)z=[s.x+(s.X-s.x)*k/n,s.y+(s.Y-s.y)*k/n];else z=[a.x+Math.sin(k/n*6.2832)*a.R,a.y-Math.cos(k/n*6.2832)*a.R];if(s){if(a===s)tr(z,pt(b,z[0],z[1]));else tr(pt(a,z[0],z[1]),z);}else tr(z,pt(b,z[0],z[1]));}}
   best[0]-=a.r+b.r;return best;}
  /* every pair that is closer than the biggest ball. Not when a third part stands in between */
- function pairs(O,need){var P=[],i,j,g;for(i=0;i<O.length;i++){var a=O[i];for(j=i+1;j<O.length;j++){var b=O[j];if(a.k==='c'&&b.k==='c'){var dx=a.x-b.x;if(dx>90||dx<-90||a.y-b.y>90||b.y-a.y>90)continue;}g=gap(a,b);if(g[0]<need&&g[0]>-8)P.push({a:i,b:j,g:g[0],p:g.slice(1)});}
+ function pairs(O,need,raw){var P=[],i,j,g;for(i=0;i<O.length;i++){var a=O[i];for(j=i+1;j<O.length;j++){var b=O[j];if(a.k==='c'&&b.k==='c'){var dx=a.x-b.x;if(dx>90||dx<-90||a.y-b.y>90||b.y-a.y>90)continue;}g=gap(a,b);if(g[0]<need&&g[0]>-8)P.push({a:i,b:j,g:g[0],p:g.slice(1)});}
     /* the sides of the board */
     var x0=a.k==='s'?Math.min(a.x,a.X):a.k==='r'?a.x-a.R:a.x,x1=a.k==='s'?Math.max(a.x,a.X):a.k==='r'?a.x+a.R:a.x,y0=a.k==='s'?(a.x<a.X?a.y:a.Y):a.y,y1=a.k==='s'?(a.x>a.X?a.y:a.Y):a.y;if(x0-a.r<need)P.push({a:i,b:-1,g:x0-a.r,p:[x0,y0,0,y0]});if(Wd-x1-a.r<need)P.push({a:i,b:-2,g:Wd-x1-a.r,p:[x1,y1,Wd,y1]});
     if(a.k==='r'){var ch=2*a.R*Math.sin(Math.PI/a.n)-2*a.r;if(ch<need){var t=Math.PI*2/a.n;P.push({a:i,b:i,g:ch,p:[a.x,a.y-a.R,a.x+a.R*Math.sin(t),a.y-a.R*Math.cos(t)]});}}}
-  return P.filter(function(q){if(q.g<=WALL)return false;var mx=(q.p[0]+q.p[2])/2,my=(q.p[1]+q.p[3])/2;return !O.some(function(c,k){if(k===q.a||k===q.b)return false;var z=pt(c,mx,my);return Math.hypot(z[0]-mx,z[1]-my)-c.r<Math.max(2,q.g*0.28);});});}
- /* room around every point of the board, once for all balls */
- var GX=6,NX=73,Y0=150,NY=128;
- function field(O){var F=new Float32Array(NX*NY),x,y,i;for(y=0;y<NY;y++)for(x=0;x<NX;x++){var X=x*GX,Y=Y0+y*GX,m=Math.min(X,Wd-X);for(i=0;i<O.length;i++){var o=O[i],d;if(o.k==='r'){/* the ring turns, so its holes come by: only a wall when the ball is wider than a hole */d=1e9;if(2*o.R*Math.sin(Math.PI/o.n)-2*o.r<20)d=Math.abs(Math.hypot(X-o.x,Y-o.y)-o.R)-o.r;}else if(o.t==='y')d=1e9;else if(o.k==='c')d=Math.hypot(X-o.x,Y-o.y)-o.r;else{var q=near(o,X,Y);d=Math.hypot(X-q[0],Y-q[1])-o.r;}if(d<m)m=d;}F[y*NX+x]=m;}return F;}
- function flood(F,r,def,O){var S=new Uint8Array(NX*NY),Q=[],k;r-=1.2;/* the grid is 6 wide: a little mercy */function push(X,Y){var x=Math.round(X/GX),y=Math.round((Y-Y0)/GX);for(var a=-1;a<2;a++)for(var b=-1;b<2;b++){var q=(y+b)*NX+x+a;if(x+a>=0&&x+a<NX&&y+b>=0&&y+b<NY&&!S[q]&&F[q]>=r){S[q]=1;Q.push(q);}}}
-  for(k=2;k<NX-2;k++)push(k*GX,Y0);var tel=(def.p||[]).filter(function(q){return q[0]==='o'||q[0]==='k';}),used={};
-  for(;;){while(Q.length){var c=Q.pop(),x=c%NX,y=(c-x)/NX;if(x>0&&!S[c-1]&&F[c-1]>=r){S[c-1]=1;Q.push(c-1);}if(x<NX-1&&!S[c+1]&&F[c+1]>=r){S[c+1]=1;Q.push(c+1);}if(y>0&&!S[c-NX]&&F[c-NX]>=r){S[c-NX]=1;Q.push(c-NX);}if(y<NY-1&&!S[c+NX]&&F[c+NX]>=r){S[c+NX]=1;Q.push(c+NX);}}
-   var more=false;tel.forEach(function(q,i){function at(X,Y){for(var a=-3;a<4;a++)for(var b=-3;b<4;b++){var x=Math.round(X/GX)+a,y=Math.round((Y-Y0)/GX)+b;if(x>=0&&x<NX&&y>=0&&y<NY&&S[y*NX+x])return true;}return false;}
-    if(q[0]==='o'){if(!used[i+'a']&&at(q[1],q[2])){used[i+'a']=1;push(q[3],q[4]);more=more||Q.length;}if(!used[i+'b']&&at(q[3],q[4])){used[i+'b']=1;push(q[1],q[2]);more=more||Q.length;}}});if(!more)break;}
-  var out=false;for(k=0;k<NX;k++)if(S[(NY-2)*NX+k])out=true;
-  var no=[];O.forEach(function(o){if('cgtbzj'.indexOf(o.t)<0)return;var R=o.r+r+9;for(var a=-Math.ceil(R/GX);a<=Math.ceil(R/GX);a++)for(var b=-Math.ceil(R/GX);b<=Math.ceil(R/GX);b++){var x=Math.round(o.x/GX)+a,y=Math.round((o.y-Y0)/GX)+b;if(x>=0&&x<NX&&y>=0&&y<NY&&S[y*NX+x]&&Math.hypot(x*GX-o.x,Y0+y*GX-o.y)<=R)return;}no.push(o);});return {out:out,no:no};}
- function run(def){var B=balls(),O=solid(def),mx=2*B[B.length-1].r,P=pairs(O,mx-0.3),F=field(O),memo={};return {O:O,P:P,B:B.map(function(b){var k=b.r.toFixed(2),f=memo[k]||(memo[k]=flood(F,b.r,def,O)),t=P.filter(function(q){return q.g<2*b.r-0.3;});return {id:b.id,name:b.name,r:b.r,t:t,no:f.no,out:f.out,ok:!t.length&&!f.no.length&&f.out};})};}
+  if(raw)return P;return clean(P,O);}
+ /* a corner of touching parts is closed, not tight: no ball gets in there */
+ function clean(P,O){var N={};P.forEach(function(q){if(q.g<=WALL&&q.b>=0&&q.a!==q.b){(N[q.a]=N[q.a]||[]).push(q.b);(N[q.b]=N[q.b]||[]).push(q.a);}});function chain(a,b,n){return (N[a]||[]).some(function(c){return c===b||n>1&&chain(c,b,n-1);});}
+  return P.filter(function(q){if(q.g<=WALL||q.b>=0&&q.a!==q.b&&chain(q.a,q.b,3))return false;var mx=(q.p[0]+q.p[2])/2,my=(q.p[1]+q.p[3])/2;return !O.some(function(c,k){if(k===q.a||k===q.b)return false;var z=pt(c,mx,my);return Math.hypot(z[0]-mx,z[1]-my)-c.r<Math.max(2,q.g*0.28);});});}
+ /* where can a ball of radius r get to? A gap smaller than the ball is a wall between the two parts, everything else is open. Exact for round parts, and checked against a grid of 1 pixel */
+ var GX=3,NX=145,Y0=150,NY=256;
+ function flood(O,RAW,r,def){var B=new Uint8Array(NX*NY),S=new Uint8Array(NX*NY),Q=[],k,w=2*r-0.3;
+  function line(x,y,X,Y,h){var a=Math.max(0,Math.floor((Math.min(x,X)-h)/GX)),b=Math.min(NX-1,Math.ceil((Math.max(x,X)+h)/GX)),c=Math.max(0,Math.floor((Math.min(y,Y)-h-Y0)/GX)),d=Math.min(NY-1,Math.ceil((Math.max(y,Y)+h-Y0)/GX)),s={x:x,y:y,X:X,Y:Y};for(var j=c;j<=d;j++)for(var i=a;i<=b;i++){var q=near(s,i*GX,Y0+j*GX);if(Math.hypot(q[0]-i*GX,q[1]-Y0-j*GX)<=h)B[j*NX+i]=1;}}
+  function open(o){return o.k==='r'&&2*o.R*Math.sin(Math.PI/o.n)-2*o.r>=w;}
+  O.forEach(function(o){if(o.t==='y'||open(o))return;if(o.k==='c')line(o.x,o.y,o.x,o.y,o.r);else if(o.k==='s')line(o.x,o.y,o.X,o.Y,o.r);else for(k=0;k<48;k++)line(o.x+Math.sin(k*0.1309)*o.R,o.y-Math.cos(k*0.1309)*o.R,o.x+Math.sin((k+1)*0.1309)*o.R,o.y-Math.cos((k+1)*0.1309)*o.R,2.3);});
+  RAW.forEach(function(q){var a=O[q.a],b=q.b>=0?O[q.b]:null;if(q.g>=w||q.a===q.b||a.t==='y'||open(a)||b&&(b.t==='y'||open(b)))return;line(q.p[0],q.p[1],q.p[2],q.p[3],2.3);});
+  function push(c){if(!B[c]&&!S[c]){S[c]=1;Q.push(c);}}
+  function any(X,Y,h,f){var n=Math.ceil(h/GX),x=Math.round(X/GX),y=Math.round((Y-Y0)/GX),hit=false;for(var j=-n;j<=n;j++)for(var i=-n;i<=n;i++){var u=x+i,v=y+j;if(u<0||v<0||u>=NX||v>=NY||Math.hypot(u*GX-X,Y0+v*GX-Y)>h)continue;if(f)push(v*NX+u);else if(S[v*NX+u])hit=true;}return hit;}
+  for(k=0;k<NX;k++)push(k);var tel=(def.p||[]).filter(function(q){return q[0]==='o';}),used={};
+  for(;;){while(Q.length){var c=Q.pop(),x=c%NX;if(x>0)push(c-1);if(x<NX-1)push(c+1);if(c>=NX)push(c-NX);if(c<NX*(NY-1))push(c+NX);}
+   tel.forEach(function(q,i){if(!used[i+'a']&&any(q[1],q[2],8)){used[i+'a']=1;any(q[3],q[4],5,1);}if(!used[i+'b']&&any(q[3],q[4],8)){used[i+'b']=1;any(q[1],q[2],5,1);}});if(!Q.length)break;}
+  var out=false;for(k=0;k<NX;k++)if(S[(NY-1)*NX+k])out=true;
+  /* a crystal just behind a small gap can still be touched by a ball that leans into it */
+  function lean(o){for(var k=0;k<72;k++){var R=o.r+r+0.2,x=o.x+Math.sin(k*0.08727)*R,y=o.y-Math.cos(k*0.08727)*R,u=Math.round(x/GX),v=Math.round((y-Y0)/GX);if(x<r-0.2||x>432-r+0.2||v<0||v>=NY||u<0||u>=NX||!S[v*NX+u])continue;if(O.every(function(q){if(q===o||q.t==='y')return true;var z=near2(q,x,y);return z>=r-0.2;}))return true;}return false;}
+  function near2(q,x,y){if(q.k==='r'){if(open(q))return 99;return Math.abs(Math.hypot(x-q.x,y-q.y)-q.R)-q.r;}var z=q.k==='s'?near(q,x,y):[q.x,q.y];return Math.hypot(z[0]-x,z[1]-y)-q.r;}
+  return {out:out,no:O.filter(function(o){return 'cgtbzj'.indexOf(o.t)>=0&&!any(o.x,o.y,o.r+7)&&!lean(o);})};}
+ function run(def){var B=balls(),O=solid(def),mx=2*B[B.length-1].r,RAW=pairs(O,mx-0.3,1),P=clean(RAW,O),memo={};return {O:O,P:P,B:B.map(function(b){var k=b.r.toFixed(2),f=memo[k]||(memo[k]=flood(O,RAW,b.r,def)),t=P.filter(function(q){return q.g<2*b.r-0.3;});return {id:b.id,name:b.name,r:b.r,t:t,no:f.no,out:f.out,ok:!t.length&&!f.no.length&&f.out};})};}
 
  /* ---------- Fix it ---------- */
  function fix(def,pin){var B=balls(),need=2*B[B.length-1].r,d={p:JSON.parse(JSON.stringify(def.p))},moved={},gone=0,round,lim=[14,418,237,866];
@@ -8609,36 +8621,68 @@ window.WSF=(function(){
   return {p:d.p,gone:gone,left:pairs(solid(d),need-0.3).length};}
 
  /* ---------- screen ---------- */
- var UI,PN,RES=null,CUR=null,T0=0;
+ var UI,PN,RES=null,CUR=null,T0=0,PK={},CH=0,HV=-1;
  var css=document.createElement('style');css.textContent=[
  'html body #wsEd .fit{position:absolute!important;left:10px;top:calc(62px + env(safe-area-inset-top,0px));height:44px!important;width:auto!important;padding:0 13px 0 6px!important;border-radius:22px!important;background:#1d1360e0!important;border:2px solid #7a5cf0!important;color:#fff!important;font:400 15px "Lilita One",system-ui!important;display:flex!important;align-items:center;gap:6px}#wsEd .fit svg{width:31px;height:31px;margin:0}#wsEd.testing .fit,#wsEd.checking .fit,#wsEd.les .fit,#wsEd.fitting .fit,#wsEd.fitting .hp{display:none!important}',
  '#wsEd.fitting .tray{transform:translateY(110%)}#wsEd.fitting .top .en,#wsEd.fitting .prove{visibility:hidden}#wsEd.fitting .ctx{display:none}',
  '#wsEd .fitp{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:none;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(#241a78,#0f0940);border-top:3px solid #8b6cff;text-align:center}#wsEd.fitting .fitp{display:block}#wsEd .fitp h3{margin:0 0 2px;font:400 21px "Lilita One",system-ui;color:#ffe27a}#wsEd .fitp.ok h3{color:#7dffb0}#wsEd .fitp p{margin:0 auto 9px;max-width:370px;font:800 13.5px/1.35 Nunito,system-ui;color:#e6e1ff}',
  '#wsEd .fitp .bs{display:flex;justify-content:center;gap:4px;margin:0 0 10px}html body #wsEd .fitp .bs button{position:relative;flex:1;max-width:52px;height:56px!important;padding:0!important;width:auto!important;border-radius:14px!important;background:#17104a!important;border:2.5px solid #3a2c98!important}html body #wsEd .fitp .bs button.on{border-color:#ffe27a!important;background:#4a35c0!important}#wsEd .fitp .bs img{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:var(--w);height:var(--w);object-fit:contain}#wsEd .fitp .bs i{position:absolute;right:-3px;bottom:-5px;min-width:21px;height:21px;padding:0 3px;box-sizing:border-box;border-radius:11px;font:400 13px/19px "Lilita One",system-ui;font-style:normal;background:#ff5a7a;color:#fff;border:2px solid #17104a}#wsEd .fitp .bs .y i{background:#2fcf72}#wsEd .fitp .bs u{position:absolute;left:0;right:0;top:-9px;margin:auto;width:0;height:0;border:6px solid #0000;border-top-color:#ffe27a}',
- '#wsEd .fitp .rw2{display:flex;gap:9px;justify-content:center}html body #wsEd .fitp .rw2 button{flex:1;max-width:190px;height:52px!important;width:auto!important;border-radius:17px!important;font-size:19px!important;background:#2a1f86!important;border:2.5px solid #7a5cf0!important;color:#fff!important}html body #wsEd .fitp .rw2 button.g{background:linear-gradient(#ffdf5a,#ff9d1c)!important;border-color:#fff3b0!important;color:#2a1240!important;box-shadow:0 3px 0 #8a4a00!important}'
+ '#wsEd .fitp .rw2{display:flex;gap:9px;justify-content:center}html body #wsEd .fitp .rw2 button{flex:1;max-width:190px;height:52px!important;width:auto!important;border-radius:17px!important;font-size:19px!important;background:#2a1f86!important;border:2.5px solid #7a5cf0!important;color:#fff!important}html body #wsEd .fitp .rw2 button.g{background:linear-gradient(#ffdf5a,#ff9d1c)!important;border-color:#fff3b0!important;color:#2a1240!important;box-shadow:0 3px 0 #8a4a00!important}html body #wsEd .fitp .rw2 button.r{background:linear-gradient(#ff6a86,#e0284f)!important;border-color:#ffc2cf!important;box-shadow:0 3px 0 #7a0f2a!important}html body #wsEd .fitp .rw2 button.u{flex:0 0 56px!important;padding:0!important}html body #wsEd .fitp .rw2 button.r,html body #wsEd .fitp .rw2 button.u{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}html body #wsEd .fitp .rw2 svg{display:block!important;flex:none!important;width:24px!important;height:24px!important;margin:0!important;position:static!important}#wsEd .fitp p{min-height:37px}'
  ].join('\n');document.head.appendChild(css);
  function init(){if(UI)return;E=WSE.E;UI=document.getElementById('wsEd');var b=document.createElement('button');b.className='fit';b.innerHTML='<svg viewBox="0 0 31 31"><circle cx="4.500" cy="15.500" r="3.6" fill="#7ff0ff" stroke="none"/><circle cx="26.500" cy="15.500" r="3.6" fill="#7ff0ff" stroke="none"/><circle cx="15.500" cy="15.500" r="6.4" fill="#ffd23a" stroke="#17104a" stroke-width="1.6"/></svg>Fit check';b.onclick=start;UI.appendChild(b);PN=document.createElement('div');PN.className='fitp';UI.appendChild(PN);}
- function start(){if(E.mode!=='edit')return;if(!E.def.p.length){WSE.msg('Place some crystals first.','#d9d2ff');return;}UI.querySelector('.sheet').classList.remove('on');E.mode='fit';E.sel=-1;UI.classList.add('fitting');UI.classList.remove('testing','checking');T0=NOW;RES=run(E.def);CUR=null;try{AU.click();AU.riser&&AU.riser(2);}catch(e){}panel();}
- function stop(){E.mode='edit';UI.classList.remove('fitting');RES=null;WSE.upd();}
+ function start(){if(E.mode!=='edit')return;if(!E.def.p.length){WSE.msg('Place some crystals first.','#d9d2ff');return;}UI.querySelector('.sheet').classList.remove('on');E.mode='fit';E.sel=-1;UI.classList.add('fitting');UI.classList.remove('testing','checking');T0=NOW;PK={};CH=0;RES=run(E.def);CUR=null;try{AU.click();AU.riser&&AU.riser(2);}catch(e){}panel();}
+ function stop(){E.mode='edit';UI.classList.remove('fitting');RES=null;PK={};WSE.upd();}
+ /* the red parts of the ball that is chosen: both sides of every tight spot, and what is closed in */
+ function red(){var R={},b=CUR;if(!RES||!b)return R;b.t.forEach(function(q){[q.a,q.b].forEach(function(k){if(k>=0)R[RES.O[k].i]=RES.O[k];});});b.no.forEach(function(o){R[o.i]=o;});return R;}
+ function many(L){var c=L.every(function(i){var t=E.def.p[i][0];return t==='c'||t==='g';});return L.length+' '+(c?'crystal':'part')+(L.length===1?'':'s');}
+ function picked(){return Object.keys(PK).map(Number).filter(function(i){return E.def.p[i];});}
+ /* a finger on the board: the nearest red part. Next to a drum or a rail the crystal wins a tie */
+ function near1(x,y){var R=red(),best=-1,bd=1e9;Object.keys(R).forEach(function(i){var o=R[i],z=pt(o,x,y),d=Math.max(0,Math.hypot(z[0]-x,z[1]-y)-(o.k==='c'?o.r:4))+(o.t==='c'?0:o.t==='g'?1:3);if(d<bd){bd=d;best=+i;}});
+  /* something is closed in: the parts of the wall round it can be taken out as well */
+  if(CUR&&CUR.no.length)RES.O.forEach(function(o){if(R[o.i])return;var z=pt(o,x,y),d=Math.max(0,Math.hypot(z[0]-x,z[1]-y)-(o.k==='c'?o.r:4));if(d<=9&&d+4<bd&&RES.O.some(function(q){return q!==o&&q.t!=='y'&&gap(o,q)[0]<=WALL;})){bd=d;best=o.i;}});return bd>30?-1:best;}
+ function obj(i){return RES.O.filter(function(o){return o.i===+i;})[0];}
+ /* the finger is down: show which one it is, sliding goes to the next one. Letting go selects */
+ function over(x,y){var i=near1(x,y);if(i!==HV&&i>=0){try{AU.tick(1);}catch(e){}WSD.buzz(4);}HV=i;}
+ function let_(ok){var i=HV;HV=-1;if(ok&&i>=0)pick1(i);}
+ function tap(x,y){var i=near1(x,y);if(i>=0)pick1(i);}
+ function pick1(best){var j=WSE.twinOf(best),on=!PK[best];if(j>=0&&!!red()[j]!==!!red()[best])j=-1;[best,j].forEach(function(i){if(i<0)return;if(on)PK[i]=1;else delete PK[i];});try{AU.tick(1);}catch(e){}WSD.buzz(10);panel();}
+ function remove(){var L=picked();if(!L.length)return;var p=E.def.p.filter(function(q,i){return !PK[i];}),txt=many(L);if(E.M.base){var keep=E.def.p;E.def.p=p;var d=WSE.diff();E.def.p=keep;if(d>6){PK={};panel('A remix may only change 6 parts.');return;}}
+  L.forEach(function(i){var q=E.def.p[i];POP.push({x:q[0]==='w'?(q[1]+q[3])/2:q[1],y:q[0]==='w'?(q[2]+q[4])/2:q[2],t:NOW});});var id=CUR&&CUR.id;WSE.replace(p);CH++;try{AU.shatter?AU.shatter():AU.tick(3);}catch(e){}WSD.buzz(25);again(id,'Removed '+txt+'.');}
+ function again(id,note){PK={};if(!E.def.p.length){stop();return;}RES=run(E.def);CUR=RES.B.filter(function(b){return b.id===id&&!b.ok;})[0]||null;T0=NOW-9;panel(note);}
+ function undo(){var id=CUR&&CUR.id;if(CH<1)return;CH--;UI.querySelector('.undo').onclick();again(id,'');}
+ var POP=[];
  function img(id){return (typeof BALL_V4_ICON!=='undefined'&&BALL_V4_ICON[id])||(IMG[id]&&IMG[id].src)||'';}
  function panel(note){var bad=RES.B.filter(function(b){return !b.ok;}),own=E.def.h;if(!CUR||!RES.B.some(function(b){return b===CUR;}))CUR=bad.length?bad.filter(function(b){return b.id===own;})[0]||bad[0]:null;var b=CUR,h,p;PN.className='fitp'+(bad.length?'':' ok');
   if(!bad.length){h='Every ball fits!';p=note||'All 9 balls can pass between all parts.';try{AU.win();}catch(e){}WSD.buzz([20,30,20]);}
   else if(b.ok){h=b.name+' fits';p=RES.B.length-bad.length+' of 9 balls pass everywhere.';}
-  else{var n=b.t.length;h=n?n+(n===1?' tight spot':' tight spots')+' for '+b.name:b.no.length+' closed in';p=note||(!b.out?'No open way down: it has to squeeze through. ':b.no.length?b.no.length+(b.no.length===1?' crystal is':' crystals are')+' closed in. ':'')+(bad.length<RES.B.length?RES.B.length-bad.length+' of 9 balls pass everywhere.':'No ball passes everywhere.');}
+  else{var n=b.t.length;var nn=n+b.no.length;h=n?nn+(b.no.length?' trouble':' tight')+(nn===1?' spot':' spots')+' for '+b.name:b.no.length?b.no.length+' closed in for '+b.name:'No way down for '+b.name;p=(note?note+' ':'')+(note?'Tap a red part to remove it.':n?'Tap a red part to remove it, or use Fix it.':b.no.length?'Touching parts make a wall around '+(b.no.length===1?'it':'them')+'. Tap a part to take it out.':'Touching parts close the board. Open a gap somewhere.');}
+  var L=picked();if(L.length&&bad.length){h=many(L)+' selected';p='Tap more, or tap again to let go.';}
   PN.innerHTML='<h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><div class="bs"></div><div class="rw2"></div>';var bs=PN.querySelector('.bs'),rw=PN.querySelector('.rw2');
-  RES.B.forEach(function(x){var e=document.createElement('button'),c=x.t.length+x.no.length+(x.out?0:1);e.className=(x===CUR?'on ':'')+(x.ok?'y':'')+(x.id===own?' own':'');e.setAttribute('aria-label',x.name+(x.ok?' fits':' does not fit'));e.style.setProperty('--w',Math.round(x.r*2.9)+'px');e.innerHTML='<img src="'+img(x.id)+'" alt="">'+(x.id===own?'<u></u>':'')+'<i>'+(x.ok?'\u2713':c>99?'99':c)+'</i>';e.onclick=function(){CUR=x;try{AU.tick(1);}catch(z){}panel();};bs.appendChild(e);});
-  if(bad.length){var f=document.createElement('button');f.className='g';f.textContent='Fix it';f.onclick=repair;rw.appendChild(f);}var o=document.createElement('button');o.textContent=bad.length?'Keep it':'Done';if(!bad.length)o.className='g';o.onclick=function(){try{AU.click();}catch(e){}stop();};rw.appendChild(o);}
+  RES.B.forEach(function(x){var e=document.createElement('button'),c=x.t.length+x.no.length+(x.out?0:1);e.className=(x===CUR?'on ':'')+(x.ok?'y':'')+(x.id===own?' own':'');e.setAttribute('aria-label',x.name+(x.ok?' fits':' does not fit'));e.style.setProperty('--w',Math.round(x.r*2.9)+'px');e.innerHTML='<img src="'+img(x.id)+'" alt="">'+(x.id===own?'<u></u>':'')+'<i>'+(x.ok?'\u2713':c>99?'99':c)+'</i>';e.onclick=function(){CUR=x;PK={};try{AU.tick(1);}catch(z){}panel();};bs.appendChild(e);});
+  function bt(c,t,f){var e=document.createElement('button');e.className=c;e.innerHTML=t;e.onclick=f;rw.appendChild(e);return e;}
+  if(L.length&&bad.length){bt('r',BIN+'Remove',remove);bt('','Cancel',function(){PK={};try{AU.click();}catch(e){}panel();});return;}
+  if(CH>0)bt('u',BACK,undo).setAttribute('aria-label','Undo');
+  if(RES.B.some(function(x){return x.t.length;}))bt('g','Fix it',repair);
+  bt(bad.length?'':'g',bad.length?'Keep it':'Done',function(){try{AU.click();}catch(e){}stop();});}
+ var BIN='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',BACK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/></svg>';
  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
  function repair(){var F=fix(E.def),old=JSON.stringify(E.def.p);if(E.M.base){var keep=E.def.p;E.def.p=F.p;var d=WSE.diff();E.def.p=keep;if(d>6){panel('A remix may only change 6 parts. Move these yourself.');return;}}
-  var n=0,o=JSON.parse(old),k={};o.forEach(function(q){k[q.join()]=1;});F.p.forEach(function(q){if(!k[q.join()])n++;});WSE.replace(F.p);E.sweep=NOW;RES=run(E.def);T0=NOW;CUR=null;try{AU.riser(3);}catch(e){}var left=RES.B.filter(function(b){return !b.ok;}).length;panel((n?'Moved '+n+(n===1?' part':' parts'):'')+(F.gone?(n?', took out ':'Took out ')+F.gone+(F.gone===1?' crystal':' crystals'):'')+'.'+(left?' The rest is up to you.':' Undo brings it back.'));}
+  var n=0,o=JSON.parse(old),k={};o.forEach(function(q){k[q.join()]=1;});F.p.forEach(function(q){if(!k[q.join()])n++;});if(JSON.stringify(F.p)===old){panel('These parts touch, so they are a wall.');return;}WSE.replace(F.p);CH++;PK={};E.sweep=NOW;RES=run(E.def);T0=NOW;CUR=null;try{AU.riser(3);}catch(e){}var left=RES.B.filter(function(b){return !b.ok;}).length;panel((n?'Moved '+n+(n===1?' part':' parts'):'')+(F.gone?(n?', took out ':'Took out ')+F.gone+(F.gone===1?' crystal':' crystals'):'')+'.');}
  /* on the board: the ball in its real size, in every spot where it does not fit */
  function draw(){if(E.mode!=='fit'||!RES)return;var t=NOW-T0,sw=Math.min(1,t/0.55),yy=232+sw*650,b=CUR;cx.save();
   if(sw<1){cx.globalCompositeOperation='lighter';var g=cx.createLinearGradient(0,yy-60,0,yy);g.addColorStop(0,'rgba(120,230,255,0)');g.addColorStop(1,'rgba(120,230,255,.45)');cx.fillStyle=g;cx.fillRect(4,yy-60,424,60);cx.fillStyle='#d9fbff';cx.fillRect(4,yy-1.5,424,3);cx.globalCompositeOperation='source-over';}
-  if(b){var pu=0.5+0.5*Math.sin(NOW*6),im=IMG[b.id];b.no.forEach(function(o){if(o.y>yy)return;cx.strokeStyle='#ff5a7a';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.arc(o.x,o.y,o.r+7,0,6.283);cx.stroke();cx.setLineDash([]);});
-   b.t.forEach(function(q,i){var x=(q.p[0]+q.p[2])/2,y=(q.p[1]+q.p[3])/2;if(y>yy)return;if(i<40){cx.globalAlpha=0.34+0.16*pu;if(im&&im.complete)cx.drawImage(im,x-b.r*1.16,y-b.r*1.16,b.r*2.32,b.r*2.32);cx.globalAlpha=1;cx.strokeStyle='rgba(255,70,110,'+(0.75+0.25*pu)+')';cx.lineWidth=2.2;cx.beginPath();cx.arc(x,y,b.r,0,6.283);cx.stroke();}cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(q.p[0],q.p[1]);cx.lineTo(q.p[2],q.p[3]);cx.stroke();});}
+  if(b){var pu=0.5+0.5*Math.sin(NOW*6),im=IMG[b.id],R=red();
+   b.t.forEach(function(q,i){var x=(q.p[0]+q.p[2])/2,y=(q.p[1]+q.p[3])/2;if(y>yy)return;if(i<40){cx.globalAlpha=0.3+0.12*pu;if(im&&im.complete)cx.drawImage(im,x-b.r*1.16,y-b.r*1.16,b.r*2.32,b.r*2.32);cx.globalAlpha=1;cx.strokeStyle='rgba(255,70,110,'+(0.4+0.2*pu)+')';cx.lineWidth=1.6;cx.beginPath();cx.arc(x,y,b.r,0,6.283);cx.stroke();}cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(q.p[0],q.p[1]);cx.lineTo(q.p[2],q.p[3]);cx.stroke();});
+   Object.keys(R).filter(function(i){return !PK[i];}).concat(Object.keys(PK)).forEach(function(i){var o=R[i]||obj(i),s=PK[i];if(!o)return;var q=o.k==='r'?o.R+9:o.r+7;if(o.y>yy)return;cx.lineCap='round';function shape(){cx.beginPath();if(o.k==='s'){cx.moveTo(o.x,o.y);cx.lineTo(o.X,o.Y);}else cx.arc(o.x,o.y,q,0,6.283);}
+    if(o.k==='s'){cx.globalAlpha=s?0.75:0.3+0.2*pu;cx.strokeStyle='#ff3d63';cx.lineWidth=s?16:13;shape();cx.stroke();cx.globalAlpha=1;}
+    else if(s){shape();cx.fillStyle='rgba(255,45,85,'+(o.k==='r'?0.3:0.85)+')';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.4;cx.stroke();}
+    else{cx.strokeStyle='rgba(255,90,122,'+(0.75+0.25*pu)+')';cx.lineWidth=2.4;shape();cx.stroke();}
+    if(s){var mx=o.k==='s'?(o.x+o.X)/2:o.x,my=o.k==='s'?(o.y+o.Y)/2:o.y,k=o.k==='s'?6:Math.min(7,o.r*0.75+1.5);cx.strokeStyle='#fff';cx.lineWidth=3.2;cx.beginPath();cx.moveTo(mx-k,my-k);cx.lineTo(mx+k,my+k);cx.moveTo(mx+k,my-k);cx.lineTo(mx-k,my+k);cx.stroke();}});}
+  if(HV>=0&&E.def.p[HV]&&b){var o=obj(HV);if(o){cx.globalAlpha=1;cx.strokeStyle='#ffe27a';cx.lineWidth=3;cx.beginPath();if(o.k==='s'){cx.lineWidth=5;cx.moveTo(o.x,o.y);cx.lineTo(o.X,o.Y);}else cx.arc(o.x,o.y,(o.k==='r'?o.R+9:o.r+7)+4,0,6.283);cx.stroke();}}
+  POP=POP.filter(function(o){return NOW-o.t<0.5;});POP.forEach(function(o){var u=(NOW-o.t)/0.5;cx.globalAlpha=1-u;cx.strokeStyle='#ffe27a';cx.lineWidth=3*(1-u)+0.5;cx.beginPath();cx.arc(o.x,o.y,6+u*26,0,6.283);cx.stroke();cx.fillStyle='#bff2ff';for(var j=0;j<7;j++){var a=j*0.9+o.x;cx.beginPath();cx.arc(o.x+Math.cos(a)*u*30,o.y+Math.sin(a)*u*30+18*u*u,2.6*(1-u)+0.4,0,6.283);cx.fill();}});cx.globalAlpha=1;
   cx.restore();}
  function own(def){var r=run(def);return r.B.filter(function(b){return b.id===def.h;})[0];}
- return {init:init,start:start,stop:stop,run:run,fix:fix,draw:draw,own:own,balls:balls,top:function(){return PN.getBoundingClientRect().top;},get res(){return RES;}};
+ return {tap:tap,over:over,let:let_,red:red,remove:remove,get pick(){return picked();},flood:flood,solid:solid,pairs:pairs,init:init,start:start,stop:stop,run:run,fix:fix,draw:draw,own:own,balls:balls,top:function(){return PN.getBoundingClientRect().top;},get res(){return RES;}};
 })();
 /* workshop_learn_cn.js — GUILD WORKSHOP: how it is taught (23-12).
    Research: Nielsen Norman (70 people): tutorial cards to swipe through did not raise success and made tasks feel harder. George Fan (Plants vs. Zombies): do instead of read, once is enough,
