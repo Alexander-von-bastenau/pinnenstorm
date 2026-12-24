@@ -67,6 +67,7 @@ var css = [
 '@media (max-aspect-ratio:2/3){#wmLand .pic.csEnd i{bottom:auto;height:162vw;-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}}@media (min-aspect-ratio:2/3){#wmLand .pic.csEnd i{background-position:50% 30%}}',
 /* on a computer: the picture stands in the middle, the same picture, soft and dark, fills the sides */
 '@media (min-aspect-ratio:1/1){#wmLand .pic.csEnd:before{content:"";position:absolute;inset:-6%;background:var(--e) 50% 40%/cover;filter:blur(22px) brightness(.5)}#wmLand .pic.csEnd i{background-size:auto 112%;background-position:50% 0;-webkit-mask:linear-gradient(90deg,#0000 calc(50% - 37vh),#000 calc(50% - 30vh),#000 calc(50% + 30vh),#0000 calc(50% + 37vh));mask:linear-gradient(90deg,#0000 calc(50% - 37vh),#000 calc(50% - 30vh),#000 calc(50% + 30vh),#0000 calc(50% + 37vh))}}',
+'#wmLand .pic.csEnd i{transition:filter .5s}#wmLand.csOnPath .pic.csEnd i{filter:brightness(.6) saturate(.8)}', /* the steps stay readable on the picture of the ending */
 /* he joins you */
 '#wmLand .csJoin{position:absolute;inset:0;z-index:5;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));background:radial-gradient(90% 60% at 50% 36%,color-mix(in srgb,var(--c) 55%,#1b0f4a) 0,#1b0f4a 60%,#0b0730 100%)}',
 '#wmLand .csJoin .ray{position:absolute;left:50%;top:34%;width:210vmax;height:210vmax;margin:-105vmax 0 0 -105vmax;background:repeating-conic-gradient(#fff2 0 9deg,#fff0 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 46%);mask:radial-gradient(circle,#000 0,#0000 46%);animation:csSpin 60s linear infinite}@keyframes csSpin{to{transform:rotate(360deg)}}',
@@ -115,7 +116,7 @@ function wait(id, nd) { var d = world(id), f = world(nd); LAY.onclick = null;
   $('csBack').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.go('sys'); }; $('csTo').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.fly(nd); }; }
 
 /* speech: hero left, the other Storm Child or you on the right; with pic the people are already in the picture */
-function scene(id, lines, done, o) { o = o || {}; var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
+function scene(id, lines, done, o) { o = o || {}; LAY.classList.remove('csOnPath'); var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
   var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: rname(id), c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: 'r', k: 1 } };
   a.innerHTML = '<div class="csCast' + (o.pic ? ' pic' : '') + '"></div><div class="bx"><div class="say"></div><button class="csSkip">Skip</button></div>'; var cast = a.querySelector('.csCast'), box = a.querySelector('.say');
   function fin() { LAY.onclick = null; done && done(); }
@@ -136,7 +137,7 @@ function spots(id) { var r = LAY.getBoundingClientRect(), w = r.width, h = r.hei
 function floorOf(id, show) { var r = LAY.getBoundingClientRect(), key = id + r.width + 'x' + r.height, c = LAY.querySelector('.csCard'); if (FLOOR[key] || !c || r.width > r.height) return false; var t = 1e9; for (var i = 0; i < 5; i++) { show(i); t = Math.min(t, c.getBoundingClientRect().top - r.top); } FLOOR[key] = t; return t - 50 < r.height * WAY[0][1]; }
 var ICO = { map: '<svg class="ic" viewBox="0 0 36 36"><path d="M18 3 27 14 18 33 9 14Z" fill="#fff" stroke="#1b0f4a" stroke-width="2" stroke-linejoin="round"/><path d="M9 14h18M18 3v30" stroke="#1b0f4a" stroke-width="1.6" opacity=".5"/><path d="M4 22l3 5-3 6-2-6zM32 22l3 5-3 6-2-6z" fill="#fff" stroke="#1b0f4a" stroke-width="1.6"/></svg>', ult: '<svg class="ic" viewBox="0 0 36 36"><path d="M21 2 7 20h9l-3 14 16-19h-9z" fill="#ffd23a" stroke="#1b0f4a" stroke-width="2.2" stroke-linejoin="round"/></svg>' };
 function stars(n, c) { var o = ''; for (var i = 0; i < 3; i++) o += '<u' + (i < n ? ' class="on"' : '') + '></u>'; return '<' + c + '>' + o + '</' + c.split(' ')[0] + '>'; }
-function path(id, from, sel) { var d = world(id), sd = S.worlds[id], w = W(id), a = A(), sp = spots(id), cur = Math.min(4, w.n), done = w.n >= 5, at = from != null ? from : cur; LAY.onclick = null;
+function path(id, from, sel) { LAY.classList.add('csOnPath'); var d = world(id), sd = S.worlds[id], w = W(id), a = A(), sp = spots(id), cur = Math.min(4, w.n), done = w.n >= 5, at = from != null ? from : cur; LAY.onclick = null;
   function way(k) { var p = 'M' + sp[0].join(' '); for (var i = 1; i <= k; i++) { var q = sp[i - 1], r = sp[i], my = (q[1] + r[1]) / 2; p += 'C' + q[0] + ' ' + my + ' ' + r[0] + ' ' + my + ' ' + r[0] + ' ' + r[1]; } return p; }
   var h = '<div class="csTop"><b>' + esc(d.name) + '</b><span>' + esc(done ? d.hero + ' is with you' : sd.title) + '</span></div><svg class="csWay"><path class="csDots" d="' + way(4) + '"/>' + (cur ? '<path class="csDots on" d="' + way(done ? 4 : cur) + '"/>' : '') + '</svg>';
   sd.levels.forEach(function (l, i) { var c = i < w.n ? 'done' : i === w.n ? 'cur' : 'lock';
@@ -146,7 +147,7 @@ function path(id, from, sel) { var d = world(id), sd = S.worlds[id], w = W(id), 
   a.innerHTML = h; var m = a.querySelector('.csMe'), pal = a.querySelector('.csPal'), card = a.querySelector('.csCard');
   function put(k) { [m, pal].forEach(function (e) { if (e) { e.style.left = sp[k][0] + 'px'; e.style.top = sp[k][1] + 'px'; } }); }
   function show(i) { var l = sd.levels[i], lock = i > w.n; a.querySelectorAll('.csN').forEach(function (b, k) { b.classList.toggle('sel', k === i); });
-    card.innerHTML = '<small>Step ' + (i + 1) + '</small><h3>' + esc(l.name) + '</h3><p>' + (lock ? 'First: ' + esc(sd.levels[w.n].name) : esc(goal(id, i))) + '</p>' + (i < w.n ? stars(w.st[i] | 0, 'div class="big"').replace('</div class="big">', '</div>') : '') +
+    card.innerHTML = '<small>Step ' + (i + 1) + '</small><h3>' + esc(l.name) + '</h3><p>' + (lock ? 'First: ' + esc(sd.levels[w.n].name) : esc(goal(id, i))) + '</p>' + (i < w.n ? stars(w.st[i] | 0, 'div class="big"').replace('</div class="big">', '</div>') + ((w.st[i] | 0) < 3 ? '<small>3 stars: ' + (l.kind === 'hero' || l.kind === 'rival' ? 'keep half your health' : 'keep 2 balls') + '</small>' : '') : '') +
       '<div class="row">' + (done ? '<button class="go2" id="csEnd">See the ending</button>' : '') + (lock ? '<button class="go2" id="csPrev">Show me</button>' : '<button class="go" id="csGo">' + (i < w.n ? 'Play again' : 'Play') + '</button>') + '</div>'; fit();
     var b = $('csGo'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); start(id, i); }; b = $('csPrev'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(w.n); }; b = $('csEnd'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); setPic(id, 1); a.innerHTML = ''; scene(id, sd.end, function () { path(id); }, { pic: 1 }); }; }
   a.querySelectorAll('.csN').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(+b.dataset.i); }; });
@@ -224,6 +225,8 @@ function turn(t) { if (!t || G.turn !== 0 || G.phase !== 'aim') return; t.cur = 
 function doors() { var f = [], have = [], R = L.pinR + 8; G.pins.forEach(function (q, i) { if (!q.alive || q.wall) return; if (q.sp === 'tunA' && q.spOwn === 0) have.push(q); else if (!q.sp && !q.gold && !q.jack && q.fz == null && q.row >= 5 && q.row <= 9) f.push(i); });
   for (var n = 0; n < 2 && f.length; n++) { var best = -1, bd = -1; f.forEach(function (i) { var q = G.pins[i], d = 1e9; have.forEach(function (h) { d = Math.min(d, Math.hypot(q.x - h.x, q.y - h.y)); }); if (d > bd) { bd = d; best = i; } }); if (best < 0) break; setSp(best, 'tunA', 0, { solid: true, r: R }); have.push(G.pins[best]); } G.pins._b = null; }
 if (typeof drawTunnelLinks === 'function') { var _tl = drawTunnelLinks; drawTunnelLinks = function (pins) { var t = st(); if (!t || t.kind !== 'tunnel') return _tl.apply(this, arguments); var o = pins.filter(function (q) { return q.alive && q.sp === 'tunB'; }); pins.forEach(function (q) { if (q.alive && q.sp === 'tunA') _tl([q].concat(o)); }); }; }
+/* pills, targets and pits never land on a crystal that already carries a heart, a lamp or a block of the door */
+if (typeof freePins === 'function') { var _fp = freePins; freePins = window.freePins = function () { var f = _fp.apply(this, arguments), t = st(); if (!t || t.duel || !(t.mk || t.door)) return f; return f.filter(function (i) { return !(t.mk && t.mk[i] === 1) && !G.pins[i].door; }); }; }
 /* how much you have so far */
 function elig(i) { var p = G.pins[i]; return p && !p.wall && !p.gold && !p.jack && !p.sp && p.fz == null; }
 function live(t) { var lv = G.live, k = t.kind; if (k === 'drain' || k === 'heal') return Math.max(0, G.hp[0] - t.h0);
@@ -333,7 +336,7 @@ window.addEventListener('resize', function () { if (!chip.classList.contains('hi
 window.COTS_STORIES = { land: land, orvan: orvan, next: next, needs: needs, begin: begin, back: back, state: function () { return P; }, world: W, need: need, goal: goal, st: st, value: value, open9: open9,
   owns: function (id) { return id === 'spark' || open9() || CW.healed(id); }, count: function () { return open9() ? 9 : WD.worlds.filter(function (w) { return S.worlds[w.id] && CW.healed(w.id); }).length; },
   /* one line under the Campaign button */
-  label: function () { var n = next(); if (!n) return 'Storm Map'; var w = W(n), d = world(n); return w.n ? d.name + ' · step ' + (w.n + 1) : 'Next: ' + d.name; },
+  label: function () { var n = next(); return n ? world(n).name : 'Storm Map'; }, /* only the name: longer texts are cut off on the button */
   reset: function () { P = {}; save(); WD.worlds.forEach(function (w) { CW.heal(w.id, false); }); },
   _sim: function (v) { SIM = v; }, _seed: SEED, _path: path, _join: join, _scene: scene, _ending: ending, _live: live, _settle: settle };
 })();
