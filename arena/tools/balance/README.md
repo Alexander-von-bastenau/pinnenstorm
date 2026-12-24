@@ -19,6 +19,23 @@ python3 -I balance.py run --minutes 50      # about 5,000 matches, for a decisio
 ```
 `OFF THE LINE` = outside the agreed range by more than the margin of the measurement. `MOVED` = clearly different from `reference` in `line.json`, the last measurement of the live game. A change may not add a line to either list. What is already off the line today waits for a decision on the Council card 'Balance of heroes and maps'.
 
+## Hero levels (`arena/level_cn.js`, 24-12-2026)
+```
+python3 -I balance.py levels --minutes 18
+```
+Two rules that must stay true: two equal teams of level 8 play the same match as two teams of level 1 (shots and % of health per shot equal to the reference), and a lead may never be worth more than the agreed limit (`SOFT`, now 8%).
+
+Measured on 24-12-2026 (3,360 matches):
+
+| | Shots per match | % of health per shot | Better player wins |
+|---|---|---|---|
+| Level 1 (reference) | 8.8 | 21.0 | 71.5 (2.3) |
+| Both level 8 | 8.7 | 21.2 | 71.4 (3.0) |
+| Better player 3, rival 8, limit 12% | 9.3 | 19.2 | 61.5 (3.4) |
+| Better player 3, rival 8, limit 8% | 9.2 | 19.2 | 62.5 (4.9) |
+
+So at equal level the game is on the line, and the biggest possible lead is NOT: it costs skill about 9 points, with 8% as well as with 12%. Between two equal players the biggest lead gives 55 to 57%. How much a lead may be worth is for Jeffrey and David (Council card Hero levels). Change `STEP`, `SOFT`, the health rule, the rank gate or the levels of the AI rivals = run this again. A normal `run` measures without levels.
+
 ## Back to the line, in this order
 1. The change itself: make it weaker or stronger until the numbers are back.
 2. The map: a map that favours a hero is changed, the hero is not (standing rule, 27-11).

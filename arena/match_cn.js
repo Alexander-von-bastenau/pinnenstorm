@@ -63,7 +63,7 @@ function paint(force){var t=team(),k=t.join()+own().length,f=full(t),d=$('cnTeam
   if(d&&(force!==false||lastKey!==k)){d.querySelector('.sl').innerHTML=f.map(function(id){return '<i title="'+esc(hname(id))+'"><img alt="'+esc(hname(id))+'" src="'+ball(id)+'"></i>';}).join('');d.querySelector('small').textContent=t.length<3?'Storm Sparks fill the empty places. Win heroes on the Storm Map.':'These three fight for you. Tap a hero to change them.';}
   document.querySelectorAll('#cnPg_heroes .cnHc[data-h]').forEach(function(c){c.classList.toggle('tmIn',t.indexOf(c.getAttribute('data-h'))>=0);});
   var b=$('bCpu');if(b){var s=b.querySelector('.tmB');if(!s||s.dataset.k!==f.join()+(ball(f[0])||'').length){if(!s){s=document.createElement('span');s.className='tmB';b.appendChild(s);}s.dataset.k=f.join()+(ball(f[0])||'').length;s.innerHTML=f.map(function(id){return '<img alt="" src="'+ball(id)+'">';}).join('');}}
-  lastKey=k;}
+  lastKey=k;try{window.COTS_LVL&&COTS_LVL.deco();}catch(e){}}
 /* heroes you have not won yet */
 var KS='cots-hero-seen';
 function lock(){var o=own(),cs=document.querySelectorAll('#cnPg_heroes .cnHc[data-h]'),pg=$('cnPg_heroes'),see=null;try{see=JSON.parse(ls(KS)||'null');}catch(e){}
@@ -96,7 +96,7 @@ function open(){stop(true);CR.cancel();document.querySelectorAll('.ov.show').for
   var t=team(),f=full(t);
   ov.innerHTML='<div><h2>Looking for an opponent</h2><p></p></div><div class="eye"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#7fe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#8b5cff" stop-opacity="0"/></linearGradient></defs>'+ARMS+'</svg><canvas width="260" height="260"></canvas></div>'+
    '<div class="me"><div class="b">'+f.map(function(id){return '<img alt="'+esc(hname(id))+'" src="'+ball(id)+'">';}).join('')+'</div><span><b>Your team</b>'+(t.length<3?'with Storm Sparks':'Change it on the Heroes page')+'</span></div><button type="button">Stop</button>';
-  ov.classList.remove('hit');ov.classList.add('show');
+  ov.classList.remove('hit');ov.classList.add('show');try{window.COTS_LVL&&COTS_LVL.deco();}catch(e){}
   var c=ov.querySelector('canvas'),n=0;S={t0:Date.now(),done:false};
   function spin(){try{var i=Math.floor(Math.random()*D.length);AVA.face(c,D[i].av);if(n++%3===0&&AU.tick)AU.tick();}catch(e){}}spin();S.reel=setInterval(spin,130);
   ov.querySelector('button').onclick=function(){if(S&&S.done)return;try{if(NETCN.ready&&NETCN.busy()&&!NETCN.unseek())return;}catch(e){}stop();var h=$('ovTitle');if(h)h.classList.add('show');};
@@ -112,6 +112,7 @@ function ai(){if(!S)return;S.done=true;clearInterval(S.reel);clearInterval(S.tic
   try{AVA.face(ov.querySelector('canvas'),x.av);}catch(e){}ov.querySelector('h2').textContent=x.n+' takes the challenge!';ov.querySelector('p').textContent=x.ti;ov.classList.add('hit');try{navigator.vibrate&&navigator.vibrate(25);SND.impact&&SND.impact(6000,false,1);}catch(e){}
   CR.ready({name:x.n,map:x.map,lvl:level(rt),lvlN:x.ti,rv:rv,ri:i,d:df,rt:rt});try{CNPROF.setOpp(x.av);}catch(e){}
   setTimeout(function(){stop(true);var me=(ls('cots-nick')||'You').slice(0,14),go=function(){newGame('cpu',[mine,rv.team.slice()]);};
+    try{window.COTS_LVL&&COTS_LVL.vs([mine,rv.team],0,{rv:rv,ri:i,rt:rt});}catch(e){}
     try{NETCN.vs([mine,rv.team],[me,x.n],0,go,{ai:true,map:x.map,ot:rt,mt:o.t});}catch(e){go();}},850);}
 window.COTS_MATCH={open:open,stop:stop,team:team,put:put,busy:function(){return !!S;}};
 

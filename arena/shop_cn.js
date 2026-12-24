@@ -1,6 +1,7 @@
 /* shop_cn.js — the Flux Shop (23-12, Jeffrey). Loaded by index.html AFTER the main script.
    WHAT IT DOES
-   - Flux is only EARNED by playing (finished Battle or online duel, win bonus, first Daily of the day). No real money, no random packs,
+   - 24-12 (Jeffrey): the money of this shop is now called PRISMS. Flux is the money that levels up heroes (level_cn.js). The ledger stayed the same.
+   - Prisms are only EARNED by playing (won Battle or duel, first Daily of the day, new rank, legendary Storm Core). No real money, no random packs,
      no countdowns, never power (principle p7). A skin changes pictures only: ball size, bounce, damage, trails and sounds stay the same (p9).
    - Shop page: a living showroom. Honeycomb of heroes, the hero on a storm crystal, a "how it looks in play" view at real size, three crystals with the looks.
    - Skins show in: hero pick, dock, ball in flight, ultimate splash, versus screen, profile icons. Storm Children outfits show in the match portrait.
@@ -12,7 +13,7 @@
 (function(){
 var OPEN=false;
 var K='cots-shop',KD='cots-shop-dev';
-var EARN={match:25,win:10,daily:60},FIRST=160,PRICE={R:540,E:1350,L:2700};
+var EARN={win:5,daily:40,rank:100,core:60},FIRST=160,PRICE={R:540,E:1350,L:2700};
 var RAR={R:['Rare','#39b8ff'],E:['Epic','#c765ff'],L:['Legendary','#ffb52e']};
 var DIR='skins/';
 var IDS=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid'];
@@ -53,21 +54,22 @@ var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').match
 
 /* ---------------- the ledger ---------------- */
 function get(){var o=null;try{o=JSON.parse(ls(K)||'null');}catch(e){}
-  if(!o||o.v!==1||typeof o!=='object'){o={v:1,ep:0,e:{},own:{},eq:{},wish:'',day:'',ts:0};ls(KD,null);}
-  ['e','own','eq'].forEach(function(k){if(!o[k]||typeof o[k]!=='object')o[k]={};});return o;}
+  if(!o||o.v!==1||typeof o!=='object'){o={v:1,ep:0,e:{},own:{},eq:{},x:{},wish:'',day:'',ts:0};ls(KD,null);}
+  ['e','own','eq','x'].forEach(function(k){if(!o[k]||typeof o[k]!=='object')o[k]={};});return o;}
 function put(o){o.ts=Date.now();ls(K,JSON.stringify(o));}
 /* every fresh ledger gets a new device number: earnings on this phone are never confused with earlier ones after a logout */
 function dev(){var d=ls(KD);if(!d){d='d'+Date.now().toString(36)+Math.floor((window.performance?performance.now():1)*1000%46656).toString(36);ls(KD,d);}return d;}
 function sum(m){var t=0;Object.keys(m).forEach(function(k){var n=+m[k];if(isFinite(n)&&n>0)t+=n;});return t;}
-function bal(o){o=o||get();return Math.max(0,sum(o.e)-sum(o.own));}
+function bal(o){o=o||get();return Math.max(0,sum(o.e)-sum(o.own)-sum(o.x));}/* x = spent on Flux and packs, per phone */
+function spend(n){var o=get();if(bal(o)<n)return false;var d=dev();o.x[d]=(+o.x[d]||0)+n;put(o);return true;}
 function earn(n){var o=get(),d=dev();o.e[d]=(+o.e[d]||0)+n;put(o);}
 window.COTS_SHOP_MERGE=function(a,b){try{a=JSON.parse(a);}catch(e){a=null;}try{b=JSON.parse(b);}catch(e){b=null;}
   if(!a||a.v!==1)return JSON.stringify(b||a);if(!b||b.v!==1)return JSON.stringify(a);
   if((a.ep||0)!==(b.ep||0))return JSON.stringify((a.ep||0)>(b.ep||0)?a:b);/* a reset wins over older copies */
-  var n=(a.ts||0)>=(b.ts||0)?a:b,o={v:1,ep:a.ep||0,e:{},own:{},eq:n.eq||{},wish:n.wish||'',day:(a.day||'')>(b.day||'')?a.day||'':b.day||'',ts:Math.max(a.ts||0,b.ts||0)};
-  [a,b].forEach(function(s){Object.keys(s.e||{}).forEach(function(k){o.e[k]=Math.max(o.e[k]||0,+s.e[k]||0);});
+  var n=(a.ts||0)>=(b.ts||0)?a:b,o={v:1,ep:a.ep||0,e:{},own:{},x:{},eq:n.eq||{},wish:n.wish||'',day:(a.day||'')>(b.day||'')?a.day||'':b.day||'',ts:Math.max(a.ts||0,b.ts||0)};
+  [a,b].forEach(function(s){Object.keys(s.e||{}).forEach(function(k){o.e[k]=Math.max(o.e[k]||0,+s.e[k]||0);});Object.keys(s.x||{}).forEach(function(k){o.x[k]=Math.max(o.x[k]||0,+s.x[k]||0);});
     Object.keys(s.own||{}).forEach(function(k){o.own[k]=k in o.own?Math.min(o.own[k],+s.own[k]||0):(+s.own[k]||0);});});
-  ['e','own','eq'].forEach(function(f){var s={};Object.keys(o[f]).sort().forEach(function(k){s[k]=o[f][k];});o[f]=s;});/* same text on both phones */
+  ['e','own','x','eq'].forEach(function(f){var s={};Object.keys(o[f]).sort().forEach(function(k){s[k]=o[f][k];});o[f]=s;});/* same text on both phones */
   return JSON.stringify(o);};
 function owned(o,id){return Object.prototype.hasOwnProperty.call(o.own,id);}
 function price(o,s){return s.r==='R'&&!Object.keys(o.own).length?FIRST:PRICE[s.r];}
@@ -133,19 +135,13 @@ window.COTS_SKINS={mine:function(){var o={};IDS.forEach(function(h){var s=eqOf(h
 var LAST=null;
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function bigger(a,b){return a>b?a:b;}
-function award(n,why,host){if(!isOpen())return;earn(n);LAST={n:n,why:why};show(host);}
+function award(n,why,host){if(!isOpen())return;earn(n);var fx=0;try{fx=COTS_LVL.daily();}catch(e){}LAST={n:n,why:why,fx:fx};show(host);}
 function wishLine(){var o=get(),s=BY[o.wish];if(!s||owned(o,s.id))return '';var p=price(o,s),b=bal(o),k=Math.min(1,b/p);
   return '<div class="fxW"><img alt="" src="'+(s.h==='kid'?url(s,String(boy())):url(s,'b'))+'"><div><span>'+esc(s.n)+(b>=p?': ready to unlock!':' · '+fmt(p-b)+' to go')+'</span><i><u style="width:'+(k*100).toFixed(1)+'%"></u></i></div></div>';}
 function show(host){var h=$(host);if(!h)return;var old=h.querySelector('.fxGain');if(old)old.remove();
-  var d=document.createElement('div');d.className='fxGain';d.innerHTML='<div class="g">'+FLUX+'<b>+'+LAST.n+'</b><span>'+esc(LAST.why)+'</span></div>'+wishLine();
+  var d=document.createElement('div');d.className='fxGain';d.innerHTML='<div class="g">'+(LAST.fx?FX+'<b>+'+LAST.fx+'</b>':'')+PR+'<b>+'+LAST.n+'</b><span>'+esc(LAST.why)+'</span></div>'+wishLine();
   var a=host==='ovEnd'?$('endText'):h.querySelector('.sub');if(a&&a.parentNode)a.insertAdjacentElement('afterend',d);else h.appendChild(d);}
-var _eg=window.endGame;
-window.endGame=function(){var g=window.G,r=_eg.apply(this,arguments);
-  try{var f=$('ovEnd').querySelector('.fxGain');if(f)f.remove();
-    if(g&&!g.fxDone&&g.phase==='over'&&!g.daily&&!g.camp&&!g.tutorial&&!g.testMode&&(g.ranked||g.mode==='online')){
-      var me=g.mode==='online'?(g.me|0):0,shots=(g.log||[]).length;g.fxDone=1;
-      if(shots>=2){var w=g.hp[me]>g.hp[1-me];award(EARN.match+(w?EARN.win:0),w?'duel won':'duel finished','ovEnd');}}}catch(e){}
-  return r;};
+/* 24-12: what a match gives (Flux, Prisms, Storm Cores) is in level_cn.js */
 /* the first finished Daily of the day */
 (function(){var o=$('ovDaily');if(!o)return;new MutationObserver(function(){try{if(!o.querySelector('#dlyAgain')||o.querySelector('.fxGain')||!isOpen())return;var t=today(),l=get();if(bigger(l.day||'',t)===l.day)return;
     l.day=t;put(l);award(EARN.daily,'first Daily today','ovDaily');}catch(e){}}).observe(o,{childList:true});})();
@@ -169,7 +165,8 @@ var tryOff=0;setInterval(function(){if(!TRY){tryOff=0;return;}var g=window.G,t=$
 
 /* ---------------- icons ---------------- */
 var gid=0;
-var FLUX='<img class="fxI" alt="Flux" src="'+DIR+'flux.webp">';/* 24-12: storm whirl, drawn by ChatGPT, chosen by Jeffrey (David: the old crystal was too basic) */
+var PR='<img class="fxI" alt="Prisms" src="'+DIR+'prism.webp">';/* 24-12: cut prism, drawn by ChatGPT */
+var FX='<img class="fxI" alt="Flux" src="'+DIR+'flux.webp">';/* 24-12: storm whirl, drawn by ChatGPT, chosen by Jeffrey (David: the old crystal was too basic) */
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.800 2.800 5.900 6.400.800-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.800Z"/></svg>';
 var LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.500a5 5 0 0 1 10 0V10h1.500v10.500h-13V10Zm2.400 0h5.200V7.500a2.600 2.600 0 0 0-5.200 0Z" fill="currentColor"/></svg>';
 
@@ -178,7 +175,8 @@ var css=[
 '#cnPg_shop.fx{background:radial-gradient(90% 46% at 50% 46%,color-mix(in srgb,var(--a) 34%,#1a1060) 0%,#120a40 48%,#050b24 100%);transition:--a .4s}',
 '#cnPg_shop .fxTop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 4px}',
 '#cnPg_shop .fxTop h2{font-size:26px}',
-'html body #cnPg_shop .fxBal{display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:3px 13px 3px 7px!important;border-radius:22px!important;border:2px solid #4fe3ff!important;background:#0a1a4acc!important;box-shadow:0 0 14px #2fd0ff55!important;color:#fff!important;font:400 19px "Lilita One",system-ui!important;text-shadow:none!important;cursor:pointer}',
+'html body #cnPg_shop .fxBal{display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:3px 13px 3px 7px!important;border-radius:22px!important;border:2px solid #ff9a5a!important;background:#2a0f4acc!important;box-shadow:0 0 14px #ff7ad955!important;color:#fff!important;font:400 19px "Lilita One",system-ui!important;text-shadow:none!important;cursor:pointer}',
+'#cnPg_shop .fxSeg{display:flex;flex:none;padding:3px;border-radius:20px;background:#0a0634cc;border:2px solid #5b46c8}html body #cnPg_shop .fxSeg button{width:auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:4px 14px!important;border:0!important;border-radius:16px!important;background:none!important;box-shadow:none!important;color:#cfc6ff!important;font:400 18px "Lilita One",system-ui!important;text-shadow:none!important}html body #cnPg_shop .fxSeg button.on{background:linear-gradient(180deg,#8f6bff,#5a34d8)!important;color:#fff!important}#cnPg_shop .fxTw{display:flex;align-items:center;gap:8px;min-width:0}#cnPg_shop #fxFl{display:flex;align-items:center;gap:3px;font:400 16px "Lilita One",system-ui;color:#bfefff}#cnPg_shop #fxFl .fxI{width:21px;height:21px}@media(max-width:350px){html body #cnPg_shop .fxSeg button{padding:4px 9px!important;font-size:16px!important}#cnPg_shop #fxFl{font-size:14px}}',
 '.fxI{width:26px;height:26px;flex:none;vertical-align:middle}#cnPg_shop .fxBal.pop .fxI{animation:fxPop .5s}@keyframes fxPop{40%{transform:scale(1.5) rotate(-12deg)}}',
 /* honeycomb */
 '#cnPg_shop .fxHive{display:flex;flex-direction:column;align-items:center;gap:0;padding:2px 0 0}',
@@ -227,14 +225,15 @@ var css=[
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 /* ---------------- the page ---------------- */
-var pg=$('cnPg_shop'),soon=pg.innerHTML,SEL='ninja',LOOK='',MODE='body',built=false,sure=0;
+var VIEW='looks',pg=$('cnPg_shop'),soon=pg.innerHTML,SEL='ninja',LOOK='',MODE='body',built=false,sure=0;
 function looks(h){return SK.filter(function(s){return s.h===h;});}
 function hero(h){return h==='kid'?{id:'kid',name:'Storm Child',col:'#8b5cff'}:heroById(h);}
 function build(){pg.classList.add('fx');
-  pg.innerHTML='<div class="fxTop"><h2>Shop</h2><button class="fxBal" id="fxBal" aria-label="Your Flux. How to earn more"></button></div>'
+  pg.innerHTML='<div class="fxTop"><div class="fxSeg" id="fxSeg" role="tablist"><button data-v="looks" role="tab">Looks</button><button data-v="cards" role="tab">Packs</button></div><div class="fxTw"><span id="fxFl"></span><button class="fxBal" id="fxBal" aria-label="Your Prisms. How to earn more"></button></div></div><div id="lvShop"></div>'
    +'<div class="fxHive" id="fxHive"></div><div class="fxStage" id="fxStage"><canvas id="fxCv"></canvas><button class="fxWish" id="fxWish" aria-label="Save up for this look">'+HEART+'</button><button class="fxFlip" id="fxFlip"></button></div>'
    +'<div class="fxName" id="fxName"></div><div class="fxLooks" id="fxLooks"></div><div class="fxAct" id="fxAct"></div>';
   $('fxBal').onclick=earnSheet;
+  $('fxSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;VIEW=b.getAttribute('data-v');snd('tick');buzz(8);render();};
   $('fxFlip').onclick=function(){MODE=MODE==='body'?'play':'body';flipT=0;snd('tick');render();};
   $('fxCv').onclick=function(){if(SEL!=='kid')$('fxFlip').click();};
   $('fxWish').onclick=function(){var o=get();if(!LOOK)return;o.wish=o.wish===LOOK?'':LOOK;put(o);buzz(10);render();};
@@ -244,23 +243,26 @@ function build(){pg.classList.add('fx');
 function hive(){var o=get(),l=['kid'].concat(IDS);function one(h){var s=eqOf(h),n=looks(h),c=ownedN(o,h),src=h==='kid'?(s?url(s,String(boy())):(KS.keep?KS.keep[0]:STORM_KIDS[0])):(s?url(s,'b'):O.icon[h]);
     return '<button class="fxO'+(h===SEL?' on':'')+(h==='kid'?' k':'')+'" data-h="'+h+'" aria-label="'+esc(hero(h).name)+', '+c+' of '+n.length+' looks"><img alt="" src="'+src+'"><u>'+n.map(function(x,i){return '<i class="'+(i<c?'y':'')+'"></i>';}).join('')+'</u></button>';}
   return '<div>'+l.slice(0,5).map(one).join('')+'</div><div>'+l.slice(5).map(one).join('')+'</div>';}
-function render(){if(!built||!isOpen())return;var o=get(),h=hero(SEL),s=BY[LOOK]||null,ls0=looks(SEL),b=bal(o),eq=eqOf(SEL);
+function render(){if(!built||!isOpen())return;
+  pg.classList.toggle('cards',VIEW==='cards');[].forEach.call($('fxSeg').children,function(b){var a=b.getAttribute('data-v')===VIEW;b.classList.toggle('on',a);b.setAttribute('aria-selected',a);});
+  try{$('fxFl').innerHTML=FX+fmt(COTS_LVL.flux());if(VIEW==='cards')COTS_LVL.shop($('lvShop'));}catch(e){}
+  var o=get(),h=hero(SEL),s=BY[LOOK]||null,ls0=looks(SEL),b=bal(o),eq=eqOf(SEL);
   if(s&&s.h!==SEL){s=null;LOOK='';}
   pg.style.setProperty('--o',Math.max(45,Math.min(window.innerHeight<=700?48:58,(pg.clientWidth||390)*.142)).toFixed(1)+'px');pg.style.setProperty('--a',s?s.c:h.col);pg.classList.toggle('few',ls0.length>2);
-  $('fxBal').innerHTML=FLUX+fmt(b);$('fxHive').innerHTML=hive();
+  $('fxBal').innerHTML=PR+fmt(b);$('fxHive').innerHTML=hive();
   $('fxFlip').textContent=MODE==='body'?'In play':'Full body';$('fxFlip').style.setProperty('display',SEL==='kid'?'none':'block','important');
   var w=$('fxWish');w.style.setProperty('display',s&&!owned(o,s.id)?'block':'none','important');w.classList.toggle('on',!!s&&o.wish===s.id);w.setAttribute('aria-pressed',!!s&&o.wish===s.id);
   $('fxName').style.setProperty('--rc',s?RAR[s.r][1]:'#c9c3ff');
   $('fxName').innerHTML='<b>'+esc(s?s.n:h.name)+'</b>'+(s?'<em>'+RAR[s.r][0]+'</em>':'')+'<p>'+esc(s?s.t:(SEL==='kid'?'Your own colours, from Edit Stormchild.':'The one everybody knows.'))+'</p>';
   function crystal(x){var p=x?price(o,x):0,own=!x||owned(o,x.id),on=(x?x.id:'')===LOOK,worn=(eq?eq.id:'')===(x?x.id:''),src=SEL==='kid'?(x?url(x,String(boy())):(KS.keep?KS.keep[0]:STORM_KIDS[0])):(x?url(x,'b'):O.icon[SEL]);
-    return '<button class="fxL'+(on?' on':'')+(SEL==='kid'?' k':'')+'" data-s="'+(x?x.id:'')+'" style="--rc:'+(x?RAR[x.r][1]:'#9a8fd8')+'" aria-label="'+esc(x?x.n:'Original')+'"><s></s><img alt="" src="'+src+'">'+(worn?'<span class="w">WORN</span>':own?'<span>OWNED</span>':'<span>'+FLUX+fmt(p)+'</span>')+'</button>';}
+    return '<button class="fxL'+(on?' on':'')+(SEL==='kid'?' k':'')+'" data-s="'+(x?x.id:'')+'" style="--rc:'+(x?RAR[x.r][1]:'#9a8fd8')+'" aria-label="'+esc(x?x.n:'Original')+'"><s></s><img alt="" src="'+src+'">'+(worn?'<span class="w">WORN</span>':own?'<span>OWNED</span>':'<span>'+PR+fmt(p)+'</span>')+'</button>';}
   $('fxLooks').innerHTML=[null].concat(ls0).map(crystal).join('');
   var a='',own=!s||owned(o,s.id),worn=(eq?eq.id:'')===(s?s.id:'');
   if(s&&SEL!=='kid')a+='<button class="g" data-a="try">Try it</button>';
   if(worn)a+='<button class="d" data-a="">Wearing it</button>';
   else if(own)a+='<button data-a="eq">Wear it</button>';
-  else{var p=price(o,s);if(b>=p)a+='<button data-a="buy" class="'+(sure?'sure':'')+'">'+(sure?'Sure? ':'Unlock ')+FLUX+fmt(p)+'</button>';
-    else a+='<button class="n" data-a="need"><i style="width:'+(b/p*100).toFixed(1)+'%"></i><span>'+FLUX+fmt(p-b)+' to go</span></button>';}
+  else{var p=price(o,s);if(b>=p)a+='<button data-a="buy" class="'+(sure?'sure':'')+'">'+(sure?'Sure? ':'Unlock ')+PR+fmt(p)+'</button>';
+    else a+='<button class="n" data-a="need"><i style="width:'+(b/p*100).toFixed(1)+'%"></i><span>'+PR+fmt(p-b)+' to go</span></button>';}
   $('fxAct').innerHTML=a;if(s){if(SEL==='kid')img(s,String(boy()));else{img(s,'b');img(s,'f');}}}
 function act(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a'),s=BY[LOOK],o=get();
   if(a==='try'&&s)return tryIt(s);
@@ -318,8 +320,8 @@ gate();setInterval(gate,250);
 var shw=document.createElement('div');shw.id='fxShow';shw.setAttribute('role','dialog');document.body.appendChild(shw);
 function close(){shw.classList.remove('on');shw.innerHTML='';SHOW=null;}
 function earnSheet(){var d=false;try{d=!!COTS_DEV();}catch(e){}
-  function row(t,n){return '<div class="rw"><span>'+t+'</span><b>'+FLUX+'+'+n+'</b></div>';}
-  shw.innerHTML='<div class="in"><h3>Earn Flux</h3><p>Play and collect Flux.</p>'+row('Finish a Battle or an online duel',EARN.match)+row('Win it',EARN.win)+row('First Daily of the day',EARN.daily)+(!Object.keys(get().own).length?'<p style="margin-top:12px">Your first Rare look costs only '+FIRST+'.</p>':'')
+  function row(t,n){return '<div class="rw"><span>'+t+'</span><b>'+PR+'+'+n+'</b></div>';}
+  shw.innerHTML='<div class="in"><h3>Earn Prisms</h3><p>For looks, Flux and packs.</p>'+row('Win a Battle or a duel',EARN.win)+row('First Daily of the day',EARN.daily)+row('Reach a new rank (every 100 trophies)',EARN.rank)+row('In every Legendary Storm Core',EARN.core)+(!Object.keys(get().own).length?'<p style="margin-top:12px">Your first Rare look costs only '+FIRST+'.</p>':'')
    +'<div class="bt"><button class="fxB" data-x="play">Play now</button><button class="fxB g" data-x="x">Close</button></div>'
    +(d?'<div class="tst"><p>Only for Jeffrey and David</p><div class="bt" style="margin-top:0"><button class="fxB g" data-x="add">+3,000 test</button><button class="fxB g" data-x="zero">Start over</button></div></div>':'')+'</div>';
   shw.classList.add('on');}
@@ -353,5 +355,5 @@ function unlock(s){shw.innerHTML='<canvas></canvas><div class="rv"><h3>'+esc(s.n
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);}
 function bit(x,y,R,s,k){var a=Math.random()*6.283,v=(80+Math.random()*320)*k;return {x:x+Math.cos(a)*R*.5,y:y+Math.sin(a)*R*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,s:3+Math.random()*9,a:a,w:(Math.random()-.5)*12,l:.5+Math.random()*1.1,c:['#ffd23a','#fff3b0',s.c,s.c2][Math.floor(Math.random()*4)]};}
-window.COTS_SHOP={skins:SK,get:get,bal:bal,price:price,open:isOpen,select:function(h,l){SEL=h;LOOK=l||'';MODE='body';render();},mode:function(m){MODE=m;render();},earn:earnSheet};
+window.COTS_SHOP={skins:SK,get:get,bal:bal,price:price,open:isOpen,select:function(h,l){VIEW='looks';SEL=h;LOOK=l||'';MODE='body';render();},view:function(v){VIEW=v;render();},spend:spend,gain:function(n){if(isOpen())earn(n);},refresh:function(){render();},earnSheet:function(){earnSheet();},mode:function(m){MODE=m;render();},earn:earnSheet};
 })();

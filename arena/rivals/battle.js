@@ -92,7 +92,7 @@ var css=document.createElement('style');css.textContent=[
 /* ---------- pieces ---------- */
 function cv(w,h,c){var e=document.createElement('canvas');e.width=w;e.height=h;if(c)e.className=c;return e;}
 function big(i,box){var x=D[i],c=cv(10,10);box.innerHTML='';box.appendChild(c);A.full(x.av,function(p){c.width=p.width;c.height=p.height;c.getContext('2d').drawImage(p,0,0);});return c;}
-function heroRow(i,all){var x=D[i],k=all||met(i)>0;return '<div class="rvH">'+x.team.map(function(h){return k?'<i><img alt="'+esc(hn(h))+'" src="'+((window.BALL_IMG&&BALL_IMG[h])||'')+'"></i>':'<i>?</i>';}).join('')+'</div>';}
+function heroRow(i,all){var x=D[i],k=all||met(i)>0,L=window.COTS_LVL?COTS_LVL.rival(i):null;/* 24-12: his hero levels, level_cn.js */return '<div class="rvH">'+x.team.map(function(h,n){return (k?'<i><img alt="'+esc(hn(h))+'" src="'+((window.BALL_IMG&&BALL_IMG[h])||'')+'"></i>':'<i>?</i>')+(L?L[n]:'');}).join('')+'</div>';}
 function noteRow(i){return '<div class="rvN">'+notes(i).map(function(t,k){return t?'<span>'+esc(t)+'</span>':'<span class="q">'+(k===1?'Play once to see heroes and habits':'?')+'</span>';}).filter(function(h,k,a){return !(k===2&&/\?<\/span>$/.test(h));}).join('')+'</div>';}
 function place(i){var me=CR.get().t,tb=table(),t=tb[i].t;return 1+tb.filter(function(x){return x.t>t;}).length+(me>t?1:0);}
 var COL=['#8b5cff','#e6e9ff','#5a6cff','#ff5a78','#ffc23a','#3fe08a','#3cc8ff','#ff78c0','#b06bff'];

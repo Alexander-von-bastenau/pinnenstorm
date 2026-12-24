@@ -34,7 +34,7 @@ window.BAL_SETUP=()=>{
   if(P.k==='eye'){var bb2=-1e9;for(var k2=0;k2<P.tries;k2++){var q2=(Math.random()*2-1)*1.25,e=EYE(p,h,q2),v2=e.g*2+e.n*0.2+Math.random()*0.1;if(v2>bb2){bb2=v2;a=q2;}}}
   a+=norm()*(P.err||0)*Math.PI/180;G.pins._b=null;G.angle=Math.max(-ANG_MAX,Math.min(ANG_MAX,a));shoot();},50);};
  window.MATCH=function(mp,A,B,pol,starter,p2hp){CFG.p2hp=p2hp;TEST.setMap(mp);SERIES={w:[0,0],n:starter,key:'cpu|'+JSON.stringify([A,B]),done:false};POL=pol;__err=0;
-   newGame('cpu',[A,B]);var st=G.turn,g=G;var r=RUN(()=>g.phase==='over'||G!==g,60000);
+   newGame('cpu',[A,B]);if(window.BAL_LV)COTS_LVL.apply(G,BAL_LV);/* hero levels, level_cn.js */var st=G.turn,g=G;var r=RUN(()=>g.phase==='over'||G!==g,60000);
    return {r:r,map:mp,st:st,A:A,B:B,hp:g.hp.map(Math.round),mx:g.mx,log:(g.log||[]).map(x=>[x.p,x.h,x.dmg,x.ulti?1:0,x.n,x.gold,x.jack?1:0]),err:__err,last:window.__last,secs:(performance.now()-(g.t0||0))/1000};};
  return [CFG.p2hp,CFG.regrow,CFG.gold,CFG.ulti,G&&G.turn];};
 window.BAL_PLAYERS=()=>{
