@@ -32,7 +32,7 @@ function show(o) {
 setInterval(function () { if (BACKMAP == null || COTS_WORLDS.isOpen()) return; var t = $('ovTitle'); if (t && t.classList.contains('show')) { try { TEST.setMap(BACKMAP); } catch (e) {} BACKMAP = null; } }, 700);
 /* Campaign button */
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#bCamp'); if (!b || !done()) return; e.stopImmediatePropagation(); e.preventDefault(); show({ direct: 1 }); }, true);
-function label() { var b = $('bCamp'); if (!b || !done()) return; var s = b.querySelector('.cnS') || b.querySelector('small'); if (s && s.textContent !== 'Storm Map') s.textContent = 'Storm Map'; }
+function label() { var b = $('bCamp'); if (!b || !done()) return; var s = b.querySelector('.cnS') || b.querySelector('small'); var t = window.COTS_STORIES ? COTS_STORIES.label() : 'Storm Map'; if (s && s.textContent !== t) s.textContent = t; }
 setInterval(label, 900);
 /* reward screen after the duel with Orvan */
 var R = $('ovReward'); if (R) new MutationObserver(function () { var bt = $('cpBattle'); if (!bt || $('cpWorlds')) return;

@@ -317,15 +317,15 @@ function hint(b, s, ms) { el.wmHint.innerHTML = '<b>' + b + '</b>' + (s ? '<span
 function unhint() { clearTimeout(hint.t); el.wmHint.classList.remove('on'); }
 /* close to a world the Storm Planet stays visible, but to the side */
 function SIDE() { return wide() ? -0.5 : 0.36; }
-function go(m, w) {
+function go(m, w, fast) {
   if (m !== 'land' && (m !== 'focus' || w !== sel)) { look = 0; lookP = 0; }
   var was = mode; mode = m; t0 = now; acc = 0; if (m !== 'focus' && m !== 'land') sel = null; if (w) sel = w; camK = m === 'land' ? 5 : m === 'sys' && (was === 'intro' || was === 'ground') ? 1.9 : 3.2;
   el.wmCard.classList.toggle('on', m === 'focus'); el.wmPrev.classList.toggle('on', m === 'focus'); el.wmNext.classList.toggle('on', m === 'focus');
   if (m !== 'land') { el.wmLand.classList.remove('on'); landed = false; }
   if (m === 'focus') { unhint(); spinT = Math.PI / 2 - sel.a + SIDE(); ST.last = sel.d.id; save(); card(sel); snd.whoosh(); }
   if (m === 'sys') { unhint(); spinT = null; if (was === 'focus' || was === 'land') zoom = 1; }
-  if (m === 'land') { ST.seen = ST.seen || {}; ST.seen[sel.d.id] = 1; save(); openLand(sel); }
-  root.classList.toggle('cine', m === 'intro');
+  if (m === 'land') { ST.seen = ST.seen || {}; ST.seen[sel.d.id] = 1; save(); openLand(sel, fast); }
+  root.classList.toggle('cine', m === 'intro'); root.dataset.m = m;
 }
 function bn() { var b = D.worlds.filter(function (w) { return w.id === D.beacon; })[0]; return b ? b.name : 'any world'; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -339,10 +339,12 @@ function ang(w) { return ((-w.a % TAU) + TAU) % TAU; }
 /* ---------- on the ground of a world ---------- */
 var landed = false, lc, lx, lp = [], lw = null;
 var LFX = { snow: ['#ffffff', 0, 60, 26, 3], ember: ['#ffa52e', 1, -90, 30, 2.6], leaf: ['#9cf26a', 0, 34, 30, 4], firefly: ['#ffb0ff', 1, -10, 14, 5], gravity: ['#b9a8ff', 0, 0, 0, 4], bats: ['#ff6a84', 1, -16, 16, 4], beam: ['#f0ffa0', 1, 10, 40, 2.4], toxic: ['#bdf03a', 1, -24, 12, 16], pulse: ['#ff9d96', 1, -30, 8, 5] };
-function openLand(w) { lw = w; var d = w.d, o = el.wmLand; o.style.setProperty('--c', d.col); var pic = 'url("' + BASE + 'l_' + d.id + '.webp")';
+function openLand(w, fast) { lw = w; var d = w.d, o = el.wmLand; o.style.setProperty('--c', d.col); var pic = 'url("' + BASE + 'l_' + d.id + '.webp")';
   o.innerHTML = '<div class="pic"><i></i></div><div class="sh"></div><canvas id="wmLc"></canvas><div class="act"></div>'; o.querySelector('.pic').style.backgroundImage = pic;
   lc = E('wmLc'); lc.width = Math.round(Wd * DPR); lc.height = Math.round(H * DPR); lx = lc.getContext('2d'); lp = []; for (var i = 0; i < 46; i++) lp.push({ x: Math.random() * Wd, y: Math.random() * H, s: rnd(0.4, 1), p: rnd(0, 6) });
-  snd.land(); setTimeout(function () { if (mode !== 'land') return; o.classList.add('on'); }, 260); setTimeout(function () { if (mode === 'land') { landed = true; talk(w, 0); } }, 900); }
+  snd.land(); if (fast) o.classList.add('on'); setTimeout(function () { if (mode !== 'land') return; o.classList.add('on'); }, 260); setTimeout(function () { if (mode === 'land' && sel === w) { landed = true; if (!(window.COTS_STORIES && COTS_STORIES.land(d, o, STORY))) talk(w, 0); } }, fast ? 60 : 900); }
+/* what a story may use: see stories.js */
+var STORY = { fit: function (A) { fit(A); }, snd: null, go: function (m) { go(m); }, hint: function (a, b, ms) { if (mode === 'sys') hint(a, b, ms); }, fly: function (id) { var w = W.filter(function (q) { return q.d.id === id; })[0]; go('sys'); if (w) setTimeout(function () { if (mode === 'sys') go('focus', w); }, 700); } };
 function talk(w, k) { var d = w.d, A = el.wmLand.querySelector('.act'), L3 = [{ n: d.hero, c: d.col, s: d.heroLine, im: heroSrc(d.id), side: 'l' }, { n: '???', c: '#b9a8ff', s: d.rival, im: BASE + 'rival.webp', side: 'r', dark: 1 }];
   if (k < L3.length) { var l = L3[k]; A.innerHTML = '<img class="her ' + l.side + (l.dark ? ' dark' : '') + '" alt="" src="' + l.im + '"><div class="bx"><div class="say" style="--c:' + l.c + '"><div class="nm ' + l.side + '">' + esc(l.n) + '</div>' + esc(l.s) + '<span class="nx">Tap to continue</span></div></div>'; fit(A); el.wmLand.onclick = function () { snd.tap(); talk(w, k + 1); }; return; }
   el.wmLand.onclick = null; var play = canPlay(w), t = play ? 'Help ' + d.name : ST.healed[d.id] ? d.name + ' is safe' : 'Chapter in the making';
@@ -353,9 +355,9 @@ function landFx(dt) { now += dt; if (!lx) return; var q = LFX[lw.d.fx] || LFX.sn
 function arena(w) { ST.last = w.d.id; save(); if (OPT.onArena) { var r = OPT.onArena(w.d); if (r !== false) close(true); } }
 
 /* ---------- the ground of the Storm Planet ---------- */
-function ground(first) { mode = 'ground'; sel = null; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); landed = false; el.wmCard.classList.remove('on'); el.wmPrev.classList.remove('on'); el.wmNext.classList.remove('on'); unhint();
+function ground(first) { mode = 'ground'; root.dataset.m = 'ground'; sel = null; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); landed = false; el.wmCard.classList.remove('on'); el.wmPrev.classList.remove('on'); el.wmNext.classList.remove('on'); unhint();
   var o = el.wmLand; o.style.setProperty('--c', '#c9a8ff'); o.innerHTML = '<div class="pic"><i></i></div><div class="sh"></div><div class="act"></div>'; o.querySelector('.pic').style.backgroundImage = 'url("' + BASE + 'l_storm.webp")'; o.classList.add('on');
-  var A = o.querySelector('.act'), Ls = first ? ['Come up here, little spark. It is time you saw it all.', 'Look what our war has left behind. Your crystals fell on every one of those worlds.'] : ['Back again? Good. The kettle is still warm.'], k = 0;
+  var A = o.querySelector('.act'), Ls = first ? ['Come up here, little spark. It is time you saw it all.', 'Look what our war has left behind. Your crystals fell on every one of those worlds.'] : [(window.COTS_STORIES && COTS_STORIES.orvan()) || 'Back again? Good. The kettle is still warm.'], k = 0;
   function off() { o.onclick = null; o.classList.remove('on'); if (first || !ST.intro) { mode = 'intro'; t0 = now; root.classList.add('cine'); camK = 1.5; W.forEach(function (w) { w.lit = 0; w.pop = 0; }); setTimeout(function () { if (mode === 'intro' && !shock.on && !holding) hint('Hold the Storm Planet', 'Then let go.'); }, 1500); introAuto = now + 4.5; } else go('sys'); }
   function show() { if (!first && k === 0) { A.innerHTML = '<img class="her r" alt="" src="' + (OPT.orvan || BASE + 'orvan.webp') + '"><div class="bx"><div class="say"><div class="nm r">Orvan</div>' + Ls[0] + '</div><div class="row">' + (OPT.onChapter1 ? '<button class="go2" id="wmC1">Chapter 1</button>' : '') + '<button class="go" id="wmUp">Into the storm</button></div></div>'; fit(A); var c = E('wmC1'); if (c) c.onclick = function (e) { e.stopPropagation(); close(true); OPT.onChapter1(); }; E('wmUp').onclick = function (e) { e.stopPropagation(); snd.tap(); off(); }; return; }
     A.innerHTML = '<img class="her r" alt="" src="' + (OPT.orvan || BASE + 'orvan.webp') + '"><div class="bx"><div class="say"><div class="nm r">Orvan</div>' + Ls[k] + '<span class="nx">Tap to continue</span></div></div>'; fit(A); }
@@ -393,17 +395,18 @@ var snd = (function () { var A = null, m = null, ch = null; function off() { try
     charge: function (on) { if (!on) { if (ch) { try { ch.g.gain.setTargetAtTime(0, A.currentTime, 0.04); ch.o.stop(A.currentTime + 0.25); ch.p.stop(A.currentTime + 0.25); } catch (e) {} ch = null; } return; } if (!ctx() || A.state !== 'running' || ch) return; ch = { o: A.createOscillator(), p: A.createOscillator(), g: A.createGain() }; ch.o.type = 'sawtooth'; ch.p.type = 'sine'; ch.o.frequency.value = 48; ch.p.frequency.value = 96; var q = A.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 420; ch.g.gain.value = 0; ch.o.connect(q); ch.p.connect(q); q.connect(ch.g); ch.g.connect(m); ch.o.start(); ch.p.start(); },
     level: function (v) { if (!ch) return; ch.g.gain.setTargetAtTime(0.07 + v * 0.26, A.currentTime, 0.05); ch.o.frequency.setTargetAtTime(48 + v * 90, A.currentTime, 0.05); ch.p.frequency.setTargetAtTime(96 + v * 330, A.currentTime, 0.05); } }; })();
 
+STORY.snd = snd;
 /* ---------- open and close ---------- */
 var OPT = {};
 function isOpen() { return !!(root && root.classList.contains('show')); }
 function open(o) { OPT = o || {}; ST = load(); ST.healed = ST.healed || {}; build(); loadArt(); root.classList.add('show'); document.documentElement.classList.toggle('wmOpen', root.parentNode === document.body); size(); last = 0; frames = 0; hold(false); charge = 0; shards = []; bolts = []; shock.on = false; shock.a = 0; zoom = 1; spinV = 0; spinT = null; spin = 0; camK = 3.2;
   var l = o && o.world || ST.last, w = W.filter(function (q) { return q.d.id === l; })[0];
   if ((!ST.intro && !(o && o.direct)) || (o && o.intro)) { W.forEach(function (q) { q.lit = 0; q.pop = 0; }); ground(true); }
-  else { W.forEach(function (q) { q.lit = 1; q.pop = 1; }); mode = 'sys'; if (w) spin = Math.PI / 2 - w.a; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); C.d *= 0.45; go('sys'); if (o && o.world && w) go('focus', w); else if (!ST.tip) { ST.tip = 1; save(); setTimeout(function () { if (mode === 'sys') hint('Spin the storm', 'Drag to turn it. Tap a world to fly there.', 6500); }, 1300); } }
+  else { W.forEach(function (q) { q.lit = 1; q.pop = 1; }); mode = 'sys'; if (w) spin = Math.PI / 2 - w.a; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); C.d *= 0.45; go('sys'); if (o && o.world && w && o.land) { go('focus', w); target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); go('land', w, true); } else if (o && o.world && w) go('focus', w); else if (!ST.tip) { ST.tip = 1; save(); setTimeout(function () { if (mode === 'sys') hint('Spin the storm', 'Drag to turn it. Tap a world to fly there.', 6500); }, 1300); } }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
 function close(quiet) { if (!isOpen()) return; root.classList.remove('cine'); hold(false); mode = 'off'; root.classList.remove('show'); document.documentElement.classList.remove('wmOpen'); el.wmLand.classList.remove('on'); landed = false; cancelAnimationFrame(raf); raf = 0; if (!quiet && OPT.onClose) OPT.onClose(); }
 window.COTS_WORLDS = { open: open, close: close, back: back, isOpen: isOpen, worlds: D.worlds,
-  heal: function (id, on) { ST.healed = ST.healed || {}; if (on === false) delete ST.healed[id]; else ST.healed[id] = 1; save(); }, healed: function (id) { return !!ST.healed[id]; },
+  heal: function (id, on) { if (!isOpen()) ST = load(); ST.healed = ST.healed || {}; if (on === false) delete ST.healed[id]; else ST.healed[id] = 1; save(); }, healed: function (id) { if (!isOpen()) ST = load(); return !!(ST.healed && ST.healed[id]); },
   go: function (m, id) { var w = W.filter(function (q) { return q.d.id === id; })[0]; if (m === 'ground') ground(false); else go(m, w); },
   /* for tests: advance the clock without waiting */
   _gl: function () { return gl; }, _qual: function (q, d, on) { lv = q; frames = on ? 0 : -1e9; if (d) DPR = d; cv.width = Math.round(Wd * DPR); cv.height = Math.round(H * DPR); sizeGL(); }, _step: function (n, dt) { for (var i = 0; i < n; i++) { step(dt || 0.033); if (i > n - 14) render(i === n - 13 ? 0.7 : dt || 0.033); } }, _hold: hold, _tilt: function (v) { tilt = v; }, _state: function () { return { mode: mode, sel: sel && sel.d.id, glS: glS, qual: QUAL, tilt: tilt, dpr: DPR, gl: !!gl, zoom: zoom, spin: spin, slow: slow, ms: ms, lv: lv, hz: Math.round(1 / vs), div: div, look: look, lookP: lookP, cpu: cpu, W: W.map(function (w) { return [w.d.id, Math.round(w.sx), Math.round(w.sy), Math.round(w.sr), +w.lit.toFixed(2)]; }), SP: [Math.round(SP.sx), Math.round(SP.sy), Math.round(SP.sr)] }; } };
