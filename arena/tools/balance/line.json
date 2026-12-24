@@ -1,0 +1,549 @@
+{
+ "rule": "Every change that can touch the balance is measured, and the balance goes back to this line (Jeffrey, 24-12-2026). See README.md.",
+ "target": {
+  "first": [
+   47,
+   53
+  ],
+  "skill": [
+   70,
+   80
+  ],
+  "hero": [
+   46,
+   54
+  ],
+  "skillMap": [
+   65,
+   85
+  ],
+  "shots": [
+   8.5,
+   11
+  ],
+  "shot": [
+   14,
+   20
+  ],
+  "perMap": {
+   "glacier": {
+    "shots": [
+     8,
+     11
+    ],
+    "shot": [
+     14,
+     24
+    ]
+   }
+  }
+ },
+ "where": {
+  "first": "The player who shoots first wins about half, never more than 53% (agreed 15-12, card First-player advantage)",
+  "skill": "The better player wins about 75% (core principle 1, David)",
+  "hero": "Nine heroes close together. 46 to 54 is Claude's proposal, from the balance card of 22-12. Not confirmed yet",
+  "skillMap": "About 75% on every map (map rules of 22-12). 65 to 85 is Claude's proposal. Not confirmed yet",
+  "shots": "Storm Arena as example: 9 to 10 shots, 2 to 3 minutes (core principle 3). The range is Claude's proposal",
+  "shot": "A normal shot takes about 17% of the health (map rules of 22-12). The range is Claude's proposal",
+  "glacier": "Frost Anchor may stay the short, hard map (balance card of 22-12). Not confirmed yet"
+ },
+ "reference": {
+  "matches": 4553,
+  "maps": {
+   "arena": {
+    "name": "Storm Arena",
+    "n": 380,
+    "shot": 18.1,
+    "shots": 9.5,
+    "short": 1.1,
+    "ult": 98.7,
+    "first": [
+     46.6,
+     5.0
+    ],
+    "skill": [
+     57.1,
+     7.1
+    ],
+    "p2": 15
+   },
+   "living": {
+    "name": "The Living Storm",
+    "n": 380,
+    "shot": 15.2,
+    "shots": 10.7,
+    "short": 0.0,
+    "ult": 100.0,
+    "first": [
+     43.2,
+     5.0
+    ],
+    "skill": [
+     91.0,
+     4.1
+    ],
+    "p2": 12
+   },
+   "storm": {
+    "name": "Eye of the Storm",
+    "n": 380,
+    "shot": 15.4,
+    "shots": 11.0,
+    "short": 0.0,
+    "ult": 100.0,
+    "first": [
+     50.5,
+     5.0
+    ],
+    "skill": [
+     83.6,
+     5.3
+    ],
+    "p2": 7
+   },
+   "orbit": {
+    "name": "Event Horizon",
+    "n": 379,
+    "shot": 17.9,
+    "shots": 9.6,
+    "short": 0.3,
+    "ult": 83.9,
+    "first": [
+     49.1,
+     5.0
+    ],
+    "skill": [
+     66.1,
+     6.7
+    ],
+    "p2": 15
+   },
+   "crown": {
+    "name": "Shattered Crown",
+    "n": 379,
+    "shot": 24.3,
+    "shots": 7.8,
+    "short": 1.8,
+    "ult": 63.3,
+    "first": [
+     53.0,
+     5.0
+    ],
+    "skill": [
+     67.9,
+     6.6
+    ],
+    "p2": 15
+   },
+   "canopy": {
+    "name": "Spore-Lung Canopy",
+    "n": 380,
+    "shot": 24.0,
+    "shots": 7.8,
+    "short": 8.2,
+    "ult": 50.0,
+    "first": [
+     53.2,
+     5.0
+    ],
+    "skill": [
+     67.4,
+     6.7
+    ],
+    "p2": 15
+   },
+   "caldera": {
+    "name": "Hungry Caldera",
+    "n": 379,
+    "shot": 27.0,
+    "shots": 7.5,
+    "short": 2.6,
+    "ult": 10.8,
+    "first": [
+     48.8,
+     5.0
+    ],
+    "skill": [
+     68.4,
+     6.6
+    ],
+    "p2": 15
+   },
+   "glacier": {
+    "name": "Frost Anchor",
+    "n": 380,
+    "shot": 32.0,
+    "shots": 6.3,
+    "short": 11.3,
+    "ult": 2.9,
+    "first": [
+     51.8,
+     5.0
+    ],
+    "skill": [
+     70.5,
+     6.5
+    ],
+    "p2": 15
+   }
+  },
+  "heroes": {
+   "ninja": [
+    51.7,
+    2.0
+   ],
+   "snowman": [
+    46.8,
+    2.0
+   ],
+   "sniper": [
+    50.2,
+    2.0
+   ],
+   "doctor": [
+    51.6,
+    2.0
+   ],
+   "graviton": [
+    52.4,
+    2.0
+   ],
+   "gasmask": [
+    53.7,
+    2.0
+   ],
+   "magma": [
+    46.3,
+    2.0
+   ],
+   "vampire": [
+    51.3,
+    2.0
+   ],
+   "druid": [
+    45.9,
+    2.0
+   ]
+  },
+  "heroMap": {
+   "arena": {
+    "ninja": [
+     58.1,
+     5.4
+    ],
+    "snowman": [
+     44.0,
+     5.8
+    ],
+    "sniper": [
+     39.5,
+     5.6
+    ],
+    "doctor": [
+     48.0,
+     5.9
+    ],
+    "graviton": [
+     61.9,
+     5.3
+    ],
+    "gasmask": [
+     55.1,
+     5.6
+    ],
+    "magma": [
+     43.2,
+     5.8
+    ],
+    "vampire": [
+     51.8,
+     5.8
+    ],
+    "druid": [
+     48.2,
+     5.9
+    ]
+   },
+   "living": {
+    "ninja": [
+     34.0,
+     6.5
+    ],
+    "snowman": [
+     38.5,
+     6.8
+    ],
+    "sniper": [
+     56.9,
+     6.6
+    ],
+    "doctor": [
+     63.7,
+     6.0
+    ],
+    "graviton": [
+     49.8,
+     6.6
+    ],
+    "gasmask": [
+     58.8,
+     6.5
+    ],
+    "magma": [
+     39.1,
+     6.5
+    ],
+    "vampire": [
+     58.3,
+     6.6
+    ],
+    "druid": [
+     51.3,
+     6.5
+    ]
+   },
+   "storm": {
+    "ninja": [
+     46.6,
+     6.4
+    ],
+    "snowman": [
+     39.4,
+     6.3
+    ],
+    "sniper": [
+     50.0,
+     6.1
+    ],
+    "doctor": [
+     53.9,
+     6.0
+    ],
+    "graviton": [
+     63.4,
+     5.8
+    ],
+    "gasmask": [
+     48.8,
+     6.3
+    ],
+    "magma": [
+     44.6,
+     5.9
+    ],
+    "vampire": [
+     56.7,
+     6.2
+    ],
+    "druid": [
+     46.4,
+     6.2
+    ]
+   },
+   "orbit": {
+    "ninja": [
+     52.6,
+     5.6
+    ],
+    "snowman": [
+     48.6,
+     6.0
+    ],
+    "sniper": [
+     53.7,
+     5.7
+    ],
+    "doctor": [
+     55.6,
+     5.6
+    ],
+    "graviton": [
+     47.3,
+     5.8
+    ],
+    "gasmask": [
+     54.2,
+     5.5
+    ],
+    "magma": [
+     42.8,
+     5.8
+    ],
+    "vampire": [
+     48.4,
+     5.8
+    ],
+    "druid": [
+     46.9,
+     5.7
+    ]
+   },
+   "crown": {
+    "ninja": [
+     63.2,
+     5.3
+    ],
+    "snowman": [
+     49.2,
+     5.7
+    ],
+    "sniper": [
+     54.2,
+     5.6
+    ],
+    "doctor": [
+     52.3,
+     5.9
+    ],
+    "graviton": [
+     50.4,
+     5.8
+    ],
+    "gasmask": [
+     46.9,
+     5.6
+    ],
+    "magma": [
+     44.4,
+     6.0
+    ],
+    "vampire": [
+     46.2,
+     5.8
+    ],
+    "druid": [
+     43.0,
+     5.6
+    ]
+   },
+   "canopy": {
+    "ninja": [
+     51.7,
+     5.3
+    ],
+    "snowman": [
+     50.4,
+     5.7
+    ],
+    "sniper": [
+     52.2,
+     5.7
+    ],
+    "doctor": [
+     50.7,
+     5.5
+    ],
+    "graviton": [
+     46.6,
+     5.7
+    ],
+    "gasmask": [
+     51.5,
+     5.6
+    ],
+    "magma": [
+     50.1,
+     5.5
+    ],
+    "vampire": [
+     50.8,
+     5.8
+    ],
+    "druid": [
+     46.0,
+     5.7
+    ]
+   },
+   "caldera": {
+    "ninja": [
+     49.2,
+     5.7
+    ],
+    "snowman": [
+     50.0,
+     5.9
+    ],
+    "sniper": [
+     47.0,
+     5.9
+    ],
+    "doctor": [
+     48.2,
+     5.8
+    ],
+    "graviton": [
+     49.7,
+     5.8
+    ],
+    "gasmask": [
+     62.7,
+     5.3
+    ],
+    "magma": [
+     47.3,
+     5.7
+    ],
+    "vampire": [
+     51.9,
+     5.5
+    ],
+    "druid": [
+     43.8,
+     6.0
+    ]
+   },
+   "glacier": {
+    "ninja": [
+     53.0,
+     5.7
+    ],
+    "snowman": [
+     50.2,
+     5.7
+    ],
+    "sniper": [
+     49.9,
+     5.7
+    ],
+    "doctor": [
+     46.6,
+     5.5
+    ],
+    "graviton": [
+     49.7,
+     5.8
+    ],
+    "gasmask": [
+     53.9,
+     5.7
+    ],
+    "magma": [
+     55.9,
+     5.5
+    ],
+    "vampire": [
+     46.9,
+     5.8
+    ],
+    "druid": [
+     43.8,
+     5.6
+    ]
+   }
+  },
+  "first": [
+   49.5,
+   1.8
+  ],
+  "skill": [
+   71.5,
+   2.3
+  ],
+  "version": "24-12 14:14",
+  "errors": 0,
+  "note": "The live game on 24-12-2026. This is only how it is today: four maps are off the line and wait for a decision of Jeffrey and David (Council card balance-2212).",
+  "approved": false
+ },
+ "approved": null,
+ "about approved": "Empty until Jeffrey and David both say yes to the line. Then the measurement of that day goes here, and from then on it is compared with this one instead of 'reference'."
+}
