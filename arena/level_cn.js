@@ -1,7 +1,7 @@
 /* level_cn.js — hero levels (24-12, Jeffrey: "the system of Smashing Four, a bit adapted"). Loaded by index.html after shop_cn.js, rivals/, worlds/ and match_cn.js.
    THE SYSTEM
    - Hero cards + Flux = level up, level 1 to 10. Every level hits 4% harder (STEP). The level shows on every hero, in menus and in the match.
-   - RANK opens the next level: 3 levels are open for all, every 100 trophies (your best ever) opens one more. Money can never pass that gate (principle p7).
+   - RANK OR BATTLES open the next level: 3 levels are open for all, every 100 trophies (your best ever) or every 50 Battles (PLAY) opens one more. Money can never pass that gate (principle p7).
    - Health: a level never gives one player more than the other. The health of both grows with the average level at the table (the bonus for who shoots second stays). Two equal teams of level 8 play exactly the match of two teams of level 1.
    - A lead counts less and less (SOFT): 1 level = 4%, 2 = 6%, never more than 8%. Equal levels = on the balance line; the biggest lead is not: numbers in tools/balance/README.md.
    - Levels only count in Battle. Training, the Daily, duels with a friend and guild maps: everybody equal.
@@ -14,9 +14,9 @@
 (function(){
 'use strict';
 if(typeof HEROES==='undefined'||!window.COTS_SHOP||!window.COTS_RANKED)return;
-var STEP=0.04,SOFT=2,MAX=10,OPEN0=3,K='cots-lvl',KD='cots-lvl-dev';
+var STEP=0.04,SOFT=2,MAX=10,OPEN0=3,PLAY=50,REAL=60,PAR=1.1,K='cots-lvl',KD='cots-lvl-dev';
 /* cards and Flux for the step to level 2, 3, ... 10 */
-var CARDS=[6,14,30,70,140,250,420,650,1000],COST=[60,140,300,700,1400,2600,4200,6500,10000];
+var CARDS=[4,12,30,70,140,250,420,650,1000],COST=[40,140,300,700,1400,2600,4200,6500,10000];
 var EARN={match:25,win:10,daily:60},PR={win:5,rank:100,core:60};
 var NEED=[100,200,400],MULT=[1,2.5,6],CORE=['Storm Core','Rare Storm Core','Legendary Storm Core'],CC=['#35dcff','#ff4fe0','#ffc23a'];
 var IDS=HEROES.map(function(h){return h.id;});
@@ -36,7 +36,7 @@ function face(id){return (window.BALL_IMG&&BALL_IMG[id])||'';}
 var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
 /* ---------------- the ledger ---------------- */
-var OBJ=['lv','c','f','s','h','o'];
+var OBJ=['lv','c','f','s','h','o','n'];/* level, cards, Flux, half cores, hits, opened cores, Battles played */
 function get(){var o=null;try{o=JSON.parse(ls(K)||'null');}catch(e){}
   if(!o||o.v!==1||typeof o!=='object'){o={v:1,ep:0,b:tro(),r:Math.floor(tro()/100),wish:'',day:'',ts:0};ls(KD,null);}
   OBJ.forEach(function(k){if(!o[k]||typeof o[k]!=='object')o[k]={};});var t=tro();if(t>(o.b||0))o.b=t;return o;}
@@ -49,9 +49,12 @@ function upto(T,l){var t=0;for(var i=0;i<l-1;i++)t+=T[i];return t;}
 function cards(o,h){var t=0;Object.keys(o.c).forEach(function(d){t+=+(o.c[d]&&o.c[d][h])||0;});return Math.max(0,t-upto(CARDS,lvl(o,h)));}
 function addCards(o,h,n){var d=dev();if(!o.c[d])o.c[d]={};o.c[d][h]=(+o.c[d][h]||0)+n;}
 function flux(o){var t=sum(o.f);IDS.forEach(function(h){t-=upto(COST,lvl(o,h));});return Math.max(0,t);}
-function gate(t){return Math.min(MAX,OPEN0+Math.floor(Math.max(0,t)/100));}
+/* the next level opens by rank OR by Battles played: neither can be bought, and nobody gets stuck (24-12, simulated: with rank alone a player who does not climb stayed at level 3 for ever) */
+function gate(t,n){return Math.min(MAX,OPEN0+Math.max(Math.floor(Math.max(0,t)/100),Math.floor((n||0)/PLAY)));}
+function gateOf(o){return gate(o.b,sum(o.n));}
 function opensAt(l){return (l-OPEN0)*100;}
-function can(o,h){var l=lvl(o,h);return l<MAX&&l<gate(o.b)&&cards(o,h)>=CARDS[l-1]&&flux(o)>=COST[l-1];}
+function opensIn(o,l){return Math.max(0,(l-OPEN0)*PLAY-sum(o.n));}
+function can(o,h){var l=lvl(o,h);return l<MAX&&l<gateOf(o)&&cards(o,h)>=CARDS[l-1]&&flux(o)>=COST[l-1];}
 window.COTS_LVL_MERGE=function(a,b){try{a=JSON.parse(a);}catch(e){a=null;}try{b=JSON.parse(b);}catch(e){b=null;}
   if(!a||a.v!==1)return JSON.stringify(b||a);if(!b||b.v!==1)return JSON.stringify(a);
   if((a.ep||0)!==(b.ep||0))return JSON.stringify((a.ep||0)>(b.ep||0)?a:b);
@@ -65,7 +68,9 @@ function queue(o){var got=Math.floor(sum(o.s)/2),op=sum(o.o),left=sum(o.h),q=[],
   for(i=op+1;i<=got;i++){var k=kind(i),n=NEED[k],h=Math.min(n,left);left-=h;q.push({n:i,k:k,need:n,has:h,ok:h>=n});}
   q.half=sum(o.s)%2;q.room=q.reduce(function(a,x){return a+x.need-x.has;},0);return q;}
 /* what a core gives grows with your best rank */
-function loot(o,k){var b=Math.min(7,Math.floor((o.b||0)/100)),N=Math.round((8+2*b)*MULT[k]),L={k:k,c:[],f:Math.round((30+10*b)*MULT[k]),p:k===2?PR.core:0};
+function loot(o,k){
+  if(!sum(o.o)){/* the very first core: exactly enough for the first level up (see the guide below) */var T=team().filter(function(h){return own().indexOf(h)>=0;}),F=T.length?T:own().slice(0,3);return {k:k,c:F.map(function(h,i){return [h,i?3:CARDS[0]+2];}),f:COST[0]+20,p:0};}
+  var b=Math.min(7,Math.floor((o.b||0)/100)),N=Math.round((8+2*b)*MULT[k]),L={k:k,c:[],f:Math.round((30+10*b)*MULT[k]),p:k===2?PR.core:0};
   var m=own().filter(function(h){return lvl(o,h)<MAX;});if(!m.length){L.f+=N*10;return L;}
   var w=m.indexOf(o.wish)>=0?o.wish:'';if(!w){var t=team().filter(function(h){return m.indexOf(h)>=0;});w=(t.length?t:m)[Math.floor(Math.random()*(t.length||m.length))];}
   var r=m.filter(function(h){return h!==w;}).sort(function(){return Math.random()-0.5;}).slice(0,2),P=r.length===2?[.5,.3,.2]:r.length===1?[.6,.4]:[1];
@@ -76,8 +81,11 @@ function openCore(){var o=get(),q=queue(o);if(!q.length||!q[0].ok)return;var L=l
 
 /* ---------------- levels in a match ---------------- */
 function mult(l){return 1+STEP*(l-1);}
-/* AI rivals: a level that belongs to their trophies, their favourite a bit higher. Always the same for the same rival and rank. */
-function rivalLv(i,t){var e=1+Math.max(0,t-60)/80,g=gate(t);return [0,1,2].map(function(k){var z=((i*37+k*53)%10)/10-.45;return Math.max(1,Math.min(g,Math.round(e+(1-k)*.5+z*.8)));});}
+/* AI rivals train too: their level is what a free player has after as many Battles as you (PAR), not your own level. Upgrade well and you are a bit ahead, forget it and you
+   fall behind. Half a level more or less for every 100 trophies between you. Checked with tools/balance/economy.py: the lead in a normal Battle stays around zero. */
+function par(n){return 1+PAR*Math.log2(1+Math.max(0,n)/8);}
+function rivalLv(i,t,n,me){var e=par(n)+Math.max(-1,Math.min(1,(t-me)/200));return [0,1,2].map(function(k){var z=((i*37+k*53)%10)/10-.45;return Math.max(1,Math.min(MAX,Math.round(e+(1-k)*.4+z*.8)));});}
+function rivalOf(i,t){return rivalLv(i,t,sum(get().n),tro());}
 function mean(a){a=a.filter(function(x){return x;});return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
 /* the numbers behind a table: how hard each hero hits and how much health there is */
 function calc(A,B){var ma=mean(A),mb=mean(B),d=ma&&mb?ma-mb:0,e=SOFT*Math.tanh(d/SOFT),cut=[d>0?d-e:0,d<0?e-d:0],all=[];
@@ -89,7 +97,7 @@ function apply(g,L){if(!g||!L)return;var c=calc(L[0],L[1]);g.lv=L;
   try{updBar();}catch(e){}}
 function lvOf(ids){var o=get();return ids.map(function(id){return IDS.indexOf(id)>=0?lvl(o,id):0;});}
 function clean(a){return Array.isArray(a)&&a.length===3&&a.every(function(x){return x===0||(x>=1&&x<=MAX&&x%1===0);})?a:null;}
-function rankedLv(picks,r){return on()&&r&&r.rv&&r.ri!=null?[lvOf(picks[0]),(function(L){return picks[1].map(function(id,k){return id==='spark'?0:L[k];});})(rivalLv(r.ri,r.rt|0))]:null;}
+function rankedLv(picks,r){return on()&&r&&r.rv&&r.ri!=null?[lvOf(picks[0]),(function(L){return picks[1].map(function(id,k){return id==='spark'?0:L[k];});})(rivalOf(r.ri,r.rt|0))]:null;}
 function netLv(go,picks){var a=go&&clean(go.lv&&go.lv[0]),b=go&&clean(go.lv&&go.lv[1]);return on()&&a&&b?[a,b].map(function(T,p){return T.map(function(l,k){return picks[p][k]==='spark'?0:l;});}):null;}
 var _ng=window.newGame;window.newGame=newGame=function(mode,picks){var r=_ng.apply(this,arguments);
   try{if(window.G&&G!==apply.g){apply.g=G;var L=null;if(mode==='cpu'&&G.ranked)L=rankedLv(picks,G.ranked);else if(mode==='online'&&window.NETCN&&NETCN.mm)L=netLv(NETCN.go,picks);if(L)apply(G,L);}}catch(e){}return r;};
@@ -97,12 +105,12 @@ var _ng=window.newGame;window.newGame=newGame=function(mode,picks){var r=_ng.app
 /* ---------------- after a match ---------------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 var LAST=null;
-function reward(win,hits){var o=get(),q=queue(o),R={f:EARN.match+(win?EARN.win:0),p:win?PR.win:0,rank:0,gift:false,q0:q.length?q[0]:null,made:false},h=Math.min(hits,q.room);
-  add(o,'f',R.f);if(h>0)add(o,'h',h);R.h=h;
+function reward(win,hits){var o=get(),g1=gateOf(o),q=queue(o),R={f:EARN.match+(win?EARN.win:0),p:win?PR.win:0,rank:0,gift:false,q0:q.length?q[0]:null,made:false},h=Math.min(hits,q.room);
+  add(o,'f',R.f);if(hits>=REAL)add(o,'n',1);/* only a Battle that was really played counts for the next level: losing on purpose does not help */if(h>0)add(o,'h',h);R.h=h;
   var s=win?2:1;if(q.length>=4){R.full=true;add(o,'f',20*s);R.f+=20*s;}else{var g0=Math.floor(sum(o.s)/2);add(o,'s',s);R.made=Math.floor(sum(o.s)/2)>g0;}
   var t=today();if((o.day||'')<t){o.day=t;q=queue(o);if(!q.length){add(o,'s',1);R.made=true;q=queue(o);}var miss=q[0].need-q[0].has;if(miss>0){add(o,'h',miss);R.gift=true;}}
   var b=Math.floor(o.b/100);if(b>(o.r|0)){R.rank=b;R.p+=PR.rank*(b-(o.r|0));o.r=b;}
-  put(o);if(R.p)COTS_SHOP.gain(R.p);R.q=queue(o);LAST=R;return R;}
+  R.gate=gateOf(o)>g1?gateOf(o):0;put(o);if(R.p)COTS_SHOP.gain(R.p);R.q=queue(o);LAST=R;return R;}
 var _eg=window.endGame;window.endGame=endGame=function(){var g=window.G,r=_eg.apply(this,arguments);
   try{var old=document.querySelector('.lvEnd');if(old)old.remove();
     if(on()&&g&&!g.lvDone&&g.phase==='over'&&!g.daily&&!g.camp&&!g.tutorial&&!g.testMode&&(g.ranked||g.mode==='online')){g.lvDone=1;
@@ -112,7 +120,7 @@ function endRow(R){var et=$('endText');if(!et)return;var d=document.createElemen
   var q=R.q[0],x=q||{k:0,has:0,need:NEED[0],ok:false},same=R.q0&&q&&R.q0.n===q.n,from=same?R.q0.has/x.need:0;
   d.innerHTML='<div class="g"><span>'+FLUX+'<b>+'+R.f+'</b></span>'+(R.p?'<span>'+PRI+'<b>+'+R.p+'</b></span>':'')+'</div>'+
    '<button type="button" class="k'+(x.ok?' ok':'')+'" style="--k:'+CC[x.k]+'"><img alt="" src="skins/core'+x.k+'.webp"><span><b>'+(x.ok?'Open your '+CORE[x.k]:q?CORE[x.k]:'Half a Storm Core')+'</b><i><u style="width:'+(from*100).toFixed(0)+'%"></u></i><small>'+
-   (R.rank?'New rank: level '+gate(R.rank*100)+' is open':R.gift&&x.ok?'First Battle today: it opens right away':x.ok?'Tap to open':q?(x.need-x.has)+' crystals to hit':'One more match and you have one')+'</small></span></button>';
+   (R.gate?(R.rank?'New rank: level ':'You played your way up: level ')+R.gate+' is open':R.gift&&x.ok?'First Battle today: it opens right away':x.ok?'Tap to open':q?(x.need-x.has)+' crystals to hit':'One more match and you have one')+'</small></span></button>';
   setTimeout(function(){var u=d.querySelector('u');if(u)u.style.width=(q?x.has/x.need*100:50).toFixed(0)+'%';},reduce?0:900);
   d.querySelector('button').onclick=function(){if(x.ok){openCore();d.querySelector('button').style.display='none';}else info();};}
 /* the first Daily of the day also gives Flux (shop_cn.js calls this) */
@@ -149,12 +157,13 @@ var css=document.createElement('style');css.id='lvCss';css.textContent=[
 'html body .lvEnd button.k{display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important;min-height:52px!important;margin:6px 0 0!important;padding:4px 12px 4px 7px!important;border-radius:18px!important;border:2.5px solid #161233!important;background:linear-gradient(180deg,#2c2090,#170f58)!important;box-shadow:inset 0 0 0 1.5px var(--k)!important;text-align:left}.lvEnd .k img{width:44px;height:44px;flex:none}.lvEnd .k span{flex:1;min-width:0}.lvEnd .k b{display:block;font:400 16px/1.1 "Lilita One",system-ui;color:#fff}.lvEnd .k i{display:block;height:9px;margin:4px 0 3px;border-radius:5px;background:#0b0733;overflow:hidden}.lvEnd .k u{display:block;height:100%;background:var(--k);transition:width .9s cubic-bezier(.2,.8,.3,1)}.lvEnd .k small{display:block;font:800 12.5px/1.2 Nunito,system-ui;color:#d9d2ff}',
 'html body .lvEnd button.k.ok{animation:lvOk 1s ease-in-out infinite}',
 /* overlays */
-'#lvShow,#lvInfo{position:fixed;inset:0;z-index:96;display:none;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#3a22a8 0%,#150b52 46%,#060322 88%);color:#fff;text-align:center;font-family:Nunito,system-ui;overflow:hidden}#lvShow.on,#lvInfo.on{display:flex}#lvShow canvas{position:absolute;inset:0;width:100%;height:100%}#lvShow>div{position:relative;z-index:2}',
+'#lvShow,#lvInfo{position:fixed;inset:0;z-index:96;display:none;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#3a22a8 0%,#150b52 46%,#060322 88%);color:#fff;text-align:center;font-family:Nunito,system-ui;overflow:hidden}#lvShow.on,#lvInfo.on{display:flex}#lvShow>canvas{position:absolute;inset:0;width:100%;height:100%}#lvShow>div{position:relative;z-index:2}',
 '#lvShow h3{margin:0;font:400 clamp(25px,7.4vw,33px)/1.1 "Lilita One",system-ui;color:#ffe27a;text-shadow:0 3px 0 #161233}#lvShow .core{width:min(54vw,30vh,230px);height:min(54vw,30vh,230px);object-fit:contain;filter:drop-shadow(0 0 26px var(--k))}#lvShow .tap{font:800 16px Nunito,system-ui;color:#e8e2ff;margin-top:14px}',
 '#lvShow .rs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:400px;margin:14px auto 0}#lvShow .rc{position:relative;width:104px;box-sizing:border-box;padding:8px 6px 8px;border-radius:18px;border:3px solid #161233;background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 60%,#2a1c8a),#150d4a 76%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 80%,#fff),0 5px 0 #0008;opacity:0;transform:rotateY(90deg) scale(.7);transition:all .38s cubic-bezier(.2,1.5,.4,1)}#lvShow .rc.in{opacity:1;transform:none}#lvShow .rc img.f{width:66px;height:66px;object-fit:contain}#lvShow .rc b{display:block;font:400 23px/1 "Lilita One",system-ui;text-shadow:0 2px 0 #161233}#lvShow .rc small{display:block;margin-top:3px;font:800 12.5px/1.15 Nunito,system-ui;color:#e8e2ff}#lvShow .rc .lvBar{height:15px;margin-top:6px;border-width:2px}#lvShow .rc .lvBar span{font-size:10.5px}#lvShow .rc .lvBar i{transition:width .7s}',
 'html body #lvShow .ok,html body #lvInfo .ok{min-width:170px!important;width:auto!important;min-height:52px!important;margin:20px auto 0!important;padding:4px 22px!important;border-radius:18px!important;border:3px solid #161233!important;background:linear-gradient(180deg,#ffe27a,#ffc23a 45%,#f0900e)!important;box-shadow:inset 0 2px 0 #ffffff88,0 4px 0 #161233!important;color:#fff!important;font:400 21px/1 "Lilita One",system-ui!important;text-shadow:0 2px 0 #161233!important}',
-'#lvShow .up{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:400 28px/1 "Lilita One",system-ui;text-shadow:0 2px 0 #161233}#lvShow .up em{font-style:normal;color:#8dff9a}#lvShow .bl{position:relative;width:min(52vw,28vh,210px);height:min(52vw,28vh,210px);margin:16px auto 4px}#lvShow .bl img{width:100%;height:100%;object-fit:contain;animation:lvPop .6s cubic-bezier(.2,1.6,.4,1)}#lvShow .bl .lvB{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);min-width:58px;height:62px;font-size:37px;border-width:4px;border-radius:14px 14px 28px 28px;animation:lvStamp .5s .35s cubic-bezier(.2,1.6,.4,1) both}@keyframes lvPop{from{transform:scale(.3)}}@keyframes lvStamp{from{opacity:0;transform:translateX(-50%) scale(3)}}#lvShow p{margin:14px auto 0;max-width:300px;font:800 15px/1.35 Nunito,system-ui;color:#e8e2ff}',
+'#lvShow .up{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:400 28px/1 "Lilita One",system-ui;text-shadow:0 2px 0 #161233}#lvShow .up em{font-style:normal;color:#8dff9a}#lvShow .bl{position:relative;width:min(52vw,28vh,210px);height:min(52vw,28vh,210px);margin:16px auto 4px}#lvShow .bl img{width:100%;height:100%;object-fit:contain;animation:lvPop .6s cubic-bezier(.2,1.6,.4,1)}#lvShow .bl.h{width:min(80vw,38vh,320px);height:min(80vw,38vh,320px);margin:4px auto 0}#lvShow .bl.h img{width:46%;height:46%;margin:27%}#lvShow .bl.h .lvB{bottom:8%}#lvShow .bl .hl{position:absolute;left:-10%;top:-10%;width:120%;height:120%;animation:lvIn .7s .45s cubic-bezier(.2,1.5,.4,1) both}#lvShow .bl .lvB{position:absolute;z-index:2;left:50%;bottom:-12px;transform:translateX(-50%);min-width:58px;height:62px;font-size:37px;border-width:4px;border-radius:14px 14px 28px 28px;animation:lvStamp .5s .35s cubic-bezier(.2,1.6,.4,1) both}@keyframes lvPop{from{transform:scale(.3)}}@keyframes lvStamp{from{opacity:0;transform:translateX(-50%) scale(3)}}#lvShow p{margin:14px auto 0;max-width:300px;font:800 15px/1.35 Nunito,system-ui;color:#e8e2ff}',
 '#lvInfo{overflow:hidden auto;justify-content:safe center;scrollbar-width:none}#lvInfo h3{margin:0 0 8px;font:400 28px/1.1 "Lilita One",system-ui;color:#ffe27a;text-shadow:0 2px 0 #161233}#lvInfo .rw{display:flex;align-items:center;gap:12px;width:min(350px,100%);padding:9px 2px;border-bottom:1.5px solid #ffffff22;text-align:left;font:700 14.5px/1.35 Nunito,system-ui;color:#e8e2ff}#lvInfo .rw .ic{flex:none;display:flex;align-items:center;justify-content:center;width:46px}#lvInfo .rw img{width:42px;height:42px;object-fit:contain}#lvInfo .rw b{color:#fff}#lvInfo .tst{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}html body #lvInfo .tst button{width:auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:4px 14px!important;border-radius:14px!important;background:#1a1158!important;border:2px solid #8b5cff!important;box-shadow:none!important;color:#fff!important;font:400 14px "Lilita One",system-ui!important}',
+'#lvHand{position:fixed;z-index:95;width:0;height:0;pointer-events:none;display:none}#lvHand.on{display:block}#lvHand.dn{transform:rotate(180deg)}#lvHand svg{position:absolute;left:-17px;top:-2px;width:46px;height:54px;transform-origin:36% 8%;filter:drop-shadow(0 4px 5px #0009);animation:lvTap 1.1s ease-in-out infinite}#lvHand i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;border:4px solid #ffe27a;box-sizing:border-box;animation:lvRing 1.1s ease-out infinite}@keyframes lvTap{0%,100%{transform:translate(5px,14px) scale(1.06)}45%{transform:none}}@keyframes lvRing{0%,40%{opacity:0;transform:scale(.3)}50%{opacity:1}100%{opacity:0;transform:scale(1.25)}}',
 /* shop, second page */
 '#cnPg_shop.cards .fxHive,#cnPg_shop.cards .fxStage,#cnPg_shop.cards .fxName,#cnPg_shop.cards .fxLooks,#cnPg_shop.cards .fxAct{display:none!important}#lvShop{display:none}#cnPg_shop.cards #lvShop{display:block;flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;touch-action:pan-y;padding:4px 14px calc(96px + env(safe-area-inset-bottom,0px))}#lvShop::-webkit-scrollbar,#lvInfo::-webkit-scrollbar{display:none}',
 '#lvShop .in{max-width:430px;margin:0 auto}#lvShop h4{margin:12px 2px 7px;font:400 19px/1.1 "Lilita One",system-ui;color:#ffe27a;text-shadow:0 2px 0 #161233}#lvShop .pk{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;padding:9px 12px 11px 84px;min-height:92px;box-sizing:border-box;border-radius:24px 24px 24px 60px;border:3px solid #161233;background:linear-gradient(115deg,color-mix(in srgb,var(--k) 46%,#1b1260),#1b1260 62%,#120b42);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 70%,#fff)}#lvShop .pk>img{position:absolute;left:-9px;top:50%;width:96px;height:96px;transform:translateY(-50%) rotate(-8deg);filter:drop-shadow(0 4px 0 #0007)}',
@@ -163,7 +172,7 @@ var css=document.createElement('style');css.id='lvCss';css.textContent=[
 '#lvShop .hs{display:flex;gap:6px;flex-wrap:wrap;flex:1 0 100%;margin:0}html body #lvShop .hs button{position:relative!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:2px!important;border-radius:50%!important;border:2.5px solid #5b46c8!important;background:#150d4a!important;box-shadow:none!important}html body #lvShop .hs button.on{border-color:#ffd23a!important;box-shadow:0 0 10px #ffd23a!important}#lvShop .hs img{width:100%;height:100%;object-fit:contain}',
 '#lvShop .fx3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}html body #lvShop .fx3 button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;width:100%!important;min-width:0!important;min-height:132px!important;margin:0!important;padding:6px 4px 8px!important;border-radius:22px!important;border:3px solid #161233!important;background:radial-gradient(circle at 50% 34%,#2a8bd8,#122a86 58%,#120b42)!important;box-shadow:inset 0 0 0 1.5px #7fe6ff!important;color:#fff!important;font:400 20px/1 "Lilita One",system-ui!important;text-shadow:0 2px 0 #161233!important}#lvShop .fx3 .w{flex:1;display:flex;align-items:center;justify-content:center}#lvShop .fx3 .w img{width:var(--z);height:var(--z)}#lvShop .fx3 em{font-style:normal;display:flex;align-items:center;gap:3px;font-size:17px;color:#ffe27a}#lvShop .fx3 em .fxI{width:19px;height:19px}#lvShop .fx3 .no em{color:#a99be6}#lvShop p{margin:8px 4px 0;font:700 13px/1.35 Nunito,system-ui;color:#d9d2ff;text-align:center}',
 '.cnGrid>.cnHc{min-width:0}@media(max-height:700px){.cnHc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cnTeam small{display:none}}@media(max-width:385px){#lvShop .pk{padding-left:76px;padding-right:9px}#lvShop .ct{gap:4px}#lvShop .ct span{font-size:14.5px;padding:2px 6px 2px 2px;gap:2px}#lvShop .ct img{width:22px;height:22px}#lvShop .ct .fxI{width:19px;height:19px}html body #lvShop .by{min-width:70px!important;padding:4px 7px!important}}@media(max-width:350px){#lvShop .pk{padding-left:70px}#lvShop .pk>img{width:78px;height:78px}#lvShow .rc{width:92px}#lvCores .q img{width:38px;height:38px}html body #lvCores .fl{width:58px!important;min-width:58px!important}}',
-'@media(prefers-reduced-motion:reduce){#lvCores .ok,.lvEnd button.k.ok,#lvShow .bl img,#lvShow .bl .lvB{animation:none!important}}'
+'@media(prefers-reduced-motion:reduce){#lvHand svg,#lvHand i,#lvCores .ok,.lvEnd button.k.ok,#lvShow .bl img,#lvShow .bl .lvB{animation:none!important}}'
 ].join('\n');document.head.appendChild(css);
 
 /* ---------------- badges ---------------- */
@@ -175,7 +184,7 @@ function deco(){var t=team(),L=lvOf(t);row(document.querySelector('#cnTeam .sl')
 
 /* ---------------- Heroes page ---------------- */
 var SIG='';
-function paint(force){var pg=$('cnPg_heroes');if(!pg)return;var op=on(),o=op?get():null,sig=op?ls(K)+own().join()+team().join()+tro():'',gr=pg.querySelector('.cnGrid'),fresh=!!gr&&op!==!!gr.dataset.lv;
+function paint(force){var pg=$('cnPg_heroes');if(!pg)return;hello();var op=on(),o=op?get():null,sig=op?ls(K)+own().join()+team().join()+tro():'',gr=pg.querySelector('.cnGrid'),fresh=!!gr&&op!==!!gr.dataset.lv;
   if(!force&&sig===SIG&&!fresh)return;SIG=sig;deco();
   pg.querySelectorAll('.cnHc .lvB,.cnHc .lvP').forEach(function(x){x.remove();});if(gr)gr.dataset.lv=op?'1':'';
   var bx=$('lvCores'),dot=document.querySelector('#cnTab .lvDot'),any=false;
@@ -193,12 +202,12 @@ function short(n){return n>=10000?(Math.floor(n/100)/10).toFixed(1).replace('.0'
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.300A4.900 4.900 0 0 1 12 6.600a4.900 4.900 0 0 1 9.500 1.700c0 3.700-2.500 7.200-9.500 12.200Z"/></svg>';
 /* the sheet of a hero: level, cards, level up */
 function box(id){var s=$('cnSheet');if(!s||!s.classList.contains('open')||s.classList.contains('cnPv'))return;var old=s.querySelector('.lvBox');if(old)old.remove();if(!on()||own().indexOf(id)<0)return;
-  var o=get(),l=lvl(o,id),n=cards(o,id),need=CARDS[l-1],c=COST[l-1],g=gate(o.b),mx=l>=MAX,shut=!mx&&l>=g,p=Math.round(100*mult(l)),d=document.createElement('div');d.className='lvBox';
+  var o=get(),l=lvl(o,id),n=cards(o,id),need=CARDS[l-1],c=COST[l-1],g=gateOf(o),mx=l>=MAX,shut=!mx&&l>=g,p=Math.round(100*mult(l)),d=document.createElement('div');d.className='lvBox';
   var bt=mx?'Highest level':shut?'Opens at 🏆 '+opensAt(l+1):n<need?fmt(need-n)+' more cards':'Level up '+FLUX+fmt(c),ok=can(o,id);
-  d.innerHTML='<div class="a">'+badge(l)+'<div><b>Level '+l+'</b><small>Damage '+p+(mx?'':' <u>▸ '+Math.round(100*mult(l+1))+' at level '+(l+1)+'</u>')+'</small>'+(mx?'':'<small class="gt">🏆 Your rank: up to level '+g+'</small>')+'</div></div>'+
+  d.innerHTML='<div class="a">'+badge(l)+'<div><b>Level '+l+'</b><small>Damage '+p+(mx?'':' <u>▸ '+Math.round(100*mult(l+1))+' at level '+(l+1)+'</u>')+'</small>'+(mx?'':'<small class="gt">🏆 Now up to level '+g+'</small>')+'</div></div>'+
    (mx?'':'<div class="lvBar'+(n>=need?' up':'')+'"><i style="width:'+Math.min(100,n/need*100).toFixed(0)+'%"></i><span>'+fmt(n)+' / '+fmt(need)+' cards</span></div>')+
    '<div class="r"><button type="button" class="go"'+(ok||(!mx&&!shut&&n>=need)?'':' disabled')+'>'+bt+'</button>'+(mx?'':'<button type="button" class="ws'+(o.wish===id?' on':'')+'" aria-pressed="'+(o.wish===id)+'" aria-label="Favourite: more cards of '+esc(hname(id))+'">'+HEART+'</button>')+'</div>'+
-   '<p class="t">'+(o.wish===id?'Your favourite: half of the cards in your Storm Cores are for '+esc(hname(id))+'.':shut?'Win trophies to open the next level.':'Tap the heart: half of the cards in your Storm Cores are then for '+esc(hname(id))+'.')+'</p>';
+   '<p class="t">'+(o.wish===id?'Your favourite: half of the cards in your Storm Cores are for '+esc(hname(id))+'.':shut?'Reach '+opensAt(l+1)+' trophies, or play '+opensIn(o,l+1)+' more Battle'+(opensIn(o,l+1)===1?'':'s')+'.':'Tap the heart: half of the cards in your Storm Cores are then for '+esc(hname(id))+'.')+'</p>';
   var hh=s.querySelector('.hh');if(hh)hh.insertAdjacentElement('afterend',d);else s.appendChild(d);
   d.querySelector('.go').onclick=function(e){e.stopPropagation();if(can(get(),id))levelUp(id);else{var m=c-flux(get());if(m>0){try{toast(fmt(m)+' Flux to go. Play, or trade Prisms in the Shop.','#7fe6ff');}catch(x){}buzz(20);}}};
   var w=d.querySelector('.ws');if(w)w.onclick=function(e){e.stopPropagation();var q=get();q.wish=q.wish===id?'':id;put(q);snd('tick');buzz(12);box(id);};}
@@ -216,10 +225,12 @@ function rays(col){var me=++RUN,cv=sh.querySelector('canvas'),t0=performance.now
     c.restore();requestAnimationFrame(f);}requestAnimationFrame(f);
   return {burst:function(n,k){if(!reduce)for(var i=0;i<n;i++)P.push(bit(k||1));}};}
 function hide(){RUN++;sh.classList.remove('on');sh.innerHTML='';paint(true);try{COTS_SHOP.refresh();}catch(e){}var s=$('cnSheet');if(s&&s.classList.contains('open')&&box.id)box(box.id);}
-var TI=['','A ring of storm light now follows the ball.','Golden sparks now circle the ball.','The storm itself now rides along.'];
+var TI=['','Storm light now turns around the ball.','Golden bolts now circle the ball.','The storm itself now rides along.'];
 function levelUp(id){var o=get();if(!can(o,id))return;var l=lvl(o,id);o.lv[id]=l+1;put(o);box.id=id;var h=heroById(id),T=tier(l+1);
-  sh.innerHTML='<canvas></canvas><div><h3>'+esc(h.name)+'</h3><div class="bl"><img alt="" src="'+face(id)+'">'+badge(l+1)+'</div><div class="up" style="margin-top:26px">Damage '+Math.round(100*mult(l))+' <em>▸ '+Math.round(100*mult(l+1))+'</em></div>'+(T>tier(l)?'<p>'+TI[T]+'</p>':'')+'<button type="button" class="ok">Great</button></div>';
-  sh.classList.add('on');var R=rays(h.col||'#8b5cff');snd('riser',.35);setTimeout(function(){R.burst(60,1.4);snd('impact',1.4,true);snd('win');buzz([30,30,80]);},380);sh.querySelector('.ok').onclick=hide;}
+  sh.innerHTML='<canvas></canvas><div><h3>'+esc(h.name)+'</h3><div class="bl'+(T?' h':'')+'"><img alt="" src="'+face(id)+'">'+(T?'<canvas class="hl" width="720" height="720"></canvas>':'')+badge(l+1)+'</div><div class="up" style="margin-top:26px">Damage '+Math.round(100*mult(l))+' <em>▸ '+Math.round(100*mult(l+1))+'</em></div>'+(T>tier(l)?'<p>'+TI[T]+'</p>':'')+'<button type="button" class="ok">Great</button></div>';
+  sh.classList.add('on');var R=rays(h.col||'#8b5cff'),hl=sh.querySelector('.hl'),run=RUN;
+  if(hl)(function f(ts){if(RUN!==run||!sh.classList.contains('on'))return;var o=cx,g=hl.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,720);g.setTransform(9.900,0,0,9.900,360,360);cx=g;try{halo(0,0,11,T,reduce?0:(ts||0)/1000);}finally{cx=o;}if(!reduce)requestAnimationFrame(f);})(0);
+  snd('riser',.35);setTimeout(function(){R.burst(60,1.4);snd('impact',1.4,true);snd('win');buzz([30,30,80]);},380);sh.querySelector('.ok').onclick=hide;}
 /* L = {c:[[hero,number]],f,p} was already given: this only shows it */
 function show(L,title,pic,next){sh.innerHTML='<canvas></canvas><div class="st"><h3>'+esc(title)+'</h3><img class="core" alt="" src="'+pic+'" style="--k:'+CC[L.k]+';margin-top:18px"><div class="tap">Tap to crack it</div></div>';sh.classList.add('on');var R=rays(CC[L.k]),st=0,im=sh.querySelector('.core'),tm=0;snd('tick');
   function hit(){if(st>=3)return;/* a fourth tap may not stop the opening */clearTimeout(tm);st++;snd('impact',.4+st*.35,false);buzz(15+st*12);R.burst(10+st*8,.8);if(!reduce)try{im.animate([{transform:'translate(-8px,3px) rotate(-6deg)'},{transform:'translate(7px,-4px) rotate(5deg)'},{transform:'none'}],{duration:190});}catch(e){}im.style.transform='scale('+(1+st*.06)+')';im.style.filter='drop-shadow(0 0 '+(26+st*16)+'px '+CC[L.k]+') brightness('+(1+st*.22)+')';if(st===3)tm=setTimeout(open,260);else tm=setTimeout(hit,1500);}
@@ -233,15 +244,31 @@ function show(L,title,pic,next){sh.innerHTML='<canvas></canvas><div class="st"><
 /* phone back button closes a show first */
 var _bk=window.cnBack;window.cnBack=function(){if(sh.classList.contains('on')){hide();return true;}if(inf.classList.contains('on')){inf.classList.remove('on');return true;}return _bk?_bk.apply(this,arguments):false;};
 
+/* ---------------- the first time: a hand shows where to tap, no text (24-12, Gemini: a new player does not understand the cores) ----------------
+   Welcome core (already cracked) > first hero with a green bar > Level up. It follows from the ledger, so it ends by itself after the first level up. */
+var HAND='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M18 4c3 0 5 2 5 5v15c1-1 3-2 5-1 1 .5 2 1.500 2 3 1-1 3-1.500 5 0 1 .6 1.600 1.700 1.700 3 1.300-.8 3-.8 4.300.200 1 .9 1.500 2 1.500 3.500V40c0 8-5 13-13 13h-3c-5 0-8-2-11-6L6 36c-1.500-2-1-4.500 1-6s4-1 5.500.800L13 32V9c0-3 2-5 5-5Z" fill="#fff" stroke="#161233" stroke-width="3.200" stroke-linejoin="round"/></svg>';
+var hand=document.createElement('div');hand.id='lvHand';hand.innerHTML='<i></i>'+HAND;document.body.appendChild(hand);
+function first(o){return IDS.every(function(h){return lvl(o,h)===1;});}
+function hello(){if(!on()||!own().length)return;var o=get();if(sum(o.s)||sum(o.o)||!first(o))return;add(o,'s',2);add(o,'h',NEED[0]);put(o);}
+function seen(el){if(!el)return false;var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(r.width<8||x<0||y<0||x>innerWidth||y>innerHeight)return false;var e=document.elementFromPoint(x,y);return !!e&&(e===el||el.contains(e));}
+function aim(){if(!on()||(window.G&&G.phase!=='over'))return null;if(sh.classList.contains('on')||inf.classList.contains('on'))return null;var o=get();if(!first(o)||!own().length)return null;
+  var q=queue(o),up=own().filter(function(h){return can(o,h);})[0],s=$('cnSheet'),full=q.length&&q[0].ok&&!sum(o.o);if(!up&&!full)return null;
+  if(s&&s.classList.contains('open'))return s.querySelector('.lvBox .go:not([disabled])')||s.querySelector('.x');
+  var el=full?document.querySelector('#lvCores .ok'):document.querySelector('.cnHc[data-h="'+up+'"]');if(seen(el))return el;
+  if(el&&aim.el!==el){var r=el.getBoundingClientRect();if(r.width&&r.left>=0&&r.right<=innerWidth+2&&(r.top>innerHeight-120||r.top<0)){aim.el=el;try{el.scrollIntoView({block:'center'});}catch(e){}}}
+  return document.querySelector('#cnTab button[data-i="1"]');}
+setInterval(function(){var el=null;try{el=aim();}catch(e){}if(!seen(el)){hand.classList.remove('on');return;}var r=el.getBoundingClientRect(),tab=!!el.closest('#cnTab');hand.style.left=(r.left+r.width*(el.matches('.go')?.72:.5))+'px';hand.style.top=(r.top+r.height*(tab?.4:.62))+'px';hand.classList.toggle('dn',r.bottom>innerHeight-70);hand.classList.add('on');},160);
+
 /* ---------------- how it works ---------------- */
 var inf=document.createElement('div');inf.id='lvInfo';inf.setAttribute('role','dialog');document.body.appendChild(inf);
-function info(){var o=get(),q=queue(o),g=gate(o.b),d=false;try{d=!!COTS_DEV();}catch(e){}
+function info(){var o=get(),q=queue(o),g=gateOf(o),d=false;try{d=!!COTS_DEV();}catch(e){}
   function r(ic,t){return '<div class="rw"><span class="ic">'+ic+'</span><span>'+t+'</span></div>';}function pic(n){return '<img alt="" src="skins/'+n+'.webp">';}
   inf.innerHTML='<h3>Hero levels</h3>'+r(badge(lvl(o,team()[0]||'ninja')),'<b>Cards and Flux</b> lift a hero one level. Every level hits a bit harder in Battle.')+
    r(pic('core0'),'<b>Win: a Storm Core.</b> Lose: half a core. It cracks open by the crystals you hit in your next matches.'+(q.length&&!q[0].ok?' The first one needs '+(q[0].need-q[0].has)+' more.':''))+
    r(pic('core1'),'<b>Every 4th core is Rare, every 12th Legendary.</b> Your first Battle of the day opens one at once.')+
-   r('<span style="font-size:30px">🏆</span>','<b>Your rank opens the next level.</b> Now up to level '+g+(g<MAX?'. Level '+(g+1)+' opens at '+opensAt(g+1)+' trophies.':'.'))+
-   r(pic('flux'),'<b>Levels only count in Battle.</b> Training, the Daily and duels with a friend are without levels. A higher level never gives you more health than your rival.')+
+   r('<span style="font-size:30px">🏆</span>','<b>Your rank or your Battles open the next level.</b> Now up to level '+g+(g<MAX?'. Level '+(g+1)+': '+opensAt(g+1)+' trophies or '+opensIn(o,g+1)+' more Battles.':'.'))+
+   r((function(){var R=window.RIVALS||[],i=R.length?(Math.floor(Date.now()/864e5)%R.length):0,h=R[i]&&R[i].team&&R[i].team[0];return h?'<img alt="" src="'+face(h)+'">':pic('flux');})(),'<b>AI rivals train too:</b> the more Battles you play, the higher their level.')+
+   r('<span style="font-size:30px">⚖️</span>','<b>A higher level is worth 8% more damage at most</b>, and never more health. Training, the Daily and duels with a friend are without levels.')+
    '<button type="button" class="ok">Got it</button>'+(d?'<div class="tst"><button type="button" data-x="add">Test: cards + Flux</button><button type="button" data-x="core">Test: a full core</button><button type="button" data-x="zero">Start over</button></div>':'');
   inf.classList.add('on');inf.scrollTop=0;}
 inf.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var x=b.getAttribute('data-x'),o=get();
@@ -272,18 +299,23 @@ setInterval(function(){var d=window.cnDockEl;if(!d)return;var g=window.G,me=g&&g
 var TC=[['#8f9dff','#4a55d6'],['#6ff0ff','#1597d8'],['#ffe27a','#f0900e'],['#ff8de8','#8a18cc']];
 function mark(x,y,l){var T=TC[tier(l)],w=l>9?16:14,h=15;cx.save();cx.translate(x-w/2,y-h/2);cx.beginPath();cx.moveTo(2,0);cx.lineTo(w-2,0);cx.quadraticCurveTo(w,0,w,2);cx.lineTo(w,h*.6);cx.quadraticCurveTo(w,h*.85,w/2,h);cx.quadraticCurveTo(0,h*.85,0,h*.6);cx.lineTo(0,2);cx.quadraticCurveTo(0,0,2,0);cx.closePath();var g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,T[0]);g.addColorStop(1,T[1]);cx.fillStyle=g;cx.lineWidth=3;cx.strokeStyle='#161233';cx.stroke();cx.fill();cx.font='400 11px "Lilita One",system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=2.4;cx.strokeStyle='#161233';cx.strokeText(l,w/2,h*.47);cx.fillStyle='#fff';cx.fillText(l,w/2,h*.47);cx.restore();}
 if(typeof drawHeroIcons==='function'){var _dh=drawHeroIcons;drawHeroIcons=function(p){var r=_dh.apply(this,arguments);try{if(G&&G.lv&&!human(p))for(var k=0;k<3;k++)if(G.lv[p][k]){var s=ballSlot(p,2*k);mark(s.x-11,s.y-6,G.lv[p][k]);}}catch(e){}return r;};}
-/* from level 4 on, light follows the ball: a ring, then sparks, then lightning. Only light: size, bounce and path stay the same */
-if(typeof drawBall==='function'){var _db=drawBall;drawBall=function(b){try{var l=b&&b.hero&&b.hero.lvl|0,T=l?tier(l):0;if(T&&!b._hide){var c=TC[T][0],r=b.r*1.62,t=NOW;cx.save();cx.translate(b.x,b.y);cx.globalCompositeOperation='lighter';cx.strokeStyle=c;cx.globalAlpha=.34+.12*Math.sin(t*5);cx.lineWidth=2.6;cx.beginPath();cx.arc(0,0,r,0,6.283);cx.stroke();
-    if(T>1){cx.globalAlpha=.9;cx.fillStyle='#fff';for(var i=0;i<T+1;i++){var a=t*4+i*6.283/(T+1);cx.beginPath();cx.arc(Math.cos(a)*r,Math.sin(a)*r,1.9,0,6.283);cx.fill();}}
-    if(T>2){cx.globalAlpha=.8;cx.lineWidth=1.4;cx.strokeStyle='#fff';for(var j=0;j<2;j++){var a0=t*3+j*3.14;cx.beginPath();for(var q=0;q<5;q++){var rr=r+(Math.random()-.5)*6,an=a0+q*.24;q?cx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):cx.moveTo(Math.cos(an)*rr,Math.sin(an)*rr);}cx.stroke();}}
-    cx.restore();}}catch(e){}return _db.apply(this,arguments);};}
+/* from level 4 on you see the level on the ball: turning arcs, from 7 with bolts in orbit, at 10 two rings and lightning. Dark edges, because many heroes already have a soft ring
+   of their own. Only a picture: size, bounce and path stay the same */
+var BOLT=[[.9,-5],[-3.1,.9],[-.5,.9],[-1.2,5],[3.1,-1.300],[.5,-1.300]];
+function halo(x,y,rad,T,t){var c=TC[T],r=rad+6.500,i;cx.save();cx.translate(x,y);cx.lineCap=cx.lineJoin='round';
+  function arcs(R,n,sp,w){for(var p=0;p<2;p++){cx.strokeStyle=p?c[0]:'#161233';cx.lineWidth=p?w:w+2.600;cx.globalAlpha=p?1:.75;for(var k=0;k<n;k++){var a=t*sp+k*6.2832/n;cx.beginPath();cx.arc(0,0,R,a,a+3.700/n);cx.stroke();}}}
+  arcs(r,3,2.600,2.200);if(T>2)arcs(r+4.600,3,-3.200,1.500);
+  if(T>1){var N=3,q=r+(T>2?9.500:6.500);for(i=0;i<N;i++){var a=-t*3.100+i*6.2832/N;cx.save();cx.translate(Math.cos(a)*q,Math.sin(a)*q);cx.rotate(a+1.200);cx.scale(1.150,1.150);cx.beginPath();BOLT.forEach(function(p,k){k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);});cx.closePath();cx.globalAlpha=1;cx.lineJoin='round';cx.lineWidth=2.600;cx.strokeStyle='#161233';cx.stroke();cx.fillStyle=T>2?'#fff':c[0];cx.fill();cx.restore();}}
+  if(T>2&&Math.sin(t*23)>0){cx.globalAlpha=.95;cx.lineWidth=1.500;cx.strokeStyle='#fff';var b=t*5;cx.beginPath();for(i=0;i<6;i++){var rr=r+(i%2?-3:5),an=b+i*.2;i?cx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):cx.moveTo(Math.cos(an)*rr,Math.sin(an)*rr);}cx.stroke();}
+  cx.restore();}
+if(typeof drawBall==='function'){var _db=drawBall;drawBall=function(b){var r=_db.apply(this,arguments);try{var l=b&&b.hero&&b.hero.lvl|0,T=l?tier(l):0;if(T&&!b._hide&&!b.ghost)halo(b.x,b.y,b.r,T,reduce?0:NOW);}catch(e){}return r;};}
 /* VS screen: the levels of both teams land on the heroes */
 function vsPut(L,n){var V=$('onVs');if(!V||!V.classList.contains('show')){if(n<60)setTimeout(function(){vsPut(L,n+1);},50);return;}if(V.querySelector('.lvB'))return;
   ['a','b'].forEach(function(s,p){var T=V.querySelector('.team.'+s);if(!T)return;[].forEach.call(T.querySelectorAll('img'),function(im,k){if(!L[p][k])return;T.insertAdjacentHTML('beforeend',badge(L[p][k]));var b=T.lastChild,pos=function(){b.style.left=(im.offsetLeft+im.offsetWidth/2-16)+'px';b.style.top=(im.offsetTop+im.offsetHeight-30)+'px';};pos();im.addEventListener('load',pos);setTimeout(function(){pos();b.classList.add('in');},420+((p?0:3)+k)*170);});});}
 /* match_cn.js and online_cn.js say who meets whom, just before the VS screen: [mine, his] */
 function vs(picks,me,r,go){var L=null;try{L=r?rankedLv(picks,r):netLv(go,picks);}catch(e){}if(L)vsPut(me?[L[1],L[0]]:L,0);}
 
-window.COTS_LVL={on:on,get:get,put:put,of:function(id){return on()&&IDS.indexOf(id)>=0?lvl(get(),id):0;},net:function(t){return on()?lvOf(t):null;},deco:deco,paint:paint,vs:vs,rival:function(i){if(!on())return null;var t=0;try{t=RIV.table()[i].t;}catch(e){}return rivalLv(i,t).map(function(l){return badge(l,'lvS');});},shop:shop,daily:daily,flux:function(){return flux(get());},info:info,
-  calc:calc,rivalLv:rivalLv,apply:apply,gate:gate,queue:queue,reward:reward,loot:loot,openCore:openCore,levelUp:levelUp,cards:cards,addCards:addCards,add:add,STEP:STEP};
+window.COTS_LVL={on:on,get:get,put:put,of:function(id){return on()&&IDS.indexOf(id)>=0?lvl(get(),id):0;},net:function(t){return on()?lvOf(t):null;},deco:deco,paint:paint,vs:vs,rival:function(i){if(!on())return null;var t=0;try{t=RIV.table()[i].t;}catch(e){}return rivalOf(i,t).map(function(l){return badge(l,'lvS');});},shop:shop,daily:daily,flux:function(){return flux(get());},info:info,
+  calc:calc,rivalLv:rivalLv,gateOf:gateOf,CARDS:CARDS,COST:COST,tune:function(p,r){if(p)PLAY=p;if(r)PAR=r;},apply:apply,gate:gate,queue:queue,reward:reward,loot:loot,openCore:openCore,levelUp:levelUp,cards:cards,addCards:addCards,add:add,STEP:STEP};
 paint(true);setInterval(function(){if(!(window.G&&G.phase!=='over'))paint();},700);
 })();

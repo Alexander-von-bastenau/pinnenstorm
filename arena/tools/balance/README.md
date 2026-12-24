@@ -21,20 +21,26 @@ python3 -I balance.py run --minutes 50      # about 5,000 matches, for a decisio
 
 ## Hero levels (`arena/level_cn.js`, 24-12-2026)
 ```
-python3 -I balance.py levels --minutes 18
+python3 -I balance.py levels --minutes 28 --pairs 5-6s,6-5s,5-6     full matches; 8-3 = two equal players, 5-6s = the better player has level 5 and his rival 6
+python3 -I economy.py                                               90 days of six kinds of players: how fast they level up and how big the lead in a normal Battle is
 ```
-Two rules that must stay true: two equal teams of level 8 play the same match as two teams of level 1 (shots and % of health per shot equal to the reference), and a lead may never be worth more than the agreed limit (`SOFT`, now 8%).
+Three rules that must stay true:
+1. Two equal teams of level 8 play the same match as two teams of level 1 (shots and % of health per shot).
+2. In a normal Battle the lead stays around zero, so the level does not decide who wins (rule of Jeffrey and David, 27-11). The AI rivals take care of that: they train along with the number of Battles you played (`PAR`).
+3. Nobody gets stuck: the next level opens by rank or by Battles played (`PLAY`). Neither can be bought.
 
-Measured on 24-12-2026 (3,360 matches):
+Measured on 24-12-2026 (7,131 matches):
 
 | | Shots per match | % of health per shot | Better player wins |
 |---|---|---|---|
 | Level 1 (reference) | 8.8 | 21.0 | 71.5 (2.3) |
 | Both level 8 | 8.7 | 21.2 | 71.4 (3.0) |
+| Better player one level lower | 9.1 | 19.2 | 68.8 (2.6) |
+| Better player one level higher | 9.2 | 19.2 | 70.3 (2.5) |
 | Better player 3, rival 8, limit 12% | 9.3 | 19.2 | 61.5 (3.4) |
 | Better player 3, rival 8, limit 8% | 9.2 | 19.2 | 62.5 (4.9) |
 
-So at equal level the game is on the line, and the biggest possible lead is NOT: it costs skill about 9 points, with 8% as well as with 12%. Between two equal players the biggest lead gives 55 to 57%. How much a lead may be worth is for Jeffrey and David (Council card Hero levels). Change `STEP`, `SOFT`, the health rule, the rank gate or the levels of the AI rivals = run this again. A normal `run` measures without levels.
+So a normal Battle (lead between -4 and +5%, simulated) is about on the line. The biggest possible lead is not, but that is now only possible between two real players with the same trophies and a very different number of Battles. Between two equal players the biggest lead gives 55 to 57%, one level 53%. How much a lead may be worth is for Jeffrey and David (Council card Hero levels). Change `STEP`, `SOFT`, `PLAY`, `PAR`, the costs or the health rule = run both again. A normal `run` measures without levels.
 
 ## Back to the line, in this order
 1. The change itself: make it weaker or stronger until the numbers are back.
