@@ -125,18 +125,27 @@ A={ # the announcer: the voice of the storm
  'g4':[("Awesome!*","thrilled, powerful")],'g5':[("Insane!*","astonished roar")],'g6':[("Unbelievable!*","astonished, huge")],'g7':[("Legendary!*","thunderous, awestruck")],
  's2':[("Storm!*","rising power")],'s3':[("Tempest!*","powerful")],'s4':[("Superstorm!*","mighty roar")],'s5':[("Hurricane!*","mighty roar")],'s6':[("Stormrage!*","furious thunderous roar")],
  'ready2':[("Get ready!","urgent, inviting")],'fight':[("Fight!","explosive command")],'record':[("New record!","thrilled")],
- 'choose':[("Choose your heroes!","grand invitation")],'today':[("Today's storm!","grand, inviting")],'rival':[("A new rival!","ominous excitement")],
+ 'choose':[("Choose your heroes!","grand invitation")],'today':[("Today's storm!","grand, inviting")],'rival':[("A new rival!","ominous excitement"),("A challenger!","thrilled, ominous"),("Here comes trouble!","dry, amused")],'call':[("A cousin calls!","grand, inviting")],'perfect':[("Perfect!","astonished, delighted")],
  'm-living':[("The Living Storm.","grand, mysterious")],'m-arena':[("Storm Arena.","grand")],'m-eye':[("Eye of the Storm.","ominous")],'m-orbit':[("Event Horizon.","ominous, slow")],
  'm-crown':[("The Shattered Crown.","grand, tragic")],'m-canopy':[("Spore-Lung Canopy.","mysterious")],'m-caldera':[("The Hungry Caldera.","menacing")],'m-anchor':[("Frost Anchor.","cold, grand")],
  'w-snowman':[("Frostveil.","grand")],'w-magma':[("Emberdeep.","menacing")],'w-druid':[("Wildheart.","mysterious")],'w-ninja':[("Nightbloom.","mysterious")],'w-graviton':[("Driftstone.","wondering")],
  'w-vampire':[("Redmoon.","ominous")],'w-sniper':[("Longwatch.","lonely, grand")],'w-gasmask':[("Stillwind.","quiet, tense")],'w-doctor':[("Pulsehaven.","urgent")],
+}
+K={ # the Storm Child: the player himself, one boy and one girl, the same words. * = approved by David on 16-12; the others voted on 24-12 (ChatGPT, Gemini, Grok)
+ # David: only at the start, at the end, when somebody falls below half, and when his Ultimate is ready. low = my health below half, high = the health of the rival
+ 'start':[("Three sparks. One storm.*","calm, confident, building"),("Ready, cousin?","teasing, grinning"),("Let's wake the storm.","daring, excited")],
+ 'ult':[("Storm, answer me!*","strong proud call to the sky"),("My turn to thunder.","bold, grinning"),("Now it gets loud.","mischievous, excited")],
+ 'low':[("Not done yet.*","determined, low and steady"),("Still in this.","stubborn, determined"),("Good. A real fight.","pleased, focused, daring")],
+ 'high':[("My spark, my throne!*","proud, triumphant"),("Is that all, cousin?*","cheeky, teasing"),("Halfway there, cousin.","cheeky, confident"),("Hear that thunder?","mysterious, excited")],
+ 'win':[("Closer to the crown.*","proud, satisfied"),("Until next time, cousin.","cheerful, playful goodbye"),("Tell the family.","dry, smug, amused")],
+ 'lose':[("Next time.*","calm, determined"),("Good duel, cousin.","warm, respectful"),("Keep my crown warm.","dry, amused, unbothered")],
 }
 N={'ninja':'Ninja','snowman':'Snowman','sniper':'Sniper','doctor':'Doctor','graviton':'Graviton','gasmask':'Gasmask','magma':'Magmaniac','vampire':'Vampira','druid':'Druid'}
 for h,n in N.items(): A['j-'+h]=[(n+" joins you!","celebrating")]
 def all_lines():
     """[(who, key, words, style, approved)]"""
     o=[]
-    for who,L in list(H.items())+[('announcer',A)]:
+    for who,L in list(H.items())+[('announcer',A),('boy',K),('girl',K)]:
         for m,vs in L.items():
             for i,(t,s) in enumerate(vs): o.append((who,f'{m}.{i+1}' ,t.replace('*',''),s,'*' in t))
     return o

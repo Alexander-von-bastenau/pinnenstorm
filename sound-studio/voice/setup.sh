@@ -21,6 +21,6 @@ get $H/VoxCPM2-Q8_0.gguf m1/VoxCPM2-Q8_0.gguf
 # 3. the ears: two speech recognisers and one that knows who is speaking
 for m in sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 sherpa-onnx-whisper-base.en; do get $A/asr-models/$m.tar.bz2 asr/$m.tar.bz2; [ -d asr/$m ] || tar xjf asr/$m.tar.bz2 -C asr; done
 get "$A/speaker-recongition-models/wespeaker_en_voxceleb_CAM%2B%2B.onnx" "asr/wespeaker_en_voxceleb_CAM++.onnx"
-# 4. the references and all 282 lines as they are in the game
+# 4. the references and all 324 lines as they are in the game
 venv/bin/python rebuild.py $S
 echo "READY. Start the voice server:  bash $V/srv.sh > $V/srv.log 2>&1 &"

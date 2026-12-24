@@ -85,7 +85,11 @@ def vampire(x,k): # velvet in a stone hall
     y=lev(comp(bq(x,'hp',95))); y=bq(bq(bq(y,'ls',210,2.5),'pk',3100,3,.8),'hs',9000,3); return room(y,1.1,-17,.6,.018,17,.4)
 def druid(x,k): # small and wooden
     y=lev(comp(bq(x,'hp',120))); y=y+bq(y,'bp',640,0,5)*.55+bq(y,'bp',1330,0,6)*.4; y=bq(bq(y,'pk',3000,3,.8),'ls',220,-1.5); return room(y,.3,-19,.7,.005,19,.1)
-FX=dict(announcer=announcer,ninja=ninja,snowman=snowman,sniper=sniper,doctor=doctor,graviton=graviton,gasmask=gasmask,magma=magma,vampire=vampire,druid=druid)
+def child(x,k): # the Storm Child: clear and close; when he calls the storm, the storm answers from far away
+    y=lev(comp(bq(x,'hp',100),-22,2.2,8,130)); y=bq(bq(bq(y,'pk',3000,2,.8),'hs',7000,1.5),'ls',230,-1)
+    if k.split('.')[0]=='ult' or k=='high.1': return room(slap(y,.19,-21,2800),1.1,-19,.55,.025,23,.4)
+    return room(y,.3,-22,.9,.005,21,.15)
+FX=dict(boy=child,girl=child,announcer=announcer,ninja=ninja,snowman=snowman,sniper=sniper,doctor=doctor,graviton=graviton,gasmask=gasmask,magma=magma,vampire=vampire,druid=druid)
 def limit(x,ceil=-1.4,look=.0035,rel=.05):
     """turns the volume down just before a peak: no crunch"""
     c=db(ceil); g=np.minimum(1,c/np.maximum(1e-9,np.abs(x))); n=int(look*SR); from_=np.lib.stride_tricks.sliding_window_view(np.concatenate([g,np.ones(n)]),n+1).min(1)[:len(x)]
@@ -102,14 +106,14 @@ def loud(x,target=-16.5,peak=-1.4):
         x=x*db(np.clip(target-l,-30,30)); y=limit(x,peak); pk=np.abs(x).max()
         if pk>db(peak+6.5): x=x*db(peak+6.5)/pk; y=limit(x,peak); break   # never more than 6.5 dB of holding down
     return y
-PACE=dict(sniper=.76,graviton=.88,vampire=.9,druid=.92,ninja=.94,gasmask=.95,announcer=.94)
+PACE=dict(boy=.95,girl=.95,sniper=.76,graviton=.88,vampire=.9,druid=.92,ninja=.94,gasmask=.95,announcer=.94)
 def finish(x,who,key='',spoken=False,**kw):
     x=np.asarray(x,np.float64); x=x-x.mean(); fast=key.split('.')[0] in ('go','map','ult','big','miss','hurt','taunt') or who=='announcer' and key[:2] not in ('m-','w-','j-')
     x=tighten(trim(x),.09 if fast else .16); P=dict(SHAPE.get(who,{})); P.update(kw); d=PACE.get(who,1.); P['dur']=P.get('dur',1.)*(d if fast else d**.45)   # said during a shot: no time to lose
     if P: x=voice(x.astype(np.float32),**P).astype(np.float64)
     y=loud(FX[who](x,key)).astype(np.float32); return (y,min(len(x),len(y))/SR) if spoken else y
 # hz = where his voice lives, keep = how much of the acting (higher when he shouts) stays, formant = size of the throat
-SHAPE=dict(announcer=dict(hz=92,keep=.58,formant=.94,rng=1.3),ninja=dict(hz=100,keep=.5,formant=.96),snowman=dict(hz=140,keep=.55,formant=.95,rng=1.2),sniper=dict(hz=108,keep=.45,formant=1.02),doctor=dict(hz=182,keep=.5,formant=.97,rng=1.15),
+SHAPE=dict(boy=dict(hz=238,keep=.5,formant=1.18,rng=1.1),girl=dict(hz=246,keep=.5,formant=1.15,rng=1.15),announcer=dict(hz=92,keep=.58,formant=.94,rng=1.3),ninja=dict(hz=100,keep=.5,formant=.96),snowman=dict(hz=140,keep=.55,formant=.95,rng=1.2),sniper=dict(hz=108,keep=.45,formant=1.02),doctor=dict(hz=182,keep=.5,formant=.97,rng=1.15),
  graviton=dict(hz=124,keep=.4,formant=1.),gasmask=dict(hz=132,keep=.5,formant=.97),magma=dict(hz=138,keep=.45,formant=.89,rng=1.1),vampire=dict(hz=192,keep=.6),druid=dict(hz=320,keep=.55,formant=1.17,rng=1.15))
 if __name__=='__main__':
     who,a,b=sys.argv[1:4]; x,sr=sf.read(a); assert sr==SR; sf.write(b,finish(x,who,a),SR,subtype='FLOAT')

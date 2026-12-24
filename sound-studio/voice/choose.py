@@ -12,14 +12,17 @@ def like(a,b): return max(difflib.SequenceMatcher(None,norm(a),norm(b)).ratio(),
 def study(p,tx):
     x,sr=sf.read(p,dtype='float32'); y=trim(x.astype(np.float64)).astype(np.float32); f=pitch(y,sr); d=len(y)/sr
     e=env(x.astype(np.float64)); tail=float(20*np.log10(e[-int(.03*sr):].mean()/e.max()+1e-9)); h1,h2=hear(x,sr),hear(x,sr,'whisper')
-    return dict(h=[h1,h2],r=[round(like(tx,h1),2),round(like(tx,h2),2)],e=[round(float(v),4) for v in who(y,sr)],mos=round(mos(y,sr)['ovrl_mos'],2),sig=round(mos(y,sr)['sig_mos'],2),d=round(d,2),tail=round(tail,1),f0=round(f['f0']),hi=round(f['hi']),v=round(f['voiced'],2),l=round(float(lufs(x,sr)),1))
+    return dict(h=[h1,h2],r=[round(like(tx,h1),2),round(like(tx,h2),2)],e=[round(float(v),4) for v in who(y,sr)],mos=round(mos(y,sr)['ovrl_mos'],2),sig=round(mos(y,sr)['sig_mos'],2),d=round(d,2),tail=round(tail,1),f0=round(f['f0']),hi=round(f['hi']),v=round(f['voiced'],2),l=round(float(lufs(x,sr)),1),hnr=round(rough(y,sr),1))
+def loop(h): w=norm(h).split(); return len(w)>5 and len(set(w))<=len(w)/3   # the second recogniser sometimes hangs and repeats one word: that says nothing about the take
 def score(n,cen,tx,key,key_who):
-    a,b=max(n['r']),min(n['r']); s=float(np.dot(n['e'],cen)); cps=len(norm(tx))/max(.2,n['d']); q=2.2*a+1.0*b+.9*s+.22*n['mos']+.12*n['sig']
+    a,b=max(n['r']),min(n['r']); b=max(b,.85*a) if any(loop(h) for h in n['h']) else b; s=float(np.dot(n['e'],cen)); cps=len(norm(tx))/max(.2,n['d']); q=2.2*a+1.0*b+.9*s+.22*n['mos']+.12*n['sig']
     if cps<4.5: q-=.5
     if cps>26: q-=.4
     if n['tail']>-24: q-=.35*min(1,(n['tail']+24)/12+.3)   # cut off at the end
-    if key.startswith('ult') or key in('ko.1','g7.1','g6.1','s6.1','s5.1'): q+=.35*min(1,max(0,(n['l']+30)/14))  # a shout has to be loud by itself
-    HOME=dict(announcer=95,ninja=100,snowman=170,sniper=90,doctor=260,graviton=125,gasmask=140,magma=300,vampire=210,druid=250)[key_who]; o=abs(np.log2(max(40,n['f0'])/HOME)); q-=.55*max(0,o-(.75 if key_who=='announcer' else 1.0))
+    kid=key_who in('boy','girl')
+    if kid: q+=.03*np.clip(n.get('hnr',9)-9,-5,5)-.35*np.clip((n['l']+(18 if key in('ult.1','high.1') else 23))/8,0,1)   # the Storm Child is cool: a voice that pushes loses
+    elif key.startswith('ult') or key in('ko.1','g7.1','g6.1','s6.1','s5.1'): q+=.35*min(1,max(0,(n['l']+30)/14))  # a shout has to be loud by itself
+    HOME=dict(announcer=95,ninja=100,snowman=170,sniper=90,doctor=260,graviton=125,gasmask=140,magma=300,vampire=210,druid=250,boy=215,girl=215)[key_who]; o=abs(np.log2(max(40,n['f0'])/HOME)); q-=(.9 if key_who in('boy','girl') else .55)*max(0,o-(.75 if key_who=='announcer' else .3 if key_who in('boy','girl') else 1.0))
     if n['d']>1.05 and len(norm(tx).split())==1: q-=.25*(n['d']-1.05)   # one word that takes too long
     return q,s
 if __name__=='__main__':

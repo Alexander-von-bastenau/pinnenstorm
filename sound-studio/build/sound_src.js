@@ -2,12 +2,15 @@
    MUSIC  Every map has its own piece in four layers: bed (always, complete on its own while you aim), groove (drums and bass),
           hook (the melody) and storm (only when it gets wild). The layers follow the match. Home, the Storm Map, the story and the workshop have their own piece.
    HEROES Every hero is an instrument. The crystals sing with it, in the key of the map, and every hero has a short tune of his own.
-   VOICES Nine heroes and the announcer, each with a voice and lines of his own (voice/<who>.<ogg|mp3>.bin). One voice at a time.
+   VOICES Nine heroes, the announcer and the Storm Child (boy and girl), each with a voice and lines of his own (voice/<who>.<ogg|mp3>.bin). One voice at a time.
    PACKS  music/<name>.<ogg|mp3>.bin = small header (JSON) + the audio. Each sound starts with a sync click, so every browser lines up exactly.
    Made with recordings that are free for everyone (CC0: VSCO 2 CE and VCSL) and our own synths. Sources and notes are not on the site.
    Settings > Sound: New / Classic. Classic = the first sound engines (AU and SND in index.html), untouched. */
 (function(){'use strict';
 if(window.CMUS)return;
+/* Our own dice. In an online duel the game swaps Math.random for a seeded one, so that both phones play the same shot. The sound may never throw those dice:
+   one phone can have the sound off, and then the two would see a different ball. ownDice(f) runs an old sound function with the ordinary dice as well. */
+var RND=Math.random;function ownDice(f,o,a){var R=Math.random;Math.random=RND;try{return f.apply(o,a);}finally{Math.random=R;}}
 var META=/*META*/{}/*END*/,OPUS='/*OPUS*/',VER='/*VER*/',VV='/*VV*/',BASE=window.CMUS_BASE||'music/',VBASE=window.CMUS_VBASE||'voice/';
 var AC=window.AudioContext||window.webkitAudioContext,DEMO=window.CMUS_DEMO||null,LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
 function style(){return DEMO?'new':LS('cots-sound')==='classic'?'classic':'new';}
@@ -27,7 +30,7 @@ function boot(){if(ctx)return ctx;try{ctx=new AC({latencyHint:'interactive'});}c
   master=G(0.78,lim);musG=G(0,master);musDuck=G(1,musG);musLP=ctx.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=20000;musLP.Q.value=0.4;musLP.connect(musDuck);
   fxD=G(1,master);fxG=G(0,fxD);hitG=G(2.35,fxG);ambG=G(0.22,fxG);voG=G(0,master);
   /* one small bright room for the crystals and the hero tunes */
-  conv=ctx.createConvolver();var n=Math.round(ctx.sampleRate*1.15),ir=ctx.createBuffer(2,n,ctx.sampleRate);for(var c=0;c<2;c++){var d=ir.getChannelData(c),lp=0;for(var i=0;i<n;i++){var u=i/n,w=Math.random()*2-1,k=0.75-0.6*u;lp+=k*(w-lp);d[i]=lp*Math.pow(1-u,3.2)*(i<ctx.sampleRate*0.012?i/(ctx.sampleRate*0.012):1);}}
+  conv=ctx.createConvolver();var n=Math.round(ctx.sampleRate*1.15),ir=ctx.createBuffer(2,n,ctx.sampleRate);for(var c=0;c<2;c++){var d=ir.getChannelData(c),lp=0;for(var i=0;i<n;i++){var u=i/n,w=RND()*2-1,k=0.75-0.6*u;lp+=k*(w-lp);d[i]=lp*Math.pow(1-u,3.2)*(i<ctx.sampleRate*0.012?i/(ctx.sampleRate*0.012):1);}}
   conv.buffer=ir;revG=G(0.5,fxG);conv.connect(revG);return ctx;}
 function wake(){if(!window.CMUS_ON)return;if(!boot())return;if(ctx.state!=='running'&&document.visibilityState!=='hidden'){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){});}catch(e){}}}
 ['pointerdown','pointerup','touchend','keydown','click'].forEach(function(e){window.addEventListener(e,wake,{passive:true,capture:true});});
@@ -57,7 +60,7 @@ function med(){var a=SHIFT.slice(-41).sort(function(p,q){return p-q;});return a.
 
 /* ---------- short sounds ---------- */
 var SP={},VO=[],LAST={};
-function load(name){var s=SP[name];if(s)return s.p;if(/^[vhs]-/.test(name)&&name!=='s-ann'&&!MOT[name.slice(2)])return Promise.resolve(null);/* the plain Storm Spark has no voice of its own */s=SP[name]={buf:null};s.p=get(name).then(function(h){return decode(h.bin.s).then(function(b){s.h=h;s.off=shift(b,h.c)+h.h;s.buf=b;h.bin=null;return s;});}).catch(function(e){delete SP[name];err(e,'load '+name);});return s.p;}
+function load(name){var s=SP[name];if(s)return s.p;if(/^[vhs]-/.test(name)&&!/^s-(ann|boy|girl)$/.test(name)&&!MOT[name.slice(2)])return Promise.resolve(null);/* the plain Storm Spark has no voice of its own */s=SP[name]={buf:null};s.p=get(name).then(function(h){return decode(h.bin.s).then(function(b){s.h=h;s.off=shift(b,h.c)+h.h;s.buf=b;h.bin=null;return s;});}).catch(function(e){delete SP[name];err(e,'load '+name);});return s.p;}
 /* fetch the opening of a piece that is about to be needed, so it starts at once */
 var WARM={};function warm(id){var c=navigator.connection;if(!id||!META[id]||WARM[id]||c&&c.saveData)return;WARM[id]=1;get(id+'-0').catch(function(){delete WARM[id];});}
 /* only fetch: the file waits in the phone, it is unpacked when somebody needs it */
@@ -76,22 +79,27 @@ function inKey(){var d=(key().ton-2+18)%12-6;return Math.pow(2,d/12);}
 function core(n,o){o=o||{};if(TON[n])o.r=(o.r||1)*inKey();return play(SP.core&&SP.core.h&&SP.core.h.sp[n]?'core':SP.coreM&&SP.coreM.h&&SP.coreM.h.sp[n]?'coreM':'ui',n,o);}
 function heroFx(h,n,o){o=o||{};if(h!=='gasmask'&&h!=='graviton')o.r=(o.r||1)*inKey();return play('h-'+h,n,o);}
 function mapFx(n,o){return play('m-'+(MU.id||'living'),n,o);}
+/* 24-12, round 3: search, VS, team, shop, Storm Route... in two small packs. The ones with a note follow the key of the map (o.key = another key) */
+var TX={found:1,count:1,begin:1,light:1,perfect:1,reveal:1,revealL:1,flux:1,calling:1,yes:1,spark:1,sparkR:1};
+function xf(n,o){o=o||{};var b=SP['x-battle'],k=b&&b.h&&b.h.sp[n]?'x-battle':'x-play';if(TX[n])o.r=(o.r||1)*(o.key||inKey());return play(k,n,o);}
+function semi(d){return Math.pow(2,d/12);}
+function toneOf(id){return META[id]?semi((META[id].ton-2+18)%12-6):1;}
 
 /* ---------- voices: one at a time ----------
    talk(who,moment,o)  who = a hero or 'ann'; moment = 'big' (any of his lines for it, never the same one twice in a row) or 'map.2' (exactly this one)
-   o: p how important (a line that matters 2 more cuts in), wait seconds, ttl how long it may wait for its turn, ch chance, key = also in 'Less', cut = always cuts in, g, pan, far */
+   o: p how important (a line that matters 2 more cuts in), wait seconds, ttl how long it may wait for its turn, ch chance, key = also in 'Less', cut = always cuts in, when = asked just before he speaks: false = too late, forget it, g, pan, far */
 var VC=null,VQ=[],BAG={},LASTV={},VT=-9;
 function vmode(){var m=DEMO?'all':LS('cots-voices');try{if(!DEMO&&typeof CFG!=='undefined'&&CFG.voice===0)return 'off';}catch(e){}return m==='off'||m==='less'?m:'all';}
 function takes(b,m){var x=b.vx=b.vx||{};if(x[m])return x[m];return x[m]=Object.keys(b.h.sp).filter(function(k){return k===m||k===m+'b'||k.indexOf(m+'.')===0;});}
-function variant(b,who,m){var k=who+'/'+m,L=takes(b,m),B=BAG[k];if(!L.length)return null;if(L.length<2)return L[0];if(!B||!B.length){B=BAG[k]=L.slice();for(var i=B.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),z=B[i];B[i]=B[j];B[j]=z;}if(B[B.length-1]===LASTV[k])B.unshift(B.pop());}return LASTV[k]=B.pop();}
-function talk(who,m,o){o=o||{};var md=vmode();if(!run()||md==='off'||md==='less'&&!o.key||o.ch!=null&&Math.random()>=o.ch)return false;var b=SP['s-'+who],t=ctx.currentTime,a=t+(o.wait||0),q={w:who,m:m,p:o.p||3,a:a,z:a+(o.ttl==null?0.25:o.ttl),o:o};
+function variant(b,who,m){var k=who+'/'+m,L=takes(b,m),B=BAG[k];if(!L.length)return null;if(L.length<2)return L[0];if(!B||!B.length){B=BAG[k]=L.slice();for(var i=B.length-1;i>0;i--){var j=Math.floor(RND()*(i+1)),z=B[i];B[i]=B[j];B[j]=z;}if(B[B.length-1]===LASTV[k])B.unshift(B.pop());}return LASTV[k]=B.pop();}
+function talk(who,m,o){o=o||{};var md=vmode();if(!run()||md==='off'||md==='less'&&!o.key||o.ch!=null&&RND()>=o.ch)return false;var b=SP['s-'+who],t=ctx.currentTime,a=t+(o.wait||0),q={w:who,m:m,p:o.p||3,a:a,z:a+(o.ttl==null?0.25:o.ttl),o:o};
   if(!b||!b.buf){load('s-'+who).then(function(x){if(!x||!run())return;var n=ctx.currentTime;if(n<q.z+(o.late||0)){q.a=Math.max(q.a,n);q.z=Math.max(q.z,n+0.3);VQ.push(q);voices();}});return true;}
   if(!takes(b,m).length)return false;VQ.push(q);voices();return true;}
 function hush(f){if(!VC)return;kill(VC.v,f==null?0.06:f);VC=null;}
-function voices(){if(!ctx)return;var t=ctx.currentTime;if(VC&&t>=VC.e)VC=null;if(!VQ.length)return;VQ=VQ.filter(function(q){return q.z>=t;});var r=null;VQ.forEach(function(q){if(q.a<=t+0.03&&(!r||q.p>r.p||q.p===r.p&&q.a<r.a))r=q;});if(!r)return;
+function voices(){if(!ctx)return;var t=ctx.currentTime;if(VC&&t>=VC.e)VC=null;if(!VQ.length)return;VQ=VQ.filter(function(q){return q.z>=t;});var r=null;VQ.forEach(function(q){if(q.a<=t+0.03&&(!r||q.p>r.p||q.p===r.p&&q.a<r.a))r=q;});if(!r)return;if(r.o.when&&!r.o.when()){VQ.splice(VQ.indexOf(r),1);voices();return;}/* its moment is over */
   if(VC){if(!(r.o.cut||r.p>=VC.p+2&&t-VC.t>0.2))return;hush(0.05);}
-  VQ.splice(VQ.indexOf(r),1);var k='s-'+r.w,b=SP[k],n=b&&b.buf?variant(b,r.w,r.m):null;if(!n)return;var d=b.h.sp[n][2]||b.h.sp[n][1],o=r.o,v=play(k,n,{g:(o.g||1)*(o.far?0.8:1),bus:voG,pri:10,at:t+0.02,pan:o.pan||(o.far?0.22:0),wet:o.far?0.22:0});if(!v)return;
-  VC={v:v,p:r.p,t:t,e:t+d+0.12,w:r.w,n:n,m:r.m};VT=t;duck(o.duck||0.3,Math.max(0.2,d-0.05),0.35);var fd=fxD.gain;fd.cancelScheduledValues(t);fd.setTargetAtTime(r.p>=4?0.42:0.6,t,0.045);fd.setTargetAtTime(1,t+Math.max(0.15,d-0.08),0.16);/* the crystals and the blows make room too */if(window.CMUS_VLOG)window.CMUS_VLOG.push([+t.toFixed(2),r.w,n,r.p]);if(API.onvoice)API.onvoice(r.w,n,d);}
+  VQ.splice(VQ.indexOf(r),1);var k='s-'+r.w,b=SP[k],n=b&&b.buf?variant(b,r.w,r.m):null;if(!n)return;var o=r.o,d=(b.h.sp[n][2]||b.h.sp[n][1])/(o.r||1),pr=o.pre&&xf(o.pre,{pri:9,at:t+0.02,pan:o.far?0.3:0})?0.19:0,v=play(k,n,{g:(o.g||1)*(o.far?0.8:1),bus:voG,pri:10,r:o.r||1,at:t+0.02+pr,pan:o.pan||(o.far?0.22:0),wet:o.far?0.22:0});if(!v)return;
+  VC={v:v,p:r.p,t:t,e:t+pr+d+0.12,w:r.w,n:n,m:r.m};VT=t;duck(o.duck||0.3,Math.max(0.2,pr+d-0.05),0.35);var fd=fxD.gain;fd.cancelScheduledValues(t);fd.setTargetAtTime(r.p>=4?0.42:0.6,t+pr*0.8,0.045);fd.setTargetAtTime(1,t+pr+Math.max(0.15,d-0.08),0.16);/* the crystals and the blows make room too */if(window.CMUS_VLOG)window.CMUS_VLOG.push([+t.toFixed(2),r.w,n,r.p]);if(API.onvoice)API.onvoice(r.w,n,d);}
 
 /* ---------- the band ---------- */
 var MU={id:null,cur:null,T:{}},want=null,wantT=0;
@@ -135,9 +143,9 @@ function note(bank,m,o){var b=SP[bank];if(!b||!b.buf)return null;var z=b.z;if(!z
   var best=z[0],bd=99;z.forEach(function(q){var d=Math.abs(q-m+(o.alt?1.6:0));if(d<bd){bd=d;best=q;}});o.r=Math.pow(2,(m-best)/12)*(o.r||1);return play(bank,b.pre+best,o);}
 function crystal(k,o){o=o||{};if(!run())return;var t=ctx.currentTime,K=key(),h=o.h||'',gap=t-HT.t,m=K.base+ladder(k,K);if(gap<0.024){HT.n++;return;}
   HT.v=HT.v.filter(function(v){return v&&v.e>t;});while(HT.v.length>5)kill(HT.v.shift(),0.03);
-  var g=(gap<0.07?0.62:gap<0.12?0.8:1)*(k<6&&(k===0||k===4||k===5)?1.12:1)*(0.94+Math.random()*0.12);HT.t=t;HT.n=0;var pan=o.pan||0;
+  var g=(gap<0.07?0.62:gap<0.12?0.8:1)*(k<6&&(k===0||k===4||k===5)?1.12:1)*(0.94+RND()*0.12);HT.t=t;HT.n=0;var pan=o.pan||0;
   if(h)HT.v.push(note('v-'+h,m+(LOW[h]||0),{g:0.8*g,pan:pan,bus:hitG,wet:0.22,pri:2,alt:k%2}));
-  note('coreM',m+(m<84?12:0),{g:(h&&SP['v-'+h]&&SP['v-'+h].buf?0.34:0.8)*g,pan:pan,bus:hitG,wet:0.3,pri:1,r:1+(Math.random()-0.5)*0.004});}
+  note('coreM',m+(m<84?12:0),{g:(h&&SP['v-'+h]&&SP['v-'+h].buf?0.34:0.8)*g,pan:pan,bus:hitG,wet:0.3,pri:1,r:1+(RND()-0.5)*0.004});}
 
 /* ---------- hero tunes: [scale step, beats, loudness, sharp] ---------- */
 var MOT={ninja:[[5,.25,.9],[8,.5,1],[7,.25,.75],[8,1,.95]],snowman:[[1,.5,1],[5,.5,.75],[2,.5,1],[6,.5,.75],[3,.5,1],[5,.5,.8],[8,1,1]],sniper:[[1,.25,.8],[1,.25,.8],[1,.25,.85],[0,.75,0],[12,1.5,1]],doctor:[[1,.5,.8],[3,.5,.85],[5,.5,.9],[7,.5,.9],[9,1.5,1]],
@@ -156,8 +164,8 @@ function motif(h,o){o=o||{};if(!run()||!MOT[h])return 0;var b=o.beat||clamp(beat
 
 /* ---------- weather ---------- */
 var AMB={living:[.5,.55,900,4200,340],arena:[.45,.25,900,4200,320],eye:[.62,.6,800,5200,380],orbit:[0,.35,900,4200,95],crown:[0,.5,900,4200,720],anchor:[.1,.6,3800,9000,520],canopy:[.16,.22,3000,8200,260],caldera:[0,.75,900,4200,120],nightbloom:[0,.2,900,4200,520],redmoon:[0,.32,900,4200,230],longwatch:[0,.95,900,4200,640],stillwind:[0,0,900,4000,300],pulsehaven:[0,.12,900,4200,300],worlds:[0,.3,900,4200,110],menu:[.3,.3,900,3600,300]},WX=null;
-function weather(id,storm){if(!run())return;if(!WX){var sr=ctx.sampleRate,n=sr*7,f=sr,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),r=new Float32Array(n+f),i;for(i=0;i<n+f;i++)r[i]=Math.random()*2-1;for(i=0;i<n;i++)d[i]=i<f?r[i]*Math.sin(i/f*1.5708)+r[n+i]*Math.cos(i/f*1.5708):r[i];
-    var mk=function(t1,t2){var s=ctx.createBufferSource(),a=ctx.createBiquadFilter(),g=ctx.createGain(),z=null;s.buffer=b;s.loop=true;a.type=t1;s.connect(a);if(t2){z=ctx.createBiquadFilter();z.type=t2;a.connect(z);z.connect(g);}else a.connect(g);g.gain.value=0;g.connect(ambG);s.start(0,Math.random()*5);return {a:a,z:z,g:g};};
+function weather(id,storm){if(!run())return;if(!WX){var sr=ctx.sampleRate,n=sr*7,f=sr,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),r=new Float32Array(n+f),i;for(i=0;i<n+f;i++)r[i]=RND()*2-1;for(i=0;i<n;i++)d[i]=i<f?r[i]*Math.sin(i/f*1.5708)+r[n+i]*Math.cos(i/f*1.5708):r[i];
+    var mk=function(t1,t2){var s=ctx.createBufferSource(),a=ctx.createBiquadFilter(),g=ctx.createGain(),z=null;s.buffer=b;s.loop=true;a.type=t1;s.connect(a);if(t2){z=ctx.createBiquadFilter();z.type=t2;a.connect(z);z.connect(g);}else a.connect(g);g.gain.value=0;g.connect(ambG);s.start(0,RND()*5);return {a:a,z:z,g:g};};
     WX={r:mk('highpass','lowpass'),w:mk('bandpass')};var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=0.13;WX.lg=lg;lg.gain.value=0;lfo.connect(lg);lg.connect(WX.w.g.gain);lfo.start();}
   var A=AMB[id]||[0,0,900,4000,300],t=ctx.currentTime,s=storm||0;WX.r.a.frequency.setTargetAtTime(A[2],t,0.5);WX.r.z.frequency.setTargetAtTime(A[3]+s*2400,t,0.5);WX.r.g.gain.setTargetAtTime(A[0]*(0.045+s*0.06),t,0.6);WX.w.a.frequency.setTargetAtTime(A[4]*(1+s*0.5),t,0.8);WX.w.a.Q.value=A[4]>600?2.2:0.8;WX.w.g.gain.setTargetAtTime(A[1]*(0.085+s*0.08),t,0.8);WX.lg.gain.setTargetAtTime(A[1]*0.05,t,1);}
 function beatHeart(t,g){[[0,1,58],[0.17,0.7,50]].forEach(function(q){var o=ctx.createOscillator(),a=ctx.createGain(),x=t+q[0];o.type='triangle';o.frequency.setValueAtTime(q[2]*2.4,x);o.frequency.exponentialRampToValueAtTime(q[2],x+0.05);a.gain.setValueAtTime(0,x);a.gain.linearRampToValueAtTime(g*q[1],x+0.008);a.gain.exponentialRampToValueAtTime(0.001,x+0.19);o.connect(a);a.connect(fxG);o.start(x);o.stop(x+0.22);});}
@@ -169,8 +177,8 @@ var VMU=0.8,VFX=0.68,VVO=1.6;
 function volumes(){if(!ctx)return;var m=1,s=1;try{if(DEMO){m=DEMO.m;s=DEMO.s;}else if(window.AU&&AU.getVol){m=AU.getVol('m');s=AU.getVol('s');}}catch(e){}if(!window.CMUS_ON)m=s=0;var t=ctx.currentTime,a=VMU*m*m*(m<1?1:1),b=VFX*s;if(volumes.a!==a){volumes.a=a;musG.gain.setTargetAtTime(a,t,0.05);}if(volumes.b!==b){volumes.b=b;fxG.gain.setTargetAtTime(b,t,0.05);voG.gain.setTargetAtTime(VVO*s,t,0.05);}}
 function preload(){if(!window.CMUS_ON||preload.on)return;preload.on=1;boot();format().then(function(){return Promise.all([load('ui'),load('core'),load('coreM')]);}).then(function(r){if(!DEMO&&!r[1]){window.CMUS_ON=false;err('no sound files, classic engine takes over');return;}if(!DEMO){if(document.getElementById('rkIntro'))part(track('menu'),0);else start('menu',{soft:1.6});}
   /* the nine hero voices wait until the player has touched the game once; not at all on a data saver */
-  var H=Object.keys(MOT),c=navigator.connection;if(c&&c.saveData)return;(function go(){if(!DEMO&&!run()){setTimeout(go,600);return;}(function nx(){var h=H.shift();if(!h)return;load('v-'+h).then(function(){setTimeout(nx,200);});})();if(!DEMO&&vmode()!=='off')load('s-ann');})();});}
-var API=window.CMUS={ver:VER,meta:META,start:start,stop:stopTrack,play:play,core:core,heroFx:heroFx,mapFx:mapFx,motif:motif,crystal:crystal,levels:function(o,tc){levels(o,tc);},duck:duck,muffle:muffle,load:load,weather:weather,volumes:volumes,preload:preload,wake:wake,key:key,grid:grid,hot:function(v){HOT=!!v;},errors:ERR,talk:talk,hush:hush,vmode:vmode,vver:VV,voice:function(){return VC?{w:VC.w,n:VC.n,m:VC.m,p:VC.p,left:VC.e-ctx.currentTime}:null;},
+  var H=Object.keys(MOT),c=navigator.connection;if(c&&c.saveData)return;(function go(){if(!DEMO&&!run()){setTimeout(go,600);return;}(function nx(){var h=H.shift();if(!h)return;load('v-'+h).then(function(){setTimeout(nx,200);});})();if(!DEMO){load('x-battle');if(vmode()!=='off')load('s-ann');}})();});}
+var API=window.CMUS={ver:VER,meta:META,start:start,stop:stopTrack,play:play,core:core,xf:xf,heroFx:heroFx,mapFx:mapFx,motif:motif,crystal:crystal,levels:function(o,tc){levels(o,tc);},duck:duck,muffle:muffle,load:load,weather:weather,volumes:volumes,preload:preload,wake:wake,key:key,grid:grid,hot:function(v){HOT=!!v;},errors:ERR,talk:talk,hush:hush,vmode:vmode,vver:VV,voice:function(){return VC?{w:VC.w,n:VC.n,m:VC.m,p:VC.p,left:VC.e-ctx.currentTime}:null;},
   ctx:function(){return ctx;},master:function(){return master;},_lim:function(){return lim;},_bus:function(){return {mus:musG,fx:fxG,hit:hitG,vo:voG};},state:function(){var c=MU.cur;return {on:window.CMUS_ON,ctx:ctx&&ctx.state,fmt:FMT,want:want,id:MU.id,part:c?c.i:null,next:c&&c.next?c.next.i:null,played:MU.play||0,lv:c?Object.assign({},c.t.lv):null,pos:c?ctx.currentTime-c.T:null,shift:med(),packs:Object.keys(SP).filter(function(k){return SP[k].buf;}),voices:VO.length,err:ERR.slice()};},
   set:function(s){LS('cots-sound',s);window.CMUS_ON=s!=='classic';if(API.switched)API.switched(s);}};
 setInterval(function(){try{conduct();voices();}catch(e){err(e,'conduct');}},50);
