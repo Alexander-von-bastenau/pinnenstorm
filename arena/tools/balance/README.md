@@ -29,7 +29,7 @@ Three rules that must stay true:
 2. In a normal Battle the lead stays around zero, so the level does not decide who wins (rule of Jeffrey and David, 27-11). The AI rivals take care of that: they train along with the number of Battles you played (`PAR`).
 3. Nobody gets stuck: the next level opens by rank or by Battles played (`PLAY`). Neither can be bought.
 
-Measured on 24-12-2026 (7,131 matches):
+Measured on 24-12-2026 (8,179 matches):
 
 | | Shots per match | % of health per shot | Better player wins |
 |---|---|---|---|
