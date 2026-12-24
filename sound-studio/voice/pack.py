@@ -1,4 +1,4 @@
-"""finished voice clips -> one small pack per speaker (voice/<who>.<ogg|mp3>.bin). Usage: pack.py fake | pack.py <folder with who/key.wav>"""
+"""finished voice clips -> one small pack per speaker (voice/<who>.<ogg|mp3>.bin). Usage: pack.py /home/claude/voice/final [who ...] (only the speakers that changed) | pack.py fake"""
 import sys,os,json; sys.path.insert(0,'/home/claude/studio'); os.chdir('/home/claude/studio')
 import numpy as np,soundfile as sf
 import export as E
@@ -20,7 +20,7 @@ if __name__=='__main__':
             d=.35+.065*len(tx); t=np.arange(int(d*SR))/SR; f=180+37*(sum(map(ord,who))%12); P.setdefault('ann' if who=='announcer' else who,{})[k]=.25*np.sin(2*np.pi*f*t)*np.hanning(len(t))
     else:
         R=sys.argv[1]; J=json.load(open(R+'/report.json')); S.update({('ann' if k.startswith('announcer/') else k.split('/')[0],k.split('/')[1]):v['s'] for k,v in J.items() if 's' in v})
-        for who in sorted(d for d in os.listdir(R) if os.path.isdir(f'{R}/{d}')):
+        for who in sorted(d for d in os.listdir(R) if os.path.isdir(f'{R}/{d}') and (len(sys.argv)<3 or d in sys.argv[2:])):   # only these speakers
             for f in sorted(os.listdir(f'{R}/{who}')):
                 if f.endswith('.wav'):
                     x,sr=sf.read(f'{R}/{who}/{f}',dtype='float32'); assert sr==SR,(f,sr); P.setdefault('ann' if who=='announcer' else who,{})[f[:-4]]=x

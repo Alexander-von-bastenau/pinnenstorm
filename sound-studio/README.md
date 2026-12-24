@@ -63,15 +63,28 @@ Nine heroes and the announcer, each with a voice and lines of his own. In the ga
 | `voice/post.py` | cleaning, the character effect (mask, lava, space, shadow, wood, storm hall) and equal loudness |
 | `voice/choose.py`, `check.py` | two speech recognisers listen to every take, also through a phone filter; the best take wins |
 | `voice/pack.py` | finished clips to packs |
+| `voice/setup.sh`, `rebuild.py` | build this whole voice studio again from this folder |
+| `voice/takes/`, `chosen.json` | the chosen recording of every line, before the effects |
 | `build/sound_src.js` | `talk(who, moment, options)`: one voice at a time, priorities, never the same line twice in a row |
 | `build/game_src.js` | "who speaks when": the rules per moment |
 | `build/voices_src.html` | the page with the voices and five short scenes |
 
 ## Add or change a line
 1. Change or add it in `lines.py` (moment + words + how it is said). In flight at most 3 words, elsewhere at most 7.
-2. Start the voice server (`srv.sh`, needs llama.cpp and the two VoxCPM2 files, see the top of `record.py`), then `record.py 1-3 ninja/go.2`, `choose.py ninja/go.2`, `pack.py final`.
-3. `make.py <music version> <voice version> <version of sound_cn.js>`: raise only the voice version when only voices changed, then phones do not load all the music again.
-4. Copy `voice/`, `sound_cn.js`, `voices.html` to `arena/`, run `integrate.py`, the tests, and publish.
+2. In `/home/claude/voice`, with `venv/bin/python`: start the voice server (`bash srv.sh > srv.log 2>&1 &`), then `record.py 301-306 ninja/go.2`. The take number is also the dice: the same number gives the same recording again, so use numbers that were never used (1 to 139, 1110, 1210 and 1310 are gone).
+3. `choose.py ninja/go.2` listens to all takes and keeps the best one. Take 0 is the line that is in the game now. If people did not like it, remove `raw/ninja/go.2~0.wav` first, otherwise it can win again. A person who can listen may choose better: put the wanted take alone in `raw/ninja/`.
+4. `pack.py /home/claude/voice/final ninja` makes the packs again, only for the speakers you name.
+5. `make.py <music version> <voice version> <version of sound_cn.js>` (24-12: `2 1 3`): raise only the voice version when only voices changed, then phones do not load all the music again.
+6. Copy `voice/`, `sound_cn.js`, `voices.html` to `arena/`, run `SV=<version of sound_cn.js> STAMP=1 python3 integrate.py`, the tests, and publish.
+
+## Set it up in an empty workspace
+First the music studio (above: copy the folders and compile `dsp.c`; the instrument samples are not needed for voices). Then `bash sound-studio/voice/setup.sh`: it makes `/home/claude/voice`, downloads the free models (about 4.2 GB) and puts back the ten references and all 282 lines. Tested on 24-12: every line comes back with the same length (within 0.01 s) and the same loudness (within 0.6 dB). One take costs about 15 seconds on two processor cores, as long as nothing else is running.
+
+## A new speaker (the Stormchild, a tenth hero)
+1. Voice: ask the server for a sentence of 6 to 10 seconds with only a description (`tts.say(text, style)` without `ref`), about ten different seeds. Calm sentences: exclamation marks make every voice shout. Choose one, cut it to about 4 seconds (`cutref.py` shows how) and save it as `ref/cut_<who>.wav`, plus a line in `ref/final.json` and a copy in `voice/refs/`.
+2. His lines in `lines.py`, his basic mood in `BASE` (`record.py`), his pitch in `HOME` (`choose.py`), his size, pitch and effect in `SHAPE`, `PACE` and `FX` (`post.py`).
+3. Who speaks when: `game_src.js`. Rule of David for the Stormchild: only at the start, at the end, around half health and when the Ultimate is ready, always between two turns.
+4. Test that people can tell the voices apart: mix the clips, let someone who does not know the names say who is who.
 
 ## Rules we agreed on
 - One voice at a time. Result > Ultimate > Stormheart > verdict > storm > everything else. The hero speaks as much as possible, the announcer only for the big moments (David).

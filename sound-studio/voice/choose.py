@@ -29,10 +29,10 @@ if __name__=='__main__':
             if p.endswith('.tmp.wav'): continue
             if p not in NOTE or NOTE[p].get('t')!=os.path.getmtime(p): NOTE[p]=study(p,tx); NOTE[p]['t']=os.path.getmtime(p); json.dump(NOTE,open(N,'w')) if len(NOTE)%15==0 else None
             T.setdefault((whoo,key),[]).append(p)
-    json.dump(NOTE,open(N,'w')); CEN={}
+    json.dump(NOTE,open(N,'w')); CEN={w:np.array(c) for w,c in json.load(open('centres.json')).items()} if os.path.exists('centres.json') else {}   # who sounds how: measured on all takes of 24-12
     for w in {l[0] for l in L}:
         E=np.array([NOTE[p]['e'] for p in NOTE if p.startswith(f'raw/{w}/')]); 
-        if len(E): c=E.mean(0); CEN[w]=c/np.linalg.norm(c)
+        if len(E)>=20 or w not in CEN: c=E.mean(0); CEN[w]=c/np.linalg.norm(c)
     BAD=[]; out={}
     for whoo,key,tx,st,ok in L:
         ps=T.get((whoo,key));
