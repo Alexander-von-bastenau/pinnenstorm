@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 24-12 08:48</div>
+  <div id="ver">arena v1 · 24-12 09:05</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -6914,7 +6914,8 @@ drawAim=function(){try{if(G&&G.phase==='aim'&&G.lock&&!G.lock[G.turn]){var n=win
    Note: this hides the tools from testers; it is not real security (that needs a server). */
 (function(){
 var OK=['c82340b57a928dd30e1cc5a2286081d011a8bf19af04c493e5954a6bb35120ed',
-        'cd4052bbc39088f1bd7b07e32d7f610b4d59a9077189be1c9d44e5a6cedf10c9'];
+        'cd4052bbc39088f1bd7b07e32d7f610b4d59a9077189be1c9d44e5a6cedf10c9',
+        '9eadce978ffed33e9991b3516b21bd9c91b2537fc0efa9301e21d1233c1d8a73'];/* 23-12: David's Gmail, his hotmail is not a Google account */
 var css=document.createElement('style');css.textContent='body:not(.cnDevOK) details.cnDev{display:none!important}';document.head.appendChild(css);
 var last=null,allowed=false;
 function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
