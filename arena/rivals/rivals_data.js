@@ -1,7 +1,8 @@
 /* rivals_data.js (23-12): the 60 fixed AI rivals. Never change the order: the place in the list is the rival's number in every save.
    n name, ti title, av look (k portrait, hc hair, ec eyes, cc cape), team three heroes (favourite first), taste/order/ult/move/pace how he plays,
    map home map, ideas/judge/slip/nerve how well he plays (rivals_brain.js), s measured strength (logit, from whole matches played by the real
-   game code), t the trophies that belong to that strength, q habit, hi/wi/lo/re lines: before, after winning, after losing, next time. */
+   game code), t the trophies that belong to that strength, q habit, hi/wi/lo/re lines: before, after winning, after losing, next time.
+   After a balance change (damage, health, heroes, maps): measure s and t again with tools/measure.py, otherwise the ranking no longer fits. */
 window.RIVALS=[
 {"n":"Nuvia","ti":"Cosmic Explorer","av":{"r":0,"k":"astro2","hc":0,"ec":0,"cc":0},"team":["graviton","doctor","snowman"],"taste":"heart","order":"fav","ult":"forget","move":"rest","pace":1.5,"map":"orbit","ideas":2,"judge":6.0,"slip":0.12,"nerve":0.4,"s":0.0,"t":30,"q":"Keeps a moon-shaped biscuit inside her helmet.","hi":"Is that Stormheart as close as it looks?","wi":"One small bounce, one giant surprise!","lo":"Oops. My fingers got too excited.","re":"Last time, I got terribly lost out there."},
 {"n":"Pexi","ti":"Crystal DJ","av":{"r":0,"k":"punk2","hc":7,"ec":1,"cc":4},"team":["ninja","magma","snowman"],"taste":"none","order":"mood","ult":"now","move":"snap","pace":0.8,"map":"storm","ideas":2,"judge":6.0,"slip":0.118,"nerve":0.9,"s":0.48,"t":99,"q":"Taps her headphones whenever crystals make a sound.","hi":"Let's make some noise!","wi":"That sounded like my favourite song.","lo":"Guess I rushed the chorus.","re":"You ruined my rhythm last time. New beat!"},
