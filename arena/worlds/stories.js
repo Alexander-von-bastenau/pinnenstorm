@@ -14,7 +14,9 @@ try { RED = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) {
 function $(i) { return document.getElementById(i); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
-function load() { try { var o = JSON.parse(localStorage.getItem(K) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function load() { try { var o = JSON.parse(localStorage.getItem(K) || '{}'); return fresh(o && typeof o === 'object' && !Array.isArray(o) ? o : {}); } catch (e) { return fresh({}); } }
+/* 24-12: the talks were written anew. What you still have to play is told again in the new words */
+function fresh(o) { if ((o.v | 0) >= 2) return o; o.v = 2; var a = o.w && typeof o.w === 'object' ? o.w : {}; Object.keys(a).forEach(function (k) { var w = a[k], n = w && w.n | 0; if (!w || !w.s || n >= 5) return; if (!n) delete w.s.a; if (n === 1) delete w.s.p; for (var i = Math.max(1, n); i < 5; i++) delete w.s['q' + i]; }); return o; }
 var P = load();
 function save() { P.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(P)); } catch (e) {} }
 function W(id) { P.w = P.w || {}; var w = P.w[id] || (P.w[id] = {}); w.n = Math.max(0, Math.min(5, w.n | 0)); ['st', 'f', 's'].forEach(function (k) { if (!w[k] || typeof w[k] !== 'object' || Array.isArray(w[k])) w[k] = {}; }); return w; } /* objects, not lists: the cloud save combines two phones key by key */
@@ -61,10 +63,17 @@ var css = [
 '#wmLand .csCast .her.k{height:min(30%,270px);bottom:calc(var(--bx,200px) - 12px)}',
 '#wmLand .csCast .her.dim{filter:brightness(.42) saturate(.7)!important;transform:scale(.93)}',
 '#wmLand .csCast.pic{display:none}#wmLand .say .csIc{position:absolute;top:-34px;left:12px;height:58px;width:auto;filter:drop-shadow(0 0 2px #1b0f4a)}#wmLand .say .csIc+.nm{left:74px}',
-'#ovWorlds .csSkip{position:absolute;left:6px;bottom:2px;min-height:44px!important;padding:8px 14px!important;border-radius:12px!important;background:none!important;border:0!important;box-shadow:none!important;font:800 14px Nunito,system-ui!important;color:#a99be6!important}',
+'#ovWorlds .csSkip{position:absolute;left:6px;bottom:6px;min-height:44px!important;padding:8px 14px!important;border-radius:12px!important;background:none!important;border:0!important;box-shadow:none!important;font:800 14px Nunito,system-ui!important;color:#a99be6!important}',
+/* how far the talk is, and one line back for who taps too fast */
+'#wmLand .csSeg{position:absolute;left:18px;right:18px;bottom:6px;display:flex;gap:4px;pointer-events:none}#wmLand .csSeg u{flex:1;height:3px;border-radius:2px;background:#fff2}#wmLand .csSeg u.on{background:var(--c)}#wmLand .csCast+.bx .say{padding-bottom:18px}',
+'#ovWorlds .csPrev{position:absolute;left:60px;bottom:6px;min-width:44px;min-height:44px!important;padding:8px 10px!important;border-radius:12px!important;background:none!important;border:0!important;box-shadow:none!important;font:800 14px Nunito,system-ui!important;color:#a99be6!important}',
+/* read again what they told you */
+'#wmLand .csCard{position:relative}#ovWorlds .csTalk{position:absolute;right:4px;top:4px;width:48px;height:48px;min-width:0!important;min-height:48px!important;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;background:none!important;border:0!important;box-shadow:none!important}#ovWorlds .csTalk svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px #0009)}',
 /* an ending shows everybody: the whole width of the picture, and its ground runs on below */
 '#wmLand .pic.csEnd{inset:0;transform:none!important}#wmLand .pic.csEnd i{inset:0;background-repeat:no-repeat;background-size:108% auto;background-position:50% 0;animation:none!important}',
 '@media (max-aspect-ratio:2/3){#wmLand .pic.csEnd i{bottom:auto;height:162vw;-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}}@media (min-aspect-ratio:2/3){#wmLand .pic.csEnd i{background-position:50% 30%}}',
+/* the world is well again: the snow, the poison and the sparks in the air fade away */
+'#wmLand #wmLc{transition:opacity 1.8s}#wmLand .pic.csEnd~#wmLc{opacity:0}',
 /* on a computer: the picture stands in the middle, the same picture, soft and dark, fills the sides */
 '@media (min-aspect-ratio:1/1){#wmLand .pic.csEnd:before{content:"";position:absolute;inset:-6%;background:var(--e) 50% 40%/cover;filter:blur(22px) brightness(.5)}#wmLand .pic.csEnd i{background-size:auto 112%;background-position:50% 0;-webkit-mask:linear-gradient(90deg,#0000 calc(50% - 37vh),#000 calc(50% - 30vh),#000 calc(50% + 30vh),#0000 calc(50% + 37vh));mask:linear-gradient(90deg,#0000 calc(50% - 37vh),#000 calc(50% - 30vh),#000 calc(50% + 30vh),#0000 calc(50% + 37vh))}}',
 '#wmLand .pic.csEnd i{transition:filter .5s}#wmLand.csOnPath .pic.csEnd i{filter:brightness(.6) saturate(.8)}', /* the steps stay readable on the picture of the ending */
@@ -115,18 +124,26 @@ function wait(id, nd) { var d = world(id), f = world(nd); LAY.onclick = null;
   A().innerHTML = '<img class="her l" alt="" src="' + heroImg(id) + '"><div class="bx"><div class="say" style="--c:' + d.col + '"><div class="nm l">' + esc(d.hero) + '</div>Not yet, Storm Child. ' + esc(f.name) + ' is worse off than we are. Go there first.</div><div class="row"><button class="go2" id="csBack">Look around</button><button class="go" id="csTo">Fly to ' + esc(f.name) + '</button></div></div>'; fit();
   $('csBack').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.go('sys'); }; $('csTo').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.fly(nd); }; }
 
-/* speech: hero left, the other Storm Child or you on the right; with pic the people are already in the picture */
+/* speech: the hero stands left and you right; when the other Storm Child is there, your side stands left and he stands right.
+   v = a voice: somebody you hear but do not see yet. With pic the people are already in the picture. */
 function scene(id, lines, done, o) { o = o || {}; LAY.classList.remove('csOnPath'); var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
-  var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: rname(id), c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: 'r', k: 1 } };
-  a.innerHTML = '<div class="csCast' + (o.pic ? ' pic' : '') + '"></div><div class="bx"><div class="say"></div><button class="csSkip">Skip</button></div>'; var cast = a.querySelector('.csCast'), box = a.querySelector('.say');
+  var duo = lines.some(function (l) { return l[0] === 'r'; });
+  var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: rname(id), c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: duo ? 'l' : 'r', k: 1 }, v: { n: 'A voice', c: '#c9a8ff', im: '', s: 'r' } };
+  a.innerHTML = '<div class="csCast' + (o.pic ? ' pic' : '') + '"></div><div class="bx"><div class="say"></div><button class="csSkip">Skip</button><button class="csPrev" aria-label="One line back">Back</button></div>'; var cast = a.querySelector('.csCast'), box = a.querySelector('.say'), prev = a.querySelector('.csPrev');
   function fin() { LAY.onclick = null; done && done(); }
-  function show() { var l = lines[i], q = WHO[l[0]], im = slot[q.s];
-    if (!im || im._w !== l[0]) { if (im) im.remove(); im = document.createElement('img'); im.alt = ''; im._w = l[0]; im.className = 'her ' + q.s + (q.k ? ' k' : '') + ' in'; im.src = q.im; slot[q.s] = im; cast.appendChild(im); }
+  function put(w) { var q = WHO[w], im = slot[q.s]; if (!im || im._w !== w) { if (im) im.remove(); im = document.createElement('img'); im.alt = ''; im._w = w; im.className = 'her ' + q.s + (q.k ? ' k' : '') + ' in'; im.src = q.im; slot[q.s] = im; cast.appendChild(im); } return im; }
+  if (lines[0][0] !== 'h' && lines.some(function (l) { return l[0] === 'h'; })) put('h'); /* he is there and listens */
+  function show() { var l = lines[i], q = WHO[l[0]], im = q.im ? put(l[0]) : null;
     Object.keys(slot).forEach(function (k) { slot[k].classList.toggle('dim', slot[k] !== im); if (slot[k] !== im) slot[k].classList.remove('in'); });
     box.style.setProperty('--c', q.c);
-    box.innerHTML = (o.pic && q.k ? '<img class="csIc" alt="" src="' + q.im + '">' : '') + '<div class="nm ' + (o.pic ? 'l' : q.s) + '">' + esc(q.n) + '</div>' + esc(l[1]) + '<span class="nx">Tap to continue</span>'; fit(); }
+    box.innerHTML = (o.pic && q.k ? '<img class="csIc" alt="" src="' + q.im + '">' : '') + '<div class="nm ' + (o.pic ? 'l' : q.s) + '">' + esc(q.n) + '</div>' + esc(l[1]) + '<span class="nx">Tap to continue</span><div class="csSeg">' + lines.map(function (_, k) { return '<u' + (k <= i ? ' class="on"' : '') + '></u>'; }).join('') + '</div>';
+    prev.style.visibility = i ? 'visible' : 'hidden'; fit(); }
   a.querySelector('.csSkip').onclick = function (e) { e.stopPropagation(); API.snd.tap(); fin(); };
+  prev.onclick = function (e) { e.stopPropagation(); API.snd.tap(); if (i) { i--; show(); } };
   LAY.onclick = function () { API.snd.tap(); i++; if (i >= lines.length) fin(); else show(); }; show(); }
+/* what they have told you at a step so far: for reading it again */
+function told(id, i) { var w = W(id), sd = S.worlds[id]; return i ? (w.s['q' + i] || i < w.n ? sd.levels[i].say || [] : []) : w.s.a ? sd.arrive.concat(w.n ? sd.after : []) : []; }
+var TALK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-5 4.2v-4.2H4.500A2.500 2.500 0 0 1 2 14V6a2.500 2.500 0 0 1 2.500-2.500z" fill="#fff" stroke="#1b0f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.500 8h11M6.500 12h7" stroke="#6a55c8" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 /* the campaign path: five crystals from your feet up to the big one */
 var WAY = [[0.27, 0.655], [0.66, 0.575], [0.29, 0.47], [0.62, 0.37], [0.76, 0.225]], LEFT = { ninja: 1, graviton: 1 };
@@ -146,10 +163,11 @@ function path(id, from, sel) { LAY.classList.add('csOnPath'); var d = world(id),
   h += (w.n >= 1 ? '<img class="csPal" alt="" src="' + ball(id) + '">' : '') + '<img class="csMe" alt="" src="' + me() + '"><div class="bx"><div class="csCard"></div></div>';
   a.innerHTML = h; var m = a.querySelector('.csMe'), pal = a.querySelector('.csPal'), card = a.querySelector('.csCard');
   function put(k) { [m, pal].forEach(function (e) { if (e) { e.style.left = sp[k][0] + 'px'; e.style.top = sp[k][1] + 'px'; } }); }
-  function show(i) { var l = sd.levels[i], lock = i > w.n; a.querySelectorAll('.csN').forEach(function (b, k) { b.classList.toggle('sel', k === i); });
-    card.innerHTML = '<small>Step ' + (i + 1) + '</small><h3>' + esc(l.name) + '</h3><p>' + (lock ? 'First: ' + esc(sd.levels[w.n].name) : esc(goal(id, i))) + '</p>' + (i < w.n ? stars(w.st[i] | 0, 'div class="big"').replace('</div class="big">', '</div>') + ((w.st[i] | 0) < 3 ? '<small>3 stars: ' + (l.kind === 'hero' || l.kind === 'rival' ? 'keep half your health' : 'keep 2 balls') + '</small>' : '') : '') +
+  function show(i) { var l = sd.levels[i], lock = i > w.n, tl = told(id, i); a.querySelectorAll('.csN').forEach(function (b, k) { b.classList.toggle('sel', k === i); });
+    card.innerHTML = (tl.length ? '<button class="csTalk" aria-label="Read the talk again">' + TALK + '</button>' : '') + '<small>Step ' + (i + 1) + '</small><h3>' + esc(l.name) + '</h3><p>' + (lock ? 'First: ' + esc(sd.levels[w.n].name) : esc(goal(id, i))) + '</p>' + (i < w.n ? stars(w.st[i] | 0, 'div class="big"').replace('</div class="big">', '</div>') + ((w.st[i] | 0) < 3 ? '<small>3 stars: ' + (l.kind === 'hero' || l.kind === 'rival' ? 'keep half your health' : 'keep 2 balls') + '</small>' : '') : '') +
       '<div class="row">' + (done ? '<button class="go2" id="csEnd">See the ending</button>' : '') + (lock ? '<button class="go2" id="csPrev">Show me</button>' : '<button class="go" id="csGo">' + (i < w.n ? 'Play again' : 'Play') + '</button>') + '</div>'; fit();
-    var b = $('csGo'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); start(id, i); }; b = $('csPrev'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(w.n); }; b = $('csEnd'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); setPic(id, 1); a.innerHTML = ''; scene(id, sd.end, function () { path(id); }, { pic: 1 }); }; }
+    var b = card.querySelector('.csTalk'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); var end = CW.healed(id) && w.s.e; if (end) setPic(id, 0); scene(id, tl, function () { if (end) setPic(id, 1); path(id, null, i); }); };
+    b = $('csGo'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); start(id, i); }; b = $('csPrev'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(w.n); }; b = $('csEnd'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); setPic(id, 1); a.innerHTML = ''; scene(id, sd.end, function () { path(id); }, { pic: 1 }); }; }
   a.querySelectorAll('.csN').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(+b.dataset.i); }; });
   if (floorOf(id, show)) return path(id, from, sel); /* measured once per screen size */
   put(at); show(sel != null && from == null ? Math.min(sel, w.n) : cur);
@@ -174,7 +192,7 @@ var JOIN = {
   doctor: ['Heals a little with every crystal.', 'Pills that make you stronger for the whole match.', 'Heals you with the damage you do.'] };
 function join(id) { var d = world(id), h = heroById(id), j = JOIN[id] || ['', '', ''], n = next(), f = n && world(n); LAY.onclick = null; snd(function () { AU.win(); }); setTimeout(function () { snd(function () { heroSay(h, 'ulti'); }); }, 500);
   A().innerHTML = '<div class="csJoin"><div class="ray"></div><div class="who"><img alt="" src="' + heroImg(id) + '"></div><h2>' + esc(d.hero) + ' joins you!</h2><p>At your side in every Battle.</p><ul><li><b>Ball</b><span>' + esc(j[0]) + '</span></li><li><b>Map</b><span>' + esc(j[1]) + '</span></li><li><b>Ultimate</b><span>' + esc(j[2]) + '</span></li></ul><div class="row"><button class="go" id="csOn">Into the storm</button></div></div>';
-  $('csOn').onclick = function (e) { e.stopPropagation(); API.snd.tap(); A().innerHTML = ''; friends(); point(); API.go('sys'); setTimeout(function () { API.hint(f ? 'Orvan points at ' + f.name : 'The storm is quiet tonight.', f ? d.name + ' can breathe again.' : 'You helped them all.', 6000); }, 1200); }; }
+  $('csOn').onclick = function (e) { e.stopPropagation(); API.snd.tap(); A().innerHTML = ''; friends(); point(); API.go('sys'); setTimeout(function () { if (f && S.order.indexOf(id) >= 0 && S.order.indexOf(n) < 0) return API.hint('Now you choose the way', 'Every world is open to you.', 7000); API.hint(f ? 'Orvan points at ' + f.name : 'The storm is quiet tonight.', f ? d.name + ' can breathe again.' : 'You helped them all.', 6000); }, 1200); }; }
 
 /* ---------- Storm Map: friends, the next world, Orvan ---------- */
 function point() { WD.beacon = next(); }
@@ -285,7 +303,7 @@ function finish() { var t = st(); if (!t || t.fin) return; t.fin = 1; G.phase = 
   var g = G; setTimeout(function () { if (G === g) result(t, win); }, win ? 1000 : 750); }
 var ov = document.createElement('div'); ov.id = 'ovStep'; ov.className = 'ov'; ($('ovEnd') ? $('ovEnd').parentNode : document.body).appendChild(ov);
 function result(t, win) { var d = world(t.w), l = t.l, sd = S.worlds[t.w]; hideAll(); ov.style.setProperty('--c', d.col); var again = !win && ease(t.w, t.n) > t.ez, line, v = value(t);
-  if (win) line = t.duel ? (t.kind === 'hero' ? esc(d.hero) + ' trusts you now.' : esc(rname(t.w)) + ' gives up.') : (t.stars === 3 ? 'With balls to spare.' : t.stars === 2 ? 'With one ball left.' : 'With your very last ball.');
+  if (win) line = esc(l.won || (t.duel ? rname(t.w) + ' gives up.' : 'With balls to spare.')); /* what this step changed for the people here */
   else line = again ? 'The storm gives way a little. ' + (t.duel ? 'Your rival is getting tired.' : fmt(need(t.w, t.n)) + ' ' + esc(l.unit) + ' is enough now.') : t.duel ? 'Same crystals. You know them now.' : 'Same crystals, same chance. Try another way in.';
   ov.innerHTML = '<div class="s3">' + [1, 2, 3].map(function (i) { return '<u' + (i <= t.stars ? ' class="on"' : '') + '></u>'; }).join('') + '</div><img class="who' + (win ? '' : ' sad') + '" alt="" src="' + heroImg(t.w) + '"><h2>' + (win ? 'You did it!' : t.duel || v >= t.need * 0.7 ? 'So close!' : 'Not yet') + '</h2>' + (t.duel ? '' : '<div class="big2">' + fmt(v) + ' / ' + fmt(t.need) + ' ' + esc(l.unit) + '</div>') + '<p>' + line + (win && t.stars < 3 ? '<br><small>3 stars: ' + (t.duel ? 'keep half your health' : 'keep 2 balls') + '</small>' : '') + '</p><div class="col"><button class="big" id="csA">' + (win ? 'Continue' : 'Try again') + '</button><button id="csB">' + (win ? 'Play again' : 'Back to ' + esc(d.name)) + '</button></div>';
   ov.classList.add('show');
@@ -342,6 +360,6 @@ window.COTS_STORIES = { land: land, orvan: orvan, next: next, needs: needs, begi
   owns: function (id) { return id === 'spark' || open9() || CW.healed(id); }, count: function () { return open9() ? 9 : WD.worlds.filter(function (w) { return S.worlds[w.id] && CW.healed(w.id); }).length; },
   /* one line under the Campaign button */
   label: function () { var n = next(); return n ? world(n).name : 'Storm Map'; }, /* only the name: longer texts are cut off on the button */
-  reset: function () { P = {}; save(); WD.worlds.forEach(function (w) { CW.heal(w.id, false); }); },
+  reset: function () { P = fresh({}); save(); WD.worlds.forEach(function (w) { CW.heal(w.id, false); }); },
   _sim: function (v) { SIM = v; }, _seed: SEED, _path: path, _join: join, _scene: scene, _ending: ending, _live: live, _settle: settle };
 })();
