@@ -63,6 +63,7 @@ The repository still uses the original name `pinnenstorm`. Work on the current g
 | [`arena/arena_bg.js`](arena/arena_bg.js) | Arena backgrounds |
 | [`arena/sw.js`](arena/sw.js) | Service worker and offline caching |
 | [`arena/stats.html`](arena/stats.html) | Storm Lab dashboard for the development team |
+| [`arena/rivals/`](arena/rivals/) | The 60 AI rivals: names, looks, way of playing, league and ranking. After a balance change, run [`tools/measure.py`](arena/rivals/tools/measure.py) to measure their strength again |
 
 **Backend and playtesting.** The game uses browser storage and Firebase for features including account sync, online duels, trial results and playtest analytics. Running a local web server leaves the configured online services connected. Use a separate Firebase test project for development that writes data. Verify the active Firestore and Realtime Database rules before deployment.
 

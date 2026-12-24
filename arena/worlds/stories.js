@@ -25,6 +25,8 @@ function needs(id) { if (open9()) return null; var o = S.order, i = o.indexOf(id
 /* the world Orvan points at: David's order first, then the one you already started, then the rest */
 function next() { var all = WD.worlds.map(function (w) { return w.id; }).filter(function (id) { return S.worlds[id] && !CW.healed(id); }), a = S.order.filter(function (id) { return all.indexOf(id) >= 0; });
   if (a.length) return a[0]; var b = all.filter(function (id) { return W(id).n > 0; }); return b[0] || all[0] || ''; }
+/* the other Storm Child of a story is one of the fixed rivals of Battle (same portrait, own colours): then he has that name everywhere */
+function rname(id) { var r = S.worlds[id].rival, x = (window.RIVALS || []).filter(function (q) { var a = q.av || {}; return a.k === r.id && !a.hc && !a.ec && !a.cc; })[0]; return x ? x.n : r.name; }
 function heroImg(id) { try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h_' + id + '.webp'; }
 function ball(id) { return (typeof BALL_V4_ICON !== 'undefined' && BALL_V4_ICON[id]) || (typeof BALL_IMG !== 'undefined' && BALL_IMG[id]) || ''; }
 function kid(id) { return 'kids/' + id + '.webp'; }
@@ -114,7 +116,7 @@ function wait(id, nd) { var d = world(id), f = world(nd); LAY.onclick = null;
 
 /* speech: hero left, the other Storm Child or you on the right; with pic the people are already in the picture */
 function scene(id, lines, done, o) { o = o || {}; var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
-  var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: sd.rival.name, c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: 'r', k: 1 } };
+  var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: rname(id), c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: 'r', k: 1 } };
   a.innerHTML = '<div class="csCast' + (o.pic ? ' pic' : '') + '"></div><div class="bx"><div class="say"></div><button class="csSkip">Skip</button></div>'; var cast = a.querySelector('.csCast'), box = a.querySelector('.say');
   function fin() { LAY.onclick = null; done && done(); }
   function show() { var l = lines[i], q = WHO[l[0]], im = slot[q.s];
@@ -151,7 +153,7 @@ function path(id, from, sel) { var d = world(id), sd = S.worlds[id], w = W(id), 
   if (floorOf(id, show)) return path(id, from, sel); /* measured once per screen size */
   put(at); show(sel != null && from == null ? Math.min(sel, w.n) : cur);
   if (from != null && !done) setTimeout(function () { if (!a.contains(m)) return; if (pal) pal.classList.add('roll'); put(cur); API.snd.ping(cur); }, 650); }
-function goal(id, i) { var l = S.worlds[id].levels[i], n = need(id, i); return l.goal.replace('{n}', fmt(n)); }
+function goal(id, i) { var l = S.worlds[id].levels[i], n = need(id, i); return l.goal.replace('{n}', fmt(n)).replace('{r}', rname(id)); }
 
 function start(id, i) { var l = S.worlds[id].levels[i], w = W(id); if (window.ONLINE_BUSY && ONLINE_BUSY()) return;
   if (l.say && !w.s['q' + i]) { scene(id, l.say, function () { w.s['q' + i] = 1; save(); begin(id, i); }); return; } begin(id, i); }
@@ -190,7 +192,7 @@ function seedOf(id, i) { var k = id + i; if (!SEED[k]) SEED[k] = 1 + Math.floor(
 function mb(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function board(k) { var m = BO.id(k); TEST.map = m; try { ORB.on = m === 'canopy'; } catch (e) {} TEST.apply(); }
 function begin(id, i) { var sd = S.worlds[id], l = sd.levels[i], d = world(id), duel = l.kind === 'hero' || l.kind === 'rival', ez = ease(id, i);
-  CW.close(true); hideAll(); goalOff(); CUR = id;
+  CW.close(true); hideAll(); goalOff(); CUR = id; try { COTS_RANKED.cancel(); } catch (e) {} /* a rival who was still waiting in Battle goes home */
   if (!SAVE) SAVE = { lvl: CFG.cpuLvl, map: TEST.map || '', jp: CFG.jackpot };
   CFG.cpuLvl = duel ? l.cpu || 'normal' : 'rookie'; CFG.jackpot = duel && l.kind === 'rival' ? SAVE.jp : 0; board(l.board);
   var sp = ['spark', 'spark', 'spark'], us = l.kind === 'hero' ? sp : [id, id, id], them = l.kind === 'hero' ? [id, id, id] : l.kind === 'rival' ? sd.rival.team : sp;
@@ -200,7 +202,7 @@ function begin(id, i) { var sd = S.worlds[id], l = sd.levels[i], d = world(id), 
   var t = { w: id, n: i, l: l, kind: l.kind, duel: duel, need: need(id, i), one: l.one ? 1 : 0, ult: l.one ? 1 : 0, tot: 0, best: 0, cur: 0, tk: null, mk: null, ez: ez, res: -1, t0: NOW };
   G.ranked = null; G.camp = { i: -1, daily: 1, st: t, rv: duel ? (l.kind === 'hero' ? 'st_h_' + id : 'st_k_' + sd.rival.id) : 'st_crystal' };
   CAMP_ART[G.camp.rv] = CAMP_ART[G.camp.rv] || (duel ? (l.kind === 'hero' ? BASE + 'r_' + id + '.webp' : kid(sd.rival.id)) : BASE + 'crystal.webp');
-  G.names = ['You', duel ? (l.kind === 'hero' ? d.hero : sd.rival.name) : l.unit]; var HP = 80000;
+  G.names = ['You', duel ? (l.kind === 'hero' ? d.hero : rname(id)) : l.unit]; var HP = 80000;
   G.hp = [HP, HP]; G.mx = [HP, HP];
   if (duel) { var e = [1, 0.92, 0.84, 0.76][ez], h2 = Math.round(l.hp * e / 1000) * 1000; G.hp[1] = G.mx[1] = h2; G.camp.k = [1, l.k * [1, 0.88, 0.76, 0.64][ez]]; }
   else { G.balls[1] = []; G.hp[1] = G.mx[1] = 1e9; /* balls: spread over the three places of the dock */ var keep = [0, 2, 4, 1, 3, 5].slice(0, l.balls); G.balls[0].forEach(function (b, k) { b.used = keep.indexOf(k) < 0; }); setup(t); }
@@ -280,7 +282,7 @@ function finish() { var t = st(); if (!t || t.fin) return; t.fin = 1; G.phase = 
   var g = G; setTimeout(function () { if (G === g) result(t, win); }, win ? 1000 : 750); }
 var ov = document.createElement('div'); ov.id = 'ovStep'; ov.className = 'ov'; ($('ovEnd') ? $('ovEnd').parentNode : document.body).appendChild(ov);
 function result(t, win) { var d = world(t.w), l = t.l, sd = S.worlds[t.w]; hideAll(); ov.style.setProperty('--c', d.col); var again = !win && ease(t.w, t.n) > t.ez, line, v = value(t);
-  if (win) line = t.duel ? (t.kind === 'hero' ? esc(d.hero) + ' trusts you now.' : esc(sd.rival.name) + ' gives up.') : (t.stars === 3 ? 'With balls to spare.' : t.stars === 2 ? 'With one ball left.' : 'With your very last ball.');
+  if (win) line = t.duel ? (t.kind === 'hero' ? esc(d.hero) + ' trusts you now.' : esc(rname(t.w)) + ' gives up.') : (t.stars === 3 ? 'With balls to spare.' : t.stars === 2 ? 'With one ball left.' : 'With your very last ball.');
   else line = again ? 'The storm gives way a little. ' + (t.duel ? 'Your rival is getting tired.' : fmt(need(t.w, t.n)) + ' ' + esc(l.unit) + ' is enough now.') : t.duel ? 'Same crystals. You know them now.' : 'Same crystals, same chance. Try another way in.';
   ov.innerHTML = '<div class="s3">' + [1, 2, 3].map(function (i) { return '<u' + (i <= t.stars ? ' class="on"' : '') + '></u>'; }).join('') + '</div><img class="who' + (win ? '' : ' sad') + '" alt="" src="' + heroImg(t.w) + '"><h2>' + (win ? 'You did it!' : t.duel || v >= t.need * 0.7 ? 'So close!' : 'Not yet') + '</h2>' + (t.duel ? '' : '<div class="big2">' + fmt(v) + ' / ' + fmt(t.need) + ' ' + esc(l.unit) + '</div>') + '<p>' + line + '</p><div class="col"><button class="big" id="csA">' + (win ? 'Continue' : 'Try again') + '</button><button id="csB">' + (win ? 'Play again' : 'Back to ' + esc(d.name)) + '</button></div>';
   ov.classList.add('show');
@@ -299,7 +301,7 @@ setInterval(function () { if (SAVE && !st() && !ov.classList.contains('show') &&
 /* ---------- the goal, said once at the start ---------- */
 var chip = document.createElement('div'); chip.id = 'csGoal'; chip.className = 'hide'; document.body.appendChild(chip); var chipT = 0;
 function place() { try { var c = document.querySelector('canvas'), r = cv.getBoundingClientRect(); chip.style.top = (r.top + r.height * (238 / CH)) + 'px'; } catch (e) {} }
-function goalOn(t, d) { chip.style.setProperty('--c', d.col); var tk = TOK[t.kind] || MARK[t.kind]; chip.innerHTML = (tk ? '<canvas width="88" height="88"></canvas>' : '<img alt="" src="' + (t.kind === 'hero' ? ball('spark') || ball(t.w) : ball(t.w)) + '">') + '<span>' + esc(t.duel ? t.l.goal : goal(t.w, t.n)) + (t.ult ? ' Tap the lightning first.' : '') + '</span>';
+function goalOn(t, d) { chip.style.setProperty('--c', d.col); var tk = TOK[t.kind] || MARK[t.kind]; chip.innerHTML = (tk ? '<canvas width="88" height="88"></canvas>' : '<img alt="" src="' + (t.kind === 'hero' ? ball('spark') || ball(t.w) : ball(t.w)) + '">') + '<span>' + esc(goal(t.w, t.n)) + (t.ult ? ' Tap the lightning first.' : '') + '</span>';
   if (tk) { var g = chip.querySelector('canvas').getContext('2d'); art(g, tk, 44, 44, 76, 0); if (!TI.complete) TI.addEventListener('load', function () { g.clearRect(0, 0, 88, 88); art(g, tk, 44, 44, 76, 0); }); }
   place(); chip.classList.remove('hide'); clearTimeout(chipT); chipT = setTimeout(goalOff, 7000); }
 function say(s) { chip.innerHTML = '<span style="text-align:center;flex:1">' + esc(s) + '</span>'; place(); chip.classList.remove('hide'); clearTimeout(chipT); chipT = setTimeout(goalOff, 1800); }

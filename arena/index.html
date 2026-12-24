@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 23-12 22:15</div>
+  <div id="ver">arena v1 · 24-12 00:46</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -2993,8 +2993,8 @@ drawHudCorner=function(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var rvi=p===1&&G.camp&&G.camp.rv?rivalImg(G.camp.rv):null,kid=rvi||KIDIMG[p],jit=wr===3?Math.sin(NOW*40)*1.2:0,ks=act?1.04+0.015*Math.sin(NOW*3):1;
   cx.save();cx.translate(mx+jit,my+8);cx.scale(ks,ks);
   if(wr>0)cx.filter='saturate('+(1-wr*0.22)+') brightness('+(1-wr*0.08)+')';
-  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;if(rvi&&KIDIMG[p]&&KIDIMG[p].naturalWidth){/* 15-12: a rival portrait must reach the same baseline as the hero busts, otherwise it floats above its name plate */var rf=KIDIMG[p],A=106*rf.naturalHeight/rf.naturalWidth-kidTop(rf)*106/rf.naturalWidth;kh=A/(1-kidTop(kid)/kid.naturalHeight);kw=Math.min(150,kh*kid.naturalWidth/kid.naturalHeight);}cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,armd=G.armed&&G.turn===p,on=armd||(!rvi&&ultiReady(p)),ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,-kw/2,ky,kw,kh);cx.shadowBlur=0;if(armd){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,-kw/2,ky,kw,kh);cx.restore();}
-    if(on&&!rvi){cx.filter='none';kidPower(p,-kw/2,ky,kw/kid.naturalWidth,armd);}}
+  if(kid&&kid.complete&&kid.naturalWidth){var kw=106,kh=kw*kid.naturalHeight/kid.naturalWidth;if(rvi&&KIDIMG[p]&&KIDIMG[p].naturalWidth){/* 15-12: a rival portrait must reach the same baseline as the hero busts, otherwise it floats above its name plate */var rf=KIDIMG[p],A=106*rf.naturalHeight/rf.naturalWidth-kidTop(rf)*106/rf.naturalWidth;kh=A/(1-kidTop(kid)/kid.naturalHeight);kw=Math.min(150,kh*kid.naturalWidth/kid.naturalHeight);}var kx=0,hv=!rvi&&window.AVA&&window.KIDBASE&&KIDBASE[p]>=2?AVA.hud(KIDBASE[p],kid.naturalWidth):null;if(hv){kw=hv[0];kh=hv[1];kx=hv[2];}cx.shadowColor='rgba(0,0,0,0.7)';cx.shadowBlur=10;var ky=(HY-1-(my+8))/ks-kidTop(kid)*kw/kid.naturalWidth,armd=G.armed&&G.turn===p,on=armd||(!rvi&&ultiReady(p)),ku=on&&!rvi&&KIDULT[p]&&KIDULT[p].complete&&KIDULT[p].naturalWidth?KIDULT[p]:kid;cx.drawImage(ku,kx-kw/2,ky,kw,kh);cx.shadowBlur=0;if(armd){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.06+0.06*Math.sin(NOW*10);cx.drawImage(ku,kx-kw/2,ky,kw,kh);cx.restore();}
+    if(on&&!rvi){cx.filter='none';kidPower(p,kx-kw/2,ky,kw/kid.naturalWidth,armd);}}
   else{var bi=(BPIMG[p]&&BPIMG[p][wr])||BIMG[p][wr];if(bi&&bi.complete&&bi.naturalWidth){cx.beginPath();cx.arc(0,-8,46,0,6.28);cx.clip();cx.drawImage(bi,-52,-60,104,104);}}
   cx.filter='none';cx.restore();
   if(G.flash[p]>0){G.flash[p]-=dt;cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.5)+')';cx.beginPath();cx.arc(mx,my,58,0,6.28);cx.fill();cx.restore();}
@@ -4941,7 +4941,7 @@ var sc=document.getElementById('cnSetCard');if(sc){frame(sc);sc.classList.add('c
 var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
 var VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 /* 20-12 review: trophies, campaign medals/misses, glacier quests and sound/aim settings were not in the profile, so they were lost on a new phone and survived a logout */
-var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-worlds','cots-story'];
+var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-rivals','cots-worlds','cots-story'];
 var PREFIX=['cots-dbest-'];
 var A={user:null,state:'loading',err:''};window.CN_AUTH=A;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
@@ -4960,7 +4960,7 @@ function deep(a,b){if(a===null||a===undefined)return b;if(b===null||b===undefine
 function merge(loc,rem,remNewer){var o={};Object.keys(rem).forEach(function(k){o[k]=rem[k];});Object.keys(loc).forEach(function(k){if(!(k in o)||!remNewer)o[k]=loc[k];});
   if(loc['cots-camp']||rem['cots-camp'])o['cots-camp']=String(Math.max(+loc['cots-camp']||0,+rem['cots-camp']||0));
   /* 20-12 review: medals, campaign misses and glacier quests are combined (nothing earned on either phone is lost) */
-  ['cots-medal','cots-cf','cots-glq','cots-worlds','cots-story'].forEach(function(k){if(!(k in loc)||!(k in rem))return;var a=null,b=null;try{a=JSON.parse(loc[k]);b=JSON.parse(rem[k]);}catch(e){return;}o[k]=JSON.stringify(deep(a,b));});
+  ['cots-medal','cots-cf','cots-glq','cots-rivals','cots-worlds','cots-story'].forEach(function(k){if(!(k in loc)||!(k in rem))return;var a=null,b=null;try{a=JSON.parse(loc[k]);b=JSON.parse(rem[k]);}catch(e){return;}o[k]=JSON.stringify(deep(a,b));});
   /* trophies: the side with more matches played wins (ties: newer) */
   if(loc['cots-troph']||rem['cots-troph']){var ta=null,tb=null;try{ta=JSON.parse(loc['cots-troph']||'null');tb=JSON.parse(rem['cots-troph']||'null');}catch(e){}var ga=ta?(ta.w||0)+(ta.l||0)+(ta.d||0):-1,gb=tb?(tb.w||0)+(tb.l||0)+(tb.d||0):-1;var tw=(gb>ga||(gb===ga&&tb&&ta&&(tb.ts||0)>(ta.ts||0)))?tb:ta;if(tw)o['cots-troph']=JSON.stringify(tw);}
   /* 23-12 shop: Flux and looks of both phones are combined (shop_cn.js) */
@@ -5140,9 +5140,9 @@ function recolor(im,av){
     else{if(hp.h==null)continue;nh=hp.h+(h-R.hb)*.25;ns=cl(hp.s*(.45+.55*cl(s/R.sr,0,1.3)),0,1);nl=cl(l*(hp.l||1),0,1);if(l>.88)ns*=1-(l-.88)/.12*.7;}
     var o=hsl2rgb(nh,ns,nl);a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2];}
   x.putImageData(d,0,0);return c;}
-function avKey(av){return av.r+'.'+av.hc+'.'+av.ec+'.'+(av.cp?'g'+av.cp.h+'.'+Math.round(av.cp.l*20):av.cc);}
+function avKey(av){return (av.k?av.k+'.':'')+av.r+'.'+av.hc+'.'+av.ec+'.'+(av.cp?'g'+av.cp.h+'.'+Math.round(av.cp.l*20):av.cc);}
 /* mode 'face' = round head shot, 'bust' = the whole bust */
-function drawAvatar(cv,av,mode){av=av||{r:0,hc:0,ec:0,cc:0};
+function drawAvatar(cv,av,mode){av=av||{r:0,hc:0,ec:0,cc:0};if(av.k&&window.AVA&&AVA.draw(cv,av,mode))return;/* 23-12: one of the 30 other portraits */
   kidImg(av.r,function(im){var key=avKey(av),src=CACHE[key];if(!src){src=CACHE[key]=recolor(im,av);}
     var w=cv.width,h=cv.height,x=cv.getContext('2d');x.clearRect(0,0,w,h);
     if(mode==='face'){var cr=av.r?[42,215,222]:[70,196,220];x.drawImage(src,cr[0],cr[1],cr[2],cr[2],0,0,w,h);}else x.drawImage(src,0,60,320,386,0,0,w,h);});}
@@ -5265,12 +5265,12 @@ function openProfile(tab){TAB=tab||'p';hideAll();render();ov.scrollTop=0;ov.clas
 function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick(),locked=!!nm&&CNPROF.nameState!=='taken';
   function build(){
     var sw=function(list,k){return '<div class="sw">'+list.map(function(p,i){return '<button data-k="'+k+'" data-i="'+i+'" title="'+esc(p.n)+'" class="'+(av[k]===i?'on':'')+(p.sw?'':' orig')+'"'+(p.sw?' style="background:'+p.sw+'"':'')+'></button>';}).join('')+'</div>';};
-    ovEd.innerHTML='<div class="pf"><h2>Edit Stormchild</h2><div class="pfSec"><div class="pfEdPrev">'+avHtml(av,150,'bust')+'</div><div class="pfEdRig">'+[0,1].map(function(r){return '<button data-r="'+r+'" class="'+(av.r===r?'on':'')+'">'+avHtml({r:r,hc:av.hc,ec:av.ec,cc:av.cc},56,'face')+'</button>';}).join('')+'</div></div>'+
+    ovEd.innerHTML='<div class="pf"><h2>Edit Stormchild</h2><div class="pfSec"><div class="pfEdPrev">'+avHtml(av,150,'bust')+'</div><div class="pfEdRig">'+[0,1].map(function(r){return '<button data-r="'+r+'" class="'+(av.r===r&&!av.k?'on':'')+'">'+avHtml({r:r,hc:av.hc,ec:av.ec,cc:av.cc},56,'face')+'</button>';}).join('')+'</div></div>'+
       '<div class="pfSec"><h3>HAIR · <span style="color:#fff">'+esc(HAIR[av.hc].n)+'</span></h3>'+sw(HAIR,'hc')+'<h3 style="margin-top:8px">EYES · <span style="color:#fff">'+esc(EYE[av.ec].n)+'</span></h3>'+sw(EYE,'ec')+'<h3 style="margin-top:8px">CAPE · <span style="color:#fff">'+esc(CAPE[av.cc].n)+'</span></h3>'+sw(CAPE,'cc')+
       '<div class="pfLock">Locked for every Stormchild: the broken crown and the lightning mark.</div></div>'+
       '<div class="pfSec"><h3>NAME</h3>'+(locked?'<div class="nm" style="font:400 24px \'Lilita One\',sans-serif;color:#fff">'+esc(nm)+' <span style="font-size:16px">🔒</span></div><div class="pfNote" id="pfNickErr">Your name is locked: it is how friends and rivals know you. It shows in the Daily ranking and on your card.</div>':'<input class="pfNick" id="pfNick" maxlength="14" placeholder="3 to 14 characters" value="'+esc(nm)+'"><div class="pfNote" id="pfNickErr">'+(CNPROF.nameState==='taken'?'Another player already has your name. Pick a new one: once saved it is locked.':'Choose well: once saved, your name is locked. It shows in the Daily ranking and on your card.')+'</div>')+'</div>'+
       '<div class="col"><button class="big" id="pfSave">Save</button><button id="pfCancel">Cancel</button></div></div>';
-    ovEd.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){av.r=+b.getAttribute('data-r');keepNm();build();};});
+    ovEd.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){av.r=+b.getAttribute('data-r');delete av.k;keepNm();build();};});
     ovEd.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){av[b.getAttribute('data-k')]=+b.getAttribute('data-i');keepNm();build();};});
     document.getElementById('pfCancel').onclick=function(){ovEd.classList.remove('show');};
     document.getElementById('pfSave').onclick=function(){var ni=document.getElementById('pfNick'),v=ni?(ni.value||'').trim().replace(/\s+/g,' '):nick(),er=document.getElementById('pfNickErr');
@@ -5280,6 +5280,7 @@ function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick(),locked=!!nm
       er.textContent='Checking the name…';er.style.color='';
       claim(v).then(function(r){if(!r.ok){er.textContent='That name is already taken. Try another one.';er.style.color='#ff9bb0';return;}if(r.state==='claimed'){ls('cots-nick-ok',v);CNPROF.nameState='claimed';}fin();});};}
   function keepNm(){var e=document.getElementById('pfNick');if(e)nm=e.value;}
+  var _b0=build;build=function(){_b0();try{if(window.AVA&&AVA.editor)AVA.editor(ovEd,av,function(){keepNm();build();});}catch(e){}};
   build();ovEd.scrollTop=0;ovEd.classList.add('show');}
 
 /* ---------------- public card ---------------- */
@@ -5377,10 +5378,11 @@ function pill(){var t=document.getElementById('ovTitle');if(!t)return;var b=docu
   drawAvatar(b.querySelector('canvas'),o.av,'face');}
 
 /* ---------------- the avatar also plays in the match (HUD, end screen, campaign, title banner) ---------------- */
-function bake(r,av,ult,done){kidImg(r,function(im){var c=recolor(im,av);done(c.toDataURL('image/webp',0.92));},ult);}
+function xk(av){return !!(av&&av.k&&window.AVA&&AVA.known(av.k));}function bs(av){return xk(av)?AVA.base(av.k):(av.r|0);}
+function bake(r,av,ult,done){if(xk(av))return AVA.bake(av,ult,done);kidImg(r,function(im){var c=recolor(im,av);done(c.toDataURL('image/webp',0.92));},ult);}
 var matchKey='';
 function applyMatch(){var o=getP(),av=o.av,key=avKey(av);if(key===matchKey)return;matchKey=key;
-  var plain=(av.hc===0&&av.ec===0&&av.cc===0),r0=av.r,r1=1-av.r;window.KIDBASE=[r0,r1];
+  var plain=(!xk(av)&&av.hc===0&&av.ec===0&&av.cc===0),r0=av.r,r1=1-av.r;window.KIDBASE=[bs(av),r1];
   function put(arr,i,src){arr[i]=src;}
   function setKid(list,k,src,ult){var im=new Image();im.onload=function(){list[k]=im;};im.src=src;}
   function slot0(ult,src){var A=ult&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS;put(A,0,src);
@@ -5407,16 +5409,16 @@ var BOTAV=null;
 function botLook(){var me=getP().av||{r:0,hc:0,ec:0,cc:0},av,t=0;
   do{av={r:brnd(2),hc:brnd(HAIR.length),ec:brnd(EYE.length),cc:brnd(CAPE.length)};t++;}while(t<20&&av.r===me.r&&av.hc===me.hc&&av.ec===me.ec&&av.cc===me.cc);
   return av;}
-function setOpp(av){BOTAV=av;var me=getP().av||{r:0},plain=(av.hc===0&&av.ec===0&&av.cc===0);window.KIDBASE=[me.r,av.r];
+var OSEQ=0;function setOpp(av){BOTAV=av;var q=++OSEQ,me=getP().av||{r:0},plain=(!xk(av)&&av.hc===0&&av.ec===0&&av.cc===0);window.KIDBASE=[bs(me),bs(av)];
   [0,1].forEach(function(u){var A=u&&typeof STORM_KIDS_ULT!=='undefined'?STORM_KIDS_ULT:STORM_KIDS,L=u?KIDULT:KIDIMG;
-    function put(src){A[1]=src;try{var im=new Image();im.onload=function(){L[1]=im;};im.src=src;if(!u){var b=document.querySelector('#cnBanner .k1');if(b)b.src=src;}}catch(e){}}
+    function put(src){if(q!==OSEQ)return;A[1]=src;try{var im=new Image();im.onload=function(){if(q===OSEQ)L[1]=im;};im.src=src;if(!u){var b=document.querySelector('#cnBanner .k1');if(b)b.src=src;}}catch(e){}}
     if(plain)put((u?ORIGU:ORIGK)[av.r]);else bake(av.r,av,!!u,put);});}
 var _ngBot=window.newGame;
 if(typeof _ngBot==='function'){window.newGame=newGame=function(mode){var r=_ngBot.apply(this,arguments);
   try{if(mode==='online'){var me=getP().av||{r:0};setOpp({r:1-me.r,hc:0,ec:0,cc:0});}else if(mode==='cpu'){setOpp(botLook());}}catch(e){}return r;};}
 /* the match screen reads the pictures live, so the new look appears from the first frame; the title banner updates too */
 
-window.CNPROF={botLook:botLook,setOpp:setOpp,claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
+window.CNPROF={wear:function(a){var o=getP();o.av=Object.assign({r:o.av.r,hc:0,ec:0,cc:0},a);saveP(o);matchKey='';applyMatch();pill();},look:function(){matchKey='';applyMatch();var b=document.getElementById('cnProf');if(b)b.removeAttribute('data-k');pill();},botLook:botLook,setOpp:setOpp,claim:claim,search:search,isFriend:isFriend,toggleFriend:toggleFriend,myUid:myUid,open:openProfile,card:openCard,pub:{state:'guest'},publish:publish,pill:pill,emblems:EMB,tiers:TIERS,draw:drawAvatar,HAIR:HAIR,EYE:EYE,CAPE:CAPE,addMatch:addMatch,get:getP,earned:earned,tierOf:tierOf};
 pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();if(nick())publish();},4000);
 (function(){var st=document.createElement('style');st.textContent='.pfRes,.pfFr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.frw{font:400 15px "Lilita One",sans-serif;color:#fff;background:#1a1450;border:2px solid #5a3fd0;border-radius:999px;padding:7px 14px;min-height:36px}.frw:active{transform:scale(.95)}.srw{border-color:#ffd23a}';document.head.appendChild(st);})();
 })();
@@ -6175,7 +6177,7 @@ function build(g,m,fin){
   var n=int(ls(NK),0,1e6)+1;ls(NK,String(n));
   var r={id:m.id,endAt:Date.now(),d:{
     v:str((document.getElementById('ver')||{}).textContent,40),at:new Date().toISOString(),tc:tester(),n:n,
-    mode:mode,sub:sub,map:isD&&g.daily&&g.daily.map!=null?str(g.daily.map||'arena',20):mapStr(),lvl:isD?'':(g.mode==='cpu'||isC?lvlStr():''),
+    mode:mode,sub:sub,map:isD&&g.daily&&g.daily.map!=null?str(g.daily.map||'arena',20):mapStr(),lvl:isD?'':(g.mode==='cpu'||isC?(g.rv&&g.rv[1]&&window.RIVALS?'rv'+RIVALS.indexOf(g.rv[1]):lvlStr()):''),/* 24-12: which AI rival it was, to compare his real results with the calculated ones */
     h0:str(heroes(g,0),80),h1:str(heroes(g,1),80),first:m.first===1?1:0,win:win,hp0:hp0,hp1:hp1,ko:ko,fin:fin,
     ns:int(log.length||(g.shots||[]).length,0,500),dur:int((Date.now()-m.t0)/1000,0,36000),sh:sh,
     cr:int(g.crys&&g.crys[0],0,1e6),q1:'',q2:'',q3:'',tut:!!ls('cots-tut'),skip:gate==='skip',scr:str(screenStr(),24),dev:str(device(),40)}};
@@ -6313,7 +6315,7 @@ function load(src){return new Promise(function(ok,no){var s=document.createEleme
 function now(){return Date.now()+(N.off0||0);}
 function TS(){return firebase.database.ServerValue.TIMESTAMP;}
 function online(){return !!(G&&G.mode==='online');}
-function oppUid(){var r=N.room||{};for(var k in r)if(k!==N.uid)return k;return null;}
+function oppUid(){var r=N.room||{};for(var k in r)if(k!==N.uid)return k;return null;}window.COTS_NETOPP=oppUid;
 function opp(){var u=oppUid();return u?(N.room[u]||{}):{};}
 function mine(){return (N.room&&N.room[N.uid])||{};}
 function upd(o){if(N.myRef)return N.myRef.update(o).catch(function(){});}
@@ -6924,8 +6926,8 @@ check();setInterval(check,1500);
 /* ranked_cn.js — Battle with trophies + Training + trophy rankings (Jeffrey 18-12, Council cards 'Bots + trophies' and 'Battle + Training').
    - BATTLE (home): looks for an opponent; no automatic human matchmaking yet, so you get an AI rival with a name and a clear 'AI' badge,
      on a random map, with a level that follows your trophies (0-99 Rookie, 100-249 Normal, 250-499 Hard, 500+ Master).
-   - Win +30, loss -20 (leaving a match = loss), tie 0. You never drop below the last hundred you reached (floor every 100).
-   - Online duels against people also give +30 / -20, and count in a second ranking: humans only.
+   - 23-12: 60 fixed AI rivals and points by rank difference, see rivals/battle.js. Leaving a match = loss, tie 0.
+   - Online duels against people use the same points (three or more bands apart: none), and count in a second ranking: humans only.
    - TRAINING = the old Battle setup (pick map and computer level), no trophies.
    - Saved on the phone and, when online, in Firestore trophies/{uid} (rules: own row only, bounded changes). */
 (function(){
@@ -6969,7 +6971,7 @@ ov.innerHTML='<h2>Battle</h2><div class="tro" id="rkT"></div><div class="spin" i
 document.body.appendChild(ov);
 function $(id){return document.getElementById(id);}
 var tmr=null;
-function openBattle(){var o=get(),b=band(o.t);PEND=null;
+function openBattle(){if(window.RIV)return RIV.open();/* 23-12: fixed AI rivals, see rivals/battle.js */var o=get(),b=band(o.t);PEND=null;
   ['ovTitle','ovBattle','ovPick','ovEnd','ovDaily'].forEach(function(id){var e=$(id);if(e)e.classList.remove('show');});
   $('rkT').textContent='🏆 '+o.t;$('rkSpin').style.display='';$('rkVs').classList.remove('on');$('rkGo').style.display='none';
   $('rkSt').textContent='Looking for an opponent…';ov.classList.add('show');
@@ -6985,25 +6987,28 @@ $('rkGo').onclick=function(){if(!PEND)return;
   CFG.cpuLvl=PEND.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(PEND.map);}catch(e){}
   ov.classList.remove('show');try{SERIES.done=true;}catch(e){}openPick('cpu');};
 function restore(){if(!SAVE)return;CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}
-window.COTS_RANKED={open:openBattle,get:get,band:band};
+window.COTS_RANKED={open:openBattle,get:get,band:band,pend:function(){return PEND;},cancel:function(){PEND=null;if(!CUR)restore();},
+  start:function(o){PEND=o;if(!SAVE)SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};CFG.cpuLvl=o.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(o.map);}catch(e){}try{SERIES.done=true;}catch(e){}openPick('cpu');}};
 
 /* ---------- the match ---------- */
 var _ng=window.newGame;
-if(typeof _ng==='function'){window.newGame=newGame=function(mode,picks){var r=_ng.apply(this,arguments);
-  try{if(mode==='cpu'&&PEND&&!(G&&(G.daily||G.camp))){CUR=PEND;PEND=null;G.ranked=CUR;G.names=['You',CUR.name+' · AI'];}
-      else if(G){G.ranked=null;if(mode!=='online'){CUR=null;restore();}}}catch(e){}
+if(typeof _ng==='function'){window.newGame=newGame=function(mode,picks){if(mode==='cpu'&&PEND&&PEND.rv&&picks)picks[1]=PEND.rv.team.slice();/* 23-12: a rival always brings his own three heroes */var r=_ng.apply(this,arguments);
+  try{if(mode==='cpu'&&PEND&&!(G&&(G.daily||G.camp))){CUR=PEND;PEND=null;G.ranked=CUR;G.names=['You',CUR.name+' · AI'];if(CUR.rv&&window.RIV)RIV.begun(CUR);}
+      else if(G){G.ranked=null;if(mode!=='online'){CUR=null;restore();}else if(window.RIV&&window.COTS_NETOPP)RIV.oppTrophies(COTS_NETOPP());}}catch(e){}
   return r;};}
-function apply(win,human){var o=get(),d=win===1?30:win===0?-20:0;
-  o.t=Math.max(o.fl||0,o.t+d);o.fl=Math.max(o.fl||0,Math.floor(o.t/100)*100);
-  if(human){o.h=Math.max(o.hfl||0,o.h+d);o.hfl=Math.max(o.hfl||0,Math.floor(o.h/100)*100);}
+/* 23-12 (David): points follow the rank difference (RIV.points): same band +30/-30, one higher +40/-20, two higher +50/-10, mirrored for the other.
+   No floor per 100 any more: points that mirror each other cannot stop at a floor. Never below 0. */
+function apply(win,human){var o=get(),d=window.RIV?RIV.points(win,human,CUR):win===1?30:win===0?-30:0,t0=o.t;
+  o.t=Math.max(0,o.t+d);o.fl=0;
+  if(human){o.h=Math.max(0,o.h+d);o.hfl=0;}d=o.t-t0;
   if(win===1)o.w++;else if(win===0)o.l++;else o.d=(o.d||0)+1;o.ts=Date.now();put(o);push();return d;}
 var _ss=window.saveStat;
 if(typeof _ss==='function'){window.saveStat=saveStat=function(w){var r=_ss.apply(this,arguments);
-  try{if(G&&G.ranked&&!G._rkDone){G._rkDone=1;var d=apply(w===-1?-1:(w===0?1:0),false);G._rkD=d;CUR=null;restore();}
+  try{if(G&&G.ranked&&!G._rkDone){G._rkDone=1;var d=apply(w===-1?-1:(w===0?1:0),false);G._rkD=d;if(window.RIV)RIV.done(w===-1?-1:(w===0?1:0),d,CUR);CUR=null;restore();}
       else if(G&&G.mode==='online'&&!G._rkDone&&G.me!=null){G._rkDone=1;G._rkD=apply(w===-1?-1:(w===G.me?1:0),true);}}catch(e){}
   return r;};}
 /* leaving a ranked match = a loss */
-function leave(){try{if(G&&G.ranked&&G.phase!=='over'&&!G._rkDone){G._rkDone=1;apply(0,false);CUR=null;restore();}}catch(e){}}
+function leave(){try{if(G&&G.ranked&&G.phase!=='over'&&!G._rkDone){G._rkDone=1;apply(0,false);if(window.RIV)RIV.done(0,0,CUR);CUR=null;restore();}}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#bQuit,#bMenu');if(b)leave();},true);
 /* pause screen in a ranked match: no 'New match', and say that leaving is a loss */
 setInterval(function(){try{var rk=!!(G&&G.ranked&&G.phase!=='over'),q=$('bQuit'),r=$('bRestart');
@@ -7044,8 +7049,8 @@ function push(){if(!FB||!FB.apiKey||!window.CN_TOK||busy)return;var n=nick();if(
        /* server has at least as many matches: take it (keep the higher protection floors). Otherwise (two phones played
           at the same time) combine: highest win/loss/draw counts so every counter only goes up, which the rules accept */
        var o2=gs>=gm?Object.assign({},me,sv):Object.assign({},me,{w:Math.max(me.w,sv.w),l:Math.max(me.l,sv.l),d:Math.max(me.d||0,sv.d),ts:Math.max(me.ts||0,sv.ts)+1});
-       if(gs<gm){var dg=(o2.w+o2.l+o2.d)-gs;var cl=function(v,b){return Math.max(b-20*dg,Math.min(b+30*dg,v));};o2.t=Math.max(0,cl(me.t,sv.t));o2.h=Math.max(0,cl(me.h||0,sv.h));}/* stay inside what the rules allow per added match */
-       o2.fl=Math.floor(o2.t/100)*100;o2.hfl=Math.floor(o2.h/100)*100;/* floors follow the adopted trophies, never above them */
+       if(gs<gm){var dg=(o2.w+o2.l+o2.d)-gs;var cl=function(v,b){return Math.max(b-50*dg,Math.min(b+50*dg,v));};o2.t=Math.max(0,cl(me.t,sv.t));o2.h=Math.max(0,cl(me.h||0,sv.h));}/* stay inside what the rules allow per added match */
+       o2.fl=0;o2.hfl=0;/* 23-12: no floors any more */
        ls(K,JSON.stringify(o2));if(gs>=gm)ls('cots-troph-sync',String(o2.ts));});}).catch(function(){}).then(function(){busy=false;});}
 setInterval(function(){var o=get();if(o.ts&&ls('cots-troph-sync')!==String(o.ts))push();},30000);
 function topList(field){if(!FB||!FB.apiKey)return Promise.resolve(null);var me='';try{me=(window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(ls('cots-fbauth')||'{}').uid||'';}catch(e){}
@@ -7070,6 +7075,7 @@ function render(m){var body=$('cnRBody'),sub=$('cnRSub');if(!body)return;var o=g
     var S=window.COTS_SEASON;if(!S){body.innerHTML='<div class="lbNote">Season ranking not available.</div>';return;}
     S.sync().then(function(){return S.top();}).then(function(l){done(list(l,'pts','No points yet this season. Points arrive the day after you play the Daily.'));});return;}
   var f=m==='hum'?'h':'t';if(sub)sub.textContent=m==='hum'?'Trophies from duels against people':'Trophies · Battle and online duels';
+  if(f==='t'&&window.RIV){body.innerHTML='<div class="lbNote">Loading…</div>';RIV.rank(o,done,topList);return;}/* 23-12: people and AI rivals in one ranking */
   var head='<div class="cnCard"><div class="big3"><div><b>🏆 '+(f==='h'?o.h:o.t)+'</b><small>Your trophies</small></div><div><b>'+o.w+' – '+o.l+'</b><small>Won – lost</small></div></div></div>';
   body.innerHTML=head+'<div class="lbNote">Loading…</div>';
   topList(f).then(function(l){done(head+list(l,'v',f==='h'?'No duels against people yet. Challenge a friend!':'No trophies yet. Play a Battle!'));});}
@@ -9342,6 +9348,8 @@ window.WSG=(function(){
 })();
 </script>
 <script src="shop_cn.js"></script>
+<!-- AI rivals, 23-12: 60 fixed rivals, their brain, the league and 30 more portraits. Everything is in the folder rivals/. Other builds: keep this line. -->
+<script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js"></script>
 <!-- Storm Map, 23-12: the worlds after Chapter 1. Everything is in the folder worlds/. Other builds: keep this line. -->
 <script src="worlds/worlds_data.js"></script><script src="worlds/worlds_gl.js"></script><script src="worlds/worlds.js"></script><script src="worlds/stories_data.js"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js"></script>
 </body>
