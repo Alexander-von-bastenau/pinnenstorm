@@ -95,7 +95,7 @@ The player himself, a boy or a girl: the game looks at the portrait (`kidOf` in 
 - At the end the hero or the Storm Child speaks, by turns, so there are never two of them in a row.
 - A small spark sounds just before he speaks (`pre`), so you know it is you.
 - One line of a Storm Child per change of turns, my Ultimate goes first. When the next ball is already on its way his line is dropped (`when`, `between()`). After a knock-out only the result is spoken (`onlyResult()`).
-- Casting: the first boy failed a blind listening test (he was taken for a woman), the first girl sounded like a small child. Now: a light young male voice made 18% smaller (`formant` 1.18, home pitch 238 Hz) and a cool, dry girl made 15% smaller (1.15, 246 Hz). In a second blind test the listener (an AI, Gemini) took them for a boy of about 12 and a girl of about 16. Two ways of directing them are used by turns (`BASE` in `record.py`): calm and close, or easygoing and cocky. Directions like 'bright' or 'hero' make them shout.
+- Casting: the first boy failed a blind listening test (he was taken for a woman), the first girl sounded like a small child. Now: a light young male voice made 18% smaller (`formant` 1.18, home pitch 238 Hz) and a cool, dry girl made 15% smaller (1.15, 246 Hz). In later blind tests the listener (an AI, Gemini) heard a boy (12 in one test, 21 in another) and a teenage girl (16 to 19). No person has judged them yet. Two ways of directing them are used by turns (`BASE` in `record.py`): calm and close, or easygoing and cocky. Directions like 'bright' or 'hero' make them shout.
 - Always test a new voice like that: mixed with other candidates, names hidden, and ask for sex, age and attitude first.
 
 ## Rules we agreed on
