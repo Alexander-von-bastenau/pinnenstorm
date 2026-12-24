@@ -1156,7 +1156,7 @@ function stepLive(dt){var lv=G.live,slow=1;
         if(pn.gold&&!lv.ulti&&!G.ultiUsed[lv.p]){G.meter[lv.p]=Math.min(CFG.ulti,G.meter[lv.p]+1);if(G.meter[lv.p]===CFG.ulti){toast('ULTI CHARGED','#ffc93a');if(!lv.chg)AU.ultiReady();if(window.midCharged)midCharged(lv);}updBar();}}});if(!b.alive&&b.y>EXIT_Y-20&&!b.log&&!b.clone)AU.drain();});collectSpawn(lv.balls);trailTick(lv);if(lv.cpuTap!=null&&!lv.tapped&&lv.s.t>=lv.cpuTap)doTap();
     if(!any){resolve();return;}}
   lv.balls.forEach(function(b){while(b.ev&&b.ev.length){var ev0=b.ev.shift();powerFx(ev0,lv.h,b);powerFx2(ev0,lv.h,b);}if(!b.alive||b.log)return;(b.trail=b.trail||[]).push([b.x,b.y]);if(b.trail.length>16)b.trail.shift();if(Math.random()<0.8)shed(lv.h,b.x,b.y,b.ulti?3:1,b.r*(b.ulti?1:0.7));if(b.ulti&&b.netted>(b.vined||0)){b.vined=b.netted;VINES.push({x:b.x,t:0});burst(b.x,EXIT_Y-10,'#7ddc4a',30,300);}});}
-function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolve';
+function resolve(){var g0=G,/* 24-12: the timers below belong to this match only. They used to run on in the next one: its health dropped or its aim jumped back when you restarted quickly */lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolve';
   var dmg=Math.round(shotEnergy(s)*lv.h.dmg*ultiMult(lv.h,lv.ulti));
   if(lv.ulti){var av=G.max/5*(window.TEST&&TEST.map==='storm'&&window.LW?LW.UK:window.TEST&&TEST.map==='living'&&window.LS?LS.UK:1),uid=lv.h.ultiId,heals=uid==='transfusion'||uid==='bloodmoon'||uid==='iceage'||uid==='hot'||uid==='toxic'||uid==='zone',lo=av*(heals?1.3:1.9),hi=av*(heals?2.1:2.7);/* fired during the fall: no guaranteed minimum, same upper limit */dmg=lv.mid?Math.round(Math.min(Math.max(hi,lv.mid.d),dmg)):Math.round(Math.max(lo,Math.min(hi,dmg)));}
   if(s.trapped&&CFG.traps)dmg=Math.round(dmg*0.6);
@@ -1173,8 +1173,8 @@ function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolv
   /* energy streams from the lit crystals to the other Binder */
   var tgt=portrait(o),op0=orbPos(),gx=op0.x,gy=op0.y,kk=Math.min(3,dmg/avgShot());try{if(window.StormEye&&StormEye.on())SE=StormEye.release(lv,o,kk);}catch(e){SE=null;}if(SE)lv.finalDmg=null;else AU.stream(0.75,kk);if(!SE)s.hit.forEach(function(i,k){var pn=pins[i];if(pn.wall)return;if(k%2&&s.hit.length>30)return;
     parts.push({x:pn.x,y:pn.y,vx:(Math.random()-0.5)*80,vy:-60-Math.random()*80,life:0.75,max:0.75,col:pn.gold?'#ffd75a':PCOL[p],sz:2.6,tx:gx,ty:gy,delay:k*0.008});});
-  if(!SE)G.charge={x:gx,y:gy,t:0,p:p,k:kk,r0:orbR(shotEnergy(s)*lv.h.dmg)};if(!SE)setTimeout(function(){G.charge=null;G.orbFade=1;G.beam={x0:gx,y0:gy,x1:tgt.x,y1:tgt.y,t:0,p:p,k:kk};AU.laser(kk);thunder=Math.max(thunder,0.3+kk*0.15);try{navigator.vibrate&&navigator.vibrate(40+kk*30);}catch(e){}},780);
-  setTimeout(function(){
+  if(!SE)G.charge={x:gx,y:gy,t:0,p:p,k:kk,r0:orbR(shotEnergy(s)*lv.h.dmg)};if(!SE)setTimeout(function(){if(G!==g0)return;G.charge=null;G.orbFade=1;G.beam={x0:gx,y0:gy,x1:tgt.x,y1:tgt.y,t:0,p:p,k:kk};AU.laser(kk);thunder=Math.max(thunder,0.3+kk*0.15);try{navigator.vibrate&&navigator.vibrate(40+kk*30);}catch(e){}},780);
+  setTimeout(function(){if(G!==g0)return;
     (G.log=G.log||[]).push({p:p,h:lv.h.id,dmg:dmg,pct:Math.round(dmg/G.max*1000)/10,ulti:!!lv.ulti,jack:!!s.jack,n:s.n||0,gold:s.gold||0});
     var wb=wear(o);G.hp[o]=Math.max(0,G.hp[o]-dmg);AU.impact(dmg/avgShot()*0.6,wear(o)>wb||G.hp[o]<=0);SND.impact(dmg/avgShot()*15000,G.hp[o]<=0,Math.min(4,Math.floor(dmg/avgShot()*1.5)));G.drainAnim={p:o,from:G.hp[o]+dmg,t:0};G.dealt[p]+=dmg;G.best[p]=Math.max(G.best[p],dmg);G.combo[p]=Math.max(G.combo[p]||0,s.hit.length);G.crys[p]=(G.crys[p]||0)+s.hit.length;G.shake[o]=0.5;G.flash[o]=0.6;
     floats.push({x:tgt.x,y:tgt.y+40,t:0,txt:'-'+dmg.toLocaleString('en-US'),col:'#ff5a6a',big:true});
@@ -1197,7 +1197,7 @@ function resolve(){var lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolv
         .slice(0,3).forEach(function(o){var q=pins[o.i];q.mark=p;q.markT=4;q.born=NOW;burst(q.x,q.y,PCOL[p],12,120);nm++;});if(nm)AU.riser(1);}
     var si=placeSpecial(pins,lv.h,p,lastHit);if(si>=0){var sq=pins[si];sq.born=NOW;burst(sq.x,sq.y,lv.h.col,30,220);RINGS.push({x:sq.x,y:sq.y,t:0,gold:true,big:1});plabel(sq.x,sq.y-22,'MAP: '+lv.h.mapP.split(':')[0],lv.h.col,true);AU.riser(1);}
     pins._b=null;G.live=null;
-    setTimeout(nextTurn,650);
+    setTimeout(function(){if(G===g0)nextTurn();},650);
   },SE?SE.hit:1100);}
 function nextTurn(){var p=G.turn,o=1-p;
   if(G.hp[0]<=0||G.hp[1]<=0)return endGame();
@@ -1579,7 +1579,7 @@ $('bReset').onclick=function(){Object.keys(CFG_DEFAULT).forEach(function(k){CFG[
 /* ---------- loop ---------- */
 var last=performance.now();
 function frame(t){var dt=Math.min(0.05,(t-last)/1000);last=t;if(G&&G.paused){try{draw(0);}catch(e){}requestAnimationFrame(frame);return;}NOW+=dt;
-  var tsT=1;if(ZOOM){var zu=ZOOM.t/ZOOM.dur;tsT=ZOOM.ts!=null?(ZOOM.hit||zu>=0.78?1:ZOOM.ts):ZOOM.pin!=null?(ZOOM.hit?1:(zu<0.8?0.16:1)):(zu<0.5?0.35:1);}TS.cur+=(tsT-TS.cur)*Math.min(1,dt*(tsT<TS.cur?9:(ZOOM&&ZOOM.hit?14:5)));if(SLOWFLASH>0)SLOWFLASH-=dt*3;if(ZOOM){ZOOM.t+=dt;if(ZOOM.hit&&ZOOM.t<ZOOM.dur-0.25)ZOOM.t=ZOOM.dur-0.25;if(ZOOM.t>ZOOM.dur||!G||(G.phase!=='fly'&&!ZOOM.end)){var zz=ZOOM;ZOOM=null;if(zz.pin!=null||zz.hyper)SND.slow(false);if(G&&zz.lv&&zz.pin!=null)setTimeout(function(){if(zz.lv.s.hit.indexOf(zz.pin)<0&&G.phase==='fly')SND.close();},350);}}if(G&&G.phase==='fly'){try{stepLive(dt);}catch(e){console.error(e);}}try{draw(dt);}catch(e){console.error(e);}requestAnimationFrame(frame);}
+  var tsT=1;if(ZOOM){var zu=ZOOM.t/ZOOM.dur;tsT=ZOOM.ts!=null?(ZOOM.hit||zu>=0.78?1:ZOOM.ts):ZOOM.pin!=null?(ZOOM.hit?1:(zu<0.8?0.16:1)):(zu<0.5?0.35:1);}TS.cur+=(tsT-TS.cur)*Math.min(1,dt*(tsT<TS.cur?9:(ZOOM&&ZOOM.hit?14:5)));if(SLOWFLASH>0)SLOWFLASH-=dt*3;if(ZOOM){ZOOM.t+=dt;if(ZOOM.hit&&ZOOM.t<ZOOM.dur-0.25)ZOOM.t=ZOOM.dur-0.25;if(ZOOM.t>ZOOM.dur||!G||(G.phase!=='fly'&&!ZOOM.end)){var zz=ZOOM;ZOOM=null;if(zz.pin!=null||zz.hyper)SND.slow(false);if(G&&zz.lv&&zz.pin!=null)setTimeout(function(){if(zz.lv.s.hit.indexOf(zz.pin)<0&&G&&G.phase==='fly')SND.close();},350);}}if(G&&G.phase==='fly'){try{stepLive(dt);}catch(e){console.error(e);}}try{draw(dt);}catch(e){console.error(e);}requestAnimationFrame(frame);}
 layout();makeBG();makeSprites();fit();segVer();updBar();requestAnimationFrame(frame);
 /* behind the menu: a quiet demo field */
 (function(){var seed=4;G=null;window.DEMO={pins:makePins(seed)};})();
@@ -1873,7 +1873,7 @@ function drawHud(dt){if(CFG.hud===4)return drawHudCorner(dt);if(CFG.hud!==3)retu
   drawHeroIcons(p,act,col);drawNagArrow(p,act);
   cx.restore();});}
 /* tap to shoot (no movement, quick release): a short charge, then the shot */
-function tapShoot(){if(!G||G.phase!=='aim'||G.charging)return;G.charging=performance.now();AU.riser&&AU.riser(0);setTimeout(function(){G.charging=0;shoot();try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}},70);}
+function tapShoot(){if(!G||G.phase!=='aim'||G.charging)return;G.charging=performance.now();AU.riser&&AU.riser(0);setTimeout(function(){if(!G)return;G.charging=0;shoot();try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}},70);}
 /* ---------- corner players (Betonbeest-style): the Child of the Storm bursts out of the top corner, info stacked under it, the middle stays free so the cannon sits high ---------- */
 var HLC={med:{x:58,y:48,r:48},bar:{x:22,y:150,w:110,h:8},gem:{x:[],y:168,s:4.4},sock:{x:[157,157,157,157,157,157],ys:[28,28,76,76,124,124],y:80,r:22}};
 var KIDIMG=[null,null];if(typeof STORM_KIDS!=='undefined')STORM_KIDS.forEach(function(src,k){var im=new Image();im.src=src;KIDIMG[k]=im;});
@@ -2003,14 +2003,14 @@ if(!CFG.cpuLvl||!CPU_LVLS[CFG.cpuLvl])CFG.cpuLvl='normal';
     b.onclick=function(){CFG.cpuLvl=k;saveCfg();show();};row.appendChild(b);});inf.textContent=CPU_LVLS[CFG.cpuLvl].info;}
   show();})();
 function cpuBestFor(p,h,ul,tries){var best=null;for(var k=0;k<tries;k++){var a=(Math.random()*2-1)*1.25,s=simShot(G.pins,a,h,ul,p),v=shotEnergy(s)*h.dmg+(ul?0:s.gold*600);if(!best||v>best.v)best={a:a,v:v};}G.pins._b=null;return best;}
-cpuTurn=function(){var p=G.turn,L=CPU_LVLS[CFG.cpuLvl]||CPU_LVLS.normal;setTimeout(function(){if(!G||G.turn!==p||G.phase!=='aim')return;
+cpuTurn=function(){var g0=G,p=G.turn,L=CPU_LVLS[CFG.cpuLvl]||CPU_LVLS.normal;setTimeout(function(){if(!G||G!==g0||G.turn!==p||G.phase!=='aim')return;
   var ul=ultiReady(p);if(ul&&Math.random()>L.ulti)ul=false;
   if(L.pick&&!G.lock[p]){var bestI=-1,bestV=-1,seen={};G.balls[p].forEach(function(b,i){if(b.used||seen[b.h.id])return;seen[b.h.id]=1;var r=cpuBestFor(p,b.h,ul,L.tries);if(r.v>bestV){bestV=r.v;bestI=i;}});if(bestI>=0)G.sel[p]=bestI;}
   lockBall(p);
   var bl=G.balls[p][G.sel[p]],h=bl.h;if(ul&&CFG.tele&&!G.ultiPend[p]){declareUlti(p);ul=false;}if(ul)G.armed=true;
   var best=cpuBestFor(p,h,ul,L.tries),aim=Math.max(-ANG_MAX,Math.min(ANG_MAX,best.a+(Math.random()*2-1)*L.err));
   var a0=G.angle,t0=performance.now();
-  (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(aim-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else setTimeout(shoot,450);})();},700);};
+  (function sweep(){if(G!==g0)return;var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(aim-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else setTimeout(function(){if(G===g0)shoot();},450);})();},700);};
 
 /* combo marks removed (Jeffrey & David 8-12): always off, also for saved settings */
 CFG.combos=0;
@@ -4704,6 +4704,7 @@ var _st=startTurn;startTurn=function(){if(G&&!G.t0)G.t0=performance.now();_st();
   function btnByText(ov,re){var o=$id(ov);if(!o)return null;return [].slice.call(o.querySelectorAll('button')).filter(function(b){return re.test(b.textContent);})[0]||null;}
   function toTitle(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('show');});var t=$id('ovTitle');if(t)t.classList.add('show');}
   function back(){
+    try{if(window.cnBack&&window.cnBack())return;}catch(e){}   /* guild: sheets, crest forge, builder (24-12) */
     if(typeof inMatch==='function'&&inMatch())return;          /* during a match the game's own handler opens the pause menu */
     if(shown('ovPause'))return click('bResume');
     if(shown('ovSet'))return click('bSetOk');
@@ -4941,14 +4942,14 @@ var sc=document.getElementById('cnSetCard');if(sc){frame(sc);sc.classList.add('c
 var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
 var VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 /* 20-12 review: trophies, campaign medals/misses, glacier quests and sound/aim settings were not in the profile, so they were lost on a new phone and survived a logout */
-var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-rivals','cots-worlds','cots-story'];
+var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-rivals','cots-ws','cots-gid','cots-worlds','cots-story'];/* 24-12: own maps, medals and the guild were only on the phone */
 var PREFIX=['cots-dbest-'];
 var A={user:null,state:'loading',err:''};window.CN_AUTH=A;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
 function load(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 
 /* ---- profile snapshot ---- */
-function snap(){var o={};KEYS.forEach(function(k){var v=ls(k);if(v!=null)o[k]=v;});
+function snap(){var o={};KEYS.forEach(function(k){var v=ls(k);if(k==='cots-ws'&&v&&v.length>400000)return;/* one save document holds 1 MB: never let maps block the rest */if(v!=null)o[k]=v;});
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREFIX.some(function(p){return k.indexOf(p)===0;}))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
 function hash(o){var s=JSON.stringify(o),h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
 function apply(o){Object.keys(o).forEach(function(k){if(KEYS.indexOf(k)>=0||PREFIX.some(function(p){return k.indexOf(p)===0;}))ls(k,o[k]);});}
@@ -4965,6 +4966,8 @@ function merge(loc,rem,remNewer){var o={};Object.keys(rem).forEach(function(k){o
   if(loc['cots-troph']||rem['cots-troph']){var ta=null,tb=null;try{ta=JSON.parse(loc['cots-troph']||'null');tb=JSON.parse(rem['cots-troph']||'null');}catch(e){}var ga=ta?(ta.w||0)+(ta.l||0)+(ta.d||0):-1,gb=tb?(tb.w||0)+(tb.l||0)+(tb.d||0):-1;var tw=(gb>ga||(gb===ga&&tb&&ta&&(tb.ts||0)>(ta.ts||0)))?tb:ta;if(tw)o['cots-troph']=JSON.stringify(tw);}
   /* 23-12 shop: Flux and looks of both phones are combined (shop_cn.js) */
   if(window.COTS_SHOP_MERGE&&('cots-shop' in loc)&&('cots-shop' in rem))o['cots-shop']=COTS_SHOP_MERGE(loc['cots-shop'],rem['cots-shop']);
+  /* 24-12 guild maps of both phones are combined (workshop_play_cn.js) */
+  if(window.COTS_WS_MERGE&&('cots-ws' in loc)&&('cots-ws' in rem))o['cots-ws']=COTS_WS_MERGE(loc['cots-ws'],rem['cots-ws']);
   Object.keys(o).forEach(function(k){if(k.indexOf('cots-dbest-')===0){var a=null,b=null;try{a=JSON.parse(loc[k]||'null');b=JSON.parse(rem[k]||'null');}catch(e){}var w=(!a||(b&&b.k>a.k))?b:a;if(w)o[k]=JSON.stringify(w);}});
   return o;}
 
@@ -8026,7 +8029,11 @@ window.WS=(function(){
  /* ---------- what the ball does with the parts ---------- */
  function init(b){b.wt=b.wt||0;b.w={cd:{},n:{},x:1,tp:0,taps:b.wtaps||null,sh:{split:{},balls:1}};}
  function ev(b,k,x,y,o){if(b.pv)return;(b.wev=b.wev||[]).push({k:k,x:x,y:y,o:o});}
- function step(b,pins,dt,cb,_sb){
+ /* nothing from a normal match may reach a workshop map: a gravity zone, ice or walls that were still there, or a changed test setting. Otherwise the same run gives another score (found 24-12) */
+ var NONE=[];
+ function step(b,pins,dt,cb,_sb){var z=HZ.zone,tr=HZ.trails,wl=HZ.walls,gp=CFG.goldPush;if(!z&&!tr.length&&!wl.length&&gp)return step1(b,pins,dt,cb,_sb);
+  HZ.zone=null;HZ.trails=NONE;HZ.walls=NONE;CFG.goldPush=1;try{step1(b,pins,dt,cb,_sb);}finally{HZ.zone=z;HZ.trails=tr;HZ.walls=wl;CFG.goldPush=gp;}}
+ function step1(b,pins,dt,cb,_sb){
   if(!b.w)init(b);var w=b.w,S=pins.ws.S,i,s,dx,dy,d,r=b.r;b.wt+=dt;setRings(pins,b.wt);
   if(w.hold){hold(b,w,dt);return;}
   if(b.exiting||b.ghost>0)return _sb(b,pins,dt,cb);
@@ -8055,15 +8062,16 @@ window.WS=(function(){
    if(s.t==='s'){if(d<(15+r)*(15+r)&&!(w.cd[i]>b.wt)){w.cd[i]=b.wt+0.16;var n1=w.n[i]=(w.n[i]||0)+1,v1=800*Math.pow(0.95,n1-1);b.x=s.x+s.d[0]*(16+r);b.y=s.y+s.d[1]*(16+r);b.vx=s.d[0]*v1;b.vy=s.d[1]*v1;b.tp=Math.min(b.tp,2);ev(b,'pad',s.x,s.y,i);}continue;}
    if(s.t==='q'){if(d<(12+r)*(12+r)&&!w.sh.split[i]&&w.sh.balls<4){w.sh.split[i]=1;w.sh.balls++;split(b,s);ev(b,'prism',s.x,s.y,i);}continue;}
    if(s.t==='h'){if(d<19*19&&!w.n['h'+i]){w.n['h'+i]=1;w.x=Math.min(4,w.x*2);ev(b,'halo',s.x,s.y,i);}continue;}
-   if(s.t==='k'){if(d<17*17&&!(w.cd[i]>b.wt)&&(w.n[i]||0)<3){w.n[i]=(w.n[i]||0)+1;w.hold={s:s,i:i,t:0,a:s.a};(w.sh.ct=w.sh.ct||[]).push(b.wt);w.bx=null;b.x=s.x;b.y=s.y;b.vx=0;b.vy=0;if(b.trail)b.trail=[];ev(b,'catch',s.x,s.y,i);return;}continue;}
+   if(s.t==='k'){if(d<17*17&&!(w.cd[i]>b.wt)&&(w.n[i]||0)<3){w.n[i]=(w.n[i]||0)+1;w.hold={s:s,i:i,t:0,a:s.a};w.tap=0;(w.sh.ct=w.sh.ct||[]).push(b.wt);w.bx=null;b.x=s.x;b.y=s.y;b.vx=0;b.vy=0;if(b.trail)b.trail=[];ev(b,'catch',s.x,s.y,i);return;}continue;}
   }
   /* never stuck on a rail: after half a second without movement the ball slips through the clouds */
   if(slide){w.sl=(w.sl||0)+dt;if(w.sl>0.45){var mv=dhyp(b.x-(w.sx||0),b.y-(w.sy||0));if(mv<7){w.pr=b.wt+0.35;b.vy=Math.max(b.vy,60);}w.sl=0;w.sx=b.x;w.sy=b.y;}}
  }
  var SWING=0.78,SWT=2.5,AUTO=3.4;
  function hold(b,w,dt){var H=w.hold;H.t+=dt;w.sh.ht=(w.sh.ht||0)+dt;H.a=H.s.a+SWING*dsin(H.t*SWT);b.rot+=dt*2;
-  var go=H.t>=AUTO;if(w.taps){if(w.taps.length&&b.wt>=w.taps[0]-1e-9){w.taps.shift();go=true;}}else if(w.tap&&H.t>0.12){go=true;(w.sh.rec=w.sh.rec||[]).push(b.wt);}
-  w.tap=0;if(!go)return;var ux=dsin(H.a),uy=-dcos(H.a);w.hold=null;w.cd[H.i]=b.wt+0.45;b.x=H.s.x+ux*24;b.y=H.s.y+uy*24;b.vx=ux*760;b.vy=uy*760;b.tp=0;b.still=0;b.lx=b.x;b.ly=b.y;b.chk=0;ev(b,'boom',b.x,b.y,H.i);}
+  /* a tap that comes a moment too early is kept, not lost */
+  var go=H.t>=AUTO,rdy=H.t>0.12;if(w.taps){if(rdy&&w.taps.length&&b.wt>=w.taps[0]-1e-9){w.taps.shift();go=true;}}else if(w.tap&&rdy){go=true;(w.sh.rec=w.sh.rec||[]).push(b.wt);}
+  if(!go)return;w.tap=0;var ux=dsin(H.a),uy=-dcos(H.a);w.hold=null;w.cd[H.i]=b.wt+0.45;b.x=H.s.x+ux*24;b.y=H.s.y+uy*24;b.vx=ux*760;b.vy=uy*760;b.tp=0;b.still=0;b.lx=b.x;b.ly=b.y;b.chk=0;ev(b,'boom',b.x,b.y,H.i);}
  function split(b,s){var c={};for(var k in b)c[k]=b[k];c.w={cd:{},n:{},x:b.w.x,tp:0,taps:b.w.taps,sh:b.w.sh};for(k in b.w.n)c.w.n[k]=b.w.n[k];for(k in b.w.cd)c.w.cd[k]=b.w.cd[k];
   c.ev=[];c.wev=[];c.hits=b.hits.slice();c.trail=[];c.spawn=null;c.phz=null;c.kid=1;
   var sp=Math.max(460,dhyp(b.vx,b.vy)),a=0.5,vx=b.vx,vy=b.vy,m=sp/(dhyp(vx,vy)||1),C=dcos(a),Z=dsin(a);vx*=m;vy*=m;b.vx=vx*C-vy*Z;b.vy=vx*Z+vy*C;c.vx=vx*C+vy*Z;c.vy=-vx*Z+vy*C;
@@ -8097,7 +8105,9 @@ window.WS=(function(){
    balls.forEach(function(x){if(!x.alive)return;stepBall(x,pins,dt,function(i){x.hits.push(i);if(s.hit.indexOf(i)<0){s.hit.push(i);addPin(s,pins,i,x);pinHit(ctx,x,i);}});});
    collectSpawn(balls);s.t+=dt;if(path&&k++%6===0)balls.forEach(function(x,q){if(x.alive)(path[q]=path[q]||{t0:s.t,p:[]}).p.push(x.x,x.y);});if(s.t>(o.max||34))break;}
   s.stuck=balls.some(function(x){return x.stuckOut;});s.path=path;s.ht=b.w&&b.w.sh.ht||0;s.ct=b.w&&b.w.sh.ct||[];pins._b=null;ACT=act;return s;}
- function runSim(def,run,o){var pins=build(def),h=heroById(def.h)||HEROES[3],shots=[],tot=0;L0();
+ /* a quiet run may happen while a normal match is open: put the board sizes of that match back */
+ function runSim(def,run,o){var a=[CFG.ver,L,EXIT_Y];try{return runSim1(def,run,Object.assign({max:120},o));}finally{CFG.ver=a[0];L=a[1];EXIT_Y=a[2];}}
+ function runSim1(def,run,o){var pins=build(def),h=heroById(def.h)||HEROES[3],shots=[],tot=0;L0();
   for(var k=0;k<run.a.length;k++){var s=simShotWs(pins,run.a[k]/1e4,h,run.t&&run.t[k]||[],o);var K=k+1;/* the storm grows: the second shot counts double, the third triple */tot+=(s.wp||0)*K;shots.push({p:(s.wp||0)*K,n:s.wn||0,tl:(s.wtl||[]).map(function(z){return [z[0],z[1]*K,z[2]];}),path:s.path,dur:s.t,hit:s.hit});clearHits(pins,s.hit);setRings(pins,0);if(!left(pins))break;}
   var clr=left(pins)===0,bonus=clr?1000*(4-shots.length):0;return {shots:shots,tot:tot+bonus,bonus:bonus,clear:clr};}
  function L0(){/* the board of the workshop: always the same sizes, whatever map was played before */CFG.ver='B';layout();EXIT_Y=930;L.yLast=880;L.k=1.95;}
@@ -8176,9 +8186,14 @@ window.WSD=(function(){
   if(p.wk==='t')spr('geode',x,y,31*pu);else if(p.wk==='T')spr('geode2',x,y,32*pu);else if(p.wk==='b')spr('bomb',x,y-2,24*pu,Math.sin(t*2.3+x)*0.07);else if(p.wk==='z')spr('rod',x,y,17*pu,0);else if(p.wk==='j'){spr('heart',x,y,38*pu*(1+0.05*Math.sin(t*5)),0);cx.globalCompositeOperation='lighter';for(var k=0;k<5;k++){var a=t*1.4+k*1.257;cx.fillStyle='rgba(255,220,140,0.9)';cx.beginPath();cx.arc(x+Math.cos(a)*27,y+Math.sin(a)*21,1.8,0,6.283);cx.fill();}}
   cx.restore();}
 
+ /* the ball waits in the cannon: a ring that runs empty (then it fires by itself), and for a new player a hand that taps */
+ var HAND=null;
+ function cue(s,ht,t){var u=Math.max(0,1-ht/WS.AUTO),rep=typeof G!=='undefined'&&G&&G.ws&&G.ws.rep;cx.save();cx.lineCap='round';cx.strokeStyle='rgba(16,8,50,.75)';cx.lineWidth=8;cx.beginPath();cx.arc(s.x,s.y,35,0,6.283);cx.stroke();cx.strokeStyle=u<0.3?'#ff7a9a':'#ffe27a';cx.lineWidth=4.5;cx.beginPath();cx.arc(s.x,s.y,35,-1.5708,-1.5708+6.283*u);cx.stroke();
+  if(!rep&&window.WSM&&(WSM.db().tapN||0)<3&&ht>0.25){HAND=HAND||new Path2D('M26 6c3 0 5 2 5 5v18l3-1c3 0 5 2 5 4l3-1c3 0 5 2 5 5l2-1c3 0 5 2 5 5v9c0 8-6 14-14 14H32c-5 0-9-3-11-7l-9-16c-1-3 0-5 3-6 2-1 4 0 5 1l3 4V11c0-3 1-5 3-5z');var q=(t*1.6)%1,k=q<0.3?1-0.18*Math.sin(q/0.3*3.1416):1,up=s.y>800,X=s.x+(s.x>330?-52:26),Y=s.y+(up?-84:22);cx.strokeStyle='rgba(255,255,255,'+(0.9*(1-q))+')';cx.lineWidth=3;cx.beginPath();cx.arc(X+22,Y+8,6+q*22,0,6.283);cx.stroke();cx.translate(X+22,Y+8);cx.scale(0.8*k,0.8*k);cx.translate(-26,-8);cx.fillStyle='#fff';cx.strokeStyle='#1a1240';cx.lineWidth=3.4;cx.lineJoin='round';cx.fill(HAND);cx.stroke(HAND);}cx.restore();}
+
  /* ---------- the whole board ---------- */
- function board(pins,_dp,o){o=o||{};var US0=USED;if(o.mini)USED=o.mini;var w=pins.ws,t=NOW,def=w.def,lv=typeof G!=='undefined'&&G&&G.live,balls=o.balls||(lv&&lv.balls)||[],wt=0,aim=o.link!=null?o.link:!lv,hold={},used={};
-  balls.forEach(function(b){if(b.wt>wt)wt=b.wt;if(b.w){if(b.w.hold)hold[b.w.hold.i]=b.w.hold.a;for(var k in b.w.sh.split)used[k]=1;for(k in b.w.n)if(k[0]==='h')used[k.slice(1)]=1;}});
+ function board(pins,_dp,o){o=o||{};var US0=USED;if(o.mini)USED=o.mini;var w=pins.ws,t=NOW,def=w.def,lv=typeof G!=='undefined'&&G&&G.live,balls=o.balls||(lv&&lv.balls)||[],wt=0,aim=o.link!=null?o.link:!lv,hold={},ht={},used={};
+  balls.forEach(function(b){if(b.wt>wt)wt=b.wt;if(b.w){if(b.w.hold){hold[b.w.hold.i]=b.w.hold.a;ht[b.w.hold.i]=b.w.hold.t;}for(var k in b.w.sh.split)used[k]=1;for(k in b.w.n)if(k[0]==='h')used[k.slice(1)]=1;}});
   if(!balls.length)WS.setRings(pins,0);
   if((def.b||0)>=7){var dg=cx.createLinearGradient(0,236,0,900);dg.addColorStop(0,'rgba(24,10,70,0)');dg.addColorStop(0.12,'rgba(24,10,70,0.42)');dg.addColorStop(0.9,'rgba(24,10,70,0.42)');dg.addColorStop(1,'rgba(24,10,70,0)');cx.fillStyle=dg;cx.fillRect(-20,236,472,664);}
   if(!o.mini)weather(def.w||0,t);
@@ -8189,7 +8204,7 @@ window.WSD=(function(){
   /* plain and gold crystals use the drawing of the game itself, in the colour the builder chose */
   var hid=[];pins.forEach(function(p){if(p.alive&&p.wk&&p.wk!=='c'&&p.wk!=='g'){hid.push(p);p.alive=false;}});var sn=SPR.n,col=HUE[def.c||0]&&HUE[def.c||0].c;if(col&&sn)SPR.n=tint(sn,col);try{_dp(pins);}finally{SPR.n=sn;hid.forEach(function(p){p.alive=true;});}
   hid.forEach(function(p){big(p,t);});
-  w.S.forEach(function(s,i){if(s.t==='k')part(s,i,t,{hold:hold[i]});});
+  w.S.forEach(function(s,i){if(s.t==='k'){part(s,i,t,{hold:hold[i]});if(ht[i]!=null)cue(s,ht[i],t);}});
   if(o.mini){USED=US0;return;}fxDraw();}
 
  /* ---------- effects ---------- */
@@ -8213,7 +8228,7 @@ window.WSD=(function(){
  var HINT=-9;
  function WSREF(x,y,f){var A=(typeof G!=='undefined'&&G&&G.pins&&G.pins.ws||window.WSE&&WSE.pins&&WSE.pins.ws);if(!A)return;A.S.forEach(function(s,i){if(s.t==='o'&&(s.x===x&&s.y===y||s.q[3]===x&&s.q[4]===y))f(i);});}
  function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
- function fxDraw(){if(!FX.length)return;var dt=1/60;cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
+ var FT=0;function fxDraw(){var n0=performance.now(),dt=Math.min(0.05,(n0-FT)/1000);FT=n0;if(!FX.length)return;cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
   for(var i=FX.length-1;i>=0;i--){var f=FX[i],b4=f.t<0;f.t+=dt;if(f.t<0)continue;
    if(f.k==='pop'){if(b4||!f.d){f.d=1;burst(f.x,f.y,f.c,9,190);RINGS.push({x:f.x,y:f.y,t:0,gold:false});if(f.n!=null)snd(function(){AU.ting(Math.min(12,f.n+2),false);});}FX.splice(i,1);continue;}
    if(f.k==='bomb'){var u=f.t/0.5;if(u>1){FX.splice(i,1);continue;}var R=20+80*(1-Math.pow(1-u,3)),g=cx.createRadialGradient(f.x,f.y,R*0.3,f.x,f.y,R);g.addColorStop(0,'rgba(255,240,190,'+(1-u)*0.9+')');g.addColorStop(0.7,'rgba(255,130,40,'+(1-u)*0.6+')');g.addColorStop(1,'rgba(255,60,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,R,0,6.283);cx.fill();continue;}
@@ -8244,36 +8259,50 @@ window.WSM=(function(){
      B=['Garden','Gate','Crown','Spiral','Tower','Heart','River','Maze','Throne','Nest','Clock','Bridge','Cathedral','Lantern','Serpent','Comet','Kingdom','Carousel','Labyrinth','Fountain','Machine','Volcano','Mirror','Playground'];
  function nameOf(d){var n=d&&d.n||[0,0];return (A[n[0]]||A[0])+' '+(B[n[1]]||B[0]);}
  var DB=null;
- function db(){if(DB)return DB;try{DB=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!DB||typeof DB!=='object'||!DB.maps)DB={v:1,maps:{},done:{}};DB.done=DB.done||{};return DB;}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(db()));return true;}catch(e){return false;}}
- function rid(){var a='abcdefghijkmnpqrstuvwxyz23456789',s='',r=null;try{r=crypto.getRandomValues(new Uint8Array(10));}catch(e){}for(var i=0;i<10;i++)s+=a[(r?r[i]:Math.floor(Math.random()*256))%32];return s;}
+ var LAST=null;/* what this page wrote last: when it differs, the cloud (or another tab) brought something new */
+ function db(){if(DB)return DB;try{LAST=localStorage.getItem(KEY);DB=JSON.parse(LAST||'null');}catch(e){}if(!DB||typeof DB!=='object'||!DB.maps)DB={v:1,maps:{},done:{}};DB.done=DB.done||{};return DB;}
+ function save(){try{fresh();var L1=JSON.stringify(db());localStorage.setItem(KEY,L1);LAST=L1;return true;}catch(e){return false;}}
+ function fresh(){var d=db(),t=null;try{t=localStorage.getItem(KEY);}catch(e){}if(!t||t===LAST)return false;LAST=t;var r=null;try{r=JSON.parse(t);}catch(e){}if(!r||!r.maps)return false;absorb(d,r);return true;}
+ /* put the maps and results of another copy into this one. Nothing earned is lost; what was deleted stays deleted */
+ function absorb(d,r){d.del=d.del||{};Object.keys(r.del||{}).forEach(function(k){d.del[k]=1;});Object.keys(r.maps||{}).forEach(function(k){var a=d.maps[k],b=r.maps[k];if(!b||!b.def)return;if(!a)d.maps[k]=b;else if((b.ts||0)>(a.ts||0)&&a.st==='draft'){for(var q in b)a[q]=b[q];}else{if(b.st==='live'&&a.st==='draft'){for(var q2 in b)a[q2]=b[q2];}if(b.rec&&(!a.rec||b.rec.p>a.rec.p))a.rec=b.rec;if(b.net&&!a.net)a.net=b.net;}});
+  Object.keys(d.del).forEach(function(k){delete d.maps[k];});d.done=d.done||{};Object.keys(r.done||{}).forEach(function(k){var a=d.done[k],b=r.done[k];if(!a)d.done[k]=b;else if(b){var w=b.p>a.p?b:a;d.done[k]=Object.assign({},w,{m:Math.max(a.m||0,b.m||0)});if(a.crown||b.crown)d.done[k].crown=1;}});
+  d.house=d.house||{};Object.keys(r.house||{}).forEach(function(k){var a=d.house[k],b=r.house[k];if(b&&(!a||b.p>a.p))d.house[k]=b;});['how','seen'].forEach(function(n){if(r[n])d[n]=Object.assign({},r[n],d[n]);});['lesson','allParts','tapN'].forEach(function(n){if(r[n]!=null)d[n]=Math.max(+d[n]||0,+r[n]||0);});
+  if(r.guild){if(!d.guild||r.guild.made&&!d.guild.made)d.guild=r.guild;else d.guild.o=(d.guild.o||0)|(r.guild.o||0);}return d;}
+ /* two phones, one account (account_cn.js) */
+ window.COTS_WS_MERGE=function(a,b){if(a===b)return a;try{var x=JSON.parse(a),y=JSON.parse(b);if(!x||!x.maps)return b;if(!y||!y.maps)return a;return JSON.stringify(absorb(x,y));}catch(e){return a;}};
+ /* newest first in the order of the server, without an extra index: seven signs of time that count down, then chance */
+ function rid(){return (78364164096-Math.floor(Date.now()/1000)).toString(36).slice(-7)+rnd4();}
+ function rnd4(){var a='abcdefghijkmnpqrstuvwxyz23456789',s='',r=null;try{r=crypto.getRandomValues(new Uint8Array(4));}catch(e){}for(var i=0;i<4;i++)s+=a[(r?r[i]:Math.floor(Math.random()*256))%32];return s;}
  function me(){var n='';try{n=localStorage.getItem('cots-nick')||'';}catch(e){}return n||'You';}
  function uid(){try{if(window.CN_AUTH&&CN_AUTH.user)return CN_AUTH.user.uid;return JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid||'';}catch(e){return '';}}
 
  /* ---------- medals: the builder's own run is the bar, but never lower than what a simple storm bot reaches ---------- */
- function bar(M){return Math.max(M.bld?M.bld.p:0,M.par||0,30);}
+ /* the bonus for clearing the whole map does not count for the medals: on a small map it is three times a normal run, and then nobody else could win even bronze */
+ function bar(M){var g=M.gold!=null?M.gold:M.bld?M.bld.p-(M.bld.bn||0):0;return Math.max(g,M.par||0,30);}
  function lines(M){var b=bar(M);return [Math.round(b*0.5),Math.round(b*0.75),b];}
  function medal(M,p){var l=lines(M);return p>=l[2]?3:p>=l[1]?2:p>=l[0]?1:0;}
  var MED=['','Bronze','Silver','Gold'],MCOL=['#6a62a8','#e09a5a','#cfe0f5','#ffd23a'];
 
  /* ---------- short code for a link: a few hundred letters hold the whole map, the record and its ghost ---------- */
  var T=WS.ORDER;
- function enc(M){var d=M.def,o=[2,d.n[0],d.n[1],Math.max(0,HEROES.findIndex(function(h){return h.id===d.h;})),d.b|0,d.w|0,d.c|0];
+ function enc(M){var d=M.def,o=[3,d.n[0],d.n[1],Math.max(0,HEROES.findIndex(function(h){return h.id===d.h;})),d.b|0,d.w|0,d.c|0];
   function xy(x,y){o.push(Math.round(x/3),Math.round((y-222)/3));}
   T.forEach(function(t,i){var L=d.p.filter(function(q){return q[0]===t;});if(!L.length)return;o.push(i+1,L.length);L.forEach(function(q){xy(q[1],q[2]);if(t==='w'||t==='o')xy(q[3],q[4]);else if('sykv'.indexOf(t)>=0)o.push(q[3]|0);else if(t==='r')o.push((q[3]|0)*2+(q[4]<0?1:0));});});o.push(0);
-  function str(s){s=String(s||'').slice(0,14);var u=unescape(encodeURIComponent(s));o.push(u.length);for(var i=0;i<u.length;i++)o.push(u.charCodeAt(i));}
+  function str(s){s=String(s||'');s=(s==='You'?'A friend':s).slice(0,14);var u=unescape(encodeURIComponent(s));o.push(u.length);for(var i=0;i<u.length;i++)o.push(u.charCodeAt(i));}
   function n3(v){v=Math.max(0,Math.min(16777215,Math.round(v||0)));o.push(v>>16,(v>>8)&255,v&255);}
-  str(M.by);n3(M.par);var r=M.rec||M.bld;o.push(r?1:0);if(r){str(r.by||M.by);n3(r.p);o.push(r.run.a.length);r.run.a.forEach(function(a,k){n3(a+100000);var tp=r.run.t[k]||[];o.push(tp.length);tp.forEach(n3);});}n3(M.bld?M.bld.p:0);
+  str(M.by);n3(M.par);var r=M.rec||M.bld;o.push(r?1:0);if(r){str(r.by||M.by);n3(r.p);o.push(r.run.a.length);r.run.a.forEach(function(a,k){n3(a+100000);var tp=r.run.t[k]||[];o.push(tp.length);tp.forEach(function(v){n3(v*240);});/* taps in physics steps of 1/240 s. Until 24-12 they were rounded to whole seconds, so a link with a cannon lost its record */});}n3(M.gold!=null?M.gold:M.bld?M.bld.p-(M.bld.bn||0):0);
   var c=0;o.forEach(function(v){c=(c*31+v)&65535;});o.push(c>>8,c&255);
   var s='';o.forEach(function(v){s+=String.fromCharCode(v&255);});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
- function dec(code){try{var s=atob(String(code).replace(/-/g,'+').replace(/_/g,'/')),o=[],i;for(i=0;i<s.length;i++)o.push(s.charCodeAt(i));if(o[0]!==2||o.length<14)return null;var c=0;for(i=0;i<o.length-2;i++)c=(c*31+o[i])&65535;if((c>>8)!==o[o.length-2]||(c&255)!==o[o.length-1])return null;
+ function dec(code){try{var s=atob(String(code).replace(/-/g,'+').replace(/_/g,'/')),o=[],i;for(i=0;i<s.length;i++)o.push(s.charCodeAt(i));var V=o[0];if(V!==2&&V!==3||o.length<14)return null;var c=0;for(i=0;i<o.length-2;i++)c=(c*31+o[i])&65535;if((c>>8)!==o[o.length-2]||(c&255)!==o[o.length-1])return null;
    var p=7,d={n:[o[1]%A.length,o[2]%B.length],h:(HEROES[o[3]]||HEROES[3]).id,b:o[4]%WSD.SKY.length,w:o[5]%WSD.WEA.length,c:o[6]%WSD.HUE.length,p:[]};
    function xy(){return [o[p++]*3,o[p++]*3+222];}
    while(o[p]){var t=T[o[p++]-1],n=o[p++];if(!t)return null;for(i=0;i<n;i++){var q=[t].concat(xy());if(t==='w'||t==='o')q=q.concat(xy());else if('sykv'.indexOf(t)>=0)q.push(o[p++]&15);else if(t==='r'){var v=o[p++];q.push(v>>1&3,v&1?-1:1);}d.p.push(q);}}p++;
    function str(){var n=o[p++],u='';for(var i=0;i<n;i++)u+=String.fromCharCode(o[p++]);try{return decodeURIComponent(escape(u)).slice(0,14);}catch(e){return 'Builder';}}
    function n3(){return (o[p++]<<16)|(o[p++]<<8)|o[p++];}
-   var M={id:'l'+code.slice(-12).replace(/[^a-zA-Z0-9]/g,'x'),def:d,by:str(),par:n3(),st:'link',ts:Date.now()};if(o[p++]){var r={by:str(),p:n3(),run:{a:[],t:[]}},m=o[p++];for(i=0;i<m&&i<3;i++){r.run.a.push(n3()-100000);var tn=o[p++],tt=[];for(var j=0;j<tn;j++)tt.push(n3());r.run.t.push(tt);}M.rec=r;}
-   M.bld={p:n3(),by:M.by};if(!WS.valid(d))return null;return M;}catch(e){return null;}}
+   var M={id:'l'+sig(d),def:d,by:str(),par:n3(),st:'link',ts:Date.now()};if(o[p++]){var r={by:str(),p:n3(),run:{a:[],t:[]}},m=o[p++];for(i=0;i<m&&i<3;i++){r.run.a.push(n3()-100000);var tn=o[p++],tt=[];for(var j=0;j<tn;j++)tt.push(V===3?n3()/240:n3());r.run.t.push(tt);}M.rec=r;}
+   M.gold=n3();M.bld={p:M.gold,by:M.by};if(!WS.valid(d))return null;return M;}catch(e){return null;}}
+ /* the same map always gets the same number, whoever sends it and whatever its record is */
+ function sig(d){var t=d.h+'|'+d.p.map(function(q){return q.join();}).sort().join(';'),a=2166136261,b=5381;for(var i=0;i<t.length;i++){a=Math.imul(a^t.charCodeAt(i),16777619);b=Math.imul(b,33)^t.charCodeAt(i);}return ((a>>>0).toString(36)+(b>>>0).toString(36)+'00000000').slice(0,12);}
  function link(M){return location.origin+location.pathname+'?ws='+enc(M);}
 
  /* every phone is the referee: a run only counts if replaying its aims really gives that score */
@@ -8296,7 +8325,7 @@ window.WSM=(function(){
   G.balls[1].forEach(function(b){b.used=true;});G.balls[0].forEach(function(b,i){if(i%2)b.used=true;});
   if(G.turn!==0)G.turn=0;startTurn();try{updBar();}catch(e){}var fresh=!CUR||CUR.M!==M||CUR.o!==o;CUR={M:M,o:o};badge();if(!o.rep&&fresh&&window.WSG&&WSG.intro)WSG.intro(M,o,g);}
  function again(){if(CUR)play(CUR.M,CUR.o);}
- function restore(){document.body.classList.remove('wsRun');BD.style.display='none';shield.style.display='none';WS.act=null;if(SAVE){var s=SAVE;SAVE=null;CFG.mode=s.mode;CFG.ver=s.ver;CFG.bounce=s.bounce;CFG.gold=s.gold;CFG.bg=s.bg;TEST.map=s.map;try{TEST.apply();layout();makeSprites();pickBg();if(window.DEMO)DEMO.pins=makePins(4);}catch(e){}}WSD.clear();}
+ function restore(){document.body.classList.remove('wsRun');AG.style.display='none';BD.style.display='none';shield.style.display='none';WS.act=null;if(SAVE){var s=SAVE;SAVE=null;CFG.mode=s.mode;CFG.ver=s.ver;CFG.bounce=s.bounce;CFG.gold=s.gold;CFG.bg=s.bg;TEST.map=s.map;try{TEST.apply();layout();makeSprites();pickBg();if(window.DEMO)DEMO.pins=makePins(4);}catch(e){}}WSD.clear();}
  /* left the match through the menu: put everything back */
  setInterval(function(){if(SAVE&&(typeof G==='undefined'||!G||!G.ws)&&!(window.WSE&&WSE.on)&&!END)restore();},400);
  var END=false;
@@ -8317,43 +8346,50 @@ window.WSM=(function(){
 
  var _sh=shoot;shoot=window.shoot=function(){var w=G&&G.ws,l0=G&&G.live;if(w&&G.phase==='aim'&&!w.rep)G.angle=Math.round(G.angle*1e4)/1e4;var r=_sh.apply(this,arguments);if(w&&G&&G.live&&G.live!==l0){var lv=G.live;lv.fury=false;w.lv=lv;if(w.rep){lv.balls[0].wtaps=(w.rep.run.t[w.shot]||[]).slice();}w.run.a.push(Math.round(G.angle*1e4));}return r;};
  $('bShoot').onclick=function(){shoot();};
- var _dt=window.doTap;doTap=window.doTap=function(){if(G&&G.ws){if(G.ws.rep)return false;var lv=G.live,h=false;if(lv)lv.balls.forEach(function(b){if(b.alive&&b.w&&b.w.hold){b.w.tap=1;h=true;}});return h;}return _dt.apply(this,arguments);};
+ var _dt=window.doTap;doTap=window.doTap=function(){if(G&&G.ws){if(G.ws.rep)return false;var lv=G.live,h=false;if(lv)lv.balls.forEach(function(b){if(b.alive&&b.w&&b.w.hold){b.w.tap=1;h=true;}});if(h)tapped();return h;}return _dt.apply(this,arguments);};
  var _nt=nextTurn;nextTurn=function(){if(!G)return;if(!G.ws)return _nt.apply(this,arguments);after();};
  var _eg=endGame;endGame=function(){if(G&&G.ws)return;return _eg.apply(this,arguments);};
  var _rs=resolve;resolve=function(){var w=G&&G.ws,lv=G&&G.live;if(w&&lv){var rec=lv.balls[0].w&&lv.balls[0].w.sh.rec||[];w.run.t.push(rec.slice());}return _rs.apply(this,arguments);};
  function after(){var w=G.ws,lv=w.lv;if(lv&&!lv._cnt2){lv._cnt2=1;var p=(lv.s.wp||0)*(w.shot+1);w.pts.push(p);w.tot+=p;w.shot++;}
   var clr=WS.left(G.pins)===0;if(clr&&!w.clear){w.clear=1;w.bonus=1000*(4-w.shot);w.tot+=w.bonus;toast('PERFECT STORM +'+w.bonus,'#ffd23a');try{AU.win();}catch(e){}thunder=1;}
-  if(w.shot>=3||clr){G.phase='over';setTimeout(finish,clr?1500:500);return;}
+  if(w.shot>=3||clr){G.phase='over';end(clr?1500:500);return;}
   G.turn=0;startTurn();}
  /* the resolve step still shows the old total for a moment: count the shot as soon as the ball is gone */
  var _rg2=regrow;regrow=function(pins){var r=_rg2.apply(this,arguments);if(G&&G.ws&&G.live){var w=G.ws,lv=G.live;lv._cnt=1;if(!lv._cnt2){lv._cnt2=1;var p=(lv.s.wp||0)*(w.shot+1);w.pts.push(p);w.tot+=p;w.shot++;}}return r;};
 
  /* ---------- replay: the game plays the run itself ---------- */
- var _st=startTurn;startTurn=function(){var r=_st.apply(this,arguments);var w=G&&G.ws;if(w&&w.rep&&G.phase==='aim'){var k=w.shot,a=w.rep.run.a[k];if(a==null){G.phase='over';setTimeout(finish,300);return r;}
+ var _st=startTurn;startTurn=function(){var r=_st.apply(this,arguments);var w=G&&G.ws;if(w&&w.rep&&G.phase==='aim'){var k=w.shot,a=w.rep.run.a[k];if(a==null){G.phase='over';end(300);return r;}
    shield.style.display='flex';setTimeout(function(){if(!G||G.ws!==w||G.phase!=='aim')return;lockBall(0);var t0=performance.now(),A1=a/1e4;(function turn(){if(!G||G.ws!==w||G.phase!=='aim')return;var u=Math.min(1,(performance.now()-t0)/750);G.angle=A1*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(turn);else setTimeout(function(){if(G&&G.ws===w&&G.phase==='aim'){G.angle=A1;shoot();}},250);})();},650);}
   else if(w&&G.phase==='aim')lockBall(0);if(w)try{CONST=null;}catch(e){}/* no gold lines on a map somebody drew himself */
   return r;};
 
  /* ---------- badge in the middle: your points, the shot, ahead or behind ---------- */
  var BD=document.createElement('div');BD.id='wsBar';document.body.appendChild(BD);
- var shield=document.createElement('div');shield.id='wsShield';shield.innerHTML='<b>REPLAY</b><button>Stop</button>';document.body.appendChild(shield);shield.querySelector('button').onclick=function(){var c=CUR;quit();if(c&&c.o.back)c.o.back();else if(window.WSG)WSG.open();};
- function badge(){var w=G&&G.ws;if(!w||G.phase==='over'||document.querySelector('.ov.show')){BD.style.display='none';return;}var a=now(),d=w.gs?a-pace():null,c=cv.getBoundingClientRect();BD.style.display='block';BD.style.top=(c.top+c.height*0.045)+'px';
+ var shield=document.createElement('div');shield.id='wsShield';shield.innerHTML='<b>REPLAY</b><button>Stop</button>';document.body.appendChild(shield);shield.querySelector('button').onclick=function(){leave();};
+ /* start again at once, on the empty place of the Ulti button. When you are ahead it asks for a second tap, so a good run is never lost by accident */
+ var AG=document.createElement('button');AG.id='wsAgain';AG.setAttribute('aria-label','Start again');AG.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.500A8 8 0 1 1 4 13.500"/><path d="M4 4.500v5.200h5.200"/></svg>';document.body.appendChild(AG);
+ AG.onclick=function(){var w=G&&G.ws;if(!w||w.rep||G.phase==='over')return;var ahead=w.gs?now()>=pace()&&now()>0:now()>=WSM.lines(w.M)[0];if(ahead&&!(AG._t&&performance.now()-AG._t<2200)){AG._t=performance.now();AG.classList.add('sure');WSD.buzz(12);try{AU.tick(1);}catch(e){}setTimeout(function(){AG.classList.remove('sure');},2200);return;}AG._t=0;AG.classList.remove('sure');WSD.buzz(18);try{AU.click();}catch(e){}again();};
+ function agPos(){var w=G&&G.ws,s=w&&!w.rep&&G.phase!=='over'&&(w.shot>0||G.live)&&!document.querySelector('.ov.show'),d=s?'flex':'none';if(s){var r=document.getElementById('bUlti').getBoundingClientRect(),z=Math.max(48,Math.min(62,r.width||54));if(r.width){AG.style.left=(r.left+r.width/2-z/2)+'px';AG.style.top=(r.top+r.height/2-z/2)+'px';AG.style.width=AG.style.height=z+'px';}}if(AG.style.display!==d)AG.style.display=d;}
+ function badge(){agPos();var w=G&&G.ws;if(!w||G.phase==='over'||document.querySelector('.ov.show')){BD.style.display='none';return;}var a=now(),d=w.gs?a-pace():null,c=cv.getBoundingClientRect();BD.style.display='block';BD.style.top=(c.top+c.height*0.045)+'px';
   BD.innerHTML='<span class="wsNum">'+fmt(a)+'</span><span class="mx">'+[1,2,3].map(function(i){return '<i class="'+(i===Math.min(3,w.shot+1)?'on m'+i:i<=w.shot?'dn2':'')+'">\u00D7'+i+'</i>';}).join('')+'</span>'+(d!=null&&(G.live||w.shot)?'<span class="dl '+(d>=0?'up':'dn')+'">'+(d>=0?'\u25B2 ':'\u25BC ')+fmt(Math.abs(d))+'</span>':'');
   if(w.gs){var T0=Math.max(1,w.gs.tot,a);G.mx=[T0,T0];G.hp=[Math.max(1,a),Math.max(1,pace())];}else{var b2=bar(w.M);G.mx=[Math.max(b2,a),b2];G.hp=[Math.max(1,a),b2];}}
  setInterval(badge,90);
 
  /* ---------- the ghost ball: allies may see it (from its 3rd crystal on), rivals only feel its pace ---------- */
  var _fx=drawFx3;drawFx3=function(dt){_fx(dt);if(!G||!G.ws)return;var w=G.ws,lv=G.live;if(lv)WSD.drain(lv.balls);
-  if(lv&&NOW-WSD.hint<0.05)tapHint();
   if(!lv||lv._cnt||!w.gs||w.o.rival||w.rep)return;var s=w.gs.shots[w.shot];if(!s||!s.path||s.tl.length<3)return;var t=wtNow(lv),t0=s.tl[2][0];if(t<t0)return;var im=IMG[w.M.def.h];
   s.path.forEach(function(P){if(!P)return;var i=Math.floor((t-P.t0)/0.025);if(i<0||i*2+1>=P.p.length)return;var x=P.p[i*2],y=P.p[i*2+1];cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(var k=1;k<14&&i-k>=0;k++){if(P.t0+(i-k)*0.025<t0)break;cx.globalAlpha=0.32*(1-k/14);cx.fillStyle='#a8f0ff';cx.beginPath();cx.arc(P.p[(i-k)*2],P.p[(i-k)*2+1],9*(1-k/16),0,6.283);cx.fill();}
     var fi=Math.min(1,(t-t0)/0.4),g=cx.createRadialGradient(x,y,3,x,y,26);g.addColorStop(0,'rgba(170,240,255,0.7)');g.addColorStop(1,'rgba(90,160,255,0)');cx.globalAlpha=fi*0.9;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,26,0,6.283);cx.fill();cx.restore();
     if(im&&im.complete){cx.save();cx.globalAlpha=0.5*fi;cx.translate(x,y);cx.rotate(t*3);cx.drawImage(im,-12,-12,24,24);cx.restore();}});};
- function tapHint(){if(db().tapT)return;db().tapT=1;save();toast('Tap to fire the cannon!','#8fe0ff');}
+ /* the first three times a hand shows that you can tap (no words on the board) */
+ function tapped(){var d=db();if((d.tapN||0)<3){d.tapN=(d.tapN||0)+1;save();}}
 
  /* ---------- the end of a run ---------- */
- function quit(){END=false;if(G){G.phase='over';G=null;}try{updBar();}catch(e){}restore();$('ovTitle').classList.add('show');}
- function finish(){if(!G||!G.ws)return;var w=G.ws,M=w.M,o=w.o,res={p:w.tot,run:w.run,clear:!!w.clear,bonus:w.bonus||0,pts:w.pts};END=true;var gh=w.ghost;G.phase='over';G=null;try{updBar();}catch(e){}BD.style.display='none';shield.style.display='none';END=false;restore();
+ function quit(){END=false;try{setPause(false);}catch(e){}if(G){G.phase='over';G=null;}try{ZOOM=null;SHOUT=null;FURY=null;TS.cur=1;updBar();pauseBtn();}catch(e){}restore();$('ovTitle').classList.add('show');}
+ /* leave a run: back to where you came from, not to the Battle page */
+ function leave(){var c=CUR;quit();if(c&&c.o.back)c.o.back();else if(window.WSG)WSG.open();}
+ function end(ms){var g0=G;setTimeout(function(){if(G===g0)finish();},ms);}
+ function finish(){if(!G||!G.ws)return;var w=G.ws,M=w.M,o=w.o,res={p:w.tot,run:w.run,clear:!!w.clear,bonus:w.bonus||0,pts:w.pts.slice(),gpts:w.gs?w.gs.shots.map(function(z){return z.p;}):null};END=true;var gh=w.ghost;G.phase='over';G=null;try{updBar();}catch(e){}BD.style.display='none';shield.style.display='none';END=false;restore();
   if(o.rep){if(o.back)o.back();else if(window.WSG)WSG.open();else $('ovTitle').classList.add('show');return;}
   if(o.prove){o.prove(res);return;}
   var d=db(),old=d.done[M.id]||null,m=medal(M,res.p),rec=M.rec?M.rec.p:M.bld?M.bld.p:0,beat=res.p>rec;
@@ -8361,8 +8397,15 @@ window.WSM=(function(){
   if(beat){M.rec={p:res.p,run:res.run,by:me(),uid:uid(),ts:Date.now(),mine:1};d.done[M.id].crown=1;}
   var S=d.maps[M.id];if(S){if(beat)S.rec=M.rec;}else if(M.house){d.house=d.house||{};if(beat)d.house[M.id]=M.rec;}
   save();if(window.WSN&&WSN.run)WSN.run(M,res,beat);if(window.WSG)WSG.result(M,res,{medal:m,beat:beat,ghost:gh,old:old,rec:rec,o:o});}
- return {A:A,B:B,nameOf:nameOf,db:db,save:save,rid:rid,me:me,uid:uid,bar:bar,lines:lines,medal:medal,MED:MED,MCOL:MCOL,enc:enc,dec:dec,link:link,verify:verify,play:play,again:again,quit:quit,face:face,fmt:fmt,get cur(){return CUR;}};
+ return {A:A,B:B,sig:sig,fresh:fresh,leave:leave,tapped:tapped,nameOf:nameOf,db:db,save:save,rid:rid,me:me,uid:uid,bar:bar,lines:lines,medal:medal,MED:MED,MCOL:MCOL,enc:enc,dec:dec,link:link,verify:verify,play:play,again:again,quit:quit,face:face,fmt:fmt,get cur(){return CUR;}};
 })();
+/* the pause menu during a guild run: what counts here, and a way back to the guild instead of the Battle page */
+(function(){var Q=document.getElementById('bQuit'),R=document.getElementById('bRestart'),TX=null;function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ var _sp=setPause;setPause=function(on){if(on&&G&&G.ws&&G.ws.rep){WSM.leave();return;}var r=_sp.apply(this,arguments);if(!on||!G)return r;
+  if(G.ws){var w=G.ws,h=heroById(w.M.def.h),l=WSM.lines(w.M);if(TX==null)TX=Q.dataset.t0||Q.textContent;setTimeout(function(){if(!G||!G.ws)return;Q.textContent=Q.dataset.t0=w.o.prove?'\u2302 Back to my map':'\u2302 Back to the guild';/* ranked_cn.js writes this text again every second */R.textContent='\u21BB Start again';},0);
+   document.getElementById('pauseHeroes').innerHTML='<div style="display:flex;gap:12px;align-items:center;background:#1d1447cc;border:1px solid '+h.col+'66;border-radius:14px;padding:10px 12px"><img src="'+BALL_IMG[h.id]+'" style="width:46px;height:46px;flex:none" alt=""><div><b style="color:#ffe27a">'+esc(WSM.nameOf(w.M.def))+'</b><br>Shot '+Math.min(3,w.shot+1)+' of 3. The points count \u00D71, \u00D72 and \u00D73.<br>Bronze '+WSM.fmt(l[0])+' \u00B7 Silver '+WSM.fmt(l[1])+' \u00B7 Gold '+WSM.fmt(l[2])+(w.M.def.p.some(function(q){return q[0]==='k';})?'<br>In a cannon? Tap to fire.':'')+'<br><b>'+esc(h.name)+' ball</b> \u00B7 Map and Ulti powers are off here.</div></div>';}
+  else if(TX!=null){Q.textContent=Q.dataset.t0=TX;TX=null;}return r;};
+ Q.addEventListener('click',function(e){if(!G||!G.ws)return;e.stopImmediatePropagation();e.preventDefault();WSM.leave();},true);})();
 /* restart from the pause menu */
 (function(){var _dp=window.cotsDailyPlay;window.cotsDailyPlay=function(P){if(P&&P.ws)return WSM.again();return _dp.apply(this,arguments);};})();
 /* workshop_edit_cn.js — GUILD WORKSHOP, the builder. One screen, no scrolling, everything with one thumb. Draws on the game's own canvas, so a map looks the same while you build as while you play.
@@ -8438,8 +8481,10 @@ window.WSE=(function(){
  /* ---------- touch ---------- */
  var D=null;
  function loc(e){var c=cv.getBoundingClientRect();return [((e.clientX-c.left)/SCALE-E.ox)/E.z,((e.clientY-c.top)/SCALE-E.oy)/E.z];}
- hit.addEventListener('pointerdown',function(e){if(!E.on)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId);}catch(x){}closeSheet();var p=loc(e);E.down=1;if(window.WSL){WSL.touched();if(WSL.tapped(p[0],p[1]))return;}
-  if(E.mode==='test'){var h=E.balls.filter(function(b){return b.alive&&b.w&&b.w.hold;});if(h.length){h.forEach(function(b){b.w.tap=1;});return;}D={k:'aim',x:e.clientX};return;}
+ /* one finger builds. A second finger or the side of a hand is ignored: it used to put parts on top of each other */
+ function extra(e){return e.isPrimary===false&&E.mode!=='test';}
+ hit.addEventListener('pointerdown',function(e){if(!E.on)return;e.preventDefault();if(extra(e))return;try{hit.setPointerCapture(e.pointerId);}catch(x){}closeSheet();var p=loc(e);E.down=1;if(window.WSL){WSL.touched();if(WSL.tapped(p[0],p[1]))return;}
+  if(E.mode==='test'){var h=E.balls.filter(function(b){return b.alive&&b.w&&b.w.hold;});if(h.length){h.forEach(function(b){b.w.tap=1;});WSM.tapped();return;}D={k:'aim',x:e.clientX};return;}
   if(E.mode==='fit'){E.ptr=p;D={k:'fix',t:NOW};WSF.over(p[0],p[1]);return;}
   if(E.mode!=='edit')return;E.note=0;var x=p[0],y=p[1],i;
   if(E.tool==='erase'){snap();D={k:'erase'};i=at(x,y,14);if(i>=0)del(i);return;}
@@ -8450,7 +8495,7 @@ window.WSE=(function(){
   if(BIG[E.tool]){snap();D={k:'brush',lx:x,ly:y,n:0};if(add(make(E.tool,x,y)))D.n++;upd();return;}
   if(E.tool==='w'){if(!room('w',1))return;D={k:'rail',a:[sn(x),sy(y)],b:[sn(x),sy(y)]};return;}
   snap();var nq=make(E.tool,x,y);if(add(nq)){E.sel=E.def.p.indexOf(nq);if(E.sel<0)E.sel=E.def.p.length-1;D={k:'move',i:E.sel,j:twinOf(E.sel),dx:0,dy:0,end:nq[0]==='o'?1:0,o:clone(E.def.p),x0:x,y0:y,mv:false,fresh:1};}else{E.undo.pop();if(WS.count(E.def,E.tool)<WS.P[E.tool].max&&cost()+WS.P[E.tool].e<=WS.BUDGET){msg('No room here','#ff9ab0');buzz([20,40,20]);}}upd();});
- hit.addEventListener('pointermove',function(e){if(!E.on)return;var p=loc(e),x=p[0],y=p[1];E.ptr=[x,y];if(!D)return;if(D.k==='fix'){WSF.over(x,y);return;}
+ hit.addEventListener('pointermove',function(e){if(!E.on||extra(e))return;var p=loc(e),x=p[0],y=p[1];E.ptr=[x,y];if(!D)return;if(D.k==='fix'){WSF.over(x,y);return;}
   if(D.k==='aim'){var w=cv.getBoundingClientRect().width;E.ang=Math.max(-ANG_MAX,Math.min(ANG_MAX,E.ang+(e.clientX-D.x)/w*1.5));D.x=e.clientX;return;}
   if(D.k==='erase'){var i=at(x,y,12);if(i>=0)del(i);return;}
   if(D.k==='brush'){var g=35,dx=x-D.lx,dy=y-D.ly,d=Math.hypot(dx,dy);while(d>=g){for(;g<=41;g++)if(Math.hypot(sn(D.lx+dx/d*g)-sn(D.lx),sy(D.ly+dy/d*g)-sy(D.ly))>=34.4)break;if(d<g)break;D.lx=sn(D.lx+dx/d*g);D.ly=sy(D.ly+dy/d*g);if(add(make(E.tool,D.lx,D.ly)))D.n++;g=35;dx=x-D.lx;dy=y-D.ly;d=Math.hypot(dx,dy);}return;}
@@ -8461,7 +8506,7 @@ window.WSE=(function(){
    else if(o[0]==='w'){var mx=nx-o[1],my=ny-o[2];if(o[1]+mx<6||o[3]+mx<6||o[1]+mx>426||o[3]+mx>426||o[2]+my<234||o[4]+my<234||o[2]+my>870||o[4]+my>870)return;z[1]=o[1]+mx;z[2]=o[2]+my;z[3]=o[3]+mx;z[4]=o[4]+my;}
    else{if(E.mir&&Math.abs(nx-216)<7&&D.j<0)nx=216;if(!free(z[0],nx,ny,[D.i,D.j]))return;z[1]=nx;z[2]=ny;}
    if(D.j>=0)E.def.p[D.j]=twin(z);E.pins=WS.build(E.def);}});
- function up(e){E.down=0;if(!D)return;var d=D;D=null;if(d.k==='fix'){WSF.let(!(e&&e.type==='pointercancel'));return;}if(d.k==='rail'){if(Math.hypot(d.a[0]-d.b[0],d.a[1]-d.b[1])>=30){snap();add(['w',d.a[0],d.a[1],d.b[0],d.b[1]]);E.sel=E.def.p.length-1;upd();}else msg('Drag to draw a rail','#d9d2ff');return;}
+ function up(e){if(e&&extra(e))return;E.down=0;if(!D)return;var d=D;D=null;if(d.k==='fix'){WSF.let(!(e&&e.type==='pointercancel'));return;}if(d.k==='rail'){if(Math.hypot(d.a[0]-d.b[0],d.a[1]-d.b[1])>=30){snap();add(['w',d.a[0],d.a[1],d.b[0],d.b[1]]);E.sel=E.def.p.length-1;upd();}else msg('Drag to draw a rail','#d9d2ff');return;}
   if(d.k==='move'){if(d.mv)changed();else{if(!d.fresh)E.undo.pop();upd();}}if(d.k==='turn')changed();if(d.k==='erase'||d.k==='brush'){if(E.undo.length&&E.undo[E.undo.length-1]===JSON.stringify(E.def.p))E.undo.pop();upd();}}
  hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);
  function handle(q){if(!q||'sykv'.indexOf(q[0])<0)return null;var d=WS.dirv(q[3]||0),l=q[0]==='k'?62:50;return [q[1]+d[0]*l,q[2]+d[1]*l];}
@@ -8517,7 +8562,7 @@ window.WSE=(function(){
   open2('<h3>'+(bad?'The storm got stuck':'Storm check passed')+'</h3>'+(bad?'<p>In '+(C.stuck+C.long)+' of 120 shots the ball kept bouncing without an end. Give it a way out: remove a drum or a pad, or open a gap.</p>':'<div class="sk"><i style="left:'+(6+C.skill*88)+'%"></i></div><p><b>'+W1+'.</b> '+tip+'</p><p class="sm">A normal shot scores '+WSM.fmt(C.med)+', a great one '+WSM.fmt(C.top)+'.</p>')+'<div class="bt">'+(bad?'':'<button class="gold go"><span>Play my official run</span></button>')+'<button class="ed">'+(bad?'Fix it':'Keep building')+'</button></div>'+(bad?'':'<p class="sm">3 shots. The second counts double, the third triple. Your score becomes the bar for everybody.</p>'));sheet._k='c';if(!bad)AU.win&&AU.win();
   sheet.querySelector('.x').onclick=sheet.querySelector('.ed').onclick=function(){closeSheet();E.rays=[];E.mode='edit';upd();};var g=sheet.querySelector('.go');if(g)g.onclick=function(){prove(C);};}
  function prove(C){var M=E.M;M.def=clone(E.def);M.par=C.par;M.skill=+C.skill.toFixed(2);M.by=WSM.me();M.uid=WSM.uid();store();if(window.WSL)WSL.proving();close(true);
-  WSM.play(M,{prove:function(res){M.bld={p:res.p,run:res.run,by:M.by};M.rec={p:res.p,run:res.run,by:M.by,uid:M.uid,ts:Date.now(),mine:1};M.st='live';M.pub=Date.now();var d=WSM.db();d.maps[M.id]=M;WSM.save();if(window.WSN&&WSN.publish)WSN.publish(M);WSG.published(M,res);},back:function(){WSE.open(M);}});}
+  WSM.play(M,{prove:function(res){M.bld={p:res.p,run:res.run,by:M.by,bn:res.bonus||0};M.rec={p:res.p,run:res.run,by:M.by,uid:M.uid,ts:Date.now(),mine:1};M.st='live';M.pub=Date.now();var d=WSM.db();d.maps[M.id]=M;WSM.save();if(window.WSN&&WSN.publish)WSN.publish(M);WSG.published(M,res);},back:function(){WSE.open(M);}});}
 
  /* ---------- drawing ---------- */
  function view(dt){var c=cv.getBoundingClientRect(),hh=innerHeight,tp=UI.querySelector('.top').getBoundingClientRect().bottom,by=E.mode==='edit'?UI.querySelector('.tray').getBoundingClientRect().top:E.mode==='fit'?WSF.top():hh-8,T=(tp+4-c.top)/SCALE,Bm=(by-6-c.top)/SCALE,z=1,ox=0,oy=0;
@@ -8990,7 +9035,7 @@ window.GCU=(function(){
  /* what this phone shows as "our guild": the online one, or the banner of the own workshop */
  function ours(){var G=inG(),l=CREST.local();return G?{n:[G.a,G.b],e:G.e,o:G.o||0,id:net().gid,real:1}:{n:l.n,e:l.e,o:l.o||0,id:'',made:l.made};}
  function canEdit(){return !inG()||WSN.role()===2;}
- function av(a){a=a|0;return {r:Math.floor(a/1000)%2,hc:Math.floor(a/100)%10,ec:Math.floor(a/10)%10,cc:a%10};}
+ function av(a){a=a|0;var t=Math.floor(a/1000),k=t>1&&window.AVA&&AVA.ids[t-2];if(k)return {k:k,r:0,hc:Math.floor(a/100)%10,ec:Math.floor(a/10)%10,cc:a%10};return {r:t%2,hc:Math.floor(a/100)%10,ec:Math.floor(a/10)%10,cc:a%10};}
  function myAv(){try{return CNPROF.get().av||{r:0,hc:0,ec:0,cc:0};}catch(e){return {r:0,hc:0,ec:0,cc:0};}}
  function bust(a,e,w){var c=document.createElement('canvas'),d=Math.min(2.5,window.devicePixelRatio||1),v=Object.assign({},a);if(e)v.cp=CREST.cape(e);c.width=Math.round(w*d);c.height=Math.round(w*1.206*d);c.style.width=w+'px';c.style.height=Math.round(w*1.206)+'px';try{CNPROF.draw(c,v,'bust');}catch(x){}return c;}
 
@@ -9045,7 +9090,7 @@ window.GCU=(function(){
   op.querySelectorAll('.md button').forEach(function(b){b.onclick=function(){var m=+b.dataset.m*18;snd('click');[0,1].forEach(function(k){W[k].scrollTo({top:(m+CREST.R(18))*46,behavior:'smooth'});});};});}
 
  /* ---------- deeds: built maps, crowns, gates. All from runs that every phone replays itself ---------- */
- function deeds(){var N=net(),D={},gid=N.gid,def=0,cr=0;N.members.forEach(function(m){D[m.id]={b:0,c:0,g:m.b||0,d:0};});N.maps.forEach(function(M){if(D[M.uid])D[M.uid].b++;var t=(M.top||[])[0];if(t&&D[t.uid]&&t.gid===gid){D[t.uid].c++;cr++;var rv=M.top.filter(function(r){return r.gid&&r.gid!==gid;}).length;def+=rv;if(D[M.uid])D[M.uid].d+=rv;}});
+ function deeds(){var N=net(),D={},gid=N.gid,def=0,cr=0;N.members.forEach(function(m){D[m.id]={b:0,c:0,g:m.b||0,d:0};});N.maps.forEach(function(M){if(D[M.uid])D[M.uid].b++;var TP=(M.top||[]).filter(function(r){return r.ok;}),t=TP[0];if(t&&D[t.uid]&&t.gid===gid){D[t.uid].c++;cr++;var rv=TP.filter(function(r){return r.gid&&r.gid!==gid;}).length;def+=rv;if(D[M.uid])D[M.uid].d+=rv;}});
   function best(k){var u='',v=0;N.members.forEach(function(m){var x=D[m.id][k];if(x>v){v=x;u=m.id;}});return u;}
   var T={},used={};[['c','Crown Holder','Holds the most records in the guild'],['b','Architect','Built the most maps of the guild'],['g','Gatebreaker','Beat the most gates of other guilds'],['d','Gatekeeper','Built the maps that rivals could not beat']].forEach(function(t){var u=best(t[0]);if(u&&!used[u]){used[u]=1;T[u]=[t[1],t[2]];}});
   return {D:D,T:T,maps:N.maps.length,crowns:cr,def:def,gates:N.members.reduce(function(a,m){return a+(m.b||0);},0)};}
@@ -9078,7 +9123,7 @@ window.GCU=(function(){
  function pl(n,w){return n+' '+w+(n===1?'':'s');}
  function roster(){var Q=deeds(),U=ours(),P=people(),lead=WSN.canClaim(),b=WSG.show('<h3>The crew</h3><div class="by">'+P.length+' of '+WSN.MAX+' · '+pl(Q.maps,'map')+' · '+pl(Q.crowns,'crown')+' · '+pl(Q.gates,'gate')+' broken</div>'+(lead?'<p>The founder has been away for a long time.</p><button class="wsGold cm">Lead this guild</button>':'')+'<div class="gcL"></div><div class="row"><button class="lv rd">Leave the guild</button></div>'),l=$q(b,'.gcL');
   P.forEach(function(p){var t=titleOf(p.m,Q),d=Q.D[p.id],x=document.createElement('button');x.className=p.me?'me':'';x.appendChild(face(p.av,U.e,46));x.insertAdjacentHTML('beforeend','<span class="t"><b>'+esc(p.name)+(p.role===2?CROWN:p.role===1?STAR:'')+'</b><small><u>'+esc(t[0])+'</u> · '+ago(p.m.s)+'</small></span>'+(d.c?'<span class="k">'+d.c+CROWN+'</span>':''));x.onclick=function(){member(p);};l.appendChild(x);});
-  var c=$q(b,'.cm');if(c)c.onclick=function(){c.disabled=true;WSN.claim().then(function(){WSG.close();WSG.render();});};var v=$q(b,'.lv');v.onclick=function(){if(!v._s){v._s=1;v.textContent='Really leave?';setTimeout(function(){v._s=0;v.textContent='Leave the guild';},3000);return;}v.disabled=true;WSN.leave().then(function(){WSG.close();WSG.render();});};}
+  var c=$q(b,'.cm');if(c)c.onclick=function(){c.disabled=true;WSN.claim().then(function(){WSG.close();WSG.render();});};var v=$q(b,'.lv');v.onclick=function(){if(!v._s){v._s=1;v.textContent='Really leave?';setTimeout(function(){v._s=0;v.textContent='Leave the guild';},3000);return;}v.disabled=true;WSN.leave().then(function(ok){if(!ok){v.disabled=false;v.textContent='No connection. Try again.';return;}WSG.close();WSG.render();});};}
  function face(a,e,w){var c=document.createElement('canvas'),d=Math.min(2.5,window.devicePixelRatio||1),v=Object.assign({},a);if(e)v.cp=CREST.cape(e);c.width=c.height=Math.round(w*d);c.style.cssText='width:'+w+'px;height:'+w+'px;border-radius:50%;background:#2a1f86;flex:none';try{CNPROF.draw(c,v,'face');}catch(x){}return c;}
  /* the crest and what the guild can still earn */
  function crest(){var U=ours(),p=progress(),on=net().st!=='off',b=WSG.show('<h3>'+esc(CREST.name(U))+'</h3><div class="by">Earn these together. They stay on your crest.</div><div class="cc" style="display:flex;justify-content:center;margin:-4px 0 4px"></div><div class="os"></div><div class="row" style="margin-top:10px">'+(canEdit()?'<button class="ed">Change</button>':'')+'<button class="ph">Guild photo</button></div><p class="sm">'+(canEdit()?'':'Only the founder changes the name and the crest.')+'</p>');$q(b,'.cc').appendChild(CREST.cv(U.e,170,{o:U.o}));
@@ -9151,12 +9196,13 @@ window.WSN=(function(){
  function gid(){try{return localStorage.getItem(K)||'';}catch(e){return '';}}function setG(g){N.gid=g;try{g?localStorage.setItem(K,g):localStorage.removeItem(K);}catch(e){}}
  function code6(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='';for(var i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
  /* 404 = the rules are there; 403 = not yet */
- function probe(){if(!FB)return Promise.resolve(false);return fetch(BASE+'/guilds/aaaaaa').then(function(r){var ok=r.status===404||r.status===200;if(ok&&N.st==='off')N.st=gid()?'in':'none';N.gid=gid();return ok;}).catch(function(){return false;});}
+ function probe(){if(!FB)return Promise.resolve(false);N.pt=Date.now();return fetch(BASE+'/guilds/aaaaaa').then(function(r){var ok=r.status===404||r.status===200;if(ok&&N.st==='off')N.st=gid()?'in':'none';N.gid=gid();return ok;}).catch(function(){return false;});}
  function encRun(r){return JSON.stringify([r.a,r.t.map(function(t){return t.map(function(x){return Math.round(x*240);});})]);}
  function decRun(s){try{var o=JSON.parse(s);if(!Array.isArray(o[0])||o[0].length>3||o[0].some(function(a){return typeof a!=='number'||Math.abs(a)>20000;}))return null;return {a:o[0].map(Math.round),t:o[0].map(function(_,i){return (o[1][i]||[]).slice(0,9).map(function(x){return x/240;});})};}catch(e){return null;}}
  /* one document per guild: name (a, b), crest e, ornaments o, founder own, keepers k (max 2), members m {uid:{n name, a look, t since, s last seen, b gates broken}} (max 15), x sent away, gate, ts */
  var MAX=15,DAY=86400000;
- function look(){try{var v=CNPROF.get().av||{};return (v.r|0)*1000+(v.hc|0)*100+(v.ec|0)*10+(v.cc|0);}catch(e){return 0;}}
+ /* 0 and 1 = the two Storm Children, 2 and up = the portraits of the AI rivals (rivals/avatars.js) */
+ function look(){try{var v=CNPROF.get().av||{},ix=v.k&&window.AVA?AVA.ids.indexOf(v.k):-1;return (ix>=0?2+ix:(v.r|0))*1000+(v.hc|0)*100+(v.ec|0)*10+(v.cc|0);}catch(e){return 0;}}
  function entry(o){var n=Date.now();return {n:nm(),a:look(),t:o&&o.t||n,s:n,b:o&&o.b||0};}
  function mask(l){return '?'+l.map(function(p){return 'updateMask.fieldPaths='+encodeURIComponent(p);}).join('&');}
  function mk(u){return 'm.`'+u+'`';}
@@ -9165,11 +9211,13 @@ window.WSN=(function(){
  function my(){return N.guild&&N.guild.m&&N.guild.m[N.me];}
  function role(){return !my()?-1:N.guild.own===N.me?2:(N.guild.k||[]).indexOf(N.me)>=0?1:0;}
  function setGuild(g){N.guild=g;N.members=crew(g);}
- function join(g){g=String(g||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(g.length!==6)return Promise.resolve('A guild code has 6 letters or digits.');return req('GET','/guilds/'+g).then(function(r){if(r.s!==200)return 'No guild with that code.';var G1=un(r.j),m=G1.m||{};if(!m[r.uid]&&Object.keys(m).length>=MAX)return 'This guild is full ('+MAX+').';if((G1.x||[]).indexOf(r.uid)>=0)return 'You cannot join this guild.';var o={},t=Date.now();o[r.uid]=entry(m[r.uid]);return req('PATCH','/guilds/'+g+mask([mk(r.uid),'ts']),f({m:o,ts:t})).then(function(z){if(z.s!==200)return 'Could not join. Try again.';setG(g);N.st='in';return sync(true).then(function(){return '';});});});}
- function create(){var b=CREST.local(),g=code6();return tok().then(function(a){var m={},t=Date.now();m[a.uid]=entry();return req('PATCH','/guilds/'+g+'?currentDocument.exists=false',f({a:b.n[0],b:b.n[1],e:b.e,o:0,own:a.uid,k:[],m:m,x:[],code:g,gate:'',ts:t}));}).then(function(r){if(r.s!==200)return 'Could not make the guild ('+r.s+').';setG(g);N.me=r.uid;N.st='in';setGuild(un(r.j));var d=WSM.db(),L=Object.keys(d.maps).map(function(k){return d.maps[k];}).filter(function(M){return M.st==='live'&&!M.net;});return L.reduce(function(p,M){return p.then(function(){return publish(M);});},Promise.resolve()).then(function(){return sync(true);}).then(function(){return '';});});}
+ function join(g){g=String(g||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(g.length!==6)return Promise.resolve('A guild code has 6 letters or digits.');return req('GET','/guilds/'+g).then(function(r){if(r.s!==200)return 'No guild with that code.';var G1=un(r.j),m=G1.m||{};if(!m[r.uid]&&Object.keys(m).length>=MAX)return 'This guild is full ('+MAX+').';if((G1.x||[]).indexOf(r.uid)>=0)return 'You cannot join this guild.';var o={},t=Date.now();o[r.uid]=entry(m[r.uid]);return req('PATCH','/guilds/'+g+mask([mk(r.uid),'ts']),f({m:o,ts:t})).then(function(z){if(z.s!==200)return 'Could not join. Try again.';setG(g);N.st='in';N.gone=0;return sync(true).then(mine).then(function(){return '';});});}).catch(function(){return 'No connection. Try again.';});}
+ /* maps you proved before you had this guild come along */
+ function mine(){var d=WSM.db(),L=Object.keys(d.maps).map(function(k){return d.maps[k];}).filter(function(M){return M.st==='live'&&!M.net;});return L.reduce(function(p,M){return p.then(function(){return publish(M);});},Promise.resolve());}
+ function create(){var b=CREST.local(),g=code6();return tok().then(function(a){var m={},t=Date.now();m[a.uid]=entry();return req('PATCH','/guilds/'+g+'?currentDocument.exists=false',f({a:b.n[0],b:b.n[1],e:b.e,o:0,own:a.uid,k:[],m:m,x:[],code:g,gate:'',ts:t}));}).then(function(r){if(r.s!==200)return 'Could not make the guild ('+r.s+').';setG(g);N.me=r.uid;N.st='in';setGuild(un(r.j));N.maps=[];return mine().then(function(){return sync(true);}).then(function(){return '';});}).catch(function(){return 'No connection. Try again.';});}
  function out(){setG('');N.st='none';N.guild=null;N.maps=[];N.members=[];}
  /* the founder hands the guild over before leaving: first a keeper, else who is longest in */
- function leave(){var g=N.guild,L=N.members.filter(function(m){return !m.me;}),p=role()===2&&L.length?transfer(L[0].id):Promise.resolve(true);return p.then(function(){return pat({m:{},ts:Date.now()},[mk(N.me),'ts']);}).then(out);}
+ function leave(){var g=N.guild,L=N.members.filter(function(m){return !m.me;}),p=role()===2&&L.length?transfer(L[0].id):Promise.resolve(true);return p.then(function(ok){return ok&&pat({m:{},ts:Date.now()},[mk(N.me),'ts']);}).then(function(ok){if(ok)out();return !!ok;}).catch(function(){return false;});}
  function peek(g){return req('GET','/guilds/'+g).then(function(r){return r.s===200?un(r.j):null;}).catch(function(){return null;});}
  function transfer(u){var k=(N.guild.k||[]).filter(function(x){return x!==u;}).slice(0,1);k.push(N.me);return pat({own:u,k:k,ts:Date.now()},['own','k','ts']).then(function(ok){if(ok){N.guild.own=u;N.guild.k=k;setGuild(N.guild);}return ok;});}
  function keeper(u,on){var k=(N.guild.k||[]).filter(function(x){return x!==u&&N.guild.m[x];});if(on){if(k.length>=2)return Promise.resolve(false);k.push(u);}return pat({k:k,ts:Date.now()},['k','ts']).then(function(ok){if(ok){N.guild.k=k;setGuild(N.guild);}return ok;});}
@@ -9180,24 +9228,46 @@ window.WSN=(function(){
  /* name, look and "last seen" of this player, at most every 20 minutes */
  function touch(add){var e=my();if(!e)return Promise.resolve();var n=entry(e);if(add)n.b=(e.b||0)+1;if(!add&&n.n===e.n&&n.a===e.a&&n.s-e.s<1200000)return Promise.resolve();var o={};o[N.me]=n;N.guild.m[N.me]=n;setGuild(N.guild);return pat({m:o,ts:Date.now()},[mk(N.me),'ts']);}
  function ornaments(o){if(!my()||(N.guild.o|o)===N.guild.o)return Promise.resolve();N.guild.o|=o;return pat({o:N.guild.o,ts:Date.now()},['o','ts']);}
- function publish(M){if(N.st!=='in')return Promise.resolve(false);return tok().then(function(a){var C=Object.assign({},M,{rec:null});return req('PATCH','/wsmaps/'+M.id+'?currentDocument.exists=false',f({gid:N.gid,uid:a.uid,by:nm(),code:WSM.enc(Object.assign(C,{rec:M.bld})),par:M.par||0,ts:Date.now()}));}).then(function(r){if(r.s!==200)return false;M.net=N.gid;WSM.save();if(N.guild&&!N.guild.gate)gate(M.id);return run(M,M.rec||M.bld,true).then(function(){return sync(true);});}).catch(function(){return false;});}
- function run(M,res){if(!M.net||N.st==='off')return Promise.resolve();var r=res.run;return tok().then(function(a){return req('PATCH','/wsmaps/'+M.id+'/runs/'+a.uid,f({p:res.p,run:encRun(r),by:nm(),gid:N.gid||'',ts:Date.now()}));}).then(function(){clearTimeout(N.tm);N.tm=setTimeout(function(){sync(true);},600);}).catch(function(){});}
- function gate(id){N.guild.gate=id;return pat({gate:id,ts:Date.now()},['gate','ts']).catch(function(){});}
+ function publish(M){if(N.st!=='in')return Promise.resolve(false);var D0;return tok().then(function(a){var C=Object.assign({},M,{rec:M.bld});D0={gid:N.gid,uid:a.uid,by:nm(),code:WSM.enc(C),par:M.par||0,ts:Date.now()};return req('PATCH','/wsmaps/'+M.id+'?currentDocument.exists=false',f(D0));}).then(function(r){if(r.s!==200)return false;M.net=N.gid;WSM.save();if(N.guild&&!N.guild.gate)gate(M.id);return send(M,M.rec||M.bld).then(function(){return toMap(Object.assign({id:M.id},D0));}).then(function(X){if(X&&N.gid===D0.gid){N.maps=[X].concat(N.maps.filter(function(z){return z.id!==X.id;}));paint();}return true;});}).catch(function(){return false;});}
+ /* only a better run is sent, and only this one map is read again (a whole refresh reads up to 300 documents) */
+ function send(M,res){var r=encRun(res.run);return tok().then(function(a){return req('PATCH','/wsmaps/'+M.id+'/runs/'+a.uid,f({p:res.p,run:r,by:nm(),gid:N.gid||'',ts:Date.now()})).then(function(z){if(z.s===200)vput(vkey(M.id,a.uid,res.p,r),1);return z.s===200;});});}
+ function run(M,res){if(!M.net||N.st==='off')return Promise.resolve();var b=(M.top||[]).filter(function(r){return r.mine;})[0];if(b&&b.p>=res.p)return Promise.resolve();return send(M,res).then(function(ok){return ok&&again(M);}).catch(function(){});}
+ function again(M){return tops(M,5).then(function(){[N.maps,N.rivals].forEach(function(L){L.forEach(function(z){if(z.id===M.id&&z!==M)['top','rec','bld','held','gRec'].forEach(function(k){z[k]=M[k];});});});paint();rest();});}
+ function gate(id){var g=N.guild,was=g&&g.gate;if(!g||was&&role()<1)return Promise.resolve(false);g.gate=id;return pat({gate:id,ts:Date.now()},['gate','ts']).then(function(ok){if(!ok)g.gate=was;return ok;}).catch(function(){g.gate=was;return false;});}
  function banner(){var g=WSM.db().guild;if(role()!==2)return Promise.resolve();N.guild.a=g.n[0];N.guild.b=g.n[1];N.guild.e=g.e;return pat({a:g.n[0],b:g.n[1],e:g.e,ts:Date.now()},['a','b','e','ts']).catch(function(){});}
  function report(M){return tok().then(function(a){return req('PATCH','/wsreports/'+a.uid+'_'+M.id,f({mid:M.id,uid:a.uid,ts:Date.now()}));}).then(function(r){return r.s===200;}).catch(function(){return false;});}
- function remove(M){if(!M.net)return Promise.resolve();return req('DELETE','/wsmaps/'+M.id).then(function(){return sync(true);}).catch(function(){});}
- var SEEN={};/* replayed runs, so a run is checked only once */
- function toMap(d,g){var M=WSM.dec(d.code);if(!M||!/^[a-z0-9]{8,14}$/.test(d.id))return null;M.id=d.id;M.st='net';M.by=d.by;M.uid=d.uid;M.par=d.par;M.net=d.gid;M.ts=d.ts;M.guild=g||null;return q('/wsmaps/'+d.id,{from:[{collectionId:'runs'}],orderBy:[{field:{fieldPath:'p'},direction:'DESCENDING'}],limit:8}).then(function(R){
-   M.top=R.map(function(r){var k=d.id+r.id+r.p,ru=decRun(r.run);if(!ru)return null;if(SEEN[k]==null){try{SEEN[k]=WS.run(M.def,ru).tot===r.p;}catch(e){SEEN[k]=false;}}return SEEN[k]?{by:r.by,p:r.p,run:ru,uid:r.id,gid:r.gid,mine:r.id===N.me}:null;}).filter(Boolean);
-   var own=M.top.filter(function(r){return r.gid===d.gid;})[0],b=M.top.filter(function(r){return r.uid===d.uid;})[0];if(b)M.bld={p:b.p,run:b.run,by:b.by};if(M.top[0])M.rec=M.top[0];M.held=!M.top[0]||M.top[0].gid===d.gid;M.gRec=own||null;return M;});}
- function sync(force){if(N.st==='off')return Promise.resolve();if(N.busy)return N.busy;if(!force&&N.at&&Date.now()-N.at<20000)return Promise.resolve();N.at=Date.now();
-  N.busy=tok().then(function(a){N.me=a.uid;var J=[];
-   if(N.gid)J.push(req('GET','/guilds/'+N.gid).then(function(r){if(r.s===200){var g=un(r.j);if(!g.m||!g.m[N.me]){out();N.gone=1;return;}setGuild(g);touch().catch(function(){});}}),q('',{from:[{collectionId:'wsmaps'}],where:{fieldFilter:{field:{fieldPath:'gid'},op:'EQUAL',value:{stringValue:N.gid}}},limit:40}).then(function(L){return Promise.all(L.map(function(d){return toMap(d);}));}).then(function(L){N.maps=L.filter(Boolean).sort(function(x,y){return y.ts-x.ts;});}));
-   J.push(q('',{from:[{collectionId:'guilds'}],orderBy:[{field:{fieldPath:'ts'},direction:'DESCENDING'}],limit:25}).then(function(L){N.all=L;return Promise.all(L.filter(function(g){return g.gate&&g.id!==N.gid;}).slice(0,12).map(function(g){return req('GET','/wsmaps/'+g.gate).then(function(r){return r.s===200?toMap(un(r.j),g):null;});}));}).then(function(L){N.rivals=L.filter(Boolean);}));
-   return Promise.all(J);}).catch(function(e){N.err=String(e);}).then(function(){N.busy=null;if(window.WSG&&!(typeof G!=='undefined'&&G)&&!WSE.on)WSG.render();});return N.busy;}
- function start(){probe().then(function(ok){if(ok){sync(true);var m=/[?&]gj=([a-z0-9]{6})\b/i.exec(location.search);if(m&&!gid()&&window.WSG)WSG.invited(m[1].toLowerCase());}});}
+ function remove(M){if(!M.net)return Promise.resolve();N.maps=N.maps.filter(function(z){return z.id!==M.id;});return req('DELETE','/wsmaps/'+M.id).then(function(r){if(r.s!==200)return sync(true);regate();}).catch(function(){});}
+ /* the map on the gate was deleted: the newest map takes its place (founder and captains) */
+ function regate(){var g=N.guild;if(g&&g.gate&&role()>=1&&N.maps.length<40&&!N.maps.some(function(M){return M.id===g.gate;}))gate(N.maps.length?N.maps[0].id:'');}
+ function paint(){if(window.WSG&&!(typeof G!=='undefined'&&G)&&!WSE.on)WSG.render();}
+
+ /* every phone replays the runs itself. A checked run is remembered, and the work is cut in small pieces: with 30 maps the page used to stand still for 5 seconds (24-12) */
+ var VK='cots-wsv',VS=null,VT=0,VQ=Promise.resolve();
+ function vs(){if(!VS){try{VS=JSON.parse(localStorage.getItem(VK)||'{}')||{};}catch(e){VS={};}}return VS;}
+ function vkey(mid,uid,p,r){var t=mid+'|'+uid+'|'+p+'|'+r,a=2166136261,b=5381;for(var i=0;i<t.length;i++){a=Math.imul(a^t.charCodeAt(i),16777619);b=Math.imul(b,33)^t.charCodeAt(i);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
+ function vput(k,v){vs()[k]=v;clearTimeout(VT);VT=setTimeout(function(){var K=Object.keys(VS);if(K.length>1200)K.slice(0,K.length-900).forEach(function(q){delete VS[q];});try{localStorage.setItem(VK,JSON.stringify(VS));}catch(e){}},600);}
+ function idle(){return new Promise(function(ok){(function w(){if(typeof G!=='undefined'&&G||window.WSE&&WSE.on||document.hidden)return setTimeout(w,700);setTimeout(ok,14);})();});}
+ function check(M,o){if(o.ok)return Promise.resolve(true);var p=VQ.then(idle).then(function(){var v=vs()[o.k],ok=!!v;if(v==null){try{ok=WS.run(M.def,o.run).tot===o.p;}catch(e){}vput(o.k,ok?1:0);}o.ok=ok;return ok;});VQ=p;return p;}
+ function settle(M){var T=M.top;M.rec=T[0]||null;M.held=!T[0]||T[0].gid===M.net;M.gRec=T.filter(function(r){return r.gid===M.net;})[0]||null;var b=T.filter(function(r){return r.uid===M.uid;})[0];if(b)M.bld={p:b.p,run:b.run,by:b.by};}
+ /* the list shows at once; the checks follow in the background and throw out what is not true. Titles and ornaments only count checked runs */
+ function tops(M,n){return q('/wsmaps/'+M.id,{from:[{collectionId:'runs'}],orderBy:[{field:{fieldPath:'p'},direction:'DESCENDING'}],limit:n||5}).then(function(R){M.top=R.map(function(r){var ru=decRun(r.run),k=vkey(M.id,r.id,r.p,r.run),v=vs()[k];return ru&&typeof r.p==='number'&&v!==0?{by:r.by,p:r.p,run:ru,uid:r.id,gid:r.gid,mine:r.id===N.me,k:k,ok:v===1}:null;}).filter(Boolean);settle(M);return M;});}
+ var RS=0;
+ function rest(){var id=++RS,L=N.maps.concat(N.rivals),bad=0,did=0;function one(M,o){return function(){if(id!==RS||o.ok)return;did++;return check(M,o).then(function(ok){if(!ok){bad++;M.top=M.top.filter(function(z){return z!==o;});settle(M);}});};}var J=[];L.forEach(function(M){if(M.top[0])J.push(one(M,M.top[0]));});L.forEach(function(M){M.top.slice(1).forEach(function(o){J.push(one(M,o));});});
+  return J.reduce(function(p,f1){return p.then(f1);},Promise.resolve()).then(function(){if(id===RS&&did&&!document.querySelector('#wsSheet.on'))paint();return bad;}).catch(function(){});}
+ function toMap(d,g,n){var M=WSM.dec(d.code);if(!M||!/^[a-z0-9]{8,14}$/.test(d.id))return Promise.resolve(null);M.id=d.id;M.st='net';M.by=d.by;M.uid=d.uid;M.par=d.par;M.net=d.gid;M.ts=d.ts;M.guild=g||null;M.top=[];M.rec=null;return tops(M,n).catch(function(){return M;});}
+ function sync(force){if(N.st==='off')return Promise.resolve();
+  if(N.busy){if(!force)return N.busy;return N.next||(N.next=N.busy.then(function(){N.next=null;return sync(true);}));}
+  if(!force&&N.at&&Date.now()-N.at<60000)return Promise.resolve();N.at=Date.now();
+  N.busy=tok().then(function(a){N.me=a.uid;var J=[],g0=N.gid;
+   if(g0)J.push(req('GET','/guilds/'+g0).then(function(r){if(r.s!==200||N.gid!==g0)return;var g=un(r.j);if(!g.m||!g.m[N.me]){out();N.gone=1;return;}setGuild(g);touch().catch(function(){});}),
+    q('',{from:[{collectionId:'wsmaps'}],where:{fieldFilter:{field:{fieldPath:'gid'},op:'EQUAL',value:{stringValue:g0}}},limit:40}).then(function(L){L.sort(function(x,y){return y.ts-x.ts;});return Promise.all(L.map(function(d,i){return toMap(d,null,i<20?5:2);}));}).then(function(L){if(N.gid===g0)N.maps=L.filter(Boolean);}));
+   if(force||!N.rat||Date.now()-N.rat>600000){N.rat=Date.now();J.push(q('',{from:[{collectionId:'guilds'}],orderBy:[{field:{fieldPath:'ts'},direction:'DESCENDING'}],limit:16}).then(function(L){N.all=L;return Promise.all(L.filter(function(g){return g.gate&&g.id!==N.gid&&Object.keys(g.m||{}).length;}).slice(0,8).map(function(g){return req('GET','/wsmaps/'+g.gate).then(function(r){return r.s===200?toMap(un(r.j),g,3):null;});}));}).then(function(L){N.rivals=L.filter(Boolean);}));}
+   return Promise.all(J);}).then(regate).catch(function(e){N.err=String(e);}).then(function(){N.busy=null;paint();if(N.gone===1){N.gone=2;try{toast('You are no longer in that guild.','#ff9ab0');}catch(e){}}rest();});return N.busy;}
+ /* opening the Guild tab brings the newest records, at most once a minute */
+ function visit(){if(N.st==='off'){if(N.pt&&Date.now()-N.pt>60000)start();return;}sync(false);}
+ function start(){probe().then(function(ok){if(!ok)return;sync(true);var m=/[?&]gj=([a-z0-9]{6})\b/i.exec(location.search);if(!m)return;try{history.replaceState(history.state,'',(location.pathname+location.search.replace(/[?&]gj=[^&]*/,'').replace(/^&/,'?')+location.hash));}catch(e){}var c=m[1].toLowerCase();if(window.WSG)gid()===c?WSG.open('mine'):WSG.invited(c,!!gid());});}
  setTimeout(start,2600);
- return {N:N,MAX:MAX,peek:peek,probe:probe,start:start,join:join,create:create,leave:leave,publish:publish,run:run,gate:gate,banner:banner,report:report,remove:remove,sync:sync,encRun:encRun,decRun:decRun,crew:crew,role:role,my:my,keeper:keeper,kick:kick,transfer:transfer,canClaim:canClaim,claim:claim,touch:touch,ornaments:ornaments};
+ return {N:N,MAX:MAX,visit:visit,again:again,rest:rest,peek:peek,probe:probe,start:start,join:join,create:create,leave:leave,publish:publish,run:run,gate:gate,banner:banner,report:report,remove:remove,sync:sync,encRun:encRun,decRun:decRun,crew:crew,role:role,my:my,keeper:keeper,kick:kick,transfer:transfer,canClaim:canClaim,claim:claim,touch:touch,ornaments:ornaments};
 })();
 /* workshop_guild_cn.js — GUILD WORKSHOP: the guild page (banner, maps, storm gates, challenges), map sheets, results, remix. */
 window.WSG=(function(){
@@ -9240,8 +9310,10 @@ window.WSG=(function(){
  /* badge and replay bar in the match */
  '@media(max-width:380px){#wsEd .tools{gap:4px;padding:0 5px}html body #wsEd .tools .test{padding:0 11px!important}}',
  '#wsBar{position:fixed;left:50%;transform:translateX(-50%);z-index:40;display:none;min-width:86px;padding:5px 12px 6px;border-radius:16px;background:#0b0726e0;border:2px solid #8b6cff;box-shadow:0 0 16px #8b6cff66;text-align:center;pointer-events:none;color:#fff}#wsBar span{display:block}#wsBar .wsNum{font:400 24px/1 "Lilita One",system-ui;color:#ffe27a}#wsBar .sm{font:800 10.5px/1.3 Nunito,system-ui;color:#cfc8ff}#wsBar .sm b{color:#fff}#wsBar .sm u{text-decoration:none;color:#ff8ad8;font:400 13px "Lilita One"}#wsBar .dl{font:400 13px/1.15 "Lilita One",system-ui}#wsBar .up{color:#7dffb0}#wsBar .dn{color:#ff9ab0}',
+ 'html body #wsAgain{position:fixed;z-index:41;display:none;align-items:center;justify-content:center;margin:0!important;padding:0!important;min-width:0!important;border-radius:50%!important;background:#1d1360e6!important;border:2.5px solid #7a5cf0!important;color:#fff!important;box-shadow:0 3px 0 #0b0638!important;cursor:pointer}#wsAgain svg{width:54%;height:54%;display:block}html body #wsAgain.sure{background:#ffd23a!important;color:#2a1240!important;border-color:#fff3b0!important;animation:cnBob .5s infinite}',
+ '#wsSheet .sh3{display:flex;justify-content:center;gap:8px;max-width:330px;margin:2px auto 8px}#wsSheet .sh3 div{flex:1;padding:6px 2px 7px;border-radius:14px;background:#ffffff12;font:400 17px/1.1 "Lilita One",system-ui}#wsSheet .sh3 i{display:inline-block;min-width:26px;padding:2px 5px;margin-bottom:4px;border-radius:9px;font:400 12.5px "Lilita One",system-ui;font-style:normal;color:#17104a}#wsSheet .sh3 small{display:block;margin-top:3px;font:800 11.5px Nunito,system-ui}#wsSheet .sh3 .up{color:#7dffb0}#wsSheet .sh3 .dn{color:#ff9ab0}',
  '#wsShield{position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;gap:12px;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}#wsShield b{font:400 18px "Lilita One",system-ui;color:#fff;padding:10px 16px;border-radius:16px;background:#0b0726e0;border:2px solid #ff5fb4;animation:cnBob 1.6s infinite}html body #wsShield button{margin:0!important;width:auto!important;padding:10px 20px!important;border-radius:16px!important;background:#2a1f86!important;border:2px solid #7a5cf0!important;color:#fff!important;font:400 17px "Lilita One",system-ui!important;box-shadow:none!important}',
- 'body.wsRun #cnDock .ct,body.wsRun #bUlti{display:none!important}@media(max-width:640px){#cnWin{bottom:auto!important;top:12px!important;right:auto!important;left:12px!important}}',
+ 'html body.wsRun #bUlti#bUlti#bUlti{visibility:hidden!important;pointer-events:none!important}body.wsRun #cnDock .ct,body.wsRun #bUlti{display:none!important}@media(max-width:640px){#cnWin{bottom:auto!important;top:12px!important;right:auto!important;left:12px!important}}',
  /* editor */
  '#wsEd{position:fixed;inset:0;z-index:70;display:none;font-family:Nunito,system-ui;color:#fff;-webkit-user-select:none;user-select:none}#wsEd.on{display:block}body.wsEdit .cnPg,body.wsEdit #cnTab,body.wsEdit #ovTitle,body.wsEdit #cnDock,body.wsEdit #bar,body.wsEdit #cnWin,body.wsRun #cnWin,body.wsEdit #sideL,body.wsEdit #sideR{display:none!important}',
  '#wsEd .hit{position:absolute;inset:0;touch-action:none;cursor:crosshair}#wsEd .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0;pointer-events:none}#wsEd .top>*{pointer-events:auto}',
@@ -9271,7 +9343,7 @@ window.WSG=(function(){
  function links(){var d=WSM.db();return Object.keys(d.maps).map(function(k){return d.maps[k];}).filter(function(M){return M.st==='link';}).sort(function(a,b){return (b.ts||0)-(a.ts||0);});}
  function card(M){var e=document.createElement('div');e.className='wsMap'+(WSM.db().done[M.id]&&WSM.db().done[M.id].m>=3?' done':'');var c=document.createElement('canvas');c.className='th';c.width=300;c.height=372;e.appendChild(c);WSD.load(function(){WSD.thumb(c,M.def);});setTimeout(function(){if(WSD.ok())WSD.thumb(c,M.def);},1200);
   var r=M.rec;e.insertAdjacentHTML('beforeend',(M.kid?'<img class="kd" loading="lazy" src="'+kidSrc(M.kid)+'" alt="">':'')+(M.st==='draft'?'<span class="st">Draft</span>':M.guild?'<span class="st">'+esc(gName({n:[M.guild.a,M.guild.b]}))+(M.held?'':' · broken')+'</span>':window.WSN&&WSN.N.guild&&WSN.N.guild.gate===M.id?'<span class="st gt">Our storm gate</span>':dots(M))+'<div class="bt"><b>'+esc(WSM.nameOf(M.def))+'</b><span class="rc">'+(M.st==='draft'?WS.cost(M.def)+' / '+WS.BUDGET+' energy':r?esc(r.by)+' · '+F(r.p):'')+'</span></div>');if(M.guild||M.gi){var gg=M.guild||M.gi,gq=CREST.cv(gg.e,40,{});gq.classList.add('gm');e.appendChild(gq);}e.onclick=function(){sheet(M);};return e;}
- function render(){if(!pg)return;pg.classList.add('ws');GCU.index();var U=GCU.ours(),g=guild(),d=WSM.db(),H=house(),NT=window.WSN?WSN.N:{st:'off',maps:[],rivals:[]},on=NT.st==='in',me=mine(),li=NT.rivals.concat(links()),got=H.reduce(function(a,M){return a+((d.done[M.id]||{}).m||0);},0);
+ function render(){if(!pg)return;WSM.fresh();pg.classList.add('ws');GCU.index();var U=GCU.ours(),g=guild(),d=WSM.db(),H=house(),NT=window.WSN?WSN.N:{st:'off',maps:[],rivals:[]},on=NT.st==='in',me=mine(),li=NT.rivals.concat(links()),got=H.reduce(function(a,M){return a+((d.done[M.id]||{}).m||0);},0);
   pg.innerHTML='<div class="wsScroll"><div class="wsTitle gc"><div class="hd"><h2>'+esc(gName(U))+'</h2></div><span>'+(on?NT.members.length+(NT.members.length===1?' member':' members')+' · build, prove, defend':'Guild Workshop · build it, prove it, defend it')+'</span><button class="q" aria-label="How it works">?</button></div><div class="wsTabs"><button data-t="gates">Storm gates</button><button data-t="mine">My guild</button><button data-t="links">Challenges'+(li.length?' '+li.length:'')+'</button></div><div class="wsStage"><div class="fl l"></div><div class="fl r"></div></div><button class="wsGold bld"><span>Build a map</span></button><div class="bd"></div></div>';
   var sc=pg.querySelector('.wsScroll');sc.scrollTop=pg._st||0;function dk(){pg._st=sc.scrollTop;pg.style.setProperty('--dk',Math.min(0.86,sc.scrollTop/230));}sc.onscroll=dk;
   pg.classList.toggle('gm',tab==='mine');var stg=pg.querySelector('.wsStage'),BY=54;pg.style.setProperty('--by',(BY-150)+'px');var W0=pg.clientWidth||400,iw=Math.max(W0,430),ih=iw*1606/720;pg.querySelectorAll('.fl').forEach(function(f,i){f.style.setProperty('--gc',CREST.PL[CREST.dec(U.e).c][1]);f.style.cursor='pointer';f.onclick=GCU.crest;f.style.left=(W0/2-14+(i?1:-1)*iw*0.2785)+'px';f.style.setProperty('--ft',(ih*0.262-150+BY-stg.offsetTop)+'px');f.style.width=iw*0.088+'px';f.style.height=iw*0.17+'px';f.innerHTML='';f.appendChild(CREST.cv(U.e,Math.round(iw*0.078)));});(function(){var h=pg.querySelector('.hd'),c=CREST.cv(U.e,40,{});h.insertBefore(c,h.firstChild);h.style.cursor='pointer';h.onclick=GCU.crest;})();
@@ -9289,11 +9361,12 @@ window.WSG=(function(){
   r.querySelector('.cr').onclick=GCU.crest;}
  /* a new guild: first its name and crest, then it goes online */
  function start(){GCU.edit(function(){WSN.create().then(function(e){if(e)toast(e,'#ff9ab0');tab='mine';render();if(!e)GCU.invite();});});}
- function joinSheet(c){var b=show('<h3>Join a guild</h3><div class="pw"></div><p class="tx">Ask your friend for the 6-letter code.</p><input class="cd" maxlength="6" autocapitalize="characters" autocomplete="off" value="'+esc(c)+'"><p class="sm er"></p><button class="wsGold go">Join</button>'),i=b.querySelector('.cd'),go=b.querySelector('.go'),last='';
+ function joinSheet(c,has){if(has){WSN.peek(c).then(function(g){if(!g)return;var h=show('<h3>'+esc(gName(g))+' invites you</h3><p>You are in '+esc(gName(GCU.ours()))+' now. Leave that guild first, then open the invitation again.</p><button class="wsGold go">See my crew</button><div class="row"><button class="ok">Later</button></div>');h.querySelector('.ok').onclick=close;h.querySelector('.go').onclick=function(){close();open('mine');WSN.sync(true).then(GCU.roster);};});return;}
+  var b=show('<h3>Join a guild</h3><div class="pw"></div><p class="tx">Ask your friend for the 6-letter code.</p><input class="cd" maxlength="6" autocapitalize="characters" autocomplete="off" value="'+esc(c)+'"><p class="sm er"></p><button class="wsGold go">Join</button>'),i=b.querySelector('.cd'),go=b.querySelector('.go'),last='';
   function look(){var v=i.value.toLowerCase().replace(/[^a-z0-9]/g,'');if(v===last)return;last=v;b.querySelector('.pw').innerHTML='';b.querySelector('.er').textContent='';go.textContent='Join';if(v.length!==6)return;WSN.peek(v).then(function(g){if(last!==v||!b.isConnected)return;if(!g){b.querySelector('.er').textContent='No guild with that code.';return;}var L=WSN.crew(g).map(function(m){return {id:m.id,name:m.name,av:GCU.av(m.a),role:m.role,m:m};});b.querySelector('h3').textContent=gName(g);b.querySelector('.tx').textContent=L.length+(L.length===1?' member is':' members are')+' waiting for you.';b.querySelector('.pw').appendChild(GCU.scene({guild:{e:g.e,o:g.o},people:L,empty:false,w:Math.min(430,b.clientWidth-10),tap:function(){}}));go.textContent='Join '+gName(g);});}
   i.oninput=look;look();go.onclick=function(){go.disabled=true;WSN.join(i.value).then(function(e){go.disabled=false;if(e){b.querySelector('.er').textContent=e;return;}close();open('mine');GCU.raise();});};}
  function dkFix(){try{var q=pg.querySelector('.wsScroll');pg._st=0;q.scrollTop=0;pg.style.setProperty('--dk',0);}catch(e){}}
- function open(t){if(t)tab=t;document.querySelectorAll('.ov').forEach(function(o){if(o.id!=='ovTitle')o.classList.remove('show');});$('ovTitle').classList.add('show');render();dkFix();setTimeout(function(){try{var b=document.querySelector('#cnTab button[data-i="4"]');if(b&&!b.classList.contains('on'))b.click();}catch(e){}},60);}
+ function open(t){if(t)tab=t;document.querySelectorAll('.ov').forEach(function(o){if(o.id!=='ovTitle')o.classList.remove('show');});$('ovTitle').classList.add('show');/* straight to the Guild page: the Battle page used to flash by, and a quick finger could start a match there */Promise.resolve().then(function(){try{window.cnGo&&cnGo(4,false);}catch(e){}});render();dkFix();setTimeout(function(){try{var b=document.querySelector('#cnTab button[data-i="4"]');if(b&&!b.classList.contains('on'))b.click();}catch(e){}},60);}
 
  /* ---------- sheet ---------- */
  var S=document.createElement('div');S.id='wsSheet';S.innerHTML='<div class="bx"></div>';document.body.appendChild(S);S.addEventListener('pointerdown',function(e){if(e.target===S)close();});
@@ -9303,14 +9376,14 @@ window.WSG=(function(){
  function lineBox(M,p){var l=WSM.lines(M);return '<div class="ln">'+[1,2,3].map(function(i){return '<div class="'+(p!=null&&p>=l[i-1]?'ok':'')+'"><i class="wsMd" style="--m:'+WSM.MCOL[i]+'"></i><br>'+F(l[i-1])+'<small>'+WSM.MED[i]+'</small></div>';}).join('')+'<div class="'+(M.rec&&M.rec.mine?'ok':'')+'"><i class="wsMd cr">'+CROWN+'</i><br>'+F(M.rec?M.rec.p:WSM.bar(M))+'<small>'+(M.rec?esc(M.rec.by):'Record')+'</small></div></div>';}
  function sheet(M){if(M.st==='draft'){S._c=null;S.classList.remove('on');WSE.open(M);return;}
   var d=WSM.db().done[M.id],k=M.kid,own=!M.house&&(M.st==='live'||M.st==='net'&&M.uid===WSN.N.me),beat=d&&M.rec&&(M.rec.mine||d.p>=M.rec.p),gold=d&&d.m>=3;
-  var b=show('<h3>'+esc(WSM.nameOf(M.def))+'</h3><div class="by">by '+esc(M.by)+(M.from?' · remix of '+esc(M.from):'')+' · '+esc((heroById(M.def.h)||{}).name)+' ball</div><div class="pv'+(k?' k':'')+'"><canvas width="380" height="480"></canvas>'+(k?'<div class="bub">'+esc(KID[k][1])+'</div><img class="kd" src="'+kidSrc(k)+'" alt="">':'')+'</div>'+lineBox(M,d&&d.p)+(M.top&&M.top.length?'<div class="tp">'+M.top.slice(0,5).map(function(r,i){return '<div class="'+(r.mine?'me':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.by)+'</span><b>'+F(r.p)+'</b></div>';}).join('')+'</div>':'')+(d?'<div class="cmp">Your best: <b>'+F(d.p)+'</b></div>':'')+PILLS+'<p class="sm pl2">3 shots, each worth more. Crystals you hit stay gone.</p><button class="wsGold go">'+(M.rec&&!M.rec.mine?'Race the ghost':'Play')+'</button><div class="row"><button class="ch">Challenge</button><button class="rp"'+(beat||own?'':' disabled')+'>Watch run</button><button class="rm"'+(gold||own?'':' disabled')+'>'+(own?'New version':'Remix')+'</button>'+(M.st==='net'&&M.uid!==(window.WSN&&WSN.N.me)?'<button class="rd rpt">Report</button>':M.house?'':'<button class="rd dl">Delete</button>')+(M.st==='net'&&WSN.N.gid===M.net&&WSN.N.guild&&WSN.N.guild.gate!==M.id?'<button class="gt2">Make gate</button>':'')+'</div><p class="sm nt">'+(M.rec&&!M.rec.mine?(M.st==='link'||M.guild?'You feel the rival\u2019s pace, but you do not see the ball. ':'You see the ghost after its 3rd crystal. '):'')+(beat||own?'':'Beat the record to watch its run. ')+(gold||own?'':'Win gold to unlock the remix: change 6 parts and make it yours.')+'</p>');
+  var b=show('<h3>'+esc(WSM.nameOf(M.def))+'</h3><div class="by">by '+esc(M.by)+(M.from?' · remix of '+esc(M.from):'')+' · '+esc((heroById(M.def.h)||{}).name)+' ball</div><div class="pv'+(k?' k':'')+'"><canvas width="380" height="480"></canvas>'+(k?'<div class="bub">'+esc(KID[k][1])+'</div><img class="kd" src="'+kidSrc(k)+'" alt="">':'')+'</div>'+lineBox(M,d&&d.p)+(M.top&&M.top.length?'<div class="tp">'+M.top.slice(0,5).map(function(r,i){return '<div class="'+(r.mine?'me':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.by)+'</span><b>'+F(r.p)+'</b></div>';}).join('')+'</div>':'')+(d?'<div class="cmp">Your best: <b>'+F(d.p)+'</b></div>':'')+PILLS+'<p class="sm pl2">3 shots, each worth more. Crystals you hit stay gone.</p><button class="wsGold go">'+(M.rec&&!M.rec.mine?'Race the ghost':'Play')+'</button><div class="row"><button class="ch">Challenge</button><button class="rp"'+(beat||own?'':' disabled')+'>Watch run</button><button class="rm"'+(gold||own?'':' disabled')+'>'+(own?'New version':'Remix')+'</button>'+(M.st==='net'&&M.uid!==(window.WSN&&WSN.N.me)?'<button class="rd rpt">Report</button>':M.house?'':'<button class="rd dl">Delete</button>')+(M.st==='net'&&WSN.N.gid===M.net&&WSN.N.guild&&WSN.N.guild.gate!==M.id&&WSN.role()>=1?'<button class="gt2">Make gate</button>':'')+'</div><p class="sm nt">'+(M.rec&&!M.rec.mine?(M.st==='link'||M.guild?'You feel the rival\u2019s pace, but you do not see the ball. ':'You see the ghost after its 3rd crystal. '):'')+(beat||own?'':'Beat the record to watch its run. ')+(gold||own?'':'Win gold to unlock the remix: change 6 parts and make it yours.')+'</p>');
   WSD.load(function(){WSD.thumb(b.querySelector('canvas'),M.def);});
   if(M.gi){var gq=b.querySelector('.gq');gq.appendChild(CREST.cv(M.gi.e,44,{}));gq.insertAdjacentHTML('beforeend','<span>'+esc(CREST.name(M.gi))+'</span>');}b.querySelector('.go').onclick=function(){S._c=null;close();WSM.play(M,{rival:M.st==='link'||!!M.guild});};
   b.querySelector('.ch').onclick=function(){share(M);};
   b.querySelector('.rp').onclick=function(){S._c=null;close();WSM.play(M,{rep:M.rec||M.bld,back:function(){open();}});};
   b.querySelector('.rm').onclick=function(){S._c=null;close();remix(M,own);};
-  var gb=b.querySelector('.gt2');if(gb)gb.onclick=function(){WSN.gate(M.id).then(function(){close();render();});};var rb=b.querySelector('.rpt');if(rb)rb.onclick=function(){rb.disabled=true;WSN.report(M).then(function(ok){rb.textContent=ok?'Thank you':'Try later';});};var x=b.querySelector('.dl');if(x)x.onclick=function(){if(!x._s){x._s=1;x.textContent='Sure?';setTimeout(function(){x._s=0;x.textContent='Delete';},2600);return;}var D=WSM.db();delete D.maps[M.id];delete D.done[M.id];WSM.save();if(window.WSN&&WSN.remove)WSN.remove(M);close();render();};}
- function share(M){var gp=GCU.pack(),u=WSM.link(M)+(gp?'&gc='+gp:''),r=M.rec||M.bld,t='Can you beat '+(r?F(r.p):'')+' on my storm map "'+WSM.nameOf(M.def)+'"?';AU.click&&AU.click();
+  var gb=b.querySelector('.gt2');if(gb)gb.onclick=function(){gb.disabled=true;WSN.gate(M.id).then(function(ok){if(!ok){gb.textContent='Try later';return;}close();render();});};var rb=b.querySelector('.rpt');if(rb)rb.onclick=function(){rb.disabled=true;WSN.report(M).then(function(ok){rb.textContent=ok?'Thank you':'Try later';});};var x=b.querySelector('.dl');if(x)x.onclick=function(){if(!x._s){x._s=1;x.textContent='Sure?';setTimeout(function(){x._s=0;x.textContent='Delete';},2600);return;}var D=WSM.db();delete D.maps[M.id];delete D.done[M.id];(D.del=D.del||{})[M.id]=1;WSM.save();if(window.WSN&&WSN.remove)WSN.remove(M);close();render();};}
+ function share(M){var gp=GCU.pack(),u=WSM.link(M)+(gp?'&gc='+gp:''),r=M.rec||M.bld,t='Can you beat '+(r?F(r.p):'')+' on '+(M.st!=='link'&&!M.house&&(M.st==='live'||M.uid===WSN.N.me)?'my':'the')+' storm map "'+WSM.nameOf(M.def)+'"?';AU.click&&AU.click();
   function copy(){try{navigator.clipboard.writeText(t+' '+u).then(function(){toast('Link copied. Send it to a friend!','#7dffb0');sayS('Link copied. Send it to a friend!');},function(){prompt2(u);});}catch(e){prompt2(u);}}
   if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({title:'Children of the Storm',text:t,url:u}).catch(function(e){if(e&&e.name!=='AbortError')copy();});else copy();}
  function sayS(t){var p=(S.querySelector('p.nt')||S.querySelector('p.sm'));if(p){p.textContent=t;p.style.color='#7dffb0';}}
@@ -9323,27 +9396,34 @@ window.WSG=(function(){
  function intro(M,o,g){var les=o.prove&&window.WSL&&WSL.inRun(),k=(g&&g.kid)||M.kid,src=les?kidSrc('inventor'):o.prove?null:k?kidSrc(k):null,ln=les?'3 shots. Later ones count more!':o.prove?'Prove your map. Beat Orvan\u2019s '+F(M.par||0)+'!':g&&g.mine?'Beat yourself: '+F(g.p):k?KID[k][1]:g?esc(g.by)+' scored '+F(g.p)+'. Beat it!':'Set the first record!';
   IN.innerHTML=(src?'<img src="'+src+'" alt="">':'')+'<div class="bub2">'+esc(ln)+'</div>'+PILLS;IN.classList.remove('on');void IN.offsetWidth;IN.classList.add('on');clearTimeout(IN._t);IN._t=setTimeout(function(){IN.classList.remove('on');},2700);}
  /* ---------- after a run ---------- */
+ /* where did you win or lose it: the three shots next to the ghost */
+ function shots(res){if(!res.pts||!res.pts.length)return '';return '<div class="sh3">'+res.pts.map(function(p,i){var g=res.gpts?res.gpts[i]||0:null,d=g==null?0:p-g;return '<div><i style="background:'+['#8fdcff','#ffd23a','#ff74c4'][i]+'">\u00D7'+(i+1)+'</i><br>'+F(p)+(g==null?'':'<small class="'+(d>=0?'up':'dn')+'">'+(d>=0?'\u25B2 ':'\u25BC ')+F(Math.abs(d))+'</small>')+'</div>';}).join('')+'</div>';}
  function result(M,res,o){if(o.beat&&!o.stamped&&(M.guild&&M.held!==false||M.gi&&CREST.name(M.gi)!==CREST.name(GCU.ours()))){o.stamped=1;if(M.guild&&window.WSN){WSN.touch(true).catch(function(){});M.held=false;}open();GCU.stamp(M,function(){result(M,res,o);});return;}var k=(o.ghost&&o.ghost.kid)||(M.kid&&!(M.rec&&M.rec.mine&&!o.beat)?M.kid:null),m=o.medal,l=WSM.lines(M),t=o.beat?'NEW RECORD!':m===3?'Gold!':m===2?'Silver!':m===1?'Bronze!':'So close',ln=k?KID[k][o.beat?3:2]:null;
-  open();var b=show('<h3>'+t+'</h3><div class="by">'+esc(WSM.nameOf(M.def))+'</div>'+(k?'<div class="bub2">'+esc(ln)+'</div><br><img class="face" src="'+kidSrc(k)+'" alt="">':'')+'<div class="wsNum">0</div><div class="cmp">'+(res.clear?'Perfect storm: +'+F(res.bonus)+' · ':'')+(o.beat?'Old record: <b>'+F(o.rec)+'</b>':'Record: <b>'+F(o.rec)+'</b>'+(o.ghost?' by '+esc(o.ghost.by||M.by):''))+(o.old&&res.p<=o.old.p?' · your best <b>'+F(o.old.p)+'</b>':'')+'</div><div class="med">'+[1,2,3].map(function(i){return '<span class="'+(m>=i?'on':'')+'" style="--m:'+WSM.MCOL[i]+';animation-delay:'+(0.5+i*0.22)+'s"></span>';}).join('')+'<span class="'+(o.beat?'on':'')+'" style="--m:#ff5fb4;animation-delay:1.4s">'+CROWN+'</span></div>'+(m<3?'<p>'+F(l[m]-res.p)+' more for '+WSM.MED[m+1].toLowerCase()+'.</p>':'')+'<button class="wsGold ag">Again</button><div class="row"><button class="ch">Challenge</button><button class="rp"'+(o.beat||m===3?'':' disabled')+'>'+(o.beat?'Watch the old ghost':'Watch the ghost')+'</button><button class="rm"'+(m>=3?'':' disabled')+'>Remix</button><button class="ok">Done</button></div>');
+  open();var b=show('<h3>'+t+'</h3><div class="by">'+esc(WSM.nameOf(M.def))+'</div>'+(k?'<div class="bub2">'+esc(ln)+'</div><br><img class="face" src="'+kidSrc(k)+'" alt="">':'')+'<div class="wsNum">0</div><div class="cmp">'+(res.clear?'Perfect storm: +'+F(res.bonus)+' · ':'')+(o.beat?'Old record: <b>'+F(o.rec)+'</b>':'Record: <b>'+F(o.rec)+'</b>'+(o.ghost?' by '+esc(o.ghost.by||M.by):''))+(o.old&&res.p<=o.old.p?' · your best <b>'+F(o.old.p)+'</b>':'')+'</div>'+shots(res)+'<div class="med">'+[1,2,3].map(function(i){return '<span class="'+(m>=i?'on':'')+'" style="--m:'+WSM.MCOL[i]+';animation-delay:'+(0.5+i*0.22)+'s"></span>';}).join('')+'<span class="'+(o.beat?'on':'')+'" style="--m:#ff5fb4;animation-delay:1.4s">'+CROWN+'</span></div>'+(m<3?'<p>'+F(l[m]-res.p)+' more for '+WSM.MED[m+1].toLowerCase()+'.</p>':'')+'<button class="wsGold ag">Again</button><div class="row"><button class="ch">Challenge</button><button class="rp"'+(o.beat||m===3?'':' disabled')+'>'+(o.beat?'Watch the old ghost':'Watch the ghost')+'</button><button class="rm"'+(m>=3?'':' disabled')+'>Remix</button><button class="ok">Done</button></div>');
   var big=b.querySelector('.wsNum'),t0=performance.now();(function up(){var u=Math.min(1,(performance.now()-t0)/900);big.textContent=F(res.p*(1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(up);})();
   try{if(o.beat||m===3)AU.win();else if(m)AU.heal();else AU.lose&&AU.lose();}catch(e){}WSD.buzz(o.beat?[30,40,30,40,90]:20);
   if(o.beat){var fc=b.querySelector('.face'),cr=b.querySelector('.med span:last-child');if(fc&&cr&&cr.animate)setTimeout(function(){if(!cr.isConnected)return;var A=fc.getBoundingClientRect(),C=cr.getBoundingClientRect(),dx=A.left+A.width/2-C.left-C.width/2,dy=A.top+18-C.top-C.height/2;cr.style.animation='none';cr.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1.7) rotate(0deg)'},{transform:'translate('+dx*0.9+'px,'+(dy-46)+'px) scale(2.5) rotate(-22deg)',offset:0.35},{transform:'translate('+dx*0.3+'px,'+(dy*0.4-30)+'px) scale(2) rotate(190deg)',offset:0.75},{transform:'translate(0,0) scale(1) rotate(360deg)'}],{duration:1250,easing:'cubic-bezier(.4,0,.3,1)'});fc.animate([{transform:'none',filter:'none'},{transform:'translateY(8px) rotate(5deg)',filter:'grayscale(.75) brightness(.7)'}],{duration:500,delay:300,fill:'forwards'});setTimeout(function(){WSD.buzz([20,30,60]);try{AU.heal();}catch(e){}},1200);},900);}
   b.querySelector('.ag').onclick=function(){S._c=null;close();var op={rival:o.o.rival};WSM.play(M,op);};b.querySelector('.ch').onclick=function(){share(M);};b.querySelector('.ok').onclick=close;b.querySelector('.rm').onclick=function(){S._c=null;close();remix(M,false);};
   b.querySelector('.rp').onclick=function(){S._c=null;close();WSM.play(M,{rep:o.ghost||M.rec,back:function(){open();}});};}
- function published(M,res){tab='mine';open('mine');var b=show('<h3>Your map is live!</h3><div class="by">'+esc(WSM.nameOf(M.def))+'</div><div class="pv fg"><canvas width="380" height="480"></canvas></div><div class="two"><div><small>Your score</small><b>'+F(res.p)+'</b></div><div class="gd"><small>Gold medal</small><b>'+F(Math.max(M.par||0,res.p))+'</b></div></div><p class="sm">'+(M.par>res.p?'Orvan holds the gold. Beat him to take it!':'You beat Orvan. Your score is the gold!')+(res.clear?' You cleared the whole map!':'')+'</p>'+'<button class="wsGold ch2">Challenge a friend</button><div class="row"><button class="pl">Improve my score</button><button class="ok">Done</button></div><p class="sm"></p>');if(window.WSL)WSL.live(b);WSD.load(function(){forge(b.querySelector('.fg'),M.def);});
+ function published(M,res){tab='mine';open('mine');var b=show('<h3>Your map is live!</h3><div class="by">'+esc(WSM.nameOf(M.def))+'</div><div class="pv fg"><canvas width="380" height="480"></canvas></div><div class="two"><div><small>Your score</small><b>'+F(res.p)+'</b></div><div class="gd"><small>Gold medal</small><b>'+F(WSM.bar(M))+'</b></div></div><p class="sm">'+(res.clear?'You cleared the whole map! That bonus of '+F(res.bonus)+' does not count for the medals, so others have a chance.':M.par>res.p?'Orvan holds the gold. Beat him to take it!':'You beat Orvan. Your score is the gold!')+'</p>'+'<button class="wsGold ch2">Challenge a friend</button><div class="row"><button class="pl">Improve my score</button><button class="ok">Done</button></div><p class="sm"></p>');if(window.WSL)WSL.live(b);WSD.load(function(){forge(b.querySelector('.fg'),M.def);});
   b.querySelector('.ch2').onclick=function(){share(M);};b.querySelector('.ok').onclick=close;b.querySelector('.pl').onclick=function(){S._c=null;close();WSM.play(M,{});};}
  function forge(box,def){var a=box.querySelector('canvas'),f=document.createElement('canvas');f.width=a.width;f.height=a.height;WSD.thumb(a,def);a.style.filter='brightness(.3) saturate(.2) sepia(1) hue-rotate(200deg)';var b=document.createElement('canvas');b.width=a.width;b.height=a.height;WSD.thumb(b,def);b.className=f.className='ov2';box.appendChild(b);box.appendChild(f);var g=f.getContext('2d'),t0=performance.now()+350,P=def.p.map(function(q){return {x:q[1]/432*f.width,y:(q[2]-205)/(900-205)*f.height,g:q[0]==='g'};}),done=0;try{AU.whomp&&AU.whomp();}catch(e){}
   (function go(){if(!b.isConnected)return;var u=Math.max(0,Math.min(1,(performance.now()-t0)/1300)),y=u*f.height*1.04;b.style.clipPath='inset(0 0 '+Math.max(0,100-u*104)+'% 0)';g.clearRect(0,0,f.width,f.height);if(u<1){g.globalCompositeOperation='lighter';for(var k=0;k<3;k++){g.strokeStyle=['#ffffff','#8fe6ff','#a070ff'][k];g.lineWidth=[2,5,11][k];g.globalAlpha=[1,.5,.25][k];g.beginPath();for(var x=0;x<=f.width;x+=14)g.lineTo(x,y+Math.sin(x*1.7+k+Math.floor(performance.now()/45)*2.3)*9);g.stroke();}P.forEach(function(p){var d=y-p.y;if(d<0||d>70)return;g.globalAlpha=1-d/70;g.fillStyle=p.g?'#ffe27a':'#bff4ff';g.beginPath();g.arc(p.x,p.y,4+d*0.16,0,6.283);g.fill();});}else if(!done){done=1;try{AU.win();}catch(e){}WSD.buzz([30,40,30,40,90]);box.classList.add('lit');return;}requestAnimationFrame(go);})();}
  /* ---------- a friend's link ---------- */
  function arrive(){var LOC=location.search,m=/[?&]ws=([A-Za-z0-9_-]{20,6000})/.exec(location.search);if(!m)return;var M=WSM.dec(m[1]);try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]ws=[^&]*/,'').replace(/&?gc=[^&]*/,'').replace(/^&/,'?')+location.hash);}catch(e){}if(!M){setTimeout(function(){toast('This map link is damaged','#ff9ab0');},1500);return;}
-  var gm=/[?&]gc=([0-9.]{13,24})/.exec(LOC);if(gm)M.gi=GCU.unpack(gm[1]);if(M.rec&&!WSM.verify(M,M.rec))M.rec=null;var d=WSM.db(),o=d.maps[M.id];if(o&&o.rec&&M.rec&&o.rec.p>M.rec.p)M.rec=o.rec;d.maps[M.id]=M;WSM.save();
-  var n=0,iv=setInterval(function(){n++;var bc=document.getElementById('boot')||document.getElementById('cnBoot');if(n<60&&(document.querySelector('.ov.show')==null||typeof G!=='undefined'&&G||bc&&getComputedStyle(bc).display!=='none'&&getComputedStyle(bc).opacity!=='0'))return;clearInterval(iv);tab='links';render();var r=M.rec,b=show('<h3>'+esc(r?r.by:M.by)+' challenges you!</h3>'+(M.gi?'<div class="gq" style="display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px \'Lilita One\';margin:4px 0"></div>':'')+'<div class="by">'+esc(WSM.nameOf(M.def))+' · built by '+esc(M.by)+'</div><div class="pv"><canvas width="380" height="480"></canvas></div>'+(r?'<div class="wsNum">'+F(r.p)+'</div><div class="cmp">is the score to beat. 3 shots.</div>':'<p>3 shots. Set the first record.</p>')+'<button class="wsGold go">Accept</button><div class="row"><button class="ok">Later</button></div>');WSD.load(function(){WSD.thumb(b.querySelector('.pv canvas'),M.def);});if(M.gi){var gq=b.querySelector('.gq');gq.appendChild(CREST.cv(M.gi.e,44,{}));gq.insertAdjacentHTML('beforeend','<span>'+esc(CREST.name(M.gi))+'</span>');}b.querySelector('.go').onclick=function(){S._c=null;close();WSM.play(M,{rival:1});};b.querySelector('.ok').onclick=close;},250);}
+  var gm=/[?&]gc=([0-9.]{13,24})/.exec(LOC);if(gm)M.gi=GCU.unpack(gm[1]);if(M.rec&&!WSM.verify(M,M.rec))M.rec=null;var d=WSM.db(),sg=WSM.sig(M.def),own=null,was=0;Object.keys(d.maps).forEach(function(k){var z=d.maps[k];if(z.st==='draft'||!z.def||WSM.sig(z.def)!==sg)return;if(z.st==='live')own=z;else if(k!==M.id){/* the same map under an old number */if(z.rec&&(!M.rec||z.rec.p>M.rec.p)&&WSM.verify(M,z.rec))M.rec=z.rec;if(d.done[k]&&!d.done[M.id])d.done[M.id]=d.done[k];delete d.maps[k];delete d.done[k];}});
+  if(own){/* a friend sends your own map back: his score goes on it */was=own.rec?own.rec.p:0;if(M.rec&&M.rec.p>was){own.rec=M.rec;delete own.rec.mine;}own.gi=M.gi;M=own;WSM.save();}
+  else{var o=d.maps[M.id];if(o&&o.rec&&M.rec&&o.rec.p>M.rec.p)M.rec=o.rec;d.maps[M.id]=M;var LK=links();LK.slice(40).forEach(function(z){delete d.maps[z.id];});WSM.save();}
+  var n=0,iv=setInterval(function(){n++;var bc=document.getElementById('boot')||document.getElementById('cnBoot');if(n<60&&(document.querySelector('.ov.show')==null||typeof G!=='undefined'&&G||bc&&getComputedStyle(bc).display!=='none'&&getComputedStyle(bc).opacity!=='0'))return;clearInterval(iv);tab=own?'mine':'links';render();var r=M.rec,b=show('<h3>'+esc(own?(r&&r.p>was?r.by+' beat your map!':'This is your own map'):(r?r.by:M.by)+' challenges you!')+'</h3>'+(M.gi?'<div class="gq" style="display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px \'Lilita One\';margin:4px 0"></div>':'')+'<div class="by">'+esc(WSM.nameOf(M.def))+' · built by '+esc(own?'you':M.by)+'</div><div class="pv"><canvas width="380" height="480"></canvas></div>'+(r?'<div class="wsNum">'+F(r.p)+'</div><div class="cmp">is the score to beat. 3 shots.</div>':'<p>3 shots. Set the first record.</p>')+'<button class="wsGold go">'+(own&&r&&r.p>was?'Take it back':own?'Play':'Accept')+'</button><div class="row"><button class="ok">Later</button></div>');WSD.load(function(){WSD.thumb(b.querySelector('.pv canvas'),M.def);});if(M.gi){var gq=b.querySelector('.gq');gq.appendChild(CREST.cv(M.gi.e,44,{}));gq.insertAdjacentHTML('beforeend','<span>'+esc(CREST.name(M.gi))+'</span>');}b.querySelector('.go').onclick=function(){S._c=null;close();WSM.play(M,{rival:1});};b.querySelector('.ok').onclick=close;},250);}
  /* the Guild tab is open now: no 'soon' dot any more */
  setTimeout(function(){try{var t=document.querySelector('#cnTab button[data-i="4"] .soon');if(t)t.remove();}catch(e){window.WSG_ERR=e;}arrive();},300);
  /* the pictures of the workshop load only after the game itself is on screen */
  setTimeout(function(){try{if(!pg.querySelector('.wsScroll')&&!(typeof G!=='undefined'&&G))render();}catch(e){window.WSG_ERR=e;}},5000);
- document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cnTab button[data-i="4"]');if(b){if(!pg.querySelector('.wsScroll'))render();else setTimeout(render,420);}},true);/* after the slide, so the slide stays smooth */
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cnTab button[data-i="4"]');if(b){if(window.WSN)WSN.visit();if(!pg.querySelector('.wsScroll'))render();else setTimeout(render,420);}},true);/* after the slide, so the slide stays smooth */
  window.addEventListener('resize',function(){clearTimeout(window._wsR);window._wsR=setTimeout(function(){if(!(typeof G!=='undefined'&&G)&&!WSE.on)render();},250);});
+ window.cnBack=function(){if(typeof G!=='undefined'&&G&&G.phase!=='over')return false;function on(i,c){var e=document.getElementById(i);return e&&e.classList.contains(c||'on')?e:null;}var e;
+  if(e=on('gcFx')){e.querySelector('.d').click();return true;}if(e=on('gcEd')){e.querySelector('.cl').click();return true;}if(e=on('wsLearn')){e.querySelector('.x').click();return true;}if(S.classList.contains('on')){close();return true;}
+  if(WSE.on){var h=document.querySelector('#wsEd .sheet.on .x');if(h&&WSE.E.def.p.length)h.click();else document.querySelector('#wsEd .back').click();return true;}return false;};
  return {show:show,start:start,intro:intro,open:open,render:render,sheet:sheet,result:result,published:published,share:share,remix:remix,close:close,KID:KID,house:house,invited:joinSheet};
 })();
 </script>
