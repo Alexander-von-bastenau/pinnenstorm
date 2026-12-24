@@ -297,9 +297,12 @@ function restore() { document.body.classList.remove('csTrial'); if (!SAVE) retur
 function back(t, win) { PEND = { id: t.w, n: t.n, win: win }; clean(); hideAll(); if (window.COTS_STORMMAP) COTS_STORMMAP.show({ direct: 1, world: t.w, land: 1 }); else CW.open({ direct: 1, world: t.w, land: 1 }); }
 /* leaving through the pause menu goes back to the world, not to the main menu */
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#bQuit'), t = st(); if (!b || !t || G.phase === 'over') return; e.stopImmediatePropagation(); e.preventDefault(); back(t, false); }, true);
-var _sp = setPause; setPause = window.setPause = function (on) { var r = _sp.apply(this, arguments), t = st(), q = $('bQuit'); if (q) { if (t && on) { if (!q._t) q._t = q.textContent; q.textContent = '↩ Back to ' + world(t.w).name; } else if (q._t) { q.textContent = q._t; q._t = null; } } return r; };
-/* something else took over (an online duel, the home button): put the map and the computer level back */
-setInterval(function () { if (SAVE && !st() && !ov.classList.contains('show') && !CW.isOpen()) { goalOff(); restore(); } }, 700);
+var _sp = setPause; setPause = window.setPause = function (on) { var r = _sp.apply(this, arguments), t = st(), q = $('bQuit'), n = $('bRestart'); if (q) { if (t && on) { if (!q._t) q._t = q.dataset.t0 || q.textContent; q.textContent = q.dataset.t0 = '↩ Back to ' + world(t.w).name; if (n) setTimeout(function () { if (!st() || !G.paused) return; n.textContent = '↻ Try again'; n.style.display = ''; }, 0); /* after the general menu wrote its own text */ } else if (q._t) { q.textContent = q.dataset.t0 = q._t; q._t = null; if (n) n.textContent = '↻ New match'; } } return r; };
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#bRestart'), t = st(); if (!b || !t || G.phase === 'over') return; e.stopImmediatePropagation(); e.preventDefault(); try { setPause(false); } catch (x) {} begin(t.w, t.n); }, true);
+/* something else took over (an online duel, the home button, the back button of the phone): put the map and the computer level back */
+setInterval(function () { if (!SAVE || CW.isOpen() || ov.classList.contains('show')) return; var h = $('ovTitle'); if (!st()) { goalOff(); restore(); } else if (h && h.classList.contains('show')) clean(); }, 500);
+/* back button of an Android phone on the result: the same as the button that takes you back to the world */
+var _cb = window.cnBack; window.cnBack = function () { if (ov.classList.contains('show')) { var a = $('csA'), b = $('csB'); setTimeout(function () { (/^Back/.test(b.textContent) ? b : a).click(); }, 40); return true; } return _cb ? _cb.apply(this, arguments) : false; };
 
 /* ---------- the goal, said once at the start ---------- */
 var chip = document.createElement('div'); chip.id = 'csGoal'; chip.className = 'hide'; document.body.appendChild(chip); var chipT = 0;

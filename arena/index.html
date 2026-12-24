@@ -7016,7 +7016,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* pause screen in a ranked match: no 'New match', and say that leaving is a loss */
 setInterval(function(){try{var rk=!!(G&&G.ranked&&G.phase!=='over'),q=$('bQuit'),r=$('bRestart');
   if(q){if(!q.dataset.t0)q.dataset.t0=q.textContent;q.textContent=rk?'⌂ Leave (counts as a loss)':q.dataset.t0;}
-  if(r)r.style.display=rk?'none':'';
+  if(r)r.style.display=rk||(G&&G.camp&&!G.camp.st)?'none':'';/* 24-12: Chapter 1 has no 'New match' (it threw you out of the lesson) */
   /* end screen: trophy change + 'Next battle' */
   var et=$('endText'),ag=$('bAgain');
   if(G&&G.phase==='over'&&G._rkD!=null&&et&&!et.querySelector('.rkEnd')){var o=get(),d=G._rkD;
