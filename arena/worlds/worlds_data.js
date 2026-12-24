@@ -17,6 +17,7 @@ window.COTS_WORLD_DATA = {
     'Here they made us strong and gave us long lives. Out there they bring trouble, a different one on every world.',
     'Every world has one very big crystal. When it goes out, that world can heal.',
     'You can\'t touch it. But every world has a hero who can. Win their trust, and help them.',
+    'Every hero who joins you makes you stronger. And the strongest of you will sit on the empty throne.',
     'And when you meet your cousins: no more war. One duel, one ball at a time. The winner decides.'
   ],
   worlds: [

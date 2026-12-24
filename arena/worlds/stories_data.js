@@ -53,8 +53,8 @@ window.COTS_STORIES_DATA = {
         { kind: 'ice', name: 'The Road Home', goal: 'Light {n} windows. Roll close past them.', unit: 'windows', need: 5, balls: 5, board: 'snowman_a',
           won: 'The whole street is outside again.',
           say: [
-            ['h', 'First my neighbours. When I roll, I leave a road of ice behind me. It\'s strong enough to walk on.'],
-            ['h', 'Roll me past their windows. When they see our road, they light a lamp, and then they can walk out.'],
+            ['h', 'First my neighbours. When I roll down through the snow, I leave a road of ice, all the way back to the top.'],
+            ['h', 'Roll me close past their windows. Every lamp that goes on is a family that has found our road.'],
             ['y', 'And the big crystal up on the mountain?'],
             ['h', 'People first. The mountain won\'t run away.']] },
         { kind: 'freeze', name: 'Hold the Mountain', goal: 'Hit the snow piles. Freeze {n} crystals.', unit: 'frozen', need: 7, balls: 5, board: 'snowman_b',
@@ -79,9 +79,10 @@ window.COTS_STORIES_DATA = {
             ['h', 'So YOU are the one who sneezed! Your fire is burying my village!'],
             ['r', 'What village? I don\'t see any village!'],
             ['h', 'Because it\'s under the SNOW! Your fire makes steam, and the big crystal turns it into snow!'],
-            ['r', 'But the crystal keeps my fire burning! Without it, I\'ll freeze. I can\'t even feel my toes!'],
-            ['y', 'Then we do it Orvan\'s way, cousin: one duel, and nothing blows up. The winner decides about the crystal.'],
-            ['h', 'Careful. He took that fire from Emberdeep, Magmaniac\'s world. It burns straight through my ice, so aim well!']] }
+            ['r', 'But the crystal keeps my fire burning! And I carried that fire all the way from Emberdeep!'],
+            ['h', 'From Emberdeep? So you took it from Magmaniac! Careful, Storm Child: it burns straight through my ice.'],
+            ['r', 'Without it I\'ll freeze. I can\'t even feel my toes! The big crystal stays on!'],
+            ['y', 'Then we do it Orvan\'s way, cousin: one duel, and nothing blows up. The winner decides about the crystal.']] }
       ],
       end: [
         ['y', 'Look up, Snowman. You have a sky again.'],
@@ -91,7 +92,7 @@ window.COTS_STORIES_DATA = {
         ['h', 'You were cold. Next time, don\'t light a fire. Knock on a door.'],
         ['r', '...It\'s so warm.'],
         ['h', 'Now I know what kind of god you are, Storm Child. The kind who stays and helps.'],
-        ['h', 'Take me with you to Emberdeep. That\'s where the fire came from, so something is wrong there too. I can dig!']],
+        ['h', 'Take me with you to Emberdeep. Magmaniac will want to know where his fire went. And I can dig!']],
       orvan: 'The lamps of Frostveil are on again. I can see them from my doorstep, little spark.'
     },
     magma: {
@@ -116,7 +117,7 @@ window.COTS_STORIES_DATA = {
           won: 'The door is open. A bit burned, but open.',
           say: [
             ['h', 'First a boy steals my fire, and now THIS! Ice! And vines! All over my front door!'],
-            ['y', 'I know that boy. But this is somebody else. Somebody who wants to keep you out.'],
+            ['y', 'The boy was Garrun. But Garrun hates ice! So this was somebody else, who wants to keep you out.'],
             ['h', 'With ICE? Ice stops everybody else. Vines too. Not ME. I roll straight through, and they melt.'],
             ['h', 'Aim me at those blocks. I want my door back.']] },
         { kind: 'burn', name: 'Burn the Ladders', goal: 'Hit a lava pit, then burn {n} crystals away.', unit: 'burned', need: 11, balls: 4, board: 'magma_b',
@@ -132,12 +133,13 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'There he is. A boy with a pickaxe and half a crown on his head. And he\'s STILL digging!'],
             ['y', 'That\'s Haldo, one of my cousins. He never stops before he has what he wants.'],
-            ['h', 'Then he gets my Ultimate. Every crystal I hit turns red hot. He won\'t hold that pickaxe for long.'],
+            ['h', 'He\'s digging right between the crystals. My Ultimate makes every crystal I hit red hot. His pickaxe too!'],
             ['h', 'No more digging until he talks to us!']] },
         { kind: 'rival', name: 'A Crown That Never Breaks', goal: 'Beat {r} with Magmaniac.', board: 'caldera', hp: 80000, k: 0.85, cpu: 'normal',
           won: 'The big crystal goes out. The volcano yawns.',
           say: [
-            ['r', 'That was very rude. I only closed your door so I could work in peace. A future king needs his crown.'],
+            ['r', 'That was very rude! I closed your door with ice and vines from other worlds, just to work in peace.'],
+            ['r', 'A future king needs his crown.'],
             ['h', 'A crown? You let a whole volcano burn all night, and you keep ME awake! For a HAT?'],
             ['r', 'My old crown broke in the blast, and nobody follows a king with a broken crown. So I need a new one, of gold.'],
             ['y', 'The strongest one rules, Haldo. Not the one with the nicest hat.'],
@@ -151,7 +153,7 @@ window.COTS_STORIES_DATA = {
         ['h', 'Mend the old one. That you can do QUIETLY.'],
         ['r', 'Yes. Of course. Shhh. Good night.'],
         ['h', 'Finally. My hammock. My silence. ...Hm. TOO much silence. Now I can\'t sleep.'],
-        ['h', 'Those vines on my door only grow on Wildheart. Let\'s go and see. But nobody wakes me before noon!']],
+        ['h', 'One vine from Wildheart grew over my whole door in ONE night. That\'s not normal! We go and look. After noon!']],
       orvan: 'Emberdeep went dark last night. Don\'t worry, that\'s good. It means the volcano is asleep.'
     },
     druid: {
@@ -184,7 +186,7 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'The berries stop here. The bridge is broken, and somebody took the signpost. Forests don\'t do that.'],
             ['y', 'So somebody doesn\'t want the children to come home.'],
-            ['h', 'Then we build a new bridge. Hit some crystals, then one of my flowers. My vines tie the last ones together.']] },
+            ['h', 'Then we build a new bridge! Hit some crystals, then one of my flowers. My vines tie those crystals together.']] },
         { kind: 'all', name: 'Up to the Treetops', goal: 'Hit {n} crystals in one Ultimate.', unit: 'crystals', one: 1, need: 25, balls: 3, board: 'druid_a',
           won: 'You made it to the top. There\'s a treehouse!',
           say: [
@@ -200,7 +202,7 @@ window.COTS_STORIES_DATA = {
             ['h', 'Their mothers haven\'t slept, child. Did you break our bridge? And take our signpost?'],
             ['r', 'Yes! If they find the path, they go home. Everybody always goes home. And then I\'m alone again.'],
             ['y', 'You have a family too, Hirvo. A very big one. Us!'],
-            ['r', 'All of you only fight about the throne! Nobody ever plays with me. So the forest must keep growing!'],
+            ['r', 'All of you only fight about the throne! Nobody ever plays with me. So the forest must keep hiding the path!'],
             ['y', 'One fair duel, cousin. If we win, the crystal goes out, and the children go home.']] }
       ],
       end: [
@@ -253,14 +255,14 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'There is the big crystal. The ones around it are as bright as day. We must put them out first.'],
             ['y', 'But she\'s coming back! She will see us fall.'],
-            ['h', 'Once. My Ultimate lets me fall twice. Tap while I fall, and a copy of me stays in that spot.'],
-            ['h', 'She thinks it\'s over and looks away. Then I\'m back at my copy, and I fall again.']] },
+            ['h', 'Everybody falls only once. Then she looks away. But with my Ultimate, I fall twice.'],
+            ['h', 'Tap while I fall. A moment later I\'m back at that spot, and I fall a second time.']] },
         { kind: 'rival', name: 'Nothing to Hide', goal: 'Beat {r} with Ninja.', board: 'ninja_a', hp: 90000, k: 1.35, cpu: 'normal',
           won: 'The big crystal goes out. Darkness. At last.',
           say: [
             ['r', 'That was a mean trick! Please stop putting out my lights. Light is good for you!'],
             ['h', 'We can\'t sleep. We can\'t hide. And you follow us around to hear what we whisper.'],
-            ['r', 'Because our war began with whispers! With secret plans, in the dark. What are YOU planning?'],
+            ['r', 'Because our war for the throne began with whispers! Secret plans, in the dark! What are YOU planning?'],
             ['h', 'Nothing. We whisper because the children are asleep.'],
             ['r', 'Then you have nothing to hide. The big crystal stays on, and nobody will ever fight again!'],
             ['y', 'Celuna... we\'re fighting right now.']] }
@@ -311,10 +313,10 @@ window.COTS_STORIES_DATA = {
         { kind: 'zone', name: 'One Floor That Stays', goal: 'Hit {n} crystals inside the Gravity Zone.', unit: 'in the zone', one: 1, need: 10, balls: 3, board: 'graviton_a',
           won: 'Down is down, at least here. There is the rocket.',
           say: [
-            ['y', 'Graviton, these houses still have ropes. And all the ropes go to the same place.'],
+            ['y', 'Graviton, somebody has tied new ropes to these houses. And they all go to the same place.'],
             ['h', 'To a ROCKET? Next to the big crystal? Somebody has tied our whole village to it!'],
-            ['h', 'We must get over there. But this close to the crystal, we keep falling in every direction.'],
-            ['h', 'My Ultimate makes a zone where I decide what down is. Hit the crystals in there, and we can walk.']] },
+            ['h', 'We must get over there. But the crystals here make us fall in every direction.'],
+            ['h', 'My Ultimate makes a zone where down is down. Put out the crystals in there, and we can walk to the rocket.']] },
         { kind: 'rival', name: 'Everyone Gets a Window Seat', goal: 'Beat {r} with Graviton.', board: 'orbit', hp: 80000, k: 0.85, cpu: 'normal',
           won: 'The big crystal goes out. Down is down again.',
           say: [
@@ -362,7 +364,7 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'Wait. I have to sit down. Seventeen nights, and no strength left.'],
             ['y', 'What do you need?'],
-            ['h', 'Crystals. Every one we hit gives me a little strength back. Think of it as breakfast.'],
+            ['h', 'Crystals. From every one we hit, I take a little sip. The rest is for you. Think of it as breakfast.'],
             ['h', 'A big breakfast, please. And don\'t tell my bats that I sat down.']] },
         { kind: 'wings', name: 'Borrowed Wings', goal: 'Catch a bat. Hit {n} crystals with its wings.', unit: 'with wings', need: 11, balls: 4, board: 'vampire_b',
           won: 'From up here you can hear it. Somebody is singing.',
@@ -420,7 +422,7 @@ window.COTS_STORIES_DATA = {
           won: 'The copies go dark. None of them was shaking.',
           say: [
             ['y', 'But they all look the same!'],
-            ['h', 'Look longer. A copy never moves. A real hand gets tired, and then the light shakes.'],
+            ['h', 'Look longer. They all blink, but a copy never shakes. A real hand gets tired, and then the light shakes.'],
             ['y', 'I can\'t see that from here.'],
             ['h', 'Then use my eyes. With me, your aiming line goes much further. Follow it to the end.']] },
         { kind: 'kta', name: 'The Low Lights', goal: 'Hit a target, then {n} crystals in the last rows.', unit: 'low lights', need: 8, balls: 5, board: 'sniper_b',
@@ -434,14 +436,14 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'The last lights stand in a long line, right in front of the big crystal.'],
             ['y', 'And if one of them is the real one?'],
-            ['h', 'My Ultimate is one bullet, straight through everything. But it only breaks crystals. It never hurts people.'],
+            ['h', 'My Ultimate is the Headshot: one bullet, straight through everything. It breaks crystals, never people.'],
             ['h', 'If a light is still on after that, it\'s real.']] },
         { kind: 'rival', name: 'The One Who Called', goal: 'Beat {r} with Sniper.', board: 'sniper_a', hp: 70000, k: 0.67, cpu: 'normal',
           won: 'The big crystal goes out. All the copies go dark.',
           say: [
             ['r', 'Stay away! Nobody was supposed to find me!'],
             ['y', 'But you called for help, Corin!'],
-            ['r', 'I did. And then I saw who was coming. A Storm Child! After our war, I thought you\'d hurt me.'],
+            ['r', 'I did. And then I saw who came to help. A Storm Child! After our war, I thought you\'d hurt me.'],
             ['h', 'So you hid behind the big crystal. It copies your light, and nobody finds the real one. Clever.'],
             ['r', 'Yes! And don\'t come closer! Only a duel, like Orvan said. If I win, you leave me alone.'],
             ['y', 'All right, cousin. If I win, the crystal goes out, and you let us help you.']] }
@@ -473,7 +475,8 @@ window.COTS_STORIES_DATA = {
         ['h', 'It is. But the mask stays on.'],
         ['h', 'The big crystal is on the hill, behind the gate at the top of our tunnel. A Storm Child guards that gate.'],
         ['y', 'Why?'],
-        ['h', 'To keep the last clean air inside, she says. First we clean the village. Then we talk to her.']],
+        ['h', 'To keep the last clean air inside. But now nobody can reach the crystal, and the wind can\'t come back.'],
+        ['h', 'First we clean the village, so the children can breathe. Then we go and talk to her.']],
       levels: [
         { kind: 'hero', name: 'Short Breaths', goal: 'Duel with Gasmask. Win his trust.', board: 'gasmask_a', hp: 60000, k: 0.8, cpu: 'rookie',
           won: 'Gasmask trusts you now.' },
@@ -496,7 +499,8 @@ window.COTS_STORIES_DATA = {
             ['h', 'There is a list on the gate. Forty names. "There is not enough air. Only these people may stay."'],
             ['y', 'But you are ninety! What about the others?'],
             ['h', 'They would have to go out, into the bad air. ...We don\'t need a list. We need wind.'],
-            ['h', 'I think these crystals are holding it. My Ultimate poisons crystals. When they get weak, they must let go.']] },
+            ['h', 'I think these crystals are holding the wind. And my suit is full of bad air, from all those doors.'],
+            ['h', 'My Ultimate puts that poison on the crystals. When they get weak, they must let go!']] },
         { kind: 'rival', name: 'Nobody Passes My Gate', goal: 'Beat {r} with Gasmask.', board: 'gasmask_b', hp: 90000, k: 1, cpu: 'normal',
           won: 'The big crystal goes out. A first breath of wind.',
           say: [
@@ -541,7 +545,8 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'We start with the smallest patients. Birds, mice, babies. Small hearts get tired first.'],
             ['y', 'What do I have to do?'],
-            ['h', 'I heal a little with every crystal I touch. Hit the ones with a racing heart, and that heart calms down.']] },
+            ['h', 'I heal a little with every crystal I touch. And every racing heart here is tied to one of them.'],
+            ['h', 'Hit that crystal, and the heart calms down.']] },
         { kind: 'pill', name: 'House Calls', goal: 'Collect {n} pills.', unit: 'pills', need: 4, balls: 5, board: 'doctor_b',
           won: 'Every patient has the right medicine.',
           say: [
@@ -554,7 +559,7 @@ window.COTS_STORIES_DATA = {
           say: [
             ['h', 'Listen. The town is calmer. But one heart races faster than all the others. A small one, by the big crystal.'],
             ['y', 'I hear it too. And... something is purring!'],
-            ['h', 'A cub! A baby animal! So that\'s why he won\'t leave. But it\'s the worst place for her!'],
+            ['h', 'A cub! A baby animal! So he isn\'t alone up there. But next to that crystal is the worst place for her!'],
             ['h', 'Our hearts will race up there too. So first my Ultimate: one strong shot, and all we hit makes us healthy.']] },
         { kind: 'rival', name: 'The Boy and His Cub', goal: 'Beat {r} with Doctor.', board: 'doctor_b', hp: 80000, k: 0.85, cpu: 'normal',
           won: 'The big crystal goes out. Every heart slows down.',
