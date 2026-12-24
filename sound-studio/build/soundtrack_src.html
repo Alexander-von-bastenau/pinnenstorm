@@ -96,7 +96,7 @@ h1{font:400 clamp(27px,8.4vw,38px)/1 "Lilita One",system-ui;margin:0;-webkit-tex
   <div id="band" role="group" aria-label="Heroes"></div>
   <div id="foot"><button id="copy">Copy my votes</button><a href="./">Play the game</a></div>
   <div id="say" role="status"></div><div id="flash"></div>
-  <div id="door"><h1>The sound of the storm</h1><p>Twelve pieces of music, nine heroes who each play their own instrument, and every blow of a match. Turn your sound on.</p><button id="go">Listen</button><small>Phone on silent? Switch the ringer on first.</small></div>
+  <div id="door"><h1>The sound of the storm</h1><p>Seventeen pieces of music, nine heroes who each play their own instrument, and every blow of a match. Turn your sound on.</p><button id="go">Listen</button><small>Phone on silent? Switch the ringer on first.</small></div>
 </div>
 <script>
 window.CMUS_DEMO={m:1,s:1};
@@ -109,11 +109,16 @@ var TR=[
  {id:'living',n:'The Living Storm',s:'Neon orchestra. The main theme: brass, strings and synths that chase the ball.',bg:'bg_living.jpg',p:'50% 24%',c:'#6fe6ff',sp:[['strike','Thunder crystal'],['wind','Side wind'],['mood','She wakes up']]},
  {id:'arena',n:'Storm Arena',s:'Chiptune rock. The tune you already know, now with a real band.',bg:'camp_bg_storm.webp',p:'50% 40%',c:'#ffd23a',sp:[['round','New match'],['coin','Gold crystal']]},
  {id:'eye',n:'Eye of the Storm',s:'Melodic drum and bass. In the middle the storm holds its breath.',bg:'bg_storm.jpg',p:'50% 3%',c:'#c79bff',sp:[['rod','Lightning rod'],['return','Return stroke'],['link','Wire reaches the Eye']]},
- {id:'orbit',n:'Event Horizon',s:'Space disco. Notes that bend, like everything near a black hole.',bg:'bg_orbit.jpg',p:'50% 96%',c:'#a99bff',sp:[['nova','Supernova'],['seal','Break a seal']]},
+ {id:'orbit',h:'graviton',n:'Event Horizon',s:'Space disco. Notes that bend, like everything near a black hole.',bg:'bg_orbit.jpg',p:'50% 96%',c:'#a99bff',sp:[['nova','Supernova'],['seal','Break a seal']]},
  {id:'crown',n:'The Shattered Crown',s:'A royal waltz on ice, with trap drums under the floor.',bg:'bg_crown.jpg',p:'50% 47%',c:'#bfefff',sp:[['open','Crack the ice'],['crack2','Splinter']]},
- {id:'canopy',n:'Spore-Lung Canopy',s:'Organic house. Kalimba, log drums and a pad that breathes in and out.',bg:'bg_canopy.jpg',p:'50% 4%',c:'#a8ff7a',sp:[['gulp','Swallowed'],['spit','Spat out']]},
- {id:'caldera',n:'Hungry Caldera',s:'Lava brass. A slow, heavy stomp for a monster with a grin.',bg:'bg_caldera.jpg',p:'50% 98%',c:'#ff9a4a',sp:[['erupt','Eruption']]},
- {id:'anchor',n:'Frost Anchor',s:'Winter funk. Slap bass, sleigh bells and a horn section in scarves.',bg:'bg_glacier.jpg',p:'50% 3%',c:'#8fe8ff',sp:[['freeze','Caught by the anchor'],['go','Break free']]},
+ {id:'canopy',h:'druid',n:'Spore-Lung Canopy',s:'Organic house. Kalimba, log drums and a pad that breathes in and out.',bg:'bg_canopy.jpg',p:'50% 4%',c:'#a8ff7a',sp:[['gulp','Swallowed'],['spit','Spat out']]},
+ {id:'caldera',h:'magma',n:'Hungry Caldera',s:'Lava brass. A slow, heavy stomp for a monster with a grin.',bg:'bg_caldera.jpg',p:'50% 98%',c:'#ff9a4a',sp:[['erupt','Eruption']]},
+ {id:'anchor',h:'snowman',n:'Frost Anchor',s:'Winter funk. Slap bass, sleigh bells and a horn section in scarves.',bg:'bg_glacier.jpg',p:'50% 3%',c:'#8fe8ff',sp:[['freeze','Caught by the anchor'],['go','Break free']]},
+ {id:'nightbloom',h:'ninja',n:'Nightbloom',s:'Night trap in bamboo that glows. Koto, flute and blades for a clan that hides.',bg:'worlds/l_ninja.webp',p:'50% 40%',c:'#e08cff',sp:[['round','Bamboo pipe']]},
+ {id:'redmoon',h:'vampire',n:'Redmoon',s:'Electro tango for people who cannot sleep. Harpsichord, violin and an accordion with teeth.',bg:'worlds/l_vampire.webp',p:'50% 30%',c:'#ff7f96',sp:[['round','Organ and wings']]},
+ {id:'longwatch',h:'sniper',n:'Longwatch',s:'A gallop over the ridge. Twang guitar, a lonely whistle, and SOS in the lamps.',bg:'worlds/l_sniper.webp',p:'50% 30%',c:'#cfe86a',sp:[['round','Signal']]},
+ {id:'stillwind',h:'gasmask',n:'Stillwind',s:'Toxic dub in the last tunnel. The bass wobbles, the pipes drip, somebody breathes.',bg:'worlds/l_gasmask.webp',p:'50% 40%',c:'#c6f03a',sp:[['round','Open the valve']]},
+ {id:'pulsehaven',h:'doctor',n:'Pulsehaven',s:'Electro soul with a heartbeat for a drum. The monitor beeps in tune.',bg:'worlds/l_doctor.webp',p:'50% 40%',c:'#ff9a94',sp:[['round','Start the heart']]},
  {id:'menu',n:'Home',s:'The main theme with a smile. You are welcome, the storm is still far away.',bg:'bg_living.jpg',p:'50% 78%',c:'#ffb8e6',one:1,sp:[]},
  {id:'worlds',n:'The Storm Map',s:'Nine worlds in the dark. Each one sings with the voice of its hero.',bg:'worlds/p_storm.webp',p:'50% 60%',c:'#d6b0ff',one:1,sp:[]},
  {id:'story',n:'Orvan and the cubes',s:'Harp, clarinet and cello for the one who sat with the sleeping.',bg:'camp_bg_storm.webp',p:'50% 70%',c:'#c9a8ff',one:1,sp:[]},
@@ -128,7 +133,7 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 TR.forEach(function(t,i){var b=el('button');b.style.backgroundImage='url('+t.bg+')';b.style.backgroundPosition=t.p;b.style.backgroundSize=t.id==='worlds'?'130%':'190%';b.setAttribute('aria-label',t.n);b.onclick=function(){pick(i);};$('maps').appendChild(b);});
 var bgk=0;function pick(i){cur=i;var t=TR[i];[].forEach.call($('maps').children,function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-current',j===i?'true':'false');});var a=$('maps').children[i];$('maps').scrollTo({left:a.offsetLeft-$('maps').clientWidth/2+29,behavior:'smooth'});
  $('ti').textContent=t.n;$('sub').textContent=t.s;document.documentElement.style.setProperty('--c',t.c);bgk=1-bgk;var n=$('b'+bgk),o=$('b'+(1-bgk));n.style.backgroundImage='url('+t.bg+')';n.style.backgroundPosition=t.id==='worlds'?'50% 34%':'50% 50%';n.style.backgroundSize=t.id==='worlds'?'150%':'cover';n.classList.add('on');o.classList.remove('on');
- $('lay').classList.toggle('one',!!t.one);$('meter').style.visibility=t.one?'hidden':'';vote();moments();clearTimeout(busyT);busy=0;C.muffle(20000);C.start(t.id,{fade:.5});if(t.sp.length)C.load('m-'+t.id);if(!t.one)setTimeout(mix,60);}
+ $('lay').classList.toggle('one',!!t.one);$('meter').style.visibility=t.one?'hidden':'';vote();moments();clearTimeout(busyT);busy=0;C.muffle(20000);C.start(t.id,{fade:.5});if(t.h){C.load('v-'+t.h);HE.forEach(function(q,k){if(q[0]===t.h)choose(k,false);});}/* the hero who lives here plays */if(t.sp.length)C.load('m-'+t.id);if(!t.one)setTimeout(mix,60);}
 /* ---- votes ---- */
 var UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 21V10l5-7c1.6 0 2.4 1.2 2 2.8L13 9.5h5.6c1.5 0 2.5 1.4 2.1 2.8l-1.9 6.9c-.3 1.1-1.2 1.8-2.3 1.8H7Z"/><path d="M3 10.5V20.5"/></svg>';
 [[1,'I like it'],[-1,'Not for me']].forEach(function(v){var b=el('button','',UP);b.dataset.v=v[0];b.setAttribute('aria-label',v[1]);if(v[0]<0)b.firstChild.style.transform='rotate(180deg)';b.onclick=function(){var k=TR[cur].id;votes[k]=votes[k]===v[0]?0:v[0];try{localStorage.setItem('cots-ost-votes',JSON.stringify(votes));}catch(e){}C.core('ui');vote();};$('vote').appendChild(b);});

@@ -20,8 +20,9 @@ def pack(path,items,head):
 KB={'ogg':dict(bed=64,groove=80,hook=64,storm=64,one=96,fx=80,fxm=48),'mp3':dict(bed=96,groove=128,hook=96,storm=96,one=128,fx=112,fxm=64)}
 #            file        tonic mode   bars per part, order of parts, strongest part
 MAPS={'living':('living','D','maj',8),'arena':('','E','maj',8),'eye':('storm','E','min',8),'orbit':('orbit','C','maj',8),'crown':('crown','E','maj',8),'anchor':('glacier','G','maj',8),'canopy':('canopy','F','maj',8),'caldera':('caldera','C','min',8),
-      'menu':('menu','D','maj',8),'worlds':('worlds','F','maj',12),'story':('story','F','maj',8),'workshop':('workshop','A#','maj',8)}
-WIN={'living':'D','arena':'E','eye':'E','orbit':'C','crown':'E','anchor':'G','canopy':'F','caldera':'C','workshop':'F'}
+      'menu':('menu','D','maj',8),'worlds':('worlds','F','maj',12),'story':('story','F','maj',8),'workshop':('workshop','A#','maj',8),
+      'nightbloom':('ninja','A','min',8),'redmoon':('vampire','D','min',8),'longwatch':('sniper','G','min',8),'stillwind':('gasmask','F','min',8),'pulsehaven':('doctor','A','maj',8)}
+WIN={'living':'D','arena':'E','eye':'E','orbit':'C','crown':'E','anchor':'G','canopy':'F','caldera':'C','workshop':'F','nightbloom':'C','redmoon':'D','longwatch':'G','stillwind':'F','pulsehaven':'D'}
 PEN={'M':[0,2,4,7,9],'m':[0,3,5,7,10]}
 def fit(ch,ton,df):
     """major or minor five notes: which one rubs least with this chord"""
@@ -63,6 +64,9 @@ if __name__=='__main__':
     what=sys.argv[1:] or ['music','fx']; J=OUT+'../meta.json'; ME=json.load(open(J)) if os.path.exists(J) else {}
     names=[w for w in what if w in MAPS] or (list(MAPS) if 'music' in what else [])
     for n in names: ME[n]=music(n); ME[n]['map']=MAPS[n][0]; ME[n]['win']=WIN.get(n,'D'); os.makedirs(OUT+'../meta',exist_ok=True); json.dump(ME[n],open(OUT+f'../meta/{n}.json','w'))
+    if 'worlds_fx' in what:                                # the five worlds of the stories
+        W=dict(np.load('out_fxworld.npz'))
+        for a in ('nightbloom','redmoon','longwatch','stillwind','pulsehaven'): sprite('m-'+a,{k.split('_',1)[1]:v for k,v in W.items() if k.startswith(a+'_')})
     if 'fx' in what:
         core=dict(np.load('out_fxcore.npz')); H=dict(np.load('out_fxhero.npz')); Mp=dict(np.load('out_fxmap.npz')); B=dict(np.load('out_bank.npz')); E=dict(np.load('out_ends.npz'))
         ui=['tick','ui','back','pick','open','no','unlock']; sprite('ui',{k:core[k] for k in ui},True)

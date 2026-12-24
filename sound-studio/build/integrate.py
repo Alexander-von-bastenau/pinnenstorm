@@ -9,6 +9,8 @@ once("function unlock(){init();if(ctx&&ctx.state==='suspended')ctx.resume();}","
 once("var t=T();say('Powers down!',2,0.15);noise(","var t=T();noise(","function hero(){if(!ac||!on)return;var t=T();noise(")
 V=os.environ.get('SV','1')
 once('</body>\n</html>','<!-- New music and sound, 24-12: sound_cn.js + the folder music/. Other builds: keep this line and the CMUS_ON check in AU.unlock. -->\n<script src="sound_cn.js?v='+V+'" onerror="window.CMUS_ON=false"></script>\n</body>\n</html>','<script src="sound_cn.js')
+import re
+t=re.sub(r'sound_cn\.js\?v=\d+','sound_cn.js?v='+V,t)   # a new version number makes every phone fetch the new files
 open(p,'w',encoding='utf8',newline='').write(t); print('index.html',n0,'->',len(t),'chars')
 
 # the Storm Map: let the new sound reach the map's own small sounds

@@ -13,7 +13,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function over(o,k,f){var old=o[k];o[k]=function(){if(!window.CMUS_ON)return old?old.apply(o,arguments):undefined;if(!run())return;try{return f.apply(o,arguments);}catch(e){err(e,k);}};}
  /* which piece of music belongs to this moment */
  /* the nine worlds of the Storm Map: each has its own piece, also when the step is played on another board */
- var WORLD={snowman:'anchor',magma:'caldera',druid:'canopy',graviton:'orbit',ninja:'eye',vampire:'crown',gasmask:'arena',sniper:'living',doctor:'living'};
+ var WORLD={snowman:'anchor',magma:'caldera',druid:'canopy',graviton:'orbit',ninja:'nightbloom',vampire:'redmoon',gasmask:'stillwind',sniper:'longwatch',doctor:'pulsehaven'};
  function step(g){return g&&g.camp&&g.camp.st||null;}
  function mapOf(g){var p=g.pins||{},c=g.camp,q=step(g);if(q)return WORLD[q.w]||'living';if(g.ws||p.ws)return 'workshop';if(g.tutorial)return 'living';if(c&&!g.daily)return c.k?'living':'workshop';if(p.kind&&MAPT[p.kind])return MAPT[p.kind];return p.lw?'eye':'arena';}
  function inMatch(){var g=g0();return !!(g&&g.phase&&g.phase!=='over'&&!shown('ovTitle')&&!shown('ovPick')&&!shown('ovBattle')&&!shown('ovRival')&&!shown('ovDaily')&&!shown('ovRanked')&&!shown('ovStep')&&!shown('ovCamp')&&!shown('ovReward')&&!shown('ovScene')&&!shown('ovStory'));}
@@ -103,7 +103,8 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function frac(g,p){return clamp(g.hp[p]/(g.mx&&g.mx[p]||g.max||1),0,2);}
  function left(g,p){var n=0;try{g.balls[p].forEach(function(b){if(b&&!b.used)n++;});}catch(e){}return n;}
  function bs(b){var o=BM.get(b);if(!o){o={};BM.set(b,o);}return o;}
- function newMatch(g){S={g:g,turn:-1,round:-1,ph:'',lead:0,t0:now(),aim:now(),tot:Math.max(1,left(g,0)+left(g,1)),amb:now()+6};HOT=false;var id=mapOf(g);load('m-'+id);var hs={};try{g.balls.forEach(function(a){a.forEach(function(b){hs[b.h.id]=1;});});}catch(e){}unload(/^m-/.test('')?/^$/:new RegExp('^(m-(?!'+id+'$)|end-)'));var L=[];Object.keys(hs).forEach(function(h){L.push('v-'+h,'h-'+h);});L.push('end-'+((META[id]||{}).win||'D'));(function nx(){var n=L.shift();if(!n)return;var p=load(n);(p||Promise.resolve()).then(function(){setTimeout(nx,60);});})();}
+ function newMatch(g){S={g:g,turn:-1,round:-1,ph:'',lead:0,t0:now(),aim:now(),tot:Math.max(1,left(g,0)+left(g,1)),amb:now()+6};HOT=false;var id=mapOf(g),me0=S;/* some places have a sign of their own when a match begins */
+   load('m-'+id).then(function(b){if(b&&b.h.sp.round&&S===me0&&run()&&now()-me0.t0<6)play('m-'+id,'round',{g:0.8,pri:5,at:Math.max(now()+0.05,me0.t0+0.9)});});var hs={};try{g.balls.forEach(function(a){a.forEach(function(b){hs[b.h.id]=1;});});}catch(e){}unload(/^m-/.test('')?/^$/:new RegExp('^(m-(?!'+id+'$)|end-)'));var L=[];Object.keys(hs).forEach(function(h){L.push('v-'+h,'h-'+h);});L.push('end-'+((META[id]||{}).win||'D'));(function nx(){var n=L.shift();if(!n)return;var p=load(n);(p||Promise.resolve()).then(function(){setTimeout(nx,60);});})();}
  /* the first match on a map opens with its theme; a rematch opens with another part */
  var OP={};function opening(id){var n=META[id].parts,k=OP[id]=(OP[id]==null?0:OP[id]+1);return n>3?[0,2,1,3][k%4]:0;}
  function mood(g){try{var p=g.pins;if(p.kind==='living'&&window.LS&&LS.st){var n=LS.st(p).n;return n>=5?2:n>=3?1:0;}if(p.lw)return Math.min(2,Math.floor((p[0].lwt||0)/4));}catch(e){}return 0;}
@@ -112,7 +113,6 @@ if(!DEMO&&window.AU&&window.SND)(function(){
    if(!first&&!solo&&S.turn!==g.turn){var mine=my(g.turn);core(mine?'turnme':'turnyou',{g:0.75,at:now()+0.12,r:g.mode==='duo'&&g.turn?0.89:1,pri:3});}
    if(!first&&!solo&&me>=0&&S.lead<0&&dif>0.01){core('lead',{pri:6,at:now()+0.3});duck(0.55,0.7,0.4);}if(Math.abs(dif)>0.01)S.lead=dif;
    if(!first&&!solo&&!S.last&&(l0+l1===1||g.sd)){S.last=1;core('last',{pri:8,at:now()+0.25});duck(0.18,1.7,0.8);}
-   if(first&&MU.id==='arena')mapFx('round',{g:0.8,at:now()+0.3});
    var m=mood(g);if(MU.id==='living'&&!first){if(m>(S.mood||0))mapFx('mood',{g:0.9,pri:5,at:now()+0.5});else mapFx('band',{g:0.8,at:now()+0.55});}S.mood=m;}
  function flight(g){var lv=g.live,id=MU.id,W1=window.W||432;
    (lv.balls||[]).forEach(function(b){if(!b)return;var q=bs(b),pan=panOf(b.x);

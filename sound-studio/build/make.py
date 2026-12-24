@@ -1,7 +1,7 @@
 import json,base64,subprocess,sys
 B='/home/claude/build/'; VER=sys.argv[1] if len(sys.argv)>1 else '1'
 s=open(B+'sound_src.js',encoding='utf8').read(); g=open(B+'game_src.js',encoding='utf8').read(); import glob,os; M={os.path.basename(f)[:-5]:json.load(open(f)) for f in sorted(glob.glob(B+'meta/*.json'))}
-HOT={'living':3,'arena':4,'eye':5,'orbit':3,'crown':5,'anchor':3,'canopy':3,'caldera':4}
+HOT={'living':3,'arena':4,'eye':5,'orbit':3,'crown':5,'anchor':3,'canopy':3,'caldera':4,'nightbloom':3,'redmoon':3,'longwatch':3,'stillwind':3,'pulsehaven':3}
 R={}
 for k,m in M.items():
     q={x:m[x] for x in('bpm','bpb','bars','per','ton','base','mode','pen','parts','st','len','win')}; q['bpm']=int(q['bpm']) if q['bpm']==int(q['bpm']) else q['bpm']

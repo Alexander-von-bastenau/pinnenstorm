@@ -8,7 +8,7 @@ Nothing in this folder is loaded by the game. The game only uses `arena/sound_cn
 |---|---|
 | `studio/t_<piece>.py` | one piece of music each (notes, instruments, mix) in four layers: bed, groove, hook, storm |
 | `studio/heroes.py` | the nine hero voices: instrument and short motif in scale steps, plus the storm call (1 1 2 3 5) |
-| `studio/fx_core.py`, `fx_hero.py`, `fx_map.py` | the sound effects: everywhere, per hero, per map |
+| `studio/fx_core.py`, `fx_hero.py`, `fx_map.py`, `fx_world.py` | the sound effects: everywhere, per hero, per map, per world without a map |
 | `studio/inst.py`, `kit.py`, `song.py`, `studio.py`, `dsp.c` | instruments, drums, notation, synthesisers, mixing |
 | `studio/export.py` | cuts everything into small packs for the game (Ogg Opus and MP3) |
 | `build/sound_src.js` | the player in the browser: loading, layers, crystals, ducking, volume |
@@ -33,8 +33,8 @@ for r in vcsl vsco; do (cd $r; git sparse-checkout init --no-cone; cp /home/clau
 ## Change or add something
 1. Write or change `t_<piece>.py`, then `python3 t_<piece>.py` (about a minute, prints loudness per layer).
 2. `python3 score.py <piece>` must report 0 notes to look at, or only notes that are meant (blue notes, passing notes).
-3. `python3 export.py <piece>` (new piece: add it to `MAPS` and `WIN` in `export.py`). Effects: `python3 fx_run.py fx_core`, then `python3 export.py fx`.
-4. New map: add its `pins.kind` to `MAPT` in `build/game_src.js`. New hero: add motif and voice in `heroes.py`, effects in `fx_hero.py`.
+3. `python3 export.py <piece>` (new piece: add it to `MAPS` and `WIN` in `export.py`). Effects: `python3 fx_run.py fx_core`, then `python3 export.py fx` (worlds: `fx_world` and `worlds_fx`).
+4. New map: add its `pins.kind` to `MAPT` in `build/game_src.js`. World of a hero: change `WORLD` there. Rain and wind: `AMB` in `build/sound_src.js`. New hero: add motif and voice in `heroes.py`, effects in `fx_hero.py`.
 5. `python3 make.py <version>`: raise the version every time the sound files change, otherwise phones keep the old ones.
 6. Copy `music/`, `sound_cn.js` and `soundtrack.html` to `arena/`, run `SV=<version> python3 integrate.py /home/claude/repo/arena/`, then the tests over a local web server (opened from disk the game plays the classic sound on purpose).
 
