@@ -4,7 +4,9 @@
       Nobody there? Then one of the 60 AI rivals (rivals/battle.js), always with his AI badge. When nobody else has the game open it only looks 3 seconds.
       You can stop while it looks. Once somebody is found you cannot refuse: leaving is a loss.
    3. VS SCREEN for every Battle: who, which heroes, what you win or lose, and only now the map.
-   4. PROFILE PLATE on the home screen: round portrait, name and trophies. */
+   4. PROFILE PLATE on the home screen: round portrait, name and trophies.
+   5. LOCKED HEROES (Jeffrey 24-12): a hero you have not won yet is a black shape with a rim of light in his own colour, on the Heroes page and in his sheet.
+      The first time you see him after winning him, he comes to life with a flash. Training, the Daily and duels with a friend keep all heroes in colour: there you can try everyone. */
 (function(){
 'use strict';
 var CR=window.COTS_RANKED,RV=window.RIV,D=window.RIVALS;if(!CR||!RV||!D||typeof HEROES==='undefined')return;
@@ -32,6 +34,9 @@ var css=document.createElement('style');css.id='matchCss';css.textContent=[
 '#cnTeam .sl{display:flex;gap:7px}#cnTeam .sl i{display:block;width:48px;height:48px;border-radius:50%;background:#120b3a;border:2.5px solid #ffd23a;overflow:hidden}#cnTeam .sl img{width:100%;height:100%;object-fit:contain;transform:scale(.92)}',
 '@media(max-width:350px){#cnTeam{gap:8px;padding:7px 10px}#cnTeam .sl i{width:40px;height:40px}#cnTeam b{font-size:16px}}',
 '.cnHc.tmIn{box-shadow:0 0 0 2.5px #ffd23a,0 0 16px #ffd23a88!important}.cnHc.tmIn:before{content:"";position:absolute;z-index:2;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#ffd23a url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath d=\'M6 12.500l4 4 8-9\' fill=\'none\' stroke=\'%23231040\' stroke-width=\'3.600\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") center/20px;box-shadow:0 2px 4px #000a}',
+/* locked: black shape, rim of light in the colour of the hero */
+'#cnPg_heroes .cnHc.hoLk{background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--c,#8b5cff) 46%,#1b1260) 0%,#150d4a 58%,#0b0733 100%);box-shadow:none;border-color:color-mix(in srgb,var(--c,#8b5cff) 55%,#1b1260)}#cnPg_heroes .cnHc.hoLk img,#cnSheet .hh.hoLk img{filter:brightness(0) drop-shadow(0 0 1px var(--c,#8b5cff)) drop-shadow(0 0 5px var(--c,#8b5cff))}#cnPg_heroes .cnHc.hoLk b{color:#d9d2ff}#cnPg_heroes .cnHc.hoLk:after{content:"";position:absolute;right:5px;top:5px;width:26px;height:26px;background:url(worlds/tokens.webp) 100% 100%/300% 300%;filter:drop-shadow(0 1px 2px #000)}#cnSheet .hoWhy{margin:10px 0 2px;font:800 14px/1.35 Nunito,system-ui;color:#ffe27a;text-align:center}',
+'#cnPg_heroes .cnHc.hoIn img{animation:hoIn 1.5s ease-out both}#cnPg_heroes .cnHc.hoIn{animation:hoCard 1.5s ease-out both}@keyframes hoIn{0%,28%{filter:brightness(0) drop-shadow(0 0 5px var(--c,#8b5cff));transform:none}46%{filter:brightness(3.2) drop-shadow(0 0 18px #fff);transform:scale(1.16)}100%{filter:brightness(1) drop-shadow(0 3px 4px #0008);transform:none}}@keyframes hoCard{0%,28%{box-shadow:none}46%{box-shadow:0 0 0 4px #fff,0 0 44px var(--c,#8b5cff)}100%{}}@media(prefers-reduced-motion:reduce){#cnPg_heroes .cnHc.hoIn,#cnPg_heroes .cnHc.hoIn img{animation:none}}',
 '.tmPut{margin-top:12px;padding:11px 10px 12px;border-radius:16px;background:#ffffff12;text-align:center}.tmPut p{margin:0 0 8px;font:800 14px/1.3 Nunito,system-ui;color:#fff}.tmPut .r{display:flex;justify-content:center;gap:12px}',
 'html body .tmPut button{display:flex!important;flex-direction:column;align-items:center;gap:3px;width:84px!important;min-width:0!important;min-height:86px!important;margin:0!important;padding:6px 2px!important;border-radius:16px!important;background:#1a1258!important;border:2.5px solid #7a5cf0!important;box-shadow:none!important;color:#fff!important;font:400 13px/1.1 "Lilita One",system-ui!important;text-shadow:none!important}html body .tmPut button.on{border-color:#ffd23a!important;background:#3a2a10!important}html body .tmPut button:active{transform:scale(.95)}.tmPut img{width:50px;height:50px;object-fit:contain}',
 /* Battle button: your team */
@@ -59,6 +64,19 @@ function paint(force){var t=team(),k=t.join()+own().length,f=full(t),d=$('cnTeam
   document.querySelectorAll('#cnPg_heroes .cnHc[data-h]').forEach(function(c){c.classList.toggle('tmIn',t.indexOf(c.getAttribute('data-h'))>=0);});
   var b=$('bCpu');if(b){var s=b.querySelector('.tmB');if(!s||s.dataset.k!==f.join()+(ball(f[0])||'').length){if(!s){s=document.createElement('span');s.className='tmB';b.appendChild(s);}s.dataset.k=f.join()+(ball(f[0])||'').length;s.innerHTML=f.map(function(id){return '<img alt="" src="'+ball(id)+'">';}).join('');}}
   lastKey=k;}
+/* heroes you have not won yet */
+var KS='cots-hero-seen';
+function lock(){var o=own(),cs=document.querySelectorAll('#cnPg_heroes .cnHc[data-h]'),pg=$('cnPg_heroes'),see=null;try{see=JSON.parse(ls(KS)||'null');}catch(e){}
+  if(!Array.isArray(see)){see=o.slice();ls(KS,JSON.stringify(see));}/* what you already had needs no show */
+  var q=cs.length?cs[0].getBoundingClientRect():null,vis=!!(q&&q.width>0&&q.left>=0&&q.left<innerWidth&&getComputedStyle(pg).visibility!=='hidden'&&!document.querySelector('.ov.show:not(#ovTitle)')),add=0;
+  cs.forEach(function(c){var id=c.getAttribute('data-h'),own1=o.indexOf(id)>=0,nw=own1&&see.indexOf(id)<0;c.classList.toggle('hoLk',!own1||(nw&&!vis));
+    if(nw&&vis){see.push(id);add=1;c.classList.add('hoIn');setTimeout(function(){c.classList.remove('hoIn');},1700);try{setTimeout(function(){AU.gold?AU.gold():AU.tick&&AU.tick();navigator.vibrate&&navigator.vibrate(30);},600);}catch(e){}}});
+  if(add)ls(KS,JSON.stringify(see));}
+var LH='';document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.cnHc[data-h]');if(c)LH=c.getAttribute('data-h');},true);
+(function watch(n){var s=$('cnSheet');if(!s){if(n<40)setTimeout(function(){watch(n+1);},500);return;}
+  new MutationObserver(function(){var h=s.querySelector('.hh');if(!h||!LH||h.dataset.lk||s.classList.contains('cnPv'))return;h.dataset.lk='1';if(own().indexOf(LH)>=0)return;h.classList.add('hoLk');
+    var done=false;try{done=CAMP.prog()>=CAMP.nodes.length;}catch(e){}if(done)return;/* then worlds/team.js says where he lives */
+    var d=document.createElement('div');d.className='hoWhy';d.textContent='Finish the first chapter. Then you can win '+hname(LH)+' on the Storm Map.';h.insertAdjacentElement('afterend',d);}).observe(s,{childList:true});})(0);
 /* in the sheet of a hero: three places, tap one to put him there */
 function sheetBox(id){var s=$('cnSheet');if(!s||!s.classList.contains('open')||s.classList.contains('cnPv')||own().indexOf(id)<0)return;var o=s.querySelector('.tmPut');if(o)o.remove();
   var t=team(),inT=t.indexOf(id)>=0,d=document.createElement('div');d.className='tmPut';
@@ -66,7 +84,7 @@ function sheetBox(id){var s=$('cnSheet');if(!s||!s.classList.contains('open')||s
   var hh=s.querySelector('.hh');if(hh)hh.insertAdjacentElement('afterend',d);else s.appendChild(d);
   d.querySelectorAll('button').forEach(function(b){b.onclick=function(e){e.stopPropagation();put(+b.dataset.s,id);try{navigator.vibrate&&navigator.vibrate(15);AU.tick&&AU.tick();}catch(x){}sheetBox(id);};});}
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cnPg_heroes .cnHc[data-h]');if(c)setTimeout(function(){sheetBox(c.getAttribute('data-h'));},20);});
-var HB=$('cnHBody');if(HB)new MutationObserver(function(){paint();}).observe(HB,{childList:true});
+var HB=$('cnHBody');if(HB)new MutationObserver(function(){paint();lock();}).observe(HB,{childList:true});
 
 /* ---------------- press Battle ---------------- */
 var ov=document.createElement('div');ov.id='ovSeek';ov.className='ov';ov.setAttribute('role','dialog');document.body.appendChild(ov);
@@ -99,5 +117,5 @@ window.COTS_MATCH={open:open,stop:stop,team:team,put:put,busy:function(){return 
 
 /* phone back button and the house button stop the search */
 var _bk=window.cnBack;window.cnBack=function(){if(S&&!S.done){var b=ov.querySelector('button');if(b)b.click();return true;}if(S&&S.done)return true;return _bk?_bk.apply(this,arguments):false;};
-function loop(){bar();paint(false);var s=$('cnHSub');if(s&&/^Tap a hero to read/.test(s.textContent))s.textContent='Tap a hero: powers and Battle team';}loop();setInterval(loop,800);
+function loop(){bar();paint(false);lock();var s=$('cnHSub');if(s&&/^Tap a hero to read/.test(s.textContent))s.textContent='Tap a hero: powers and Battle team';}loop();setInterval(loop,800);
 })();
