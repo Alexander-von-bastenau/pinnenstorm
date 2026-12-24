@@ -405,7 +405,7 @@ function open(o) { OPT = o || {}; ST = load(); ST.healed = ST.healed || {}; buil
   else { W.forEach(function (q) { q.lit = 1; q.pop = 1; }); mode = 'sys'; if (w) spin = Math.PI / 2 - w.a; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); C.d *= 0.45; go('sys'); if (o && o.world && w && o.land) { go('focus', w); target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); go('land', w, true); } else if (o && o.world && w) go('focus', w); else if (!ST.tip) { ST.tip = 1; save(); setTimeout(function () { if (mode === 'sys') hint('Spin the storm', 'Drag to turn it. Tap a world to fly there.', 6500); }, 1300); } }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
 function close(quiet) { if (!isOpen()) return; root.classList.remove('cine'); hold(false); mode = 'off'; root.classList.remove('show'); document.documentElement.classList.remove('wmOpen'); el.wmLand.classList.remove('on'); landed = false; cancelAnimationFrame(raf); raf = 0; if (!quiet && OPT.onClose) OPT.onClose(); }
-window.COTS_WORLDS = { open: open, close: close, back: back, isOpen: isOpen, worlds: D.worlds,
+window.COTS_WORLDS = { snd: snd, open: open, close: close, back: back, isOpen: isOpen, worlds: D.worlds,
   heal: function (id, on) { if (!isOpen()) ST = load(); ST.healed = ST.healed || {}; if (on === false) delete ST.healed[id]; else ST.healed[id] = 1; save(); }, healed: function (id) { if (!isOpen()) ST = load(); return !!(ST.healed && ST.healed[id]); },
   go: function (m, id) { var w = W.filter(function (q) { return q.d.id === id; })[0]; if (m === 'ground') ground(false); else go(m, w); },
   /* for tests: advance the clock without waiting */

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a2a">
+<meta name="robots" content="noindex">
+<title>Children of the Storm: the soundtrack</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--c:#6fe6ff;--ink:#0d0a2a;--gold:#ffd23a}
+html,body{margin:0;height:100%;background:var(--ink);color:#fff;font:700 14px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.bg{position:absolute;inset:0;z-index:-2;background:#0d0a2a center/cover no-repeat;opacity:0;transition:opacity .9s}
+.bg.on{opacity:1}
+#veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d0a2ae6 0,#0d0a2a8c 17%,#0d0a2a00 34%,#0d0a2a00 56%,#0d0a2ae0 80%,#0d0a2a 100%)}
+#flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+/* the worlds, on a string */
+#maps{display:flex;gap:4px;overflow-x:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 4px;scrollbar-width:none;flex:none;scroll-snap-type:x proximity}
+#maps::-webkit-scrollbar{display:none}
+#maps button{flex:none;width:58px;height:58px;border-radius:50%;background:#241a63 center/cover;border:3px solid #ffffff2e;position:relative;transition:transform .25s,border-color .25s;scroll-snap-align:center;transform:scale(.84)}
+#maps button.on{border-color:var(--gold);transform:scale(1);box-shadow:0 0 22px #ffd23a66}
+#maps button svg{width:30px;height:30px;display:block;margin:auto}
+#head{padding:6px 18px 0;display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:10px;flex:none}
+h1{font:400 clamp(27px,8.4vw,38px)/1 "Lilita One",system-ui;margin:0;-webkit-text-stroke:6px #1b0f4a;paint-order:stroke fill;text-wrap:balance}
+#sub{grid-column:1/-1;margin:5px 0 0;color:#cfc8ff;font-weight:700;text-wrap:pretty}
+#vote{display:flex;gap:4px;margin-top:-4px}
+#vote button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#b8aef0}
+#vote svg{width:25px;height:25px}
+#vote button[aria-pressed=true]{color:#1b0f4a;background:var(--gold)}
+#vote button[data-v="-1"][aria-pressed=true]{background:#ff7f9a}
+/* the stage */
+#stage{flex:1 1 auto;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;left:0;right:0;top:2px;text-align:center;pointer-events:none;font:400 19px/1.25 "Lilita One",system-ui;-webkit-text-stroke:5px #1b0f4a;paint-order:stroke fill;transition:opacity .5s}
+#hint.off{opacity:0}
+/* the storm meter: a bolt you pull */
+#meter{flex:none;padding:0 18px;position:relative}
+#meter .lb{display:flex;justify-content:space-between;color:#a99be6;font-size:12px;font-weight:800;pointer-events:none}
+#meter .lb span{transition:color .2s}
+#meter .lb .on{color:#fff}
+#rng{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:none;margin:0;display:block;touch-action:pan-y}
+#rng::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#5fe0ff,#8b5cff 45%,#ff5fd0 72%,#ffd23a) no-repeat,#ffffff24;background-size:var(--p,0%) 100%,100% 100%}
+#rng::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#5fe0ff,#8b5cff 45%,#ff5fd0 72%,#ffd23a) no-repeat,#ffffff24;background-size:var(--p,0%) 100%,100% 100%}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;border:4px solid #fff;background:var(--gold);box-shadow:0 0 18px #ffd23ab0}
+#rng::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:4px solid #fff;background:var(--gold);box-shadow:0 0 18px #ffd23ab0}
+#lay{display:flex;gap:7px;flex:none;padding:2px 18px 0}
+#lay button{flex:1;min-height:44px;color:#cfc8ff;font-weight:800;font-size:13px;position:relative;padding-top:9px;opacity:.45}
+#lay button::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:4px;background:#ffffff22}
+#lay button i{position:absolute;left:0;top:0;height:6px;border-radius:4px;background:var(--k);width:100%;transform-origin:left;transform:scaleX(var(--l,0))}
+#lay button[aria-pressed=true]{opacity:1}
+#lay.one{visibility:hidden}
+/* the moments */
+#mom{display:flex;gap:8px;overflow-x:auto;flex:none;padding:8px 18px 10px;scrollbar-width:none}
+#mom::-webkit-scrollbar{display:none}
+#mom button{flex:none;min-height:44px;padding:0 17px;border-radius:22px 9px 22px 9px;background:#1b1150cc;border:2px solid #7c63e8;font-weight:800;white-space:nowrap}
+#mom button.sp{border-color:var(--c);color:var(--c)}
+#mom button:active{transform:translateY(2px);background:#35208f}
+/* the band */
+#band{flex:none;display:flex;align-items:flex-end;justify-content:center;height:112px;padding:0 10px;position:relative}
+#band button{flex:1 1 0;min-width:0;height:112px;position:relative;transition:flex-grow .25s cubic-bezier(.2,1.6,.4,1)}
+#band img{position:absolute;left:50%;bottom:-62px;height:204px;width:auto;transform:translateX(-50%);transition:transform .25s cubic-bezier(.2,1.6,.4,1),filter .2s;filter:brightness(.62) saturate(.8);pointer-events:none;transform-origin:50% 60%}
+#band button.on{flex-grow:1.75;z-index:2}
+#band button.on img{transform:translateX(-50%) translateY(-12px) scale(1.1);filter:drop-shadow(0 0 13px var(--h))}
+#foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d0a2a;padding:4px 18px calc(env(safe-area-inset-bottom) + 8px);position:relative;z-index:3}
+#foot a,#foot button{min-height:44px;display:inline-flex;align-items:center;color:var(--gold);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* the door */
+#door{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 26px calc(env(safe-area-inset-bottom) + 46px);background:linear-gradient(#0d0a2a00 35%,#0d0a2ae8 74%),url(bg_living.jpg) center 22%/cover}
+#door h1{font-size:clamp(38px,12vw,56px)}
+#door p{max-width:33ch;color:#ded8ff;margin:12px 0 22px;font-size:16px}
+#door button{min-height:60px;min-width:220px;border-radius:30px 12px 30px 12px;background:linear-gradient(#ffe27a,#f5a91d);color:#3a1d00;font:400 25px/1 "Lilita One",system-ui;box-shadow:0 7px 0 #a8620c,0 14px 34px #0009}
+#door button:active{transform:translateY(5px);box-shadow:0 2px 0 #a8620c}
+#door small{margin-top:16px;color:#a99be6;font-weight:700}
+#door.gone{display:none}
+#say{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);z-index:6;background:#fff;color:#1b0f4a;padding:9px 16px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#say.on{opacity:1}
+@media (max-height:700px){#band{height:84px}#band button{height:80px}#band img{height:150px;bottom:-50px}#sub{display:none}#maps button{width:50px;height:50px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* laptop: the same column, the storm fades out at both sides */
+@media (min-width:720px){#band{clip-path:inset(-90px -40px 0)}#app{max-width:700px;padding:0 90px;-webkit-mask-image:linear-gradient(90deg,#0000,#000 90px,#000 calc(100% - 90px),#0000);mask-image:linear-gradient(90deg,#0000,#000 90px,#000 calc(100% - 90px),#0000)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg on" id="b0"></div><div class="bg" id="b1"></div><div id="veil"></div>
+  <nav id="maps" aria-label="Music"></nav>
+  <div id="head"><h1 id="ti"></h1><div id="vote" role="group" aria-label="Your vote"></div><p id="sub"></p></div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="Crystals you can ring with your finger. Each one is a note of the chosen hero."></canvas><div id="hint">Swipe over the crystals</div></div>
+  <div id="meter"><input id="rng" type="range" min="0" max="100" value="0" aria-label="How wild is the storm"><div class="lb" aria-hidden="true"><span>Aiming</span><span>Shot</span><span>Storm</span><span>Hurricane</span></div></div>
+  <div id="lay" role="group" aria-label="Layers of the music"></div>
+  <div id="mom" role="group" aria-label="Moments of a match"></div>
+  <div id="band" role="group" aria-label="Heroes"></div>
+  <div id="foot"><button id="copy">Copy my votes</button><a href="./">Play the game</a></div>
+  <div id="say" role="status"></div><div id="flash"></div>
+  <div id="door"><h1>The sound of the storm</h1><p>Twelve pieces of music, nine heroes who each play their own instrument, and every blow of a match. Turn your sound on.</p><button id="go">Listen</button><small>Phone on silent? Switch the ringer on first.</small></div>
+</div>
+<script>
+window.CMUS_DEMO={m:1,s:1};
+</script>
+<script src="sound_cn.js?v=/*VER*/"></script>
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i);},C=window.CMUS;
+var TR=[
+ {id:'living',n:'The Living Storm',s:'Neon orchestra. The main theme: brass, strings and synths that chase the ball.',bg:'bg_living.jpg',p:'50% 24%',c:'#6fe6ff',sp:[['strike','Thunder crystal'],['wind','Side wind'],['mood','She wakes up']]},
+ {id:'arena',n:'Storm Arena',s:'Chiptune rock. The tune you already know, now with a real band.',bg:'camp_bg_storm.webp',p:'50% 40%',c:'#ffd23a',sp:[['round','New match'],['coin','Gold crystal']]},
+ {id:'eye',n:'Eye of the Storm',s:'Melodic drum and bass. In the middle the storm holds its breath.',bg:'bg_storm.jpg',p:'50% 3%',c:'#c79bff',sp:[['rod','Lightning rod'],['return','Return stroke'],['link','Wire reaches the Eye']]},
+ {id:'orbit',n:'Event Horizon',s:'Space disco. Notes that bend, like everything near a black hole.',bg:'bg_orbit.jpg',p:'50% 96%',c:'#a99bff',sp:[['nova','Supernova'],['seal','Break a seal']]},
+ {id:'crown',n:'The Shattered Crown',s:'A royal waltz on ice, with trap drums under the floor.',bg:'bg_crown.jpg',p:'50% 47%',c:'#bfefff',sp:[['open','Crack the ice'],['crack2','Splinter']]},
+ {id:'canopy',n:'Spore-Lung Canopy',s:'Organic house. Kalimba, log drums and a pad that breathes in and out.',bg:'bg_canopy.jpg',p:'50% 4%',c:'#a8ff7a',sp:[['gulp','Swallowed'],['spit','Spat out']]},
+ {id:'caldera',n:'Hungry Caldera',s:'Lava brass. A slow, heavy stomp for a monster with a grin.',bg:'bg_caldera.jpg',p:'50% 98%',c:'#ff9a4a',sp:[['erupt','Eruption']]},
+ {id:'anchor',n:'Frost Anchor',s:'Winter funk. Slap bass, sleigh bells and a horn section in scarves.',bg:'bg_glacier.jpg',p:'50% 3%',c:'#8fe8ff',sp:[['freeze','Caught by the anchor'],['go','Break free']]},
+ {id:'menu',n:'Home',s:'The main theme with a smile. You are welcome, the storm is still far away.',bg:'bg_living.jpg',p:'50% 78%',c:'#ffb8e6',one:1,sp:[]},
+ {id:'worlds',n:'The Storm Map',s:'Nine worlds in the dark. Each one sings with the voice of its hero.',bg:'worlds/p_storm.webp',p:'50% 60%',c:'#d6b0ff',one:1,sp:[]},
+ {id:'story',n:'Orvan and the cubes',s:'Harp, clarinet and cello for the one who sat with the sleeping.',bg:'camp_bg_storm.webp',p:'50% 70%',c:'#c9a8ff',one:1,sp:[]},
+ {id:'workshop',n:'Guild Workshop',s:'A clockwork band. Everything ticks, clanks and grins.',bg:'ws_hall.jpg',p:'50% 50%',c:'#ffcf7a',one:1,sp:[['drum','Drum'],['pad','Jump pad'],['rift','Rift'],['boom','Cannon']]}];
+var HE=[['ninja','Ninja','#c04fd8'],['snowman','Snowman','#8fd3ff'],['sniper','Sniper','#a8c040'],['doctor','Doctor','#ff8f7a'],['graviton','Graviton','#6b5bff'],['gasmask','Gasmask','#a8e030'],['magma','Magmaniac','#ff7a1a'],['vampire','Vampira','#e0385c'],['druid','Druid','#6fd04a']];
+var MO=[['shot','Shot'],['ult','Ultimate'],['heart','Stormheart'],['slow','Slow motion'],['combo','Combo'],['ko','Knock out'],['last','Last ball'],['win','Victory'],['lose','Defeat']];
+var LA=[['bed','Bed','#6fe6ff'],['groove','Groove','#8b7bff'],['hook','Melody','#ff7fd8'],['storm','Storm','#ffd23a']];
+var cur=0,hero=0,lev=0,off={},votes={},busy=0,busyT=null;try{votes=JSON.parse(localStorage.getItem('cots-ost-votes')||'{}');}catch(e){}
+function now(){return C.ctx()?C.ctx().currentTime:0;}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+/* ---- worlds ---- */
+TR.forEach(function(t,i){var b=el('button');b.style.backgroundImage='url('+t.bg+')';b.style.backgroundPosition=t.p;b.style.backgroundSize=t.id==='worlds'?'130%':'190%';b.setAttribute('aria-label',t.n);b.onclick=function(){pick(i);};$('maps').appendChild(b);});
+var bgk=0;function pick(i){cur=i;var t=TR[i];[].forEach.call($('maps').children,function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-current',j===i?'true':'false');});var a=$('maps').children[i];$('maps').scrollTo({left:a.offsetLeft-$('maps').clientWidth/2+29,behavior:'smooth'});
+ $('ti').textContent=t.n;$('sub').textContent=t.s;document.documentElement.style.setProperty('--c',t.c);bgk=1-bgk;var n=$('b'+bgk),o=$('b'+(1-bgk));n.style.backgroundImage='url('+t.bg+')';n.style.backgroundPosition=t.id==='worlds'?'50% 34%':'50% 50%';n.style.backgroundSize=t.id==='worlds'?'150%':'cover';n.classList.add('on');o.classList.remove('on');
+ $('lay').classList.toggle('one',!!t.one);$('meter').style.visibility=t.one?'hidden':'';vote();moments();clearTimeout(busyT);busy=0;C.muffle(20000);C.start(t.id,{fade:.5});if(t.sp.length)C.load('m-'+t.id);if(!t.one)setTimeout(mix,60);}
+/* ---- votes ---- */
+var UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 21V10l5-7c1.6 0 2.4 1.2 2 2.8L13 9.5h5.6c1.5 0 2.5 1.4 2.1 2.8l-1.9 6.9c-.3 1.1-1.2 1.8-2.3 1.8H7Z"/><path d="M3 10.5V20.5"/></svg>';
+[[1,'I like it'],[-1,'Not for me']].forEach(function(v){var b=el('button','',UP);b.dataset.v=v[0];b.setAttribute('aria-label',v[1]);if(v[0]<0)b.firstChild.style.transform='rotate(180deg)';b.onclick=function(){var k=TR[cur].id;votes[k]=votes[k]===v[0]?0:v[0];try{localStorage.setItem('cots-ost-votes',JSON.stringify(votes));}catch(e){}C.core('ui');vote();};$('vote').appendChild(b);});
+function vote(){[].forEach.call($('vote').children,function(b){b.setAttribute('aria-pressed',votes[TR[cur].id]===+b.dataset.v?'true':'false');});}
+function say(t){var s=$('say');s.textContent=t;s.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){s.classList.remove('on');},1900);}
+$('copy').onclick=function(){var up=[],dn=[];TR.forEach(function(t){if(votes[t.id]===1)up.push(t.n);if(votes[t.id]===-1)dn.push(t.n);});if(!up.length&&!dn.length){say('Vote first with the thumbs');return;}
+ var x='Children of the Storm music\n'+(up.length?'I like: '+up.join(', ')+'\n':'')+(dn.length?'Not for me: '+dn.join(', '):'');function old(){var a=el('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy');say('Copied. Paste it in a message');}catch(e){say('Copy did not work here');}a.remove();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(function(){say('Copied. Paste it in a message');},old);else old();};
+/* ---- layers and storm meter ---- */
+LA.forEach(function(l){var b=el('button','','<i></i>'+l[1]);b.style.setProperty('--k',l[2]);b.setAttribute('aria-pressed','true');b.onclick=function(){off[l[0]]=!off[l[0]];b.setAttribute('aria-pressed',off[l[0]]?'false':'true');mix();};$('lay').appendChild(b);});
+function want(){var v=lev;return {bed:1,groove:Math.min(1,.5+v*1.5),hook:Math.min(1,.34+v*1.98),storm:v<.34?0:Math.min(1,(v-.34)*1.7)};}
+function mix(){if(TR[cur].one)return;var w=want(),o={};LA.forEach(function(l,i){o[l[0]]=off[l[0]]?0:w[l[0]];$('lay').children[i].style.setProperty('--l',o[l[0]].toFixed(2));});C.levels(o);C.hot(lev>.9);}
+$('rng').oninput=function(){lev=this.value/100;this.style.setProperty('--p',this.value+'%');var k=lev<.17?0:lev<.5?1:lev<.84?2:3;[].forEach.call(document.querySelectorAll('.lb span'),function(s,i){s.classList.toggle('on',i===k);});mix();};
+/* ---- heroes ---- */
+HE.forEach(function(h,i){var b=el('button','','<img alt="" src="worlds/h_'+h[0]+'.webp">');b.style.setProperty('--h',h[2]);b.setAttribute('aria-label',h[1]);b.onclick=function(){choose(i,true);};$('band').appendChild(b);});
+function choose(i,play){hero=i;[].forEach.call($('band').children,function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i?'true':'false');});var h=HE[i][0];C.load('h-'+h);if(play){C.load('v-'+h).then(function(){C.duck(.55,1.4,.5);C.motif(h,{g:1});});pulse(.6);}}
+/* ---- moments ---- */
+function moments(){var m=$('mom');m.innerHTML='';TR[cur].sp.forEach(function(q){var b=el('button','sp',q[1]);b.onclick=function(){big(q[0]);C.mapFx(q[0],{pri:8});};m.appendChild(b);});MO.forEach(function(q){var b=el('button','',q[1]);b.onclick=function(){moment(q[0]);};m.appendChild(b);});m.scrollLeft=0;}
+function big(n){var l={strike:1,rod:1,'return':1,nova:1,erupt:1,boom:1}[n];C.duck(l?.22:.6,l?1.2:.4,.5);if(l)pulse(1,true);else pulse(.5);}
+function moment(k){var h=HE[hero][0],t=now(),i;if(busy&&k!=='win'&&k!=='lose')return;pulse(.7);
+ if(k==='shot'){C.core('launch',{pri:6});C.heroFx(h,'go',{pri:5});for(i=0;i<26;i++)(function(i){setTimeout(function(){ring(i,1);},420+Math.pow(i,.92)*92+Math.random()*40);})(i);setTimeout(function(){C.core('combo1',{g:.8});},1300);setTimeout(function(){C.core('combo2',{g:.8});},2150);setTimeout(function(){C.core('drain',{g:.7});C.core('stream');},3050);setTimeout(function(){C.core('beam2',{pri:6});},3850);setTimeout(function(){C.core('impact3',{pri:7});C.duck(.42,.6,.4);pulse(1,true);},4100);}
+ else if(k==='ult'){C.duck(.26,1.6,.5);C.core('launchU',{g:.9,pri:8});C.heroFx(h,'ult',{pri:9,at:t+.06});setTimeout(function(){pulse(1,true);},h==='sniper'?430:420);}
+ else if(k==='heart'){C.core('heart',{pri:9});C.duck(.12,1.7,.7);setTimeout(function(){pulse(1,true);},170);}
+ else if(k==='slow'){C.core('slowin',{pri:7});C.muffle(620,.07);C.duck(.5,1.1,.4);setTimeout(function(){C.muffle(20000,.05);C.core('slowhit',{pri:8});C.core('gold',{g:.7});pulse(1,true);},1300);}
+ else if(k==='combo'){C.core('combo'+(1+(moment.c=((moment.c||0)+1)%3)),{pri:5});}
+ else if(k==='ko'){C.core('ko',{pri:9});C.duck(.04,1.8,.6);setTimeout(function(){pulse(1,true);},300);}
+ else if(k==='last'){C.core('last',{pri:8});C.duck(.18,1.7,.8);}
+ else{var w=k==='win',m=C.meta[TR[cur].id];clearTimeout(busyT);busy=1;C.stop(.5);C.load('end-'+(m.win||'D')).then(function(){var a=now()+.35;C.play('end-'+(m.win||'D'),k,{g:.9,pri:9,at:a});if(w)C.motif(h,{at:a+2.08,beat:60/138,g:.85,key:{ton:m.ton,base:m.base,sc:'maj',pen:'M'}});setTimeout(function(){pulse(1,w);},w?2100:400);busyT=setTimeout(function(){busy=0;C.start(TR[cur].id,{soft:1.2});setTimeout(mix,80);},w?6200:6000);});}}
+/* ---- the crystals: a spiral like the arm of a storm, low notes inside, high notes outside ---- */
+var cv=$('cv'),x=cv.getContext('2d'),W=0,H=0,D=1,P=[],PT=[],BO=[],lvl=0,an=null,buf=null,down={},T0=performance.now(),PU=0;
+function size(){var r=cv.getBoundingClientRect();D=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;P=[];var n=26,cx=W/2,cy=H*.53,a=Math.min(W*.44,220),b=Math.min(H*.42,220);for(var i=0;i<n;i++){var u=i/(n-1),r2=.15+.85*Math.pow(u,.8),an2=-1.2+u*9.4;P.push({x:cx+Math.cos(an2)*a*r2,y:cy+Math.sin(an2)*b*r2,l:0,w:Math.random()*6,s:9+4*u});}}
+window.addEventListener('resize',size);
+/* leave the page: silence; come back: go on */
+document.addEventListener('visibilitychange',function(){var c=C.ctx();if(!c)return;try{if(document.hidden)c.suspend();else c.resume();}catch(e){}});
+function ring(i,soft){var p=P[i];if(!p)return;p.l=1;C.crystal(i,{h:HE[hero][0],pan:(p.x/W*2-1)*.5});if(i%7===6)C.core('gold',{g:.45,gap:.05});for(var k=0;k<5;k++)PT.push({x:p.x,y:p.y,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150-30,t:0,c:HE[hero][2]});}
+function pulse(v,bolt){PU=Math.max(PU,v);if(bolt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){var f=$('flash');f.style.transition='none';f.style.opacity=.34;requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.transition='opacity .5s';f.style.opacity=0;});});}for(var k=0;k<3;k++){var pts=[],px=W*(.2+.6*Math.random()),py=-10;while(py<H){pts.push([px,py]);px+=(Math.random()-.5)*60;py+=18+Math.random()*22;}BO.push({p:pts,t:0});}}}
+function hit(e){var r=cv.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top,d=down[e.pointerId],q=d?d.p:null,st=q?Math.max(1,Math.ceil(Math.hypot(a-q[0],b-q[1])/10)):1;for(var s=1;s<=st;s++){var u=s/st,X=q?q[0]+(a-q[0])*u:a,Y=q?q[1]+(b-q[1])*u:b,best=-1,bd=27;P.forEach(function(p,i){var z=Math.hypot(p.x-X,p.y-Y);if(z<bd){bd=z;best=i;}});if(best>=0&&(!d||d.k!==best)){ring(best);if(d)d.k=best;}else if(best<0&&d)d.k=-1;}if(d)d.p=[a,b];}
+cv.addEventListener('pointerdown',function(e){down[e.pointerId]={p:null,k:-1};try{cv.setPointerCapture(e.pointerId);}catch(z){}hit(e);var r=cv.getBoundingClientRect();down[e.pointerId].p=[e.clientX-r.left,e.clientY-r.top];$('hint').classList.add('off');});
+cv.addEventListener('pointermove',function(e){if(down[e.pointerId])hit(e);});['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(e){delete down[e.pointerId];});});
+function crystal(p,i,t){var s=p.s*(1+p.l*.5+PU*.12),h=HE[hero][2],g=i%7===6;x.save();x.translate(p.x,p.y+Math.sin(t*1.3+p.w)*2.5);x.rotate(Math.sin(t*.7+p.w)*.12);x.shadowColor=g?'#ffd23a':h;x.shadowBlur=(8+22*p.l+10*lvl)*D;x.fillStyle=p.l>.04?'#ffffff':g?'#ffcf3f':h;x.beginPath();x.moveTo(0,-s*1.35);x.lineTo(s*.78,-s*.3);x.lineTo(s*.5,s*1.05);x.lineTo(-s*.5,s*1.05);x.lineTo(-s*.78,-s*.3);x.closePath();x.fill();x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(0,-s*1.35);x.lineTo(-s*.78,-s*.3);x.lineTo(-s*.1,-s*.1);x.closePath();x.fill();x.fillStyle='rgba(20,8,70,.28)';x.beginPath();x.moveTo(-s*.1,-s*.1);x.lineTo(s*.78,-s*.3);x.lineTo(s*.5,s*1.05);x.closePath();x.fill();x.lineWidth=2;x.strokeStyle='#1b0f4a';x.beginPath();x.moveTo(0,-s*1.35);x.lineTo(s*.78,-s*.3);x.lineTo(s*.5,s*1.05);x.lineTo(-s*.5,s*1.05);x.lineTo(-s*.78,-s*.3);x.closePath();x.stroke();x.restore();}
+var last=0;function frame(ms){requestAnimationFrame(frame);var t=(ms-T0)/1000,dt=Math.min(.05,t-last);last=t;if(!W)return;
+ if(!an&&C.ctx()&&C._lim()){try{an=C.ctx().createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.6;C._lim().connect(an);buf=new Uint8Array(an.frequencyBinCount);}catch(e){an=null;}}
+ if(an){an.getByteFrequencyData(buf);var s=0;for(var i=1;i<9;i++)s+=buf[i];lvl+=(s/8/255-lvl)*.35;}
+ x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+ /* the arm of the storm */x.lineCap='round';x.lineJoin='round';x.strokeStyle=TR[cur].c;for(var k=0;k<2;k++){x.globalAlpha=(k?.55:.14)+lvl*.25;x.lineWidth=k?1.6:9+lvl*22;x.beginPath();P.forEach(function(p,i){if(!i)x.moveTo(p.x,p.y);else{var q=P[i-1],n=P[Math.max(0,i-2)],o=P[Math.min(P.length-1,i+1)];x.bezierCurveTo(q.x+(p.x-n.x)/6,q.y+(p.y-n.y)/6,p.x-(o.x-q.x)/6,p.y-(o.y-q.y)/6,p.x,p.y);}});x.stroke();}x.globalAlpha=1;
+ P.forEach(function(p,i){crystal(p,i,t);p.l=Math.max(0,p.l-dt*2.6);});
+ PT=PT.filter(function(q){q.t+=dt;if(q.t>.6)return false;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=240*dt;x.globalAlpha=1-q.t/.6;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,2.4,0,7);x.fill();return true;});
+ BO=BO.filter(function(b){b.t+=dt;if(b.t>.35)return false;x.globalAlpha=1-b.t/.35;[['#8b5cff',9],['#fff',2.4]].forEach(function(z){x.strokeStyle=z[0];x.lineWidth=z[1];x.beginPath();b.p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});return true;});x.globalAlpha=1;PU=Math.max(0,PU-dt*1.8);}
+size();requestAnimationFrame(frame);choose(3,false);
+$('go').onclick=function(){C.wake();$('door').classList.add('gone');C.preload();var w=/[?&]t=(\w+)/.exec(location.search),i=0;if(w)TR.forEach(function(t,j){if(t.id===w[1])i=j;});pick(i);$('rng').value=34;$('rng').oninput();size();};
+window.OST={pick:pick,choose:choose,moment:moment,ring:ring};
+})();
+</script>
+</body>
+</html>

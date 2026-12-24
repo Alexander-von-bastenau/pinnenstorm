@@ -106,7 +106,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 24-12 02:11</div>
+  <div id="ver">arena v1 · 24-12 02:46</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -210,7 +210,7 @@ var AU=(function(){
     sfx=ctx.createGain();sfx.gain.value=0.7*sv;sfx.connect(master);
     rev=makeVerb();mrev=ctx.createGain();mrev.gain.value=mv;mrev.connect(rev);var rg=ctx.createGain();rg.gain.value=0.28;rev.connect(rg);rg.connect(master);
     noiseBuf=makeNoise(false);brownBuf=makeNoise(true);startAmbience();startMusic();}
-  function unlock(){init();if(ctx&&ctx.state==='suspended')ctx.resume();}
+  function unlock(){if(window.CMUS_ON==null){window.CMUS_ON=true;try{window.CMUS_ON=localStorage.getItem('cots-sound')!=='classic';}catch(e){}}if(window.CMUS_ON)return;/* 24-12: sound_cn.js plays; this engine is the Classic sound style */init();window.__auctx=ctx;if(ctx&&ctx.state==='suspended')ctx.resume();}
   ['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,unlock,{passive:true});});
   function env(g,t,a,peak,d,sus){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(sus||0.0001,t+a+d);}
   function osc(type,f,t,dur,peak,dest,a,toVerb){var o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,a||0.003,peak,dur);o.connect(g);g.connect(dest||sfx);if(toVerb)g.connect(rev);o.start(t);o.stop(t+(a||0.003)+dur+0.05);return o;}
@@ -502,7 +502,7 @@ var SND=(function(){
   function bull(){if(!ac||!on)return;var t=T();noise(t,0.08,0.5,2500,3);[0,7,12,19].forEach(function(x,j){tone(hz(72+x),t+j*0.06,0.4,'square',0.1);});say('Bullseye!',3,0.2);}
   function hits(k){if(!ac||!on)return;var t=T(),n=Math.min(8,2+k/10);for(var j=0;j<n;j++)tone(hz(72+[0,4,7,12,16,19,24,28][j]),t+j*0.05,0.25,'square',0.08+k/2000);noise(t,0.3,0.15,8000,2);}
   function charge(){if(!ac||!on)return;var t=T();tone(110,t,0.9,'sawtooth',0.12,sfx,880);tone(220,t,0.9,'square',0.05,sfx,1760);noise(t,0.9,0.12,3000,1);tone(hz(84),t+0.9,0.4,'triangle',0.2);}
-  function hero(){if(!ac||!on)return;var t=T();say('Powers down!',2,0.15);noise(t,0.15,0.6,2500,4);tone(420,t,0.5,'sawtooth',0.12,sfx,70);tone(880,t,0.08,'square',0.1);}
+  function hero(){if(!ac||!on)return;var t=T();noise(t,0.15,0.6,2500,4);tone(420,t,0.5,'sawtooth',0.12,sfx,70);tone(880,t,0.08,'square',0.1);}
   var riser=null,pw=0;
   function power(score,tier){if(!ac||!on)return;
     if(!riser){var o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';o2.detune.value=7;
@@ -9432,5 +9432,7 @@ window.WSG=(function(){
 <script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js"></script>
 <!-- Storm Map, 23-12: the worlds after Chapter 1. Everything is in the folder worlds/. Other builds: keep this line. -->
 <script src="worlds/worlds_data.js"></script><script src="worlds/worlds_gl.js"></script><script src="worlds/worlds.js"></script><script src="worlds/stories_data.js"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js"></script>
+<!-- New music and sound, 24-12: sound_cn.js + the folder music/. Other builds: keep this line and the CMUS_ON check in AU.unlock. -->
+<script src="sound_cn.js?v=1" onerror="window.CMUS_ON=false"></script>
 </body>
 </html>

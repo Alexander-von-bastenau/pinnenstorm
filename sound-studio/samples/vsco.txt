@@ -1,0 +1,17 @@
+/Miscellania Raw/Misc 1/
+/Percussion/*.wav
+/Percussion/Glock/
+/Percussion/Marimba/
+/Percussion/Xylo/
+/Percussion/Timpani/
+/Strings/Harp/
+/Strings/Violin Section/
+/Strings/Cello Section/
+/Brass/
+/Strings/Viola Section/
+/Strings/Solo Contrabass/Pizz/
+/Strings/Solo Violin/Arco Vib/
+/Strings/Solo Violin/Pizz/
+/Woodwinds/
+/Keys/Organ/
+/Miscellania Raw/Misc 2/

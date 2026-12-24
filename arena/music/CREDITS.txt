@@ -1,0 +1,13 @@
+Children of the Storm - music and sound effects (December 2026)
+Studio: Rival Kin
+
+Composed, arranged and produced for this game by Claude (AI) for Jeffrey Adriaens and David Rimbaut,
+with feedback from ChatGPT, Gemini and Grok. No existing songs, loops or recordings of other music were used.
+
+Instrument samples (both CC0 1.0, no royalties and no credit needed, named here as a thank you):
+- VS Chamber Orchestra: Community Edition, Versilian Studios - https://github.com/sgossner/VSCO-2-CE
+- Versilian Community Sample Library (VCSL), Versilian Studios - https://github.com/sgossner/VCSL
+All synthesisers, drum machines, storms, crystals and hero voices were made with our own code.
+
+Files: <piece>-<part>.<ogg|mp3>.bin = 8 bars in four layers (bed, groove, hook, storm),
+m-<map> = sounds of a map, h-<hero> = abilities, v-<hero> = the hero's crystal voice, core / ui = everywhere.
