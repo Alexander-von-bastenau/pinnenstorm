@@ -160,13 +160,16 @@ function tryIt(s){if(s.h==='kid')return;TRY=s.id;applyMenus();img(s,'b');img(s,'
   if(bak!=null)CFG.cpuLvl=bak;var c=$('fxTry');c.querySelector('span').textContent=s.n;c.classList.add('on');}
 function endTry(){if(!TRY)return;var s=BY[TRY];TRY='';applyMenus();$('fxTry').classList.remove('on');if(s){SEL=s.h;LOOK=s.id;}setTimeout(function(){try{cnGo(0,false);}catch(e){}render();},60);}
 var _lm=window.leaveToMenu;window.leaveToMenu=function(){var r=_lm.apply(this,arguments);if(TRY)endTry();return r;};
+/* 24-12 (David): a look you only tried stayed on your hero when you left the trial with the house button, the back button or the tabs.
+   Now the trial lives only as long as its own Training match: no match, no trial. */
+var tryOff=0;setInterval(function(){if(!TRY){tryOff=0;return;}var g=window.G,t=$('ovTitle'),on=!!(g&&g.testMode&&g.mode==='cpu'&&!(t&&t.classList.contains('show')));if(on&&!(window.pickState&&$('ovPick')&&$('ovPick').classList.contains('show'))){tryOff=0;return;}if(++tryOff<2)return;tryOff=0;TRY='';applyMenus();$('fxTry').classList.remove('on');},250);
 (function(){var b=document.createElement('button');b.id='fxTry';b.innerHTML='<i>‹</i> Shop · <span></span>';b.onclick=function(){try{leaveToMenu();}catch(e){endTry();}};document.body.appendChild(b);
   /* a normal match that starts another way ends the trial */
   var _ng=window.newGame;window.newGame=newGame=function(mode,picks){if(TRY&&!(picks&&picks[0]&&picks[0][0]===picks[0][1])){TRY='';applyMenus();$('fxTry').classList.remove('on');}return _ng.apply(this,arguments);};})();
 
 /* ---------------- icons ---------------- */
 var gid=0;
-var FLUX='<svg class="fxI" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 26 11 21 28H11L6 11Z" fill="#1fc7f0" stroke="#0b1140" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 2 26 11H6Z" fill="#9af4ff"/><path d="M6 11h7l-2 17Z" fill="#0f8fd6"/><path d="M26 11h-6l1 17Z" fill="#5fe0ff"/><path d="M18.300 8.500 11.500 18h4.200l-1.900 7L21 15h-4.300Z" fill="#ffe27a" stroke="#0b1140" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+var FLUX='<img class="fxI" alt="Flux" src="'+DIR+'flux.webp">';/* 24-12: storm whirl, drawn by ChatGPT, chosen by Jeffrey (David: the old crystal was too basic) */
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.800 2.800 5.900 6.400.800-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.800Z"/></svg>';
 var LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.500a5 5 0 0 1 10 0V10h1.500v10.500h-13V10Zm2.400 0h5.200V7.500a2.600 2.600 0 0 0-5.200 0Z" fill="currentColor"/></svg>';
 
@@ -198,7 +201,7 @@ var css=[
 'html body #cnPg_shop .fxL{position:relative!important;width:88px!important;height:92px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;filter:drop-shadow(0 4px 0 #06041c)}#cnPg_shop.few .fxL{width:80px!important}',
 '#cnPg_shop .fxL s{position:absolute;inset:0;clip-path:polygon(50% 0,96% 24%,84% 88%,50% 100%,16% 88%,4% 24%);background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 85%,#fff),var(--rc) 45%,color-mix(in srgb,var(--rc) 55%,#120a3a));text-decoration:none}#cnPg_shop .fxL s:after{content:"";position:absolute;inset:3px;clip-path:inherit;background:linear-gradient(155deg,#33238c 0 34%,#1b1160 34% 66%,#0e0840 66%)}',
 '#cnPg_shop .fxL img{position:absolute;left:15%;top:10%;width:70%;height:62%;object-fit:contain;pointer-events:none}#cnPg_shop .fxL.k img{object-position:50% 100%}',
-'#cnPg_shop .fxL span{position:absolute;left:0;right:0;bottom:5px;display:flex;align-items:center;justify-content:center;gap:2px;font:400 14px "Lilita One",system-ui;color:#fff;text-shadow:0 1px 0 #000,0 0 5px #000}#cnPg_shop .fxL span .fxI{width:15px;height:15px}#cnPg_shop .fxL span.w{font-size:12px;color:#ffe27a}',
+'#cnPg_shop .fxL span{position:absolute;left:0;right:0;bottom:5px;display:flex;align-items:center;justify-content:center;gap:2px;font:400 14px "Lilita One",system-ui;color:#fff;text-shadow:0 1px 0 #000,0 0 5px #000}#cnPg_shop .fxL span .fxI{position:static;width:15px;height:15px;inset:auto;margin:0;transform:none;filter:none}#cnPg_shop .fxL span.w{font-size:12px;color:#ffe27a}',
 '#cnPg_shop .fxL.on{transform:translateY(-6px)}#cnPg_shop .fxL.on s{filter:brightness(1.25)}html body #cnPg_shop .fxL.on{filter:drop-shadow(0 0 9px var(--rc)) drop-shadow(0 4px 0 #06041c)}',
 /* actions */
 '#cnPg_shop .fxAct{display:flex;gap:10px;justify-content:center;padding:10px 14px calc(88px + env(safe-area-inset-bottom,0px))}',
@@ -316,7 +319,7 @@ var shw=document.createElement('div');shw.id='fxShow';shw.setAttribute('role','d
 function close(){shw.classList.remove('on');shw.innerHTML='';SHOW=null;}
 function earnSheet(){var d=false;try{d=!!COTS_DEV();}catch(e){}
   function row(t,n){return '<div class="rw"><span>'+t+'</span><b>'+FLUX+'+'+n+'</b></div>';}
-  shw.innerHTML='<div class="in"><h3>Earn Flux</h3><p>Flux comes from playing. It buys looks, never power.</p>'+row('Finish a Battle or an online duel',EARN.match)+row('Win it',EARN.win)+row('First Daily of the day',EARN.daily)+(!Object.keys(get().own).length?'<p style="margin-top:12px">Your first Rare look costs only '+FIRST+'.</p>':'')
+  shw.innerHTML='<div class="in"><h3>Earn Flux</h3><p>Play and collect Flux.</p>'+row('Finish a Battle or an online duel',EARN.match)+row('Win it',EARN.win)+row('First Daily of the day',EARN.daily)+(!Object.keys(get().own).length?'<p style="margin-top:12px">Your first Rare look costs only '+FIRST+'.</p>':'')
    +'<div class="bt"><button class="fxB" data-x="play">Play now</button><button class="fxB g" data-x="x">Close</button></div>'
    +(d?'<div class="tst"><p>Only for Jeffrey and David</p><div class="bt" style="margin-top:0"><button class="fxB g" data-x="add">+3,000 test</button><button class="fxB g" data-x="zero">Start over</button></div></div>':'')+'</div>';
   shw.classList.add('on');}
