@@ -1,0 +1,1412 @@
+{
+"ninja/pick.1": {
+"take": "1",
+"spoken": 1.264,
+"length": 1.39
+},
+"ninja/pick.2": {
+"take": "1",
+"spoken": 1.945,
+"length": 2.08
+},
+"ninja/pick.3": {
+"take": "117",
+"spoken": 1.094,
+"length": 1.22
+},
+"ninja/go.1": {
+"take": "2",
+"spoken": 0.743,
+"length": 0.87
+},
+"ninja/go.2": {
+"take": "1",
+"spoken": 0.703,
+"length": 0.83
+},
+"ninja/go.3": {
+"take": "1",
+"spoken": 0.706,
+"length": 0.84
+},
+"ninja/map.1": {
+"take": "1",
+"spoken": 1.236,
+"length": 1.37
+},
+"ninja/map.2": {
+"take": "1",
+"spoken": 1.115,
+"length": 1.25
+},
+"ninja/ult.1": {
+"take": "1",
+"spoken": 0.803,
+"length": 0.93
+},
+"ninja/ult.2": {
+"take": "2",
+"spoken": 1.757,
+"length": 1.89
+},
+"ninja/big.1": {
+"take": "2",
+"spoken": 1.143,
+"length": 1.27
+},
+"ninja/big.2": {
+"take": "1",
+"spoken": 0.801,
+"length": 0.93
+},
+"ninja/big.3": {
+"take": "1",
+"spoken": 1.623,
+"length": 1.75
+},
+"ninja/miss.1": {
+"take": "1",
+"spoken": 0.877,
+"length": 1.01
+},
+"ninja/miss.2": {
+"take": "1",
+"spoken": 1.301,
+"length": 1.43
+},
+"ninja/hurt.1": {
+"take": "2",
+"spoken": 1.099,
+"length": 1.23
+},
+"ninja/hurt.2": {
+"take": "1",
+"spoken": 1.92,
+"length": 2.05
+},
+"ninja/taunt.1": {
+"take": "2",
+"spoken": 1.219,
+"length": 1.35
+},
+"ninja/taunt.2": {
+"take": "2",
+"spoken": 1.266,
+"length": 1.4
+},
+"ninja/win.1": {
+"take": "1",
+"spoken": 0.872,
+"length": 1.0
+},
+"ninja/win.2": {
+"take": "3",
+"spoken": 1.54,
+"length": 1.67
+},
+"ninja/lose.1": {
+"take": "1",
+"spoken": 1.451,
+"length": 1.58
+},
+"ninja/lose.2": {
+"take": "1",
+"spoken": 2.156,
+"length": 2.29
+},
+"ninja/idle.1": {
+"take": "1",
+"spoken": 1.596,
+"length": 1.73
+},
+"snowman/pick.1": {
+"take": "1",
+"spoken": 1.691,
+"length": 1.76
+},
+"snowman/pick.2": {
+"take": "1",
+"spoken": 1.749,
+"length": 1.82
+},
+"snowman/pick.3": {
+"take": "1",
+"spoken": 2.139,
+"length": 2.21
+},
+"snowman/go.1": {
+"take": "1",
+"spoken": 1.46,
+"length": 1.53
+},
+"snowman/go.2": {
+"take": "1",
+"spoken": 1.038,
+"length": 1.11
+},
+"snowman/go.3": {
+"take": "126",
+"spoken": 2.572,
+"length": 2.64
+},
+"snowman/map.1": {
+"take": "1",
+"spoken": 1.066,
+"length": 1.14
+},
+"snowman/map.2": {
+"take": "1",
+"spoken": 1.542,
+"length": 1.61
+},
+"snowman/ult.1": {
+"take": "1",
+"spoken": 1.184,
+"length": 1.25
+},
+"snowman/ult.2": {
+"take": "3",
+"spoken": 1.363,
+"length": 1.43
+},
+"snowman/big.1": {
+"take": "1",
+"spoken": 1.007,
+"length": 1.08
+},
+"snowman/big.2": {
+"take": "1",
+"spoken": 1.114,
+"length": 1.18
+},
+"snowman/big.3": {
+"take": "1",
+"spoken": 1.655,
+"length": 1.72
+},
+"snowman/miss.1": {
+"take": "1",
+"spoken": 1.39,
+"length": 1.46
+},
+"snowman/miss.2": {
+"take": "1",
+"spoken": 1.603,
+"length": 1.67
+},
+"snowman/hurt.1": {
+"take": "1",
+"spoken": 0.878,
+"length": 0.95
+},
+"snowman/hurt.2": {
+"take": "1",
+"spoken": 1.175,
+"length": 1.24
+},
+"snowman/taunt.1": {
+"take": "2",
+"spoken": 0.945,
+"length": 1.02
+},
+"snowman/taunt.2": {
+"take": "1",
+"spoken": 1.419,
+"length": 1.49
+},
+"snowman/win.1": {
+"take": "3",
+"spoken": 1.38,
+"length": 1.45
+},
+"snowman/win.2": {
+"take": "1",
+"spoken": 1.766,
+"length": 1.84
+},
+"snowman/lose.1": {
+"take": "1",
+"spoken": 2.551,
+"length": 2.62
+},
+"snowman/lose.2": {
+"take": "1",
+"spoken": 2.081,
+"length": 2.15
+},
+"snowman/idle.1": {
+"take": "1",
+"spoken": 1.349,
+"length": 1.42
+},
+"sniper/pick.1": {
+"take": "1",
+"spoken": 1.82,
+"length": 2.12
+},
+"sniper/pick.2": {
+"take": "1",
+"spoken": 2.176,
+"length": 2.48
+},
+"sniper/pick.3": {
+"take": "1",
+"spoken": 2.055,
+"length": 2.36
+},
+"sniper/go.1": {
+"take": "1",
+"spoken": 1.031,
+"length": 1.33
+},
+"sniper/go.2": {
+"take": "1",
+"spoken": 1.581,
+"length": 1.88
+},
+"sniper/go.3": {
+"take": "1",
+"spoken": 2.175,
+"length": 2.48
+},
+"sniper/map.1": {
+"take": "1",
+"spoken": 1.311,
+"length": 1.61
+},
+"sniper/map.2": {
+"take": "1",
+"spoken": 1.673,
+"length": 1.97
+},
+"sniper/ult.1": {
+"take": "1",
+"spoken": 0.909,
+"length": 1.21
+},
+"sniper/ult.2": {
+"take": "1",
+"spoken": 1.187,
+"length": 1.49
+},
+"sniper/big.1": {
+"take": "1",
+"spoken": 1.338,
+"length": 1.64
+},
+"sniper/big.2": {
+"take": "1",
+"spoken": 1.887,
+"length": 2.19
+},
+"sniper/big.3": {
+"take": "1",
+"spoken": 1.932,
+"length": 2.23
+},
+"sniper/miss.1": {
+"take": "1",
+"spoken": 1.239,
+"length": 1.54
+},
+"sniper/miss.2": {
+"take": "1",
+"spoken": 2.022,
+"length": 2.32
+},
+"sniper/hurt.1": {
+"take": "1",
+"spoken": 0.983,
+"length": 1.28
+},
+"sniper/hurt.2": {
+"take": "3",
+"spoken": 1.466,
+"length": 1.77
+},
+"sniper/taunt.1": {
+"take": "1",
+"spoken": 1.464,
+"length": 1.76
+},
+"sniper/taunt.2": {
+"take": "1",
+"spoken": 1.895,
+"length": 2.2
+},
+"sniper/win.1": {
+"take": "1",
+"spoken": 1.131,
+"length": 1.43
+},
+"sniper/win.2": {
+"take": "1",
+"spoken": 2.452,
+"length": 2.75
+},
+"sniper/lose.1": {
+"take": "1",
+"spoken": 3.252,
+"length": 3.55
+},
+"sniper/lose.2": {
+"take": "1",
+"spoken": 2.056,
+"length": 2.36
+},
+"sniper/idle.1": {
+"take": "1",
+"spoken": 2.486,
+"length": 2.79
+},
+"doctor/pick.1": {
+"take": "1",
+"spoken": 1.251,
+"length": 1.31
+},
+"doctor/pick.2": {
+"take": "1",
+"spoken": 1.369,
+"length": 1.43
+},
+"doctor/pick.3": {
+"take": "1",
+"spoken": 1.223,
+"length": 1.28
+},
+"doctor/go.1": {
+"take": "2",
+"spoken": 1.138,
+"length": 1.2
+},
+"doctor/go.2": {
+"take": "3",
+"spoken": 1.02,
+"length": 1.08
+},
+"doctor/go.3": {
+"take": "1",
+"spoken": 0.931,
+"length": 0.99
+},
+"doctor/map.1": {
+"take": "1",
+"spoken": 0.841,
+"length": 0.9
+},
+"doctor/map.2": {
+"take": "1",
+"spoken": 0.771,
+"length": 0.83
+},
+"doctor/ult.1": {
+"take": "1",
+"spoken": 0.86,
+"length": 0.92
+},
+"doctor/ult.2": {
+"take": "1",
+"spoken": 1.052,
+"length": 1.11
+},
+"doctor/big.1": {
+"take": "1",
+"spoken": 0.856,
+"length": 0.92
+},
+"doctor/big.2": {
+"take": "3",
+"spoken": 0.957,
+"length": 1.02
+},
+"doctor/big.3": {
+"take": "1",
+"spoken": 1.115,
+"length": 1.18
+},
+"doctor/miss.1": {
+"take": "1",
+"spoken": 0.884,
+"length": 0.94
+},
+"doctor/miss.2": {
+"take": "1",
+"spoken": 1.234,
+"length": 1.29
+},
+"doctor/hurt.1": {
+"take": "1",
+"spoken": 1.207,
+"length": 1.27
+},
+"doctor/hurt.2": {
+"take": "1",
+"spoken": 1.928,
+"length": 1.99
+},
+"doctor/taunt.1": {
+"take": "1",
+"spoken": 0.956,
+"length": 1.02
+},
+"doctor/taunt.2": {
+"take": "2",
+"spoken": 1.099,
+"length": 1.16
+},
+"doctor/win.1": {
+"take": "1",
+"spoken": 0.928,
+"length": 0.99
+},
+"doctor/win.2": {
+"take": "1",
+"spoken": 1.751,
+"length": 1.81
+},
+"doctor/lose.1": {
+"take": "1",
+"spoken": 1.6,
+"length": 1.66
+},
+"doctor/lose.2": {
+"take": "2",
+"spoken": 2.038,
+"length": 2.1
+},
+"doctor/idle.1": {
+"take": "3",
+"spoken": 1.28,
+"length": 1.34
+},
+"graviton/pick.1": {
+"take": "1",
+"spoken": 1.216,
+"length": 1.72
+},
+"graviton/pick.2": {
+"take": "1",
+"spoken": 2.092,
+"length": 2.59
+},
+"graviton/pick.3": {
+"take": "1",
+"spoken": 1.861,
+"length": 2.36
+},
+"graviton/go.1": {
+"take": "2",
+"spoken": 1.836,
+"length": 2.34
+},
+"graviton/go.2": {
+"take": "1",
+"spoken": 1.08,
+"length": 1.58
+},
+"graviton/go.3": {
+"take": "1",
+"spoken": 0.986,
+"length": 1.49
+},
+"graviton/map.1": {
+"take": "1",
+"spoken": 1.981,
+"length": 2.48
+},
+"graviton/map.2": {
+"take": "1",
+"spoken": 1.226,
+"length": 1.73
+},
+"graviton/ult.1": {
+"take": "1",
+"spoken": 1.087,
+"length": 1.59
+},
+"graviton/ult.2": {
+"take": "3",
+"spoken": 0.977,
+"length": 1.48
+},
+"graviton/big.1": {
+"take": "1",
+"spoken": 0.833,
+"length": 1.33
+},
+"graviton/big.2": {
+"take": "1",
+"spoken": 1.121,
+"length": 1.62
+},
+"graviton/big.3": {
+"take": "1",
+"spoken": 1.17,
+"length": 1.67
+},
+"graviton/miss.1": {
+"take": "1",
+"spoken": 1.93,
+"length": 2.43
+},
+"graviton/miss.2": {
+"take": "1",
+"spoken": 1.802,
+"length": 2.3
+},
+"graviton/hurt.1": {
+"take": "1",
+"spoken": 1.267,
+"length": 1.77
+},
+"graviton/hurt.2": {
+"take": "1",
+"spoken": 1.275,
+"length": 1.78
+},
+"graviton/taunt.1": {
+"take": "118",
+"spoken": 0.813,
+"length": 1.31
+},
+"graviton/taunt.2": {
+"take": "1",
+"spoken": 1.022,
+"length": 1.52
+},
+"graviton/win.1": {
+"take": "1",
+"spoken": 1.135,
+"length": 1.64
+},
+"graviton/win.2": {
+"take": "1",
+"spoken": 1.502,
+"length": 2.0
+},
+"graviton/lose.1": {
+"take": "2",
+"spoken": 1.662,
+"length": 2.16
+},
+"graviton/lose.2": {
+"take": "1",
+"spoken": 1.208,
+"length": 1.71
+},
+"graviton/idle.1": {
+"take": "1",
+"spoken": 3.079,
+"length": 3.58
+},
+"gasmask/pick.1": {
+"take": "1",
+"spoken": 1.679,
+"length": 1.88
+},
+"gasmask/pick.2": {
+"take": "1",
+"spoken": 1.05,
+"length": 1.25
+},
+"gasmask/pick.3": {
+"take": "3",
+"spoken": 1.001,
+"length": 1.2
+},
+"gasmask/go.1": {
+"take": "1",
+"spoken": 0.908,
+"length": 1.11
+},
+"gasmask/go.2": {
+"take": "2",
+"spoken": 1.13,
+"length": 1.33
+},
+"gasmask/go.3": {
+"take": "1",
+"spoken": 1.554,
+"length": 1.75
+},
+"gasmask/map.1": {
+"take": "3",
+"spoken": 0.839,
+"length": 1.04
+},
+"gasmask/map.2": {
+"take": "3",
+"spoken": 0.854,
+"length": 1.05
+},
+"gasmask/ult.1": {
+"take": "1",
+"spoken": 1.192,
+"length": 1.39
+},
+"gasmask/ult.2": {
+"take": "1",
+"spoken": 0.994,
+"length": 1.19
+},
+"gasmask/big.1": {
+"take": "1",
+"spoken": 1.191,
+"length": 1.39
+},
+"gasmask/big.2": {
+"take": "1",
+"spoken": 1.449,
+"length": 1.65
+},
+"gasmask/big.3": {
+"take": "1",
+"spoken": 1.113,
+"length": 1.31
+},
+"gasmask/miss.1": {
+"take": "3",
+"spoken": 1.466,
+"length": 1.67
+},
+"gasmask/miss.2": {
+"take": "1",
+"spoken": 1.113,
+"length": 1.31
+},
+"gasmask/hurt.1": {
+"take": "1",
+"spoken": 1.06,
+"length": 1.26
+},
+"gasmask/hurt.2": {
+"take": "2",
+"spoken": 0.893,
+"length": 1.09
+},
+"gasmask/taunt.1": {
+"take": "1",
+"spoken": 0.786,
+"length": 0.99
+},
+"gasmask/taunt.2": {
+"take": "1",
+"spoken": 1.428,
+"length": 1.63
+},
+"gasmask/win.1": {
+"take": "3",
+"spoken": 1.194,
+"length": 1.39
+},
+"gasmask/win.2": {
+"take": "1",
+"spoken": 1.623,
+"length": 1.82
+},
+"gasmask/lose.1": {
+"take": "1",
+"spoken": 1.854,
+"length": 2.05
+},
+"gasmask/lose.2": {
+"take": "1",
+"spoken": 2.307,
+"length": 2.51
+},
+"gasmask/idle.1": {
+"take": "3",
+"spoken": 1.465,
+"length": 1.66
+},
+"magma/pick.1": {
+"take": "3",
+"spoken": 1.334,
+"length": 1.47
+},
+"magma/pick.2": {
+"take": "1",
+"spoken": 1.825,
+"length": 1.96
+},
+"magma/pick.3": {
+"take": "1",
+"spoken": 1.915,
+"length": 2.05
+},
+"magma/go.1": {
+"take": "125",
+"spoken": 1.305,
+"length": 1.44
+},
+"magma/go.2": {
+"take": "1",
+"spoken": 1.152,
+"length": 1.29
+},
+"magma/go.3": {
+"take": "3",
+"spoken": 1.038,
+"length": 1.18
+},
+"magma/map.1": {
+"take": "2",
+"spoken": 1.441,
+"length": 1.58
+},
+"magma/map.2": {
+"take": "1",
+"spoken": 1.353,
+"length": 1.49
+},
+"magma/ult.1": {
+"take": "1110",
+"spoken": 1.314,
+"length": 1.45
+},
+"magma/ult.2": {
+"take": "1",
+"spoken": 1.331,
+"length": 1.47
+},
+"magma/big.1": {
+"take": "1",
+"spoken": 0.692,
+"length": 0.83
+},
+"magma/big.2": {
+"take": "1",
+"spoken": 1.162,
+"length": 1.3
+},
+"magma/big.3": {
+"take": "1",
+"spoken": 1.393,
+"length": 1.53
+},
+"magma/miss.1": {
+"take": "2",
+"spoken": 1.199,
+"length": 1.34
+},
+"magma/miss.2": {
+"take": "1",
+"spoken": 1.248,
+"length": 1.39
+},
+"magma/hurt.1": {
+"take": "1",
+"spoken": 1.712,
+"length": 1.85
+},
+"magma/hurt.2": {
+"take": "1",
+"spoken": 1.496,
+"length": 1.64
+},
+"magma/taunt.1": {
+"take": "120",
+"spoken": 1.065,
+"length": 1.21
+},
+"magma/taunt.2": {
+"take": "1",
+"spoken": 1.195,
+"length": 1.33
+},
+"magma/win.1": {
+"take": "3",
+"spoken": 1.11,
+"length": 1.25
+},
+"magma/win.2": {
+"take": "1",
+"spoken": 1.865,
+"length": 2.0
+},
+"magma/lose.1": {
+"take": "1",
+"spoken": 1.949,
+"length": 2.09
+},
+"magma/lose.2": {
+"take": "1",
+"spoken": 1.576,
+"length": 1.72
+},
+"magma/idle.1": {
+"take": "1",
+"spoken": 1.948,
+"length": 2.09
+},
+"vampire/pick.1": {
+"take": "1",
+"spoken": 1.826,
+"length": 2.23
+},
+"vampire/pick.2": {
+"take": "1",
+"spoken": 2.163,
+"length": 2.56
+},
+"vampire/pick.3": {
+"take": "1",
+"spoken": 3.046,
+"length": 3.45
+},
+"vampire/go.1": {
+"take": "2",
+"spoken": 1.294,
+"length": 1.69
+},
+"vampire/go.2": {
+"take": "1",
+"spoken": 0.994,
+"length": 1.39
+},
+"vampire/go.3": {
+"take": "1",
+"spoken": 1.203,
+"length": 1.6
+},
+"vampire/map.1": {
+"take": "1",
+"spoken": 1.84,
+"length": 2.24
+},
+"vampire/map.2": {
+"take": "1",
+"spoken": 1.151,
+"length": 1.55
+},
+"vampire/ult.1": {
+"take": "1",
+"spoken": 1.815,
+"length": 2.21
+},
+"vampire/ult.2": {
+"take": "1",
+"spoken": 1.791,
+"length": 2.19
+},
+"vampire/big.1": {
+"take": "1",
+"spoken": 0.799,
+"length": 1.2
+},
+"vampire/big.2": {
+"take": "1",
+"spoken": 1.079,
+"length": 1.48
+},
+"vampire/big.3": {
+"take": "2",
+"spoken": 1.428,
+"length": 1.83
+},
+"vampire/miss.1": {
+"take": "1",
+"spoken": 1.546,
+"length": 1.95
+},
+"vampire/miss.2": {
+"take": "3",
+"spoken": 1.167,
+"length": 1.57
+},
+"vampire/hurt.1": {
+"take": "1",
+"spoken": 0.971,
+"length": 1.37
+},
+"vampire/hurt.2": {
+"take": "1",
+"spoken": 1.247,
+"length": 1.65
+},
+"vampire/taunt.1": {
+"take": "1",
+"spoken": 1.553,
+"length": 1.95
+},
+"vampire/taunt.2": {
+"take": "2",
+"spoken": 1.246,
+"length": 1.65
+},
+"vampire/win.1": {
+"take": "1",
+"spoken": 1.23,
+"length": 1.63
+},
+"vampire/win.2": {
+"take": "1",
+"spoken": 1.7,
+"length": 2.1
+},
+"vampire/lose.1": {
+"take": "1",
+"spoken": 1.765,
+"length": 2.16
+},
+"vampire/lose.2": {
+"take": "1",
+"spoken": 3.0,
+"length": 3.4
+},
+"vampire/idle.1": {
+"take": "1",
+"spoken": 1.19,
+"length": 1.59
+},
+"druid/pick.1": {
+"take": "3",
+"spoken": 2.057,
+"length": 2.16
+},
+"druid/pick.2": {
+"take": "3",
+"spoken": 1.749,
+"length": 1.85
+},
+"druid/pick.3": {
+"take": "1",
+"spoken": 1.502,
+"length": 1.6
+},
+"druid/go.1": {
+"take": "3",
+"spoken": 1.28,
+"length": 1.38
+},
+"druid/go.2": {
+"take": "1",
+"spoken": 1.05,
+"length": 1.15
+},
+"druid/go.3": {
+"take": "2",
+"spoken": 0.727,
+"length": 0.83
+},
+"druid/map.1": {
+"take": "1",
+"spoken": 1.754,
+"length": 1.85
+},
+"druid/map.2": {
+"take": "1",
+"spoken": 1.256,
+"length": 1.36
+},
+"druid/ult.1": {
+"take": "3",
+"spoken": 1.179,
+"length": 1.28
+},
+"druid/ult.2": {
+"take": "1",
+"spoken": 1.333,
+"length": 1.43
+},
+"druid/big.1": {
+"take": "1",
+"spoken": 0.756,
+"length": 0.86
+},
+"druid/big.2": {
+"take": "1",
+"spoken": 1.873,
+"length": 1.97
+},
+"druid/big.3": {
+"take": "139",
+"spoken": 1.274,
+"length": 1.37
+},
+"druid/miss.1": {
+"take": "1",
+"spoken": 1.307,
+"length": 1.41
+},
+"druid/miss.2": {
+"take": "1",
+"spoken": 2.638,
+"length": 2.74
+},
+"druid/hurt.1": {
+"take": "1",
+"spoken": 1.977,
+"length": 2.08
+},
+"druid/hurt.2": {
+"take": "3",
+"spoken": 1.29,
+"length": 1.39
+},
+"druid/taunt.1": {
+"take": "2",
+"spoken": 1.148,
+"length": 1.25
+},
+"druid/taunt.2": {
+"take": "1",
+"spoken": 1.272,
+"length": 1.37
+},
+"druid/win.1": {
+"take": "1",
+"spoken": 1.475,
+"length": 1.58
+},
+"druid/win.2": {
+"take": "1",
+"spoken": 1.411,
+"length": 1.51
+},
+"druid/lose.1": {
+"take": "1",
+"spoken": 2.517,
+"length": 2.62
+},
+"druid/lose.2": {
+"take": "1",
+"spoken": 1.793,
+"length": 1.89
+},
+"druid/idle.1": {
+"take": "1",
+"spoken": 2.039,
+"length": 2.14
+},
+"announcer/start.1": {
+"take": "1",
+"spoken": 1.798,
+"length": 2.43
+},
+"announcer/start.2": {
+"take": "1",
+"spoken": 1.495,
+"length": 2.13
+},
+"announcer/first.1": {
+"take": "2",
+"spoken": 1.468,
+"length": 2.1
+},
+"announcer/move.1": {
+"take": "1",
+"spoken": 0.777,
+"length": 1.41
+},
+"announcer/gold.1": {
+"take": "1",
+"spoken": 0.84,
+"length": 1.48
+},
+"announcer/ready.1": {
+"take": "3",
+"spoken": 1.14,
+"length": 1.77
+},
+"announcer/heart.1": {
+"take": "2",
+"spoken": 1.259,
+"length": 1.89
+},
+"announcer/close.1": {
+"take": "1",
+"spoken": 0.948,
+"length": 1.58
+},
+"announcer/close.2": {
+"take": "1",
+"spoken": 1.093,
+"length": 1.73
+},
+"announcer/half.1": {
+"take": "1",
+"spoken": 0.749,
+"length": 1.38
+},
+"announcer/tide.1": {
+"take": "2",
+"spoken": 1.342,
+"length": 1.98
+},
+"announcer/edge.1": {
+"take": "1",
+"spoken": 0.894,
+"length": 1.53
+},
+"announcer/last.1": {
+"take": "122",
+"spoken": 1.709,
+"length": 2.34
+},
+"announcer/over.1": {
+"take": "1",
+"spoken": 0.966,
+"length": 1.6
+},
+"announcer/ko.1": {
+"take": "3",
+"spoken": 0.785,
+"length": 1.42
+},
+"announcer/win.1": {
+"take": "1",
+"spoken": 0.82,
+"length": 1.46
+},
+"announcer/win.2": {
+"take": "2",
+"spoken": 1.049,
+"length": 1.68
+},
+"announcer/lose.1": {
+"take": "2",
+"spoken": 0.587,
+"length": 1.22
+},
+"announcer/draw.1": {
+"take": "1",
+"spoken": 0.981,
+"length": 1.62
+},
+"announcer/quiet.1": {
+"take": "1",
+"spoken": 1.118,
+"length": 1.75
+},
+"announcer/g1.1": {
+"take": "1",
+"spoken": 0.915,
+"length": 1.55
+},
+"announcer/g2.1": {
+"take": "1",
+"spoken": 0.537,
+"length": 1.17
+},
+"announcer/g2.2": {
+"take": "1",
+"spoken": 0.661,
+"length": 1.3
+},
+"announcer/g3.1": {
+"take": "3",
+"spoken": 0.657,
+"length": 1.29
+},
+"announcer/g3.2": {
+"take": "3",
+"spoken": 0.743,
+"length": 1.38
+},
+"announcer/g4.1": {
+"take": "1",
+"spoken": 0.596,
+"length": 1.23
+},
+"announcer/g5.1": {
+"take": "1",
+"spoken": 1.05,
+"length": 1.68
+},
+"announcer/g6.1": {
+"take": "1",
+"spoken": 1.068,
+"length": 1.7
+},
+"announcer/g7.1": {
+"take": "1",
+"spoken": 0.926,
+"length": 1.56
+},
+"announcer/s2.1": {
+"take": "3",
+"spoken": 0.926,
+"length": 1.56
+},
+"announcer/s3.1": {
+"take": "1",
+"spoken": 0.836,
+"length": 1.47
+},
+"announcer/s4.1": {
+"take": "1",
+"spoken": 1.035,
+"length": 1.67
+},
+"announcer/s5.1": {
+"take": "2",
+"spoken": 0.849,
+"length": 1.48
+},
+"announcer/s6.1": {
+"take": "1",
+"spoken": 1.033,
+"length": 1.67
+},
+"announcer/ready2.1": {
+"take": "3",
+"spoken": 0.681,
+"length": 1.32
+},
+"announcer/fight.1": {
+"take": "124",
+"spoken": 0.715,
+"length": 1.35
+},
+"announcer/record.1": {
+"take": "1",
+"spoken": 1.135,
+"length": 1.77
+},
+"announcer/choose.1": {
+"take": "1",
+"spoken": 1.177,
+"length": 1.81
+},
+"announcer/today.1": {
+"take": "1",
+"spoken": 1.426,
+"length": 2.06
+},
+"announcer/rival.1": {
+"take": "2",
+"spoken": 1.062,
+"length": 1.7
+},
+"announcer/m-living.1": {
+"take": "3",
+"spoken": 1.24,
+"length": 1.88
+},
+"announcer/m-arena.1": {
+"take": "1",
+"spoken": 1.411,
+"length": 2.05
+},
+"announcer/m-eye.1": {
+"take": "1",
+"spoken": 1.313,
+"length": 1.95
+},
+"announcer/m-orbit.1": {
+"take": "1",
+"spoken": 1.261,
+"length": 1.9
+},
+"announcer/m-crown.1": {
+"take": "1",
+"spoken": 1.88,
+"length": 2.51
+},
+"announcer/m-canopy.1": {
+"take": "1",
+"spoken": 1.61,
+"length": 2.25
+},
+"announcer/m-caldera.1": {
+"take": "1",
+"spoken": 1.472,
+"length": 2.11
+},
+"announcer/m-anchor.1": {
+"take": "1",
+"spoken": 1.148,
+"length": 1.78
+},
+"announcer/w-snowman.1": {
+"take": "3",
+"spoken": 1.314,
+"length": 1.95
+},
+"announcer/w-magma.1": {
+"take": "1",
+"spoken": 0.988,
+"length": 1.62
+},
+"announcer/w-druid.1": {
+"take": "2",
+"spoken": 0.853,
+"length": 1.49
+},
+"announcer/w-ninja.1": {
+"take": "1",
+"spoken": 1.077,
+"length": 1.71
+},
+"announcer/w-graviton.1": {
+"take": "1",
+"spoken": 1.014,
+"length": 1.65
+},
+"announcer/w-vampire.1": {
+"take": "3",
+"spoken": 0.894,
+"length": 1.53
+},
+"announcer/w-sniper.1": {
+"take": "1",
+"spoken": 0.878,
+"length": 1.51
+},
+"announcer/w-gasmask.1": {
+"take": "1",
+"spoken": 0.915,
+"length": 1.55
+},
+"announcer/w-doctor.1": {
+"take": "1",
+"spoken": 0.895,
+"length": 1.53
+},
+"announcer/j-ninja.1": {
+"take": "1",
+"spoken": 1.201,
+"length": 1.84
+},
+"announcer/j-snowman.1": {
+"take": "1",
+"spoken": 1.41,
+"length": 2.04
+},
+"announcer/j-sniper.1": {
+"take": "2",
+"spoken": 1.268,
+"length": 1.9
+},
+"announcer/j-doctor.1": {
+"take": "2",
+"spoken": 1.39,
+"length": 2.03
+},
+"announcer/j-graviton.1": {
+"take": "1",
+"spoken": 1.245,
+"length": 1.88
+},
+"announcer/j-gasmask.1": {
+"take": "1",
+"spoken": 1.347,
+"length": 1.98
+},
+"announcer/j-magma.1": {
+"take": "1",
+"spoken": 1.722,
+"length": 2.36
+},
+"announcer/j-vampire.1": {
+"take": "1",
+"spoken": 1.775,
+"length": 2.41
+},
+"announcer/j-druid.1": {
+"take": "3",
+"spoken": 1.186,
+"length": 1.82
+}
+}

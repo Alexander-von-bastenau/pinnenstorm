@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a2a">
+<meta name="robots" content="noindex">
+<title>Children of the Storm: the voices</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--c:#6fe6ff;--ink:#0d0a2a;--gold:#ffd23a;--ah:min(34vh,320px);--ab:31.5%}
+html,body{margin:0;height:100%;background:var(--ink);color:#fff;font:700 14px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;isolation:isolate}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+.l1{font-family:"Lilita One",system-ui;font-weight:400}
+/* the world behind the speaker */
+.bg{position:absolute;left:0;right:0;top:0;bottom:120px;z-index:-3;background:#0d0a2a 50% 100%/cover no-repeat;opacity:0;transition:opacity .45s,transform 6s linear;transform:scale(1.07)}
+.bg.on{opacity:1;transform:scale(1)}
+#veil{position:absolute;inset:0;z-index:-2;background:linear-gradient(#0d0a2ad9 0,#0d0a2a66 15%,#0d0a2a00 30%,#0d0a2a00 58%,#0d0a2ae6 74%,#0d0a2a 84%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#flash{position:absolute;inset:0;z-index:9;pointer-events:none;background:#fff;opacity:0}
+/* who */
+#head{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;display:grid;grid-template-columns:1fr auto;column-gap:10px;z-index:3;transition:opacity .3s,transform .3s}
+h1{font:400 clamp(34px,11vw,50px)/.95 "Lilita One",system-ui;margin:0;-webkit-text-stroke:7px #1b0f4a;paint-order:stroke fill}
+#sub{margin:6px 0 0;color:#ddd6ff;grid-column:1/-1;max-width:34ch;text-wrap:pretty;text-shadow:0 1px 6px #0d0a2a}
+.vote{display:flex;gap:4px}
+.vote button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#c8bfff}
+.vote svg{width:25px;height:25px}
+.vote button[aria-pressed=true]{color:#1b0f4a;background:var(--gold)}
+.vote button[data-v="-1"][aria-pressed=true]{background:#ff7f9a}
+/* the speakers on the floor */
+.act{position:absolute;bottom:var(--ab);left:50%;height:var(--ah);transform-origin:50% 100%;pointer-events:none;will-change:transform;opacity:0;transition:opacity .22s,left .45s cubic-bezier(.2,1.4,.4,1),bottom .4s,height .4s,filter .25s}
+.act img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 10px #0009)}
+.act.on{opacity:1}
+.act.dim{filter:brightness(.55) saturate(.7)}
+#eye{position:absolute;left:50%;top:22%;width:min(62vw,300px);aspect-ratio:1;margin-left:calc(min(62vw,300px)/-2);opacity:0;transition:opacity .35s;pointer-events:none}
+#eye img{width:100%;height:100%;display:block}
+#eye.on{opacity:1}#eye.sky{opacity:1;transform:translateY(-62%) scale(.42)!important}
+/* what he says */
+#say{position:absolute;left:50%;bottom:calc(var(--ab) + var(--ah) + 2px);z-index:4;width:max-content;max-width:min(86%,400px);transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:transform .16s cubic-bezier(.2,1.9,.4,1),opacity .1s}
+#say.on{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
+#say .t{position:relative;background:#fff;color:#1b0f4a;padding:13px 21px 14px;border-radius:26px 26px 26px 26px;font:400 27px/1.08 "Lilita One",system-ui;text-align:center;text-wrap:balance;filter:drop-shadow(0 6px 0 #1b0f4a80)}
+#say .t::after{content:"";position:absolute;left:var(--tx,50%);bottom:-17px;margin-left:-13px;border:13px solid transparent;border-top:20px solid #fff;border-bottom:0;transform:skewX(var(--tk,-14deg))}
+#say.w .t{font-size:22px;background:#efeaff;border:3px dashed #a493ee;padding:11px 19px}#say.w .t::after{border-top-color:#efeaff}
+#say.u .t{background:var(--c);color:#160b3c;font-size:36px;border-radius:9px 30px 9px 30px;transform:rotate(-2.5deg);padding:14px 24px}#say.u .t::after{border-top-color:var(--c)}
+#say.a .t{background:none;color:#fff;font-size:38px;-webkit-text-stroke:9px #1b0f4a;paint-order:stroke fill;padding:0;filter:drop-shadow(0 0 16px #8b5cff)}#say.a .t::after{display:none}
+#say .vote{justify-content:center;margin-top:9px;gap:34px;transition:opacity .3s}#say.a{bottom:auto;top:47.5%}#say.a .vote{margin-top:6px;gap:8px}
+#say .vote button{background:#1b1150c4}
+#say .vote button[aria-pressed=true]{background:var(--gold)}#say .vote button[data-v="-1"][aria-pressed=true]{background:#ff7f9a}
+/* the board: every crystal is a moment of the match */
+#mom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 166px);z-index:3;display:grid;grid-template-columns:repeat(12,1fr);padding:0 8px;transition:opacity .3s,transform .3s}
+#mom button{grid-column:span 2;height:63px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:12px;font-weight:800;color:#e4deff;text-shadow:0 1px 4px #0d0a2a,0 0 8px #0d0a2a;position:relative}
+#mom button svg{width:34px;height:40px;overflow:visible;transition:transform .2s cubic-bezier(.2,2,.4,1);filter:drop-shadow(0 0 7px var(--c))}
+#mom button svg path:first-child{fill:var(--c);transition:fill .2s}
+#mom button:active svg{transform:scale(.8)}
+#mom button.hit svg{transform:scale(1.28) rotate(-6deg);filter:drop-shadow(0 0 18px #fff)}#mom button.hit svg path:first-child{fill:#fff}
+#mom button.g svg path:first-child{fill:var(--gold)}#mom button.g{color:var(--gold)}#mom button.g svg{filter:drop-shadow(0 0 8px var(--gold))}
+#mom.ann{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 16px;align-items:center;height:126px;flex-flow:column wrap;align-content:flex-start}
+#mom.ann::-webkit-scrollbar{display:none}
+#mom.ann button{height:44px;padding:0 16px;border-radius:22px 9px 22px 9px;background:#1b1150d9;border:2px solid #7c63e8;font-size:14px;white-space:nowrap;justify-content:center}
+#mom.ann button.hit{background:#fff;color:#1b0f4a;text-shadow:none}
+/* the cast */
+#band{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);height:104px;display:flex;align-items:flex-end;padding:0 6px;z-index:2;transition:opacity .3s,transform .3s;clip-path:inset(-60px 0 0)}
+#band button{flex:1 1 0;min-width:0;height:104px;position:relative;transition:flex-grow .25s cubic-bezier(.2,1.6,.4,1)}
+#band img{position:absolute;left:50%;bottom:-66px;height:192px;width:auto;transform:translateX(-50%);transition:transform .25s cubic-bezier(.2,1.6,.4,1),filter .2s;filter:brightness(.6) saturate(.8);pointer-events:none}
+#band button.on{flex-grow:1.7;z-index:2}
+#band button.on img{transform:translateX(-50%) translateY(-10px) scale(1.09);filter:drop-shadow(0 0 13px var(--h))}
+#band .st img{height:56px;bottom:12px;filter:brightness(.8)}#band .st.on img{transform:translateX(-50%) scale(1.25);filter:drop-shadow(0 0 13px #b88cff)}
+#foot{position:absolute;left:0;right:0;bottom:0;background:#0d0a2a;padding:5px 16px calc(env(safe-area-inset-bottom) + 9px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#foot a,#foot .tx{min-height:44px;display:inline-flex;align-items:center;color:var(--gold);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#scene{min-height:46px;padding:0 20px;border-radius:24px 10px 24px 10px;background:linear-gradient(#ffe27a,#f5a91d);color:#3a1d00;font:400 19px/1 "Lilita One",system-ui;box-shadow:0 4px 0 #a8620c}
+#scene:active{transform:translateY(3px);box-shadow:0 1px 0 #a8620c}
+#app.play{--ah:min(42vh,400px);--ab:16%}#app.play #say{bottom:calc(var(--ab) + var(--ah) - 40px)}#app.play #say.a{bottom:auto;top:23%}
+#app.play #head,#app.play #mom,#app.play #band{opacity:0;pointer-events:none;transform:translateY(14px)}
+#app.play #head{transform:translateY(-14px)}#app.play #say .vote{opacity:0;pointer-events:none}
+#app.play #scene{background:#ffffff1c;color:#fff;box-shadow:none}
+#door{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 26px calc(env(safe-area-inset-bottom) + 46px);background:linear-gradient(#0d0a2a00 30%,#0d0a2ae8 66%),url(worlds/l_magma.webp) 50% 100%/cover}
+#door .row{position:absolute;left:0;right:0;bottom:46%;height:30vh;display:flex;justify-content:center}
+#door .row img{height:100%;width:auto;margin:0 -7%;filter:drop-shadow(0 10px 8px #000a)}
+#door h1{font-size:clamp(42px,14vw,64px)}
+#door p{max-width:32ch;color:#ded8ff;margin:12px 0 22px;font-size:16px}
+#go{min-height:60px;min-width:220px;border-radius:30px 12px 30px 12px;background:linear-gradient(#ffe27a,#f5a91d);color:#3a1d00;font:400 25px/1 "Lilita One",system-ui;box-shadow:0 7px 0 #a8620c,0 14px 34px #0009}
+#go:active{transform:translateY(5px);box-shadow:0 2px 0 #a8620c}
+#door small{margin-top:16px;color:#a99be6;font-weight:700}
+#door.gone{display:none}
+#msg{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);z-index:8;background:#fff;color:#1b0f4a;padding:9px 16px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#msg.on{opacity:1}
+@media (max-height:700px){:root{--ah:28vh;--ab:37.5%}#sub{display:none}#band{height:80px}#band button{height:80px}#band img{height:150px;bottom:-54px}#mom{bottom:calc(env(safe-area-inset-bottom) + 140px)}#mom button{height:56px}#say .t{font-size:22px}#say.u .t{font-size:29px}#say.a .t{font-size:29px}#eye{top:17%;width:46vw;margin-left:-23vw}#say.a{top:44%}#say .vote button{width:40px;height:40px}}
+@media (min-width:720px){#app{max-width:560px;padding:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000);mask-image:linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000)}}
+@media (prefers-reduced-motion:reduce){.bg,.act,#say,#mom button svg{transition:opacity .2s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg on" id="b0"></div><div class="bg" id="b1"></div><div id="veil"></div><canvas id="cv"></canvas>
+  <div id="eye"><img alt="" src="worlds/p_storm.webp"></div>
+  <div class="act" id="a0"><img alt=""></div><div class="act" id="a1"><img alt=""></div>
+  <div id="head"><h1 id="ti"></h1><div class="vote" id="vv" role="group" aria-label="Your vote for this voice"></div><p id="sub"></p></div>
+  <div id="say" aria-live="polite"><div class="t"></div><div class="vote" id="vl" role="group" aria-label="Your vote for this line"></div></div>
+  <div id="mom" role="group" aria-label="Moments of a match"></div>
+  <div id="band" role="group" aria-label="Who speaks"></div>
+  <div id="foot"><button class="tx" id="copy">Copy my votes</button><button id="scene">Play a scene</button><a href="soundtrack.html">Music</a></div>
+  <div id="msg" role="status"></div><div id="flash"></div>
+  <div id="door"><div class="row"><img alt="" src="worlds/h_snowman.webp"><img alt="" src="worlds/h_magma.webp"><img alt="" src="worlds/h_vampire.webp"></div><h1>Hear them talk</h1><p>Nine heroes and the voice of the storm. Hit a crystal and they speak, or watch them fight.</p><button id="go">Come in</button><small>Phone on silent? Switch the ringer on first.</small></div>
+</div>
+<script>window.CMUS_DEMO={m:1,s:1};window.LINES=/*LINES*/{}/*END*/;</script>
+<script src="sound_cn.js?v=/*JSV*/"></script>
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i);},C=window.CMUS,L=window.LINES,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var HE=[
+ ['ninja','Ninja','#c04fd8','Whispers. Wants to be left out of the applause.','nightbloom'],
+ ['snowman','Snowman','#8fd3ff','A big warm voice with snow in its beard.','anchor'],
+ ['sniper','Sniper','#c4dc52','Says little. Means all of it.','longwatch'],
+ ['doctor','Doctor','#ff8f7a','Talks faster than your pulse.','pulsehaven'],
+ ['graviton','Graviton','#9a8bff','Your polite host, wherever down may be.','orbit'],
+ ['gasmask','Gasmask','#c6f03a','Saves his breath. The mask stays on.','stillwind'],
+ ['magma','Magmaniac','#ff9a4a','Loud, hot and badly in need of a nap.','caldera'],
+ ['vampire','Vampira','#ff7f96','Seventeen nights awake, and every one shows.','redmoon'],
+ ['druid','Druid','#8fe86a','Older than the hills. Giggles like a sapling.','canopy']];
+var MO=[['pick','Chosen'],['go','Launch'],['map','Power'],['ult','Ultimate',1],['big','Big hit'],['miss','Oops'],['hurt','Ouch'],['taunt','Tease'],['win','Victory'],['lose','Defeat'],['idle','Waiting']];
+var AN=[['start','Match starts'],['first','First hit'],['s2','Storm'],['s3','Tempest'],['s4','Superstorm'],['s5','Hurricane'],['s6','Stormrage'],['heart','Stormheart'],['gold','Gold'],['close','Near miss'],['ready','Ultimate'],['g1','10%'],['g2','20%'],['g3','30%'],['g4','40%'],['g5','50%'],['g6','65%'],['g7','80%'],['quiet','Weak shot'],['half','Halfway'],['tide','Comeback'],['edge','Low health'],['last','Last ball'],['over','Overtime'],['ko','Knock out'],['win','Victory'],['lose','Defeat'],['draw','Draw'],['move','Waiting'],['m','Maps'],['w','Worlds'],['j','New hero'],['choose','Team'],['today','Daily'],['rival','Rival'],['fight','Online'],['record','Record']];
+var EYE={bg:'worlds/l_graviton.webp'},cur=0,V={v:{},l:{}},now=null,bgk=0,play=null;try{V=Object.assign(V,JSON.parse(localStorage.getItem('cots-voice-votes')||'{}'));}catch(e){}
+function save(){try{localStorage.setItem('cots-voice-votes',JSON.stringify(V));}catch(e){}}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function msg(t){var s=$('msg');s.textContent=t;s.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(function(){s.classList.remove('on');},1900);}
+function idx(h){for(var i=0;i<HE.length;i++)if(HE[i][0]===h)return i;return -1;}
+var CRY='<svg viewBox="0 0 34 40"><path d="M17 1 31 13 26 38H8L3 13Z"/><path d="M17 1 12 14 17 38 23 14Z" fill="#fff" opacity=".45"/></svg>';
+/* ---- the stage ---- */
+function back(u){bgk=1-bgk;var n=$('b'+bgk),o=$('b'+(1-bgk));n.style.backgroundImage='url('+u+')';n.classList.add('on');o.classList.remove('on');}
+function show(h,side){/* side: 0 middle, -1 left, 1 right */var a=$(side>0?'a1':'a0'),im=a.firstChild,s='worlds/h_'+h+'.webp';if(im.getAttribute('src')!==s)im.src=s;a.style.left=side?(side<0?'27%':'73%'):'50%';a.dataset.h=h;a.classList.add('on');if(!side)$('a1').classList.remove('on');}
+function choose(i,talk){cur=i;now=null;$('say').classList.remove('on');[].forEach.call($('band').children,function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i?'true':'false');});var m=$('mom');m.innerHTML='';m.scrollLeft=0;
+ if(i===HE.length){document.documentElement.style.setProperty('--c','#c9a8ff');$('ti').textContent='Announcer';$('sub').textContent='The storm itself. Thousands of years of duels, and it still gets excited.';back(EYE.bg);$('a0').classList.remove('on');$('a1').classList.remove('on');$('eye').className='on';m.className='ann';AN.forEach(function(q){var ks=keys('ann',q[0]);if(!ks.length)return;var b=el('button','',q[1]);b.onclick=function(){speak('ann',q[0]);};b.dataset.k=q[0];m.appendChild(b);});C.load('s-ann').then(function(){if(talk)speak('ann','start');});music('living');}
+ else{var h=HE[i];document.documentElement.style.setProperty('--c',h[2]);$('ti').textContent=h[1];$('sub').textContent=h[3];back('worlds/l_'+h[0]+'.webp');$('eye').className='';show(h[0],0);m.className='';MO.forEach(function(q,j){var b=el('button',q[2]?'g':'',CRY+q[1]);if(j===6)b.style.gridColumn='2 / span 2';b.onclick=function(){speak(h[0],q[0]);};b.dataset.k=q[0];m.appendChild(b);});C.load('s-'+h[0]).then(function(){if(talk&&cur===i)speak(h[0],'pick');});C.load('v-'+h[0]);C.load('h-'+h[0]);music(h[4]);}
+ votes();}
+function music(id){C.start(id,{fade:.7});setTimeout(function(){C.levels({bed:.55,groove:0,hook:.2,storm:0});},80);}
+function keys(w,m){return Object.keys(L[w]||{}).filter(function(k){return k===m||k.indexOf(m+'.')===0||(m.length===1&&k.indexOf(m+'-')===0);});}
+var turn={};function speak(w,m){var ks=keys(w,m);if(!ks.length)return;var i=turn[w+m]=((turn[w+m]==null?-1:turn[w+m])+1)%ks.length;/* here every line comes in turn, so you hear them all */C.talk(w,ks[i],{p:9,cut:1,wait:.02,ttl:1,late:3});
+ [].forEach.call($('mom').children,function(b){var on=b.dataset.k===m;b.classList.toggle('hit',on);if(on&&!play){var r=b.getBoundingClientRect(),a=$('app').getBoundingClientRect();sparks(r.left-a.left+r.width/2,r.top-a.top+20,14);if(w!=='ann')C.crystal(6+Math.floor(Math.random()*8),{h:w});}});}
+var hold=null;C.onvoice=function(w,n,d){var k=n.replace(/b$/,''),t=(L[w]||{})[k]||'';now={w:w,n:k,t:t};var s=$('say'),q=k.split('.')[0],c=w==='ann'?'a':q==='ult'?'u':w==='ninja'?'w':'';s.className='';void s.offsetWidth;s.firstChild.textContent=t;s.className='on '+c;
+ var x=50,sd=play&&w!=='ann'?($('a1').classList.contains('on')&&$('a1').dataset.h===w?1:-1):0;s.style.setProperty('--tx',sd?(sd<0?'24%':'76%'):'50%');s.style.setProperty('--tk',sd>0?'14deg':'-14deg');if(play){['a0','a1'].forEach(function(a){$(a).classList.toggle('dim',w!=='ann'&&$(a).dataset.h!==w);});clearTimeout(hold);hold=setTimeout(function(){s.classList.remove('on');},d*1000+420);}
+ if(q==='ult'||w==='ann'&&/^(ko|win|heart|s[456]|g[567])$/.test(q))bolt();votes();};
+/* ---- votes ---- */
+var UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 21V10l5-7c1.6 0 2.4 1.2 2 2.8L13 9.5h5.6c1.5 0 2.5 1.4 2.1 2.8l-1.9 6.9c-.3 1.1-1.2 1.8-2.3 1.8H7Z"/><path d="M3 10.5V20.5"/></svg>';
+function me(){return cur===HE.length?'ann':HE[cur][0];}
+[['vv','v',function(){return me();},'this voice'],['vl','l',function(){return now?now.w+'/'+now.n:'';},'this line']].forEach(function(z){[[1,'I like '],[-1,'Not for me: ']].forEach(function(v){var b=el('button','',UP);b.dataset.v=v[0];b.setAttribute('aria-label',v[1]+z[3]);if(v[0]<0)b.firstChild.style.transform='rotate(180deg)';b.onclick=function(e){e.stopPropagation();var k=z[2]();if(!k)return;V[z[1]][k]=V[z[1]][k]===v[0]?0:v[0];save();C.core('ui');votes();};$(z[0]).appendChild(b);});});
+function votes(){[['vv','v',me()],['vl','l',now?now.w+'/'+now.n:'']].forEach(function(z){[].forEach.call($(z[0]).children,function(b){b.setAttribute('aria-pressed',z[2]&&V[z[1]][z[2]]===+b.dataset.v?'true':'false');});});}
+function nm(w){return w==='ann'?'Announcer':HE[idx(w)][1];}
+$('copy').onclick=function(){var o=[],a=[],b=[],u=[],d=[],k;for(k in V.v){if(V.v[k]===1)a.push(nm(k));if(V.v[k]===-1)b.push(nm(k));}for(k in V.l){var p=k.split('/'),t=nm(p[0])+' "'+((L[p[0]]||{})[p[1]]||p[1])+'"';if(V.l[k]===1)u.push(t);if(V.l[k]===-1)d.push(t);}
+ if(!a.length&&!b.length&&!u.length&&!d.length){msg('Vote first with the thumbs');return;}var x='Children of the Storm voices\n'+(a.length?'Voices I like: '+a.join(', ')+'\n':'')+(b.length?'Voices not for me: '+b.join(', ')+'\n':'')+(u.length?'Lines I like: '+u.join(', ')+'\n':'')+(d.length?'Lines to cut: '+d.join(', '):'');
+ function old(){var z=el('textarea');z.value=x;document.body.appendChild(z);z.select();try{document.execCommand('copy');msg('Copied. Paste it in a message');}catch(e){msg('Copy did not work here');}z.remove();}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(function(){msg('Copied. Paste it in a message');},old);else old();};
+/* ---- the cast ---- */
+HE.forEach(function(h,i){var b=el('button','','<img alt="" src="worlds/h_'+h[0]+'.webp">');b.style.setProperty('--h',h[2]);b.setAttribute('aria-label',h[1]);b.onclick=function(){choose(i,true);};$('band').appendChild(b);});
+(function(){var b=el('button','st','<img alt="" src="worlds/p_storm.webp">');b.setAttribute('aria-label','The Announcer');b.onclick=function(){choose(HE.length,true);};$('band').appendChild(b);})();
+/* ---- scenes: how it sounds in a match. [who, line] | {f:function} | number = seconds of pause ---- */
+function run(n,h,sp,go){return function(){var i=0;(function k(){if(!play||i>=n)return;C.crystal(i,{h:h,pan:Math.random()-.5});var a=$('app');sparks(a.clientWidth*(.2+.6*Math.random()),a.clientHeight*(.3+.3*Math.random()),5);i++;setTimeout(k,(sp||95)*(.7+Math.random()*.6));})();};}
+function fx(f){return {f:f};}
+function shot(h,n){return [fx(function(){C.core('launch',{pri:6});C.heroFx(h,'go',{pri:5});C.levels({bed:1,groove:1,hook:1,storm:.4});}),fx(run(n,h))];}
+function land(k){return [fx(function(){C.core('drain',{g:.7});C.core('stream');}),.7,fx(function(){C.core(k>2?'beam2':'beam1',{pri:6});}),.32,fx(function(){C.core('impact'+k,{pri:7});C.duck(.4,.6,.4);shake(k);C.levels({bed:1,groove:.5,hook:.34,storm:0});}),.12];}
+function ult(h){return [fx(function(){C.core('launchU',{g:.9,pri:8});C.heroFx(h,'ult',{pri:9});bolt();C.levels({bed:1,groove:1,hook:1,storm:1});})];}
+function end(m,h){return [fx(function(){C.stop(.4);C.load('end-'+C.meta[m].win).then(function(){C.play('end-'+C.meta[m].win,'win',{g:.85,pri:9});C.motif(h,{at:C.ctx().currentTime+2.08,beat:60/138,g:.8,key:{ton:C.meta[m].ton,base:C.meta[m].base,sc:'maj',pen:'M'}});});})];}
+var SC=[
+ {m:'caldera',a:'magma',b:'snowman',s:[['ann','m-caldera.1'],['ann','start.1'],.2,['magma','pick.1'],['snowman','pick.1'],['magma','go.1']].concat(shot('magma',20),[1.1,['ann','s3.1'],.5,['magma','map.2'],.5],land(3),[['ann','g3.1'],['snowman','hurt.1'],.4,['snowman','go.2']],shot('snowman',7),[.9,['ann','close.1']],land(1),[['magma','taunt.2'],.5,fx(function(){C.core('last',{pri:8});C.duck(.2,1.4,.6);}),['ann','last.1'],.2,['magma','ult.1']],ult('magma'),[fx(run(30,'magma',80)),1.2,['ann','s6.1'],.8],land(4),[fx(function(){C.core('ko',{pri:9});}),.25,['ann','ko.1'],.3],end('caldera','magma'),[.35,['ann','win.1'],2.6,fx(function(){C.hush(.05);C.stop(.05);}),['magma','win.2'],.6])},
+ {m:'nightbloom',a:'ninja',b:'vampire',s:[['ann','start.2'],['ninja','pick.3'],['vampire','pick.1'],['ninja','go.3']].concat(shot('ninja',12),[1,['ninja','map.2'],.6],land(1),[['ninja','miss.2'],['vampire','taunt.2'],.3,['vampire','go.3']],shot('vampire',18),[1,['ann','heart.1'],.8],land(3),[['ann','g4.1'],['vampire','big.2'],['ninja','hurt.2'],.3,['ann','tide.1'],['ninja','ult.1']],ult('ninja'),[fx(run(26,'ninja',85)),1.4,['ann','s5.1'],.7],land(4),[['ann','g6.1'],['ninja','big.3'],.2,['vampire','lose.1'],['ann','win.1'],['ninja','win.2'],.5])},
+ {m:'orbit',a:'graviton',b:'gasmask',s:[['ann','m-orbit.1'],['graviton','pick.2'],['gasmask','pick.1'],['graviton','go.1']].concat(shot('graviton',16),[1,['graviton','map.2'],.7],land(2),[['ann','g2.1'],['graviton','big.3'],['gasmask','hurt.2'],['gasmask','go.3']],shot('gasmask',14),[1,['ann','gold.1'],.7],land(2),[['gasmask','big.2'],['graviton','hurt.1'],.2,['ann','edge.1'],['gasmask','ult.2']],ult('gasmask'),[fx(run(28,'gasmask',85)),1.4],land(4),[['ann','ko.1'],.2,['gasmask','win.2'],['graviton','lose.2'],.6])},
+ {m:'pulsehaven',a:'doctor',b:'druid',s:[['ann','start.1'],['doctor','pick.2'],['druid','pick.1'],['druid','go.3']].concat(shot('druid',14),[1,['druid','map.2'],.6],land(3),[['ann','g3.2'],['druid','big.1'],['doctor','hurt.2'],['doctor','go.2']],shot('doctor',12),[1.1],land(1),[['doctor','miss.2'],['druid','taunt.2'],.2,['ann','ready.1'],['doctor','ult.2']],ult('doctor'),[fx(run(26,'doctor',85)),1.3,['ann','s4.1'],.6],land(4),[['ann','g5.1'],['druid','hurt.1'],['ann','over.1'],['druid','lose.1'],['doctor','win.2'],.6])},
+ {m:'longwatch',a:'sniper',b:'magma',s:[['ann','start.2'],['sniper','pick.2'],['magma','pick.3'],['sniper','go.1']].concat(shot('sniper',9),[1,['ann','close.2']],land(1),[['sniper','miss.1'],['magma','taunt.1'],['magma','go.2']],shot('magma',16),[1.1],land(2),[['magma','big.3'],['sniper','hurt.1'],.6,['sniper','ult.1']],ult('sniper'),[fx(run(30,'sniper',70)),1.2,['ann','heart.1'],.7],land(4),[['ann','ko.1'],['sniper','big.3'],['magma','lose.1'],['ann','win.2'],['sniper','win.2'],.6])}],si=-1;
+function stopScene(){if(!play)return;clearTimeout(play.t);play=null;C.hush(.1);$('app').classList.remove('play');$('scene').textContent='Play a scene';$('a0').classList.remove('dim');$('a1').classList.remove('dim');choose(cur,false);}
+function scene(i){si=i==null?(si+1)%SC.length:i;var S=SC[si],P=play={t:0};$('app').classList.add('play');$('scene').textContent='Stop';$('say').classList.remove('on');$('eye').className='sky';back('worlds/l_'+S.a+'.webp');document.documentElement.style.setProperty('--c',HE[idx(S.a)][2]);show(S.a,-1);show(S.b,1);C.start(S.m,{fade:.5});
+ Promise.all(['s-ann','s-'+S.a,'s-'+S.b,'v-'+S.a,'v-'+S.b,'h-'+S.a,'h-'+S.b].map(function(k){return C.load(k);})).then(function(){if(play!==P)return;var k=0;(function nx(){if(play!==P)return;var q=S.s[k++];if(q==null){P.t=setTimeout(stopScene,1300);return;}if(typeof q==='number'){P.t=setTimeout(nx,q*1000);return;}if(q.f){try{q.f();}catch(e){}nx();return;}
+  if(q[0]!=='ann')document.documentElement.style.setProperty('--c',HE[idx(q[0])][2]);C.talk(q[0],q[1],{p:9,ttl:2,late:3,pan:q[0]===S.a?-.25:q[0]===S.b?.25:0});var T=Date.now();(function w(){if(play!==P)return;var v=C.voice();if(v&&v.left>0){P.t=setTimeout(w,Math.max(20,v.left*1000-10));w.s=1;return;}if(!w.s&&Date.now()-T<700){P.t=setTimeout(w,25);return;}P.t=setTimeout(nx,90);})();})();});}
+$('scene').onclick=function(){if(play)stopScene();else scene();};
+/* ---- life: they move with their voice ---- */
+var cv=$('cv'),x=cv.getContext('2d'),W=0,H=0,D=1,PT=[],BO=[],an=null,buf=null,amp=0,T0=performance.now(),last=0,SH=0;
+function size(){var a=$('app');D=Math.min(2,window.devicePixelRatio||1);W=a.clientWidth;H=a.clientHeight;cv.width=W*D;cv.height=H*D;}window.addEventListener('resize',size);
+function sparks(a,b,n){var c=getComputedStyle(document.documentElement).getPropertyValue('--c');for(var i=0;i<n;i++)PT.push({x:a,y:b,vx:(Math.random()-.5)*240,vy:(Math.random()-.7)*240,t:0,c:i%3?c:'#fff'});}
+function shake(k){SH=CALM?0:k*3;}
+function bolt(){if(!CALM){var f=$('flash');f.style.transition='none';f.style.opacity=.28;requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.transition='opacity .45s';f.style.opacity=0;});});}for(var k=0;k<3;k++){var p=[],a=W*(.15+.7*Math.random()),b=-10;while(b<H*.62){p.push([a,b]);a+=(Math.random()-.5)*64;b+=26+Math.random()*22;}BO.push({p:p,t:0});}}
+function frame(ms){requestAnimationFrame(frame);var t=(ms-T0)/1000,dt=Math.min(.05,t-last);last=t;if(!W)return;
+ if(!an&&C.ctx()&&C._bus().vo){try{an=C.ctx().createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.35;C._bus().vo.connect(an);buf=new Uint8Array(an.fftSize);}catch(e){an=null;}}
+ var a=0;if(an){an.getByteTimeDomainData(buf);for(var i=0;i<buf.length;i+=2){var q=(buf[i]-128)/128;a+=q*q;}a=Math.min(1,Math.sqrt(a/(buf.length/2))*5.2);}amp+=(a-amp)*(a>amp?.7:.25);
+ var who=now&&C.voice()?now.w:'';['a0','a1'].forEach(function(n,i){var e=$(n),h=e.dataset.h,on=who&&who===h,s=on?amp:0,br=Math.sin(t*2.1+i*2)*.008,k=CALM?.35:1;e.style.transform='translateX(-50%) translateY('+(-s*16*k).toFixed(1)+'px) scale('+(1-s*.035*k-br).toFixed(3)+','+(1+s*.085*k+br).toFixed(3)+') rotate('+(on?Math.sin(t*13)*s*3*k:0).toFixed(2)+'deg)';});
+ var ey=$('eye'),es=who==='ann'?amp:0;if(!ey.classList.contains('sky'))ey.style.transform='scale('+(1+es*.13+Math.sin(t*1.4)*.012).toFixed(3)+') rotate('+(t*3).toFixed(1)+'deg)';
+ if(SH>.2){$('app').style.transform='translate('+((Math.random()-.5)*SH).toFixed(1)+'px,'+((Math.random()-.5)*SH).toFixed(1)+'px)';SH*=.86;}else if(SH){SH=0;$('app').style.transform='';}
+ x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+ if(es>.02||ey.classList.contains('on')){/* rings of sound around the eye of the storm */var Q=ey.getBoundingClientRect(),q0=$('app').getBoundingClientRect(),cx=Q.left-q0.left+Q.width/2,cy=Q.top-q0.top+Q.height/2,r0=ey.offsetWidth*(ey.classList.contains('sky')?.21:.5),z0=r0/120;x.lineCap='round';for(var r=0;r<3;r++){x.globalAlpha=(.12+es*.7)*(1-r*.28);x.strokeStyle=r%2?'#6fe6ff':'#c9a8ff';x.lineWidth=2+es*5;x.beginPath();for(var j=0;j<=64;j++){var g=j/64*6.2832,R=r0+(10+r*17)*z0+es*26*z0*Math.sin(j*1.9+t*16+r)*(.3+.7*Math.random()*es);x[j?'lineTo':'moveTo'](cx+Math.cos(g)*R,cy+Math.sin(g)*R);}x.stroke();}x.globalAlpha=1;}
+ PT=PT.filter(function(q){q.t+=dt;if(q.t>.6)return false;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=420*dt;x.globalAlpha=1-q.t/.6;x.fillStyle=q.c;x.beginPath();x.moveTo(q.x,q.y-5);x.lineTo(q.x+3.4,q.y);x.lineTo(q.x,q.y+6);x.lineTo(q.x-3.4,q.y);x.fill();return true;});
+ BO=BO.filter(function(b){b.t+=dt;if(b.t>.35)return false;x.globalAlpha=1-b.t/.35;x.lineJoin='round';[['#8b5cff',10],['#fff',2.6]].forEach(function(z){x.strokeStyle=z[0];x.lineWidth=z[1];x.beginPath();b.p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});return true;});x.globalAlpha=1;}
+document.addEventListener('visibilitychange',function(){var c=C.ctx();if(!c)return;try{if(document.hidden)c.suspend();else c.resume();}catch(e){}});
+size();requestAnimationFrame(frame);
+$('go').onclick=function(){C.wake();$('door').classList.add('gone');C.preload();var w=/[?&]who=(\w+)/.exec(location.search),i=6;if(w)i=w[1]==='ann'?HE.length:Math.max(0,idx(w[1]));size();choose(i,true);};
+window.VOX={choose:choose,speak:speak,scene:scene,stop:stopScene,keys:keys,scenes:SC};
+})();
+</script>
+</body>
+</html>

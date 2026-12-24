@@ -49,3 +49,36 @@ for r in vcsl vsco; do (cd $r; git sparse-checkout init --no-cone; cp /home/clau
 ## Rights
 Instrument samples: VS Chamber Orchestra Community Edition and VCSL, both by Versilian Studios, both CC0 1.0 (free, also for paid games).
 All other sound comes from our own code. The music was composed by an AI (Claude): in many countries it is not certain that such music can be protected by copyright, so ask a lawyer before a big release.
+
+# The voices (24-12-2026)
+
+Nine heroes and the announcer, each with a voice and lines of his own. In the game: `arena/voice/<who>.<ogg|mp3>.bin` (one pack per speaker), played by `sound_cn.js`. Listening and voting page: `arena/voices.html`.
+
+## What is what
+| Place | What it does |
+|---|---|
+| `voice/lines.py` | all spoken lines with the way they are said; `*` = approved by David word for word |
+| `voice/record.py` | records every line with a free voice model (VoxCPM2) on this computer, from one short reference per character |
+| `voice/refs/` | the ten references: they fix who is speaking. Keep them, otherwise a new line gets another voice |
+| `voice/post.py` | cleaning, the character effect (mask, lava, space, shadow, wood, storm hall) and equal loudness |
+| `voice/choose.py`, `check.py` | two speech recognisers listen to every take, also through a phone filter; the best take wins |
+| `voice/pack.py` | finished clips to packs |
+| `build/sound_src.js` | `talk(who, moment, options)`: one voice at a time, priorities, never the same line twice in a row |
+| `build/game_src.js` | "who speaks when": the rules per moment |
+| `build/voices_src.html` | the page with the voices and five short scenes |
+
+## Add or change a line
+1. Change or add it in `lines.py` (moment + words + how it is said). In flight at most 3 words, elsewhere at most 7.
+2. Start the voice server (`srv.sh`, needs llama.cpp and the two VoxCPM2 files, see the top of `record.py`), then `record.py 1-3 ninja/go.2`, `choose.py ninja/go.2`, `pack.py final`.
+3. `make.py <music version> <voice version> <version of sound_cn.js>`: raise only the voice version when only voices changed, then phones do not load all the music again.
+4. Copy `voice/`, `sound_cn.js`, `voices.html` to `arena/`, run `integrate.py`, the tests, and publish.
+
+## Rules we agreed on
+- One voice at a time. Result > Ultimate > Stormheart > verdict > storm > everything else. The hero speaks as much as possible, the announcer only for the big moments (David).
+- A turn: you take a hero (his own words the first time) > launch > in flight the storm and his powers > the ball is gone, the announcer gives his verdict > the hit lands, a hero reacts.
+- No text on the board: the voice carries the meaning. Made for 10+: no blood, no insults. A weak shot never makes the player feel bad.
+- Settings, Sound: Voices All / Less / Off.
+
+## Rights
+Voices are synthetic. VoxCPM2 (OpenBMB) and Kokoro-82M (hexgrad): both Apache 2.0, also for paid games. The announcer, Snowman, Graviton and Vampira started from a Kokoro voice, the others were designed from a description. No recording of a real person was used.
+Some app stores and platforms ask you to say that voices were made with AI: check that before a release.

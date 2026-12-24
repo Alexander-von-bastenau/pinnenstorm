@@ -11,3 +11,8 @@ All synthesisers, drum machines, storms, crystals and hero voices were made with
 
 Files: <piece>-<part>.<ogg|mp3>.bin = 8 bars in four layers (bed, groove, hook, storm),
 m-<map> = sounds of a map, h-<hero> = abilities, v-<hero> = the hero's crystal voice, core / ui = everywhere.
+
+Voices (folder voice/, 24-12-2026): nine heroes and the announcer, 282 lines. Synthetic voices, no recording of a real person was used.
+- Acted with VoxCPM2 by OpenBMB (Apache 2.0) - https://huggingface.co/openbmb/VoxCPM2
+- Starting voices of the announcer, Snowman, Graviton and Vampira: Kokoro-82M by hexgrad (Apache 2.0) - https://huggingface.co/hexgrad/Kokoro-82M
+Lines: David and Jeffrey, ChatGPT, Gemini, Grok and Claude. The character sounds (mask, lava, space, shadow, storm hall) are our own code.
