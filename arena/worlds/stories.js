@@ -161,20 +161,20 @@ function stars(n, c) { var o = ''; for (var i = 0; i < 3; i++) o += '<u' + (i < 
 function path(id, from, sel) { LAY.classList.add('csOnPath'); var d = world(id), sd = S.worlds[id], w = W(id), a = A(), sp = spots(id), cur = Math.min(4, w.n), done = w.n >= 5, at = from != null ? from : cur; LAY.onclick = null;
   function way(k) { var p = 'M' + sp[0].join(' '); for (var i = 1; i <= k; i++) { var q = sp[i - 1], r = sp[i], my = (q[1] + r[1]) / 2; p += 'C' + q[0] + ' ' + my + ' ' + r[0] + ' ' + my + ' ' + r[0] + ' ' + r[1]; } return p; }
   var h = '<div class="csTop"><b>' + esc(d.name) + '</b><span>' + esc(done ? d.hero + ' is with you' : sd.title) + '</span></div><svg class="csWay"><path class="csDots" d="' + way(4) + '"/>' + (cur ? '<path class="csDots on" d="' + way(done ? 4 : cur) + '"/>' : '') + '</svg>';
-  sd.levels.forEach(function (l, i) { var c = i < w.n ? 'done' : i === w.n ? 'cur' : 'lock';
+  sd.levels.forEach(function (l, i) { var c = i < w.n ? 'done' : i === w.n ? 'cur' : open9() ? '' : 'lock';
     var ic = i === 0 ? '<img class="bu" alt="" src="' + heroImg(id) + '">' : i === 1 ? '<img alt="" src="' + ball(id) + '">' : i === 2 ? ICO.map : i === 3 ? ICO.ult : '<img class="bu" alt="" src="' + kid(sd.rival.id) + '">';
     h += '<button class="csN ' + c + '" data-i="' + i + '" aria-label="Step ' + (i + 1) + '" style="left:' + sp[i][0] + 'px;top:' + sp[i][1] + 'px"><i></i>' + ic + (i < w.n ? stars(w.st[i] | 0, 'em') : '') + '</button>'; });
   h += (w.n >= 1 ? '<img class="csPal" alt="" src="' + ball(id) + '">' : '') + '<img class="csMe" alt="" src="' + me() + '"><div class="bx"><div class="csCard"></div></div>';
   a.innerHTML = h; var m = a.querySelector('.csMe'), pal = a.querySelector('.csPal'), card = a.querySelector('.csCard');
   function put(k) { [m, pal].forEach(function (e) { if (e) { e.style.left = sp[k][0] + 'px'; e.style.top = sp[k][1] + 'px'; } }); }
-  function show(i) { var l = sd.levels[i], lock = i > w.n, tl = told(id, i); a.querySelectorAll('.csN').forEach(function (b, k) { b.classList.toggle('sel', k === i); });
+  function show(i) { var l = sd.levels[i], lock = i > w.n && !open9() /* makers: every step is open */, tl = told(id, i); a.querySelectorAll('.csN').forEach(function (b, k) { b.classList.toggle('sel', k === i); });
     card.innerHTML = (tl.length ? '<button class="csTalk" aria-label="Read the talk again">' + TALK + '</button>' : '') + '<small>Step ' + (i + 1) + '</small><h3>' + esc(l.name) + '</h3><p>' + (lock ? 'First: ' + esc(sd.levels[w.n].name) : esc(goal(id, i))) + '</p>' + (i < w.n ? stars(w.st[i] | 0, 'div class="big"').replace('</div class="big">', '</div>') + ((w.st[i] | 0) < 3 ? '<small>3 stars: ' + (l.kind === 'hero' || l.kind === 'rival' ? 'keep half your health' : 'keep 2 balls') + '</small>' : '') : '') +
-      '<div class="row">' + (done ? '<button class="go2" id="csEnd">See the ending</button>' : '') + (lock ? '<button class="go2" id="csPrev">Show me</button>' : '<button class="go" id="csGo">' + (i < w.n ? 'Play again' : 'Play') + '</button>') + '</div>'; fit();
+      '<div class="row">' + (done || open9() ? '<button class="go2" id="csEnd">See the ending</button>' : '') + (lock ? '<button class="go2" id="csPrev">Show me</button>' : '<button class="go" id="csGo">' + (i < w.n ? 'Play again' : 'Play') + '</button>') + '</div>'; fit();
     var b = card.querySelector('.csTalk'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); var end = CW.healed(id) && w.s.e; if (end) setPic(id, 0); scene(id, tl, function () { if (end) setPic(id, 1); path(id, null, i); }); };
     b = $('csGo'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); start(id, i); }; b = $('csPrev'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(w.n); }; b = $('csEnd'); if (b) b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); setPic(id, 1); a.innerHTML = ''; scene(id, sd.end, function () { path(id); }, { pic: 1 }); }; }
   a.querySelectorAll('.csN').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); API.snd.tap(); show(+b.dataset.i); }; });
   if (floorOf(id, show)) return path(id, from, sel); /* measured once per screen size */
-  put(at); show(sel != null && from == null ? Math.min(sel, w.n) : cur);
+  put(at); show(sel != null && from == null ? (open9() ? sel : Math.min(sel, w.n)) : cur);
   if (from != null && !done) setTimeout(function () { if (!a.contains(m)) return; if (pal) pal.classList.add('roll'); put(cur); API.snd.ping(cur); }, 650); }
 function goal(id, i) { var l = S.worlds[id].levels[i], n = need(id, i); return l.goal.replace('{n}', fmt(n)).replace('{r}', rname(id)); }
 

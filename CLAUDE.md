@@ -6,6 +6,7 @@ Owners: Jeffrey and David (studio Rival Kin). Several chats work here at the sam
 ## How a change goes online
 1. `git fetch` first. Look at what other chats pushed since your copy, and build on that. Never force-push `main`.
 2. Work on the branch `test`, or on your own branch and merge it into `test`. A push to `test` that passes the **Quick check** is on the test site after 2 minutes: https://alexander-von-bastenau.github.io/pinnenstorm/test/arena/
+   Add `?all` to that address to see everything at once (Chapter 1 done, all worlds, steps, heroes and levels open, full purses).
    The test site is shut in: no database, own saved data, everybody sees levels and shop there. Online duels, rankings and guild sync cannot be tested there.
 3. Good? Give it a new version text (`arena v1 · DD-MM HH:MM` in index.html), merge `test` into `main` and push. The **Full check** plays the game and opens it on 17 screens (about 8 minutes). Only when it is green does the game go live. Red = nothing changed for the players: read the log, repair, push again. Never switch a check off to get something through.
 4. Check that https://alexander-von-bastenau.github.io/pinnenstorm/versions.json names your commit.
