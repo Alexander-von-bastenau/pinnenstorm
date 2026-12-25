@@ -4,9 +4,10 @@
    python3 play.py finger [minutes]   a calm player with real taps on the real buttons
    python3 play.py wild [minutes]     the same, but he pauses, gets phone calls, taps twice, leaves and starts again
    python3 play.py monkey [minutes]   taps everything in all menus, as a new player, a rich one, or with a damaged save
+   python3 play.py builder [minutes]  builds guild maps out of random parts, plays them and calculates every score twice
    python3 play.py daily|campaign|guild [n] every kind of Daily, every campaign level, the guild maps of the house
 Exit code 1 when something was found. JOBS=2 for two at the same time."""
-import asyncio,sys,os,json,random,threading,http.server,functools,time
+import math,asyncio,sys,os,json,random,threading,http.server,functools,time
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));SITE=os.path.abspath(os.path.join(HERE,'..','..','..'))
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -47,6 +48,42 @@ async def monkey(p,j,mins,tot):
         except Exception as e:x=tot['bugs'].setdefault('the game did not open or stopped answering',{'n':0,'ex':[]});x['n']+=1;x['ex'].append('%s %s | %s'%(who,json.dumps(ls)[:200],str(e)[:200]))
         finally:
             if b:await b.close()
+PIECES={'c':(1e9,6),'g':(24,6),'t':(6,13),'b':(6,12),'z':(4,11),'j':(1,16),'w':(16,8),'u':(8,20),'s':(8,16),'y':(6,16),'o':(3,18),'k':(3,20),'v':(4,18),'q':(2,15),'h':(2,21),'r':(3,60)}
+def a_map():
+    P=[];cost=0;xy=lambda m=20:(random.randint(m,432-m),random.randint(270,850));use=random.sample([k for k in PIECES if k not in 'cg'],random.randint(1,7));cnt={}
+    def free(x,y,r):return all(math.hypot(x-q[1],y-q[2])>r+PIECES[q[0]][1]+6 for q in P)
+    for t in use*4+['g']*random.randint(4,16)+['c']*random.randint(20,110):
+        if cnt.get(t,0)>=PIECES[t][0]:continue
+        for _ in range(12):
+            x,y=xy();
+            if not free(x,y,PIECES[t][1]):continue
+            q=[t,x,y]
+            if t=='w':a=random.uniform(0,6.28);l=random.randint(40,130);q+=[max(8,min(424,int(x+l*math.cos(a)))),max(240,min(870,int(y+l*math.sin(a))))]
+            elif t=='o':q+=list(xy())
+            elif t=='r':q+=[random.randint(0,3),random.choice([1,-1])]
+            elif t in 'syvk':q+=[random.randint(0,15)]
+            P.append(q);cnt[t]=cnt.get(t,0)+1;break
+    return {'n':[random.randint(0,9),random.randint(0,9)],'h':random.choice(H),'b':random.randint(0,6),'w':random.randint(0,4),'c':random.randint(0,4),'p':P}
+async def builder(p,j,mins,tot):
+    random.seed(int(time.time())*10+j+int(os.environ.get('SEED','0'))*1000);b,pg=await open_game(p);await pg.evaluate("()=>{window.COTS_DEV=()=>true;return PLAY.wait(4)}");t0=time.time();bad=lambda k,x:tot['bugs'].setdefault(k,{'n':0,'ex':[]})['ex'].append(x) or tot['bugs'][k].__setitem__('n',tot['bugs'][k]['n']+1)
+    while time.time()-t0<mins*60:
+        d=a_map()
+        while not await pg.evaluate("d=>WS.valid(d)",d) and len(d['p'])>3:d['p'].pop(random.randrange(len(d['p'])))# too expensive: take a part away
+        x=await pg.evaluate("d=>{const o=[];let st=0,lg=0;for(let k=0;k<12;k++){const r={a:[0,1,2].map(()=>Math.round((Math.random()*2.6-1.3)*1e4)),t:[[],[],[]]},a=WS.run(d,r),b=WS.run(JSON.parse(JSON.stringify(d)),r);if(a.tot!==b.tot)o.push([r.a,a.tot,b.tot]);if(!isFinite(a.tot))o.push(['not a number',r.a]);a.shots.forEach(s=>{lg=Math.max(lg,s.dur)})}return {o,lg}}",d)
+        tot['n']+=1;tot['shots']+=36
+        if x['o']:bad('the same shot on the same map gives another score','%s | %s | %s'%(d['h'],json.dumps(x['o'][:2]),json.dumps(d['p'])[:400]))
+        if x['lg']>60:bad('shot longer than 60 s on a guild map','%s | %.0f s | %s'%(d['h'],x['lg'],json.dumps(d['p'])[:400]))
+        if random.random()<.4:
+            i=await pg.evaluate("d=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));const M=JSON.parse(JSON.stringify(WSG.house()[0]));M.id='bot';M.house=0;M.def=d;delete M.gold;WSM.play(M,{});return 'built map '+d.h}",d)
+            r=await pg.evaluate("a=>PLAY.go(a.i,a.o)",{'i':i+' '+json.dumps(d['p'])[:260],'o':{'finger':'calm','max':300,'tail':9000}});tot['s']+=r['s'];tot['shots']+=r['shots']
+            v=await pg.evaluate("()=>{const w=PLAY.ws;PLAY.ws=null;if(!w)return null;const o=WS.run(w.M.def,w.run);return [Math.round(w.tot),Math.round(o.tot),w.run]}")
+            if not v or v[0]!=v[1]:bad('guild score differs from the check','%s | %s | %s'%(d['h'],json.dumps(v)[:200],json.dumps(d['p'])[:400]))
+            await pg.evaluate("()=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));try{leaveToMenu()}catch(e){PLAY.bug('leaving',String(e))}}");await pg.evaluate("()=>PLAY.wait(2)")
+    R=await pg.evaluate("()=>PLAY.bugs")
+    for k,v in R.items():
+        x=tot['bugs'].setdefault(k,{'n':0,'ex':[]});x['n']+=v['n'];x['ex']+=v['ex']
+    for e in pg.errs:bad('page error',e)
+    await b.close()
 def rnd(n=3):return random.sample(H,n)
 async def cpu(pg,i,mode):
     m=MAPS[i%8] if mode=='cpu' else random.choice(MAPS);A,B=rnd(),rnd();lv=random.choice(['rookie','normal','hard','master'])
@@ -59,7 +96,7 @@ async def cpu(pg,i,mode):
         await pg.evaluate("()=>document.getElementById('bAgain').click()");r2=await pg.evaluate("a=>PLAY.go(a.i,a.o)",{'i':'REMATCH '+info,'o':{**o,'until':25}});r['re']=r2['phase']
     await pg.evaluate("()=>{try{leaveToMenu()}catch(e){PLAY.bug('leaving',String(e))}}");await pg.evaluate("()=>PLAY.wait(3)");return r
 async def worker(p,j,mode,mins,tot):
-    random.seed(int(time.time())*10+j);b,pg=await open_game(p,*(random.choice([(390,844),(360,640),(412,915),(768,1024)]) if mode!='cpu' else (390,844)));t0=time.time();i=j*4;base=None;n=0
+    random.seed(int(time.time())*10+j+int(os.environ.get('SEED','0'))*1000);b,pg=await open_game(p,*(random.choice([(390,844),(360,640),(412,915),(768,1024)]) if mode!='cpu' else (390,844)));t0=time.time();i=j*4;base=None;n=0
     await pg.evaluate("()=>{window.COTS_DEV=()=>true;return PLAY.wait(4)}")
     while time.time()-t0<mins*60:
         r=await cpu(pg,i,mode);i+=1;n+=1;s=await pg.evaluate("()=>PLAY.state()")
@@ -114,6 +151,6 @@ def report(tot):
     return 1 if [k for k in tot['bugs'] if level(k,tot['bugs'][k])=='error'] else 0
 async def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'cpu';mins=float(sys.argv[2]) if len(sys.argv)>2 else 3;tot={'n':0,'s':0,'shots':0,'bugs':{},'aim':0,'did':{},'pins':[]}
-    async with async_playwright() as p:await asyncio.gather(*[monkey(p,j,mins,tot) if mode=='monkey' else special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
+    async with async_playwright() as p:await asyncio.gather(*[monkey(p,j,mins,tot) if mode=='monkey' else builder(p,j,mins,tot) if mode=='builder' else special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
     return report(tot)
 if __name__=='__main__':sys.exit(asyncio.run(main()))

@@ -2,6 +2,7 @@
 """Hero levels on two phones, against the Firebase emulator (never the real database).
    npm i firebase firebase-tools@14 ; firebase emulators:start --only auth,database --project pinnenstorm   (database rules: database.rules.json, ports 9000 and 9099)
    FIREBASE=/path/node_modules/firebase python3 online_test.py
+   ... online_test.py bots 20     duels one after the other with phone calls, lost network, double taps
 Checks: same levels, health and end on both phones; the 8% limit; who stays when the rival gives up (also when his last board arrives too late); a duel with a friend."""
 import asyncio,json,sys,os,time,threading,http.server,functools
 from playwright.async_api import async_playwright
@@ -12,7 +13,9 @@ SV=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory
 bad=[]
 def say(ok,n,x=''):
     print(('  ok  ' if ok else '  BUG ')+n,x if x!='' else '',flush=True)
-    if not ok:bad.append(n)
+    if not ok:
+        bad.append(n)
+        if os.environ.get('GITHUB_ACTIONS'):print('::error title=online duel::%s %s'%(n,str(x)[:900]),flush=True)
 async def route(r):
     u=r.request.url
     if 'gstatic.com/firebasejs' in u:return await r.fulfill(path=SDK+u.split('/')[-1].split('?')[0],content_type='application/javascript')
@@ -53,8 +56,43 @@ async def duel(p,name,la,lb,friend=False,quit=False,late=False,uneven=False):
     else:
         H=await x.evaluate("()=>({hp:G.hp,l:G.log.map(l=>l.dmg)})");I=await y.evaluate("()=>({hp:G.hp,l:G.log.map(l=>l.dmg)})");say(H==I,'same shots and same end on both phones',H['hp']);say(sorted([d(a,a0),d(b,b0)])==[[25,1,1],[35,2,1]] and a['row'] and b['row'],'winner and loser get their part',[a['row'],b['row']])
     say(not x.errs+y.errs,'no script errors',x.errs+y.errs);await br.close()
+import random
+async def bots(p,mins):
+    """two phones that play one duel after the other, each with bad luck: a phone call, a network that drops, taps that come twice, a turned phone. Whatever happens, both must end, and with the same board"""
+    HS=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid'];t0=time.time();n=0;did={}
+    while time.time()-t0<mins*60:
+        n+=1;A,B=random.sample(HS,3),random.sample(HS,3);br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);x=await mk(br,'phonea%d'%n,430,A,{});y=await mk(br,'phoneb%d'%n,440,B,{});tag='duel %d %s v %s'%(n,'+'.join(A),'+'.join(B));log=[]
+        try:
+            for q in(x,y):await q.wait_for_function("window.COTS_LVL");await q.evaluate("()=>{window.COTS_DEV=()=>true}")
+            ok=[await wait(q,"window.NETCN&&NETCN.ready&&Object.keys(NETCN.peers).length>=1",60000) for q in(x,y)]
+            if not all(ok):say(False,tag+': both phones online',ok);continue
+            for q in(x,y):await q.evaluate("()=>COTS_RANKED.open()")
+            ok=[await wait(q,"window.G&&G.mode==='online'",60000) for q in(x,y)]
+            if not all(ok):say(False,tag+': the phones find each other',ok);continue
+            mp=await x.evaluate("()=>TEST.map||'main'")
+            for q in(x,y):await q.evaluate("""()=>{CFG.speed=25;window.__a=setInterval(()=>{if(!G||G.paused)return;if(G.phase==='aim'&&G.turn===G.me){const p=G.turn,i=G.balls[p].findIndex(b=>!b.used);if(i<0)return;G.sel[p]=i;if(!G.lock[p])lockBall(p);G.angle=(Math.random()*2-1)*1.2;if(ultiReady(p)&&!G.armed)document.getElementById('bUlti').click();shoot();if(Math.random()<.3)shoot()}else if(G.live&&G.live.fz&&G.live.p===G.me)document.getElementById('bShoot').click()},450)}""")
+            quiet=random.random()<.35;end=time.time()+230;hid="h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});Object.defineProperty(document,'visibilityState',{value:h?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
+            while time.time()<end:
+                if all([await q.evaluate("()=>!G||G.phase==='over'") for q in(x,y)]):break
+                await x.wait_for_timeout(700)
+                if quiet or random.random()>.12:continue
+                q=random.choice([x,y]);w='A' if q is x else 'B';k=random.choice(['call','net','turn','taps'])
+                did[k]=did.get(k,0)+1;d=random.uniform(.5,6)
+                if k=='call':await q.evaluate(hid,True);await q.wait_for_timeout(d*1000);await q.evaluate(hid,False)
+                elif k=='net':await q.context.set_offline(True);await q.wait_for_timeout(d*1000);await q.context.set_offline(False)
+                elif k=='turn':await q.set_viewport_size({'width':852,'height':393});await q.wait_for_timeout(900);await q.set_viewport_size({'width':393,'height':852})
+                else:await q.evaluate("()=>{for(let i=0;i<6;i++){document.getElementById('bShoot').click();document.getElementById('bUlti').click()}}")
+                log.append('%s %s %.1fs'%(w,k,d))
+            await x.wait_for_timeout(3500);S="()=>({ph:G&&G.phase,hp:G&&G.hp.map(Math.round),l:(G&&G.log||[]).map(l=>l.dmg),t:document.getElementById('endTitle').textContent,sh:document.getElementById('ovEnd').classList.contains('show')})";a=await x.evaluate(S);b=await y.evaluate(S);inf=tag+' on '+mp+' | '+', '.join(log)
+            say(a['ph']=='over' and b['ph']=='over','duel ends on both phones',[inf,a,b] if a['ph']!='over' or b['ph']!='over' else inf)
+            say(a['hp']==b['hp'] and a['l']==b['l'],'same shots and same end',[inf,a,b] if a['hp']!=b['hp'] or a['l']!=b['l'] else a['hp']);say(a['ph']!='over' or b['ph']!='over' or {a['t'],b['t']} in({'Victory!','Defeat'},{'Draw!'},{'Draw'}),'one wins, one loses',[inf,a['t'],b['t']]);say(not x.errs+y.errs,'no script errors',[inf]+x.errs+y.errs if x.errs+y.errs else '')
+        except Exception as e:say(False,'the test itself stopped',tag+' '+str(e)[:300])
+        finally:await br.close()
+    print('%d duels, %s'%(n,did))
 async def main():
     async with async_playwright() as p:
+        if len(sys.argv)>1 and sys.argv[1]=='bots':
+            await bots(p,float(sys.argv[2]) if len(sys.argv)>2 else 5);print('BUGS: '+(', '.join(sorted(set(bad))) if bad else 'none'));sys.exit(1 if bad else 0)
         await duel(p,'Battle to the end, uneven teams',{'ninja':10,'sniper':10,'magma':1},{})
         for i in range(3):await duel(p,'the rival gives up %d'%(i+1),{'ninja':5},{'druid':3},quit=True)
         for i in range(2):await duel(p,'the rival gives up and his last board comes late %d'%(i+1),{'ninja':5},{},quit=True,late=True)

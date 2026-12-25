@@ -1,0 +1,39 @@
+# The big hunt: 20 computers at the same time, each with 4 automatic players, look for mistakes. Nothing goes online from here.
+# Start it by hand (Actions > Big hunt > Run workflow), or by pushing to the branch `hunt`.
+name: Big hunt
+on:
+  push: {branches: [hunt]}
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'How long each player plays', default: '30'}
+permissions: {contents: read}
+concurrency: {group: hunt, cancel-in-progress: true}
+jobs:
+  bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        what: ["monkey 1", "monkey 2", "monkey 3", "monkey 4", "wild 5", "wild 6", "wild 7", "wild 8", "cpu 9", "cpu 10", "finger 11", "builder 12", "builder 13", "safari-wild 14", "safari-monkey 15", "daily 16", "campaign 17", "online 18", "online 19", "online 20"]
+    env: {MIN: "${{ inputs.minutes || '30' }}", JOBS: "4", STRICT: "1", WHAT: "${{ matrix.what }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - if: contains(matrix.what, 'safari')
+        run: python3 -m playwright install --with-deps webkit
+      - if: contains(matrix.what, 'online')
+        run: |
+          mkdir -p /tmp/emu && cp arena/tools/levels/emulator/* /tmp/emu/ && cd /tmp/emu && npm init -y >/dev/null && npm i --no-audit --no-fund firebase@10.12.2 firebase-tools@14 >/tmp/npm.log 2>&1
+          (nohup node_modules/.bin/firebase emulators:start --only auth,database --project pinnenstorm > /tmp/emu.log 2>&1 &)
+          for i in $(seq 1 60); do curl -s localhost:9000 >/dev/null && curl -s localhost:9099 >/dev/null && break; sleep 2; done; tail -2 /tmp/emu.log
+      - run: |
+          set -- $WHAT; kind=$1; export SEED=$2; p=arena/tools/play/play.py
+          case $kind in
+            online) FIREBASE=/tmp/emu/node_modules/firebase python3 -u arena/tools/levels/online_test.py bots $MIN;;
+            safari-*) ENGINE=webkit JOBS=2 python3 -u $p ${kind#safari-} $MIN;;
+            daily) python3 -u $p daily 120;;
+            campaign) python3 -u $p campaign 12;;
+            *) python3 -u $p $kind $MIN;;
+          esac
