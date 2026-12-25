@@ -3,6 +3,7 @@
    python3 play.py cpu [minutes]      computer against computer, all maps and heroes
    python3 play.py finger [minutes]   a calm player with real taps on the real buttons
    python3 play.py wild [minutes]     the same, but he pauses, gets phone calls, taps twice, leaves and starts again
+   python3 play.py monkey [minutes]   taps everything in all menus, as a new player, a rich one, or with a damaged save
    python3 play.py daily|campaign|guild [n] every kind of Daily, every campaign level, the guild maps of the house
 Exit code 1 when something was found. JOBS=2 for two at the same time."""
 import asyncio,sys,os,json,random,threading,http.server,functools,time
@@ -15,12 +16,37 @@ ROOT=os.environ.get('ROOT','http://127.0.0.1:%d/arena/index.html'%SV.server_port
 MAPS=['','orbit','crown','canopy','caldera','glacier','storm','living'];H=['ninja','snowman','sniper','doctor','graviton','gasmask','magma','vampire','druid']
 LS={'cots-tut':'1','cots-seen':'1','cots-nick':'tester','cots-gate':'legacy','cots-post2':'1','cots-tel':'1','cots-camp':'99','cots-open-all':'1'}
 async def open_game(p,w=390,h=844,ls=None):
-    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--mute-audio']);c=await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
+    b=await (p.webkit.launch() if os.environ.get('ENGINE')=='webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--mute-audio']));c=await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
     HOST=ROOT.split('/')[2];await c.route('**/*',lambda r:r.continue_() if r.request.url.split('/')[2:3]==[HOST] or r.request.url[:5] in('data:','blob:') else r.abort())
-    await c.add_init_script("for(const [k,v] of Object.entries(%s))localStorage.getItem(k)==null&&localStorage.setItem(k,v)"%json.dumps({**LS,**(ls or {})}));await c.add_init_script(path=os.path.join(HERE,'clock.js'))
+    await c.add_init_script("for(const [k,v] of Object.entries(%s))localStorage.getItem(k)==null&&localStorage.setItem(k,v)"%json.dumps({k:v for k,v in {**LS,**(ls or {})}.items() if v is not None}));await c.add_init_script(path=os.path.join(HERE,'clock.js'))
     pg=await c.new_page();pg.set_default_timeout(400000);pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)[:220]));pg.on('console',lambda m:pg.errs.append('console: '+m.text[:200]) if m.type=='error' and 'Failed to load' not in m.text and 'ERR_FAILED' not in m.text else None)
     await pg.goto(ROOT);await pg.wait_for_function("()=>typeof G!=='undefined'&&typeof COTS_LVL!=='undefined'&&typeof shoot==='function'",timeout=60000);await pg.wait_for_timeout(6500);await pg.add_script_tag(path=os.path.join(HERE,'player.js'))
     return b,pg
+# the monkey: a new player, somebody half way, somebody with everything, and saves that got damaged
+def save():
+    k=random.random();L={'v':1,'ep':0,'b':random.choice([0,40,200,430]),'r':random.randint(0,4),'wish':'','day':'2020-01-01','ts':1,'lv':{h:random.randint(1,10) for h in random.sample(H,4)},'c':{'d1':{h:random.randint(0,3000) for h in H}},'f':{'d1':random.choice([0,500,90000])},'s':{'d1':random.randint(0,6)},'h':{'d1':random.randint(0,900)},'o':{},'n':{'d1':12}}
+    if k<.25:return 'new player',{x:None for x in LS}
+    if k<.55:return 'half way',{'cots-camp':str(random.randint(0,5)),'cots-open-all':None,'cots-post2':None}
+    if k<.85:return 'everything',{'cots-lvl':json.dumps(L),'cots-troph':json.dumps({'t':random.randint(0,900),'w':40,'l':20,'d':0,'ts':2}),'cots-flux':json.dumps({'n':5000})}
+    return 'damaged save',{random.choice(['cots-lvl','cots-troph','cots-daily','cots-friends','cots-post2','cots-flux','cots-team','cots-prof','pinstorm-stats','cots-ws']):random.choice(['','{','null','[]','"x"','{"t":null}','123','undefined']) for _ in range(3)}
+async def monkey(p,j,mins,tot):
+    random.seed(int(time.time())*10+j+int(os.environ.get('SEED','0'))*1000);t0=time.time()
+    while time.time()-t0<mins*60:
+        who,ls=save();w,h=random.choice([(320,568),(360,640),(390,844),(412,915),(768,1024)]);b=None
+        try:
+            b,pg=await open_game(p,w,h,ls);tr=[];pg.on('console',lambda m:tr.append(m.text[3:]) if m.text.startswith('MK ') else None);await pg.add_script_tag(path=os.path.join(HERE,'monkey.js'));dev=random.random()<.6
+            if dev:await pg.evaluate("()=>{window.COTS_DEV=()=>true}")
+            try:r=await asyncio.wait_for(pg.evaluate("a=>MONKEY.run(a[0],a[1])",['%s, %dx%d%s'%(who,w,h,', sees levels' if dev else ''),random.choice([240,420,600])]),150)
+            except asyncio.TimeoutError:
+                x=tot['bugs'].setdefault('the game froze',{'n':0,'ex':[]});x['n']+=1;x['ex'].append('%s %dx%d | %s | last taps: %s'%(who,w,h,json.dumps(ls)[:160],' > '.join(tr[-10:])));b.process if False else None;asyncio.ensure_future(b.close());b=None;continue
+            R=await pg.evaluate("()=>({b:PLAY.bugs,t:MONKEY.taps,h:MONKEY.home,s:Object.keys(MONKEY.seen)})")
+            tot['n']+=1;tot['taps']=tot.get('taps',0)+R['t'];tot.setdefault('buttons',set()).update(R['s'])
+            for k,v in R['b'].items():
+                x=tot['bugs'].setdefault(k,{'n':0,'ex':[]});x['n']+=v['n'];x['ex']+=v['ex']
+            for e in pg.errs:x=tot['bugs'].setdefault('page error',{'n':0,'ex':[]});x['n']+=1;x['ex'].append(who+' | '+e)
+        except Exception as e:x=tot['bugs'].setdefault('the game did not open or stopped answering',{'n':0,'ex':[]});x['n']+=1;x['ex'].append('%s %s | %s'%(who,json.dumps(ls)[:200],str(e)[:200]))
+        finally:
+            if b:await b.close()
 def rnd(n=3):return random.sample(H,n)
 async def cpu(pg,i,mode):
     m=MAPS[i%8] if mode=='cpu' else random.choice(MAPS);A,B=rnd(),rnd();lv=random.choice(['rookie','normal','hard','master'])
@@ -79,6 +105,7 @@ def level(k,v):
     return 'warning' if small and runs<2 and not os.environ.get('STRICT') else 'error'
 def report(tot):
     [print('  ',x) for x in sorted(tot.get('list',[]))]
+    if 'taps' in tot:print('%d monkeys, %d taps on %d different buttons'%(tot['n'],tot['taps'],len(tot['buttons'])))
     print('%d matches, %d shots, %d minutes of play, %d aim lines checked %s'%(tot['n'],tot['shots'],tot['s']/60,tot['aim'],json.dumps(tot['did']) if tot['did'] else ''))
     if not tot['bugs']:print('nothing found')
     for k,v in sorted(tot['bugs'].items(),key=lambda x:-x[1]['n']):
@@ -87,6 +114,6 @@ def report(tot):
     return 1 if [k for k in tot['bugs'] if level(k,tot['bugs'][k])=='error'] else 0
 async def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'cpu';mins=float(sys.argv[2]) if len(sys.argv)>2 else 3;tot={'n':0,'s':0,'shots':0,'bugs':{},'aim':0,'did':{},'pins':[]}
-    async with async_playwright() as p:await asyncio.gather(*[special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
+    async with async_playwright() as p:await asyncio.gather(*[monkey(p,j,mins,tot) if mode=='monkey' else special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
     return report(tot)
 if __name__=='__main__':sys.exit(asyncio.run(main()))

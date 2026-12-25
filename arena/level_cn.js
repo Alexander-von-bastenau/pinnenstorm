@@ -194,7 +194,7 @@ function tier(l){return l>=MAX?3:l>=7?2:l>=4?1:0;}
 function badge(l,cl){return l?'<lv-b class="lvB'+(cl?' '+cl:'')+'" data-t="'+tier(l)+'" title="Level '+l+'" aria-label="Level '+l+'">'+l+'</lv-b>':'';}/* its own element name: many screens style every <i>, <b> or <span> inside them */
 function row(box,sel,ids,L,cl){if(!box)return;box.querySelectorAll('.lvB').forEach(function(b){b.remove();});if(!on())return;box.querySelectorAll(sel).forEach(function(im,i){if(L[i])im.insertAdjacentHTML('afterend',badge(L[i],cl));});}
 /* your team: Heroes page, Battle button, search screen (called by match_cn.js after it draws them) */
-function deco(){var t=team(),L=lvOf(t);row(document.querySelector('#cnTeam .sl'),':scope>i',t,L,'lvS');row(document.querySelector('#bCpu .tmB'),'img',t,L,'lvS');row(document.querySelector('#ovSeek .me .b'),'img',t,L,'lvS');}
+function deco(){var t=team(),L=lvOf(t);row(document.querySelector('#cnTeam .sl'),':scope>i',t,L,'lvS');row(document.querySelector('#ovSeek .me .b'),'img',t,L,'lvS');}
 
 /* ---------------- Heroes page ---------------- */
 var SIG='';
