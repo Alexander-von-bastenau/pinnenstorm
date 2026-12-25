@@ -17,12 +17,12 @@
   if(g.ws)P.ws=g.ws;if(g.paused){S.pt=V.t;S.bt.clear();return;}
   [0,1].forEach(function(p){var h=g.hp[p],m=(g.mx?g.mx[p]:g.max);if(!isFinite(h))P.bug('health is not a number',h);else if(h<0)P.bug('health under zero',h);else if(!g.daily&&!g.ws&&!g.camp&&h>m*1.001+1)P.bug('health over the maximum',Math.round(h)+' of '+Math.round(m)+' p'+p);if(!isFinite(g.meter[p]))P.bug('ultimate meter is not a number',g.meter[p]);});
   if(!isFinite(g.angle))P.bug('angle is not a number',g.angle);
-  if(g.phase!==S.ph){if(S.ph==='aim'&&g.phase==='fly'){S.shots++;}S.ph=g.phase;S.pt=V.t;
+  if(g.phase!==S.ph){if(S.ph==='aim'&&g.phase==='fly'){S.shots++;}S.ph=g.phase;S.pt=V.t;(S.H=S.H||[]).push(Math.round(V.t-S.start)+g.phase.charAt(0)+g.turn+(g.live?g.live.h.id.slice(0,3):''));if(S.H.length>9)S.H.shift();
    if(g.phase==='aim'){var al=0,bad=0,un=0,q=g.pins;for(i=0;i<q.length;i++){if(!isFinite(q[i].x)||!isFinite(q[i].y))bad++;if(!q[i].alive||q[i].wall)continue;al++;if(q[i].x<4||q[i].x>W-4||q[i].y<150||q[i].y>EXIT_Y)un++;}
     if(bad)P.bug('crystal without a place',bad);if(un&&!g.ws)P.bug('crystal outside the board',un);if(!S.pins0)S.pins0=al;if(al<S.pins0*0.55&&!g.ws)P.bug('board almost empty',al+' of '+S.pins0);if(al>S.pins0*1.3)P.bug('board too full',al+' of '+S.pins0);S.minP=Math.min(S.minP||1e9,al);S.maxP=Math.max(S.maxP,al);
     for(i=g.ws?1e9:0;i<q.length;i++)if(q[i].alive&&!q[i].wall)for(j=i+1;j<q.length;j++)if(q[j].alive&&!q[j].wall&&Math.hypot(q[i].x-q[j].x,q[i].y-q[j].y)<L.pinR*1.25){P.bug('two crystals on top of each other',i+','+j+' '+Math.round(q[i].x)+','+Math.round(q[i].y));i=1e9;break;}
     [0,1].forEach(function(p){var u=g.balls[p].filter(function(x){return x.used;}).length;S['u'+p]=u;});
-    if(!g.daily&&!g.camp&&!g.ws){var o=1-g.turn;if(S.lastTurn===g.turn&&S.shots!==S.lastShots&&g.balls[o].some(function(x){return !x.used;}))P.bug('same player twice in a row','turn '+g.turn);S.lastTurn=g.turn;S.lastShots=S.shots;}}
+    if(!g.daily&&!g.camp&&!g.ws){var o=1-g.turn;if(S.lastTurn===g.turn&&S.shots!==S.lastShots&&g.balls[o].some(function(x){return !x.used;}))P.bug('same player twice in a row','turn '+g.turn+' '+S.H.join(' ')+' balls '+[0,1].map(function(p){return g.balls[p].map(function(x){return x.used?0:1;}).join('');}).join('/'));S.lastTurn=g.turn;S.lastShots=S.shots;}}
   }
   var w=V.t-S.pt;
   if(g.phase==='resolve'&&w>14000){P.bug('stuck after a shot',Math.round(w/1000)+' s '+(g.live?g.live.h.id:''));S.pt=V.t;S.dead=1;}
