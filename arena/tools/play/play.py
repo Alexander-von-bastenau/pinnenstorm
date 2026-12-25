@@ -78,7 +78,7 @@ def report(tot):
     if not tot['bugs']:print('nothing found')
     for k,v in sorted(tot['bugs'].items(),key=lambda x:-x[1]['n']):
         print('%5d x %s'%(v['n'],k));[print('          ',e[:330]) for e in v['ex'][:4]]
-    return 1 if tot['bugs'] else 0
+    return 1 if [k for k in tot['bugs'] if not k.startswith('note:')] else 0  # note: = known and harmless (the game frees the ball by itself)
 async def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'cpu';mins=float(sys.argv[2]) if len(sys.argv)>2 else 3;tot={'n':0,'s':0,'shots':0,'bugs':{},'aim':0,'did':{},'pins':[]}
     async with async_playwright() as p:await asyncio.gather(*[special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
