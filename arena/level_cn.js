@@ -3,18 +3,19 @@
    - Hero cards + Flux = level up, level 1 to 10. Every level hits 4% harder (STEP). The level shows on every hero, in menus and in the match.
    - RANK OR BATTLES open the next level: 3 levels are open for all, every 100 trophies (your best ever) or every 50 Battles (PLAY) opens one more. Money can never pass that gate (principle p7).
    - Health: a level never gives one player more than the other. The health of both grows with the average level at the table (the bonus for who shoots second stays). Two equal teams of level 8 play exactly the match of two teams of level 1.
-   - A lead counts less and less (SOFT): 1 level = 4%, 2 = 6%, never more than 8%. Equal levels = on the balance line; the biggest lead is not: numbers in tools/balance/README.md.
+   - A lead counts less and less (SOFT): 1 level = 3 to 4%, 2 = 5 to 6%, never more than 8%. Equal levels = on the balance line; the biggest lead is not: numbers in tools/balance/README.md.
    - Levels only count in Battle. Training, the Daily, duels with a friend and guild maps: everybody equal.
-   - Storm Cores: a win is one core, a loss is half a core. No timers: a core cracks open by the crystals you hit in your next matches. The first Battle of the day opens one at once.
+   - Storm Cores: a win is one core, a loss is half a core. No timers: a core cracks open by the damage you do in your next matches (25-12: it was crystals, but a Battle on Frost Anchor has 68 of them and one on Eye of the Storm 241; the loser's damage is 61 to 75% of his rival's health on every map). The first Battle of the day opens one at once.
    - Prisms (shop money, the old ledger of shop_cn.js) buy looks, Flux and packs. A pack shows exactly what is in it before you buy: paid chance is forbidden in Belgium (card Currencies).
    GATE: like the shop, only Jeffrey and David see it for now. For everybody else nothing changes, also not when they meet one of them.
    BALANCE: STEP, SOFT and the health rule are measured with tools/balance (README there). Change one of them = measure again.
+   ONLINE: both phones calculate the same match themselves. Change STEP, SOFT or calc() = raise PROTO in index.html, or an old and a new phone see different health.
    SAVE: localStorage 'cots-lvl', a ledger with counters per phone, so two phones merge without losing or doubling anything (COTS_LVL_MERGE). It lives on the
    player's phone: before anything is sold for real money, the balance must move to a server. */
 (function(){
 'use strict';
 if(typeof HEROES==='undefined'||!window.COTS_SHOP||!window.COTS_RANKED)return;
-var STEP=0.04,SOFT=2,MAX=10,OPEN0=3,PLAY=50,REAL=60,PAR=1.1,K='cots-lvl',KD='cots-lvl-dev';
+var STEP=0.04,SOFT=2,MAX=10,OPEN0=3,PLAY=50,WIN=200,PAR=1.1,K='cots-lvl',KD='cots-lvl-dev';
 /* cards and Flux for the step to level 2, 3, ... 10 */
 var CARDS=[4,12,30,70,140,250,420,650,1000],COST=[40,140,300,700,1400,2600,4200,6500,10000];
 var EARN={match:25,win:10,daily:60},PR={win:5,rank:100,core:60};
@@ -36,18 +37,19 @@ function face(id){return (window.BALL_IMG&&BALL_IMG[id])||'';}
 var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
 /* ---------------- the ledger ---------------- */
-var OBJ=['lv','c','f','s','h','o','n'];/* level, cards, Flux, half cores, hits, opened cores, Battles played */
+var HI='hi';/* the welcome core is booked under this name, not under a phone: logging in on an empty phone gives no second one */
+var OBJ=['lv','c','f','s','h','o','n'];/* level, cards, Flux, half cores, damage for the cores (WIN = one rival beaten), opened cores, Battles played */
 function get(){var o=null;try{o=JSON.parse(ls(K)||'null');}catch(e){}
   if(!o||o.v!==1||typeof o!=='object'){o={v:1,ep:0,b:tro(),r:Math.floor(tro()/100),wish:'',day:'',ts:0};ls(KD,null);}
   OBJ.forEach(function(k){if(!o[k]||typeof o[k]!=='object')o[k]={};});var t=tro();if(t>(o.b||0))o.b=t;return o;}
 function put(o){o.ts=Date.now();ls(K,JSON.stringify(o));}
 function dev(){var d=ls(KD);if(!d){d='d'+Date.now().toString(36)+Math.floor((window.performance?performance.now():1)*1000%46656).toString(36);ls(KD,d);}return d;}
 function sum(m){var t=0;Object.keys(m).forEach(function(k){var n=+m[k];if(isFinite(n)&&n>0)t+=n;});return t;}
-function add(o,k,n){var d=dev();o[k][d]=(+o[k][d]||0)+n;}
+function add(o,k,n,w){var d=w||dev();o[k][d]=(+o[k][d]||0)+n;}
 function lvl(o,h){return Math.max(1,Math.min(MAX,o.lv[h]|0||1));}
 function upto(T,l){var t=0;for(var i=0;i<l-1;i++)t+=T[i];return t;}
 function cards(o,h){var t=0;Object.keys(o.c).forEach(function(d){t+=+(o.c[d]&&o.c[d][h])||0;});return Math.max(0,t-upto(CARDS,lvl(o,h)));}
-function addCards(o,h,n){var d=dev();if(!o.c[d])o.c[d]={};o.c[d][h]=(+o.c[d][h]||0)+n;}
+function addCards(o,h,n,w){var d=w||dev();if(!o.c[d])o.c[d]={};o.c[d][h]=(+o.c[d][h]||0)+n;}
 function flux(o){var t=sum(o.f);IDS.forEach(function(h){t-=upto(COST,lvl(o,h));});return Math.max(0,t);}
 /* the next level opens by rank OR by Battles played: neither can be bought, and nobody gets stuck (24-12, simulated: with rank alone a player who does not climb stayed at level 3 for ever) */
 function gate(t,n){return Math.min(MAX,OPEN0+Math.max(Math.floor(Math.max(0,t)/100),Math.floor((n||0)/PLAY)));}
@@ -58,7 +60,8 @@ function can(o,h){var l=lvl(o,h);return l<MAX&&l<gateOf(o)&&cards(o,h)>=CARDS[l-
 window.COTS_LVL_MERGE=function(a,b){try{a=JSON.parse(a);}catch(e){a=null;}try{b=JSON.parse(b);}catch(e){b=null;}
   if(!a||a.v!==1)return JSON.stringify(b||a);if(!b||b.v!==1)return JSON.stringify(a);
   if((a.ep||0)!==(b.ep||0))return JSON.stringify((a.ep||0)>(b.ep||0)?a:b);
-  var n=(a.ts||0)>=(b.ts||0)?a:b,o={v:1,ep:a.ep||0,b:Math.max(a.b||0,b.b||0),r:Math.max(a.r||0,b.r||0),wish:n.wish||'',day:(a.day||'')>(b.day||'')?a.day||'':b.day||'',ts:Math.max(a.ts||0,b.ts||0)};
+  var n=(a.ts||0)>=(b.ts||0)?a:b,x=n===a?b:a,w=(a.wt||0)!==(b.wt||0)?((a.wt||0)>(b.wt||0)?a:b):n.wish?n:x,/* favourite: the last one you chose, not the last phone you used (25-12) */
+    o={v:1,ep:a.ep||0,b:Math.max(a.b||0,b.b||0),r:Math.max(a.r||0,b.r||0),wish:w.wish||'',wt:w.wt||0,day:(a.day||'')>(b.day||'')?a.day||'':b.day||'',ts:Math.max(a.ts||0,b.ts||0)};
   function mx(x,y){var r={};Object.keys(Object.assign({},x,y)).sort().forEach(function(k){r[k]=x&&y&&typeof (x[k]||y[k])==='object'?mx(x[k]||{},y[k]||{}):Math.max(+(x||{})[k]||0,+(y||{})[k]||0);});return r;}
   OBJ.forEach(function(k){o[k]=mx(a[k]||{},b[k]||{});});return JSON.stringify(o);};
 
@@ -75,8 +78,8 @@ function loot(o,k){
   var w=m.indexOf(o.wish)>=0?o.wish:'';if(!w){var t=team().filter(function(h){return m.indexOf(h)>=0;});w=(t.length?t:m)[Math.floor(Math.random()*(t.length||m.length))];}
   var r=m.filter(function(h){return h!==w;}).sort(function(){return Math.random()-0.5;}).slice(0,2),P=r.length===2?[.5,.3,.2]:r.length===1?[.6,.4]:[1];
   L.c=[w].concat(r).map(function(h,i){return [h,Math.max(1,Math.round(N*P[i]))];});return L;}
-function give(o,L){L.c.forEach(function(x){addCards(o,x[0],x[1]);});if(L.f)add(o,'f',L.f);}
-function openCore(){var o=get(),q=queue(o);if(!q.length||!q[0].ok)return;var L=loot(o,q[0].k);add(o,'o',1);give(o,L);put(o);if(L.p)COTS_SHOP.gain(L.p);
+function give(o,L){L.c.forEach(function(x){addCards(o,x[0],x[1],L.w);});if(L.f)add(o,'f',L.f,L.w);}
+function openCore(){var o=get(),q=queue(o);if(!q.length||!q[0].ok)return;var L=loot(o,q[0].k);if(!sum(o.o)&&o.s[HI])L.w=HI;add(o,'o',1,L.w);give(o,L);put(o);if(L.p)COTS_SHOP.gain(L.p);
   show(L,CORE[L.k],'skins/core'+L.k+'.webp',function(){var q2=queue(get());return q2.length&&q2[0].ok?openCore:null;});paint(true);}
 
 /* ---------------- levels in a match ---------------- */
@@ -87,9 +90,14 @@ function par(n){return 1+PAR*Math.log2(1+Math.max(0,n)/8);}
 function rivalLv(i,t,n,me){var e=par(n)+Math.max(-1,Math.min(1,(t-me)/200));return [0,1,2].map(function(k){var z=((i*37+k*53)%10)/10-.45;return Math.max(1,Math.min(MAX,Math.round(e+(1-k)*.4+z*.8)));});}
 function rivalOf(i,t){return rivalLv(i,t,sum(get().n),tro());}
 function mean(a){a=a.filter(function(x){return x;});return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
+/* 25-12: how far every hero of a team comes down so that the team really comes down x levels on average. No hero goes below level 1, so with one low hero in the team the high ones
+   come down more; before this, 10-10-1 against 1-1-1 was worth 13% instead of 8% */
+function low(T,x){if(!(x>0))return 0;var u=T.filter(function(l){return l;}).map(function(l){return l-1;}),t=u.reduce(function(a,b){return a+b;},0)-x*u.length,c=x;
+  for(var i=0;i<3;i++){var on=u.filter(function(v){return v>c;});if(!on.length)break;c=Math.max(c,(on.reduce(function(a,b){return a+b;},0)-t)/on.length);}return c;}
+function r5(v){return Math.round(v*1e5)/1e5;}/* two phones of different makes may differ in the last digit */
 /* the numbers behind a table: how hard each hero hits and how much health there is */
-function calc(A,B){var ma=mean(A),mb=mean(B),d=ma&&mb?ma-mb:0,e=SOFT*Math.tanh(d/SOFT),cut=[d>0?d-e:0,d<0?e-d:0],all=[];
-  var M=[A,B].map(function(T,p){return T.map(function(l){if(!l)return 0;var m=mult(Math.max(1,l-cut[p]));all.push(m);return m;});}),S=all.length?mean(all):1;
+function calc(A,B){var ma=mean(A),mb=mean(B),d=ma&&mb?ma-mb:0,e=SOFT*Math.tanh(d/SOFT),cut=[low(A,d>0?d-e:0),low(B,d<0?e-d:0)],all=[];
+  var M=[A,B].map(function(T,p){return T.map(function(l){if(!l)return 0;var m=r5(mult(Math.max(1,l-cut[p])));all.push(m);return m;});}),S=all.length?r5(mean(all)):1;
   return {S:S,m:M.map(function(T){return T.map(function(m){return m||S;});})};}
 function apply(g,L){if(!g||!L)return;var c=calc(L[0],L[1]);g.lv=L;
   [0,1].forEach(function(p){g.balls[p].forEach(function(b,i){var k=Math.floor(i/2),m=c.m[p][k];b.h=Object.assign({},b.h,{dmg:b.h.dmg*m,lx:m/c.S,lvl:L[p][k]||0});});});
@@ -105,22 +113,28 @@ var _ng=window.newGame;window.newGame=newGame=function(mode,picks){var r=_ng.app
 /* ---------------- after a match ---------------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 var LAST=null;
-function reward(win,hits){var o=get(),g1=gateOf(o),q=queue(o),R={f:EARN.match+(win?EARN.win:0),p:win?PR.win:0,rank:0,gift:false,q0:q.length?q[0]:null,made:false},h=Math.min(hits,q.room);
-  add(o,'f',R.f);if(hits>=REAL)add(o,'n',1);/* only a Battle that was really played counts for the next level: losing on purpose does not help */if(h>0)add(o,'h',h);R.h=h;
+function shut(o){return queue(o).filter(function(x){return !x.ok;})[0]||null;}
+/* share = the part of the rival's health you took, 0 to 1 */
+function reward(win,share){var o=get(),g1=gate((o.r|0)*100,sum(o.n)),q=queue(o),R={f:EARN.match+(win?EARN.win:0),p:win?PR.win:0,rank:0,gift:false,q0:q.length?q[0]:null,made:false},h=Math.min(win?WIN:Math.round(WIN*Math.max(0,Math.min(1,share||0))),q.room);
+  add(o,'f',R.f);add(o,'n',1);if(h>0)add(o,'h',h);R.h=h;
   var s=win?2:1;if(q.length>=4){R.full=true;add(o,'f',20*s);R.f+=20*s;}else{var g0=Math.floor(sum(o.s)/2);add(o,'s',s);R.made=Math.floor(sum(o.s)/2)>g0;}
-  var t=today();if((o.day||'')<t){o.day=t;q=queue(o);if(!q.length){add(o,'s',1);R.made=true;q=queue(o);}var miss=q[0].need-q[0].has;if(miss>0){add(o,'h',miss);R.gift=true;}}
-  var b=Math.floor(o.b/100);if(b>(o.r|0)){R.rank=b;R.p+=PR.rank*(b-(o.r|0));o.r=b;}
-  R.gate=gateOf(o)>g1?gateOf(o):0;put(o);if(R.p)COTS_SHOP.gain(R.p);R.q=queue(o);LAST=R;return R;}
+  /* the first Battle of the day opens the first core that is not open yet. Nothing to open (four full cores)? Then the gift waits (25-12) */
+  var t=today();if((o.day||'')<t){var c=shut(o);if(!c&&!R.full){add(o,'s',1);R.made=true;c=shut(o);}if(c){o.day=t;add(o,'h',c.need-c.has);R.gift=true;}}
+  var b=Math.floor(o.b/100);if(b>(o.r|0)){R.rank=b;R.pr=PR.rank*(b-(o.r|0));for(var i=(o.r|0)+1;i<=b;i++)COTS_SHOP.gain(PR.rank,'rank'+i);/* booked per rank: two phones together get it once */o.r=b;}
+  R.gate=gateOf(o)>g1?gateOf(o):0;put(o);if(R.p)COTS_SHOP.gain(R.p);R.p+=R.pr||0;R.q=queue(o);LAST=R;return R;}
 var _eg=window.endGame;window.endGame=endGame=function(){var g=window.G,r=_eg.apply(this,arguments);
-  try{var old=document.querySelector('.lvEnd');if(old)old.remove();
+  try{var old=document.querySelector('.lvEnd');if(old&&!(g&&g.lvDone))old.remove();
     if(on()&&g&&!g.lvDone&&g.phase==='over'&&!g.daily&&!g.camp&&!g.tutorial&&!g.testMode&&(g.ranked||g.mode==='online')){g.lvDone=1;
-      var me=g.mode==='online'?(g.me|0):0;if((g.log||[]).length>=2)endRow(reward(g.hp[me]>g.hp[1-me],(g.crys&&g.crys[me])|0));}}catch(e){}
+      /* a match somebody gave up: nothing for him. The other one keeps his win in Battle, and in a duel with a friend only if it was nearly played (25-12: two phones could farm by giving up) */
+      var me=g.mode==='online'?(g.me|0):0,win=g.hp[me]>g.hp[1-me],N=window.NETCN,up=g.mode==='online'&&N&&N.forfeit,sh=(g.log||[]).length;
+      if(!up?sh>0:win&&sh>=(N.mm?2:6))endRow(reward(win,g.dealt?g.dealt[me]/g.mx[1-me]:0));}}catch(e){}
   return r;};
+function pct(x){return Math.min(99,Math.floor(x.has/x.need*100));}
 function endRow(R){var et=$('endText');if(!et)return;var d=document.createElement('div');d.className='lvEnd';var tb=et.querySelector('table');if(tb&&tb.parentNode===et)et.insertBefore(d,tb);else et.insertAdjacentElement('afterend',d);
   var q=R.q[0],x=q||{k:0,has:0,need:NEED[0],ok:false},same=R.q0&&q&&R.q0.n===q.n,from=same?R.q0.has/x.need:0;
   d.innerHTML='<div class="g"><span>'+FLUX+'<b>+'+R.f+'</b></span>'+(R.p?'<span>'+PRI+'<b>+'+R.p+'</b></span>':'')+'</div>'+
    '<button type="button" class="k'+(x.ok?' ok':'')+'" style="--k:'+CC[x.k]+'"><img alt="" src="skins/core'+x.k+'.webp"><span><b>'+(x.ok?'Open your '+CORE[x.k]:q?CORE[x.k]:'Half a Storm Core')+'</b><i><u style="width:'+(from*100).toFixed(0)+'%"></u></i><small>'+
-   (R.gate?(R.rank?'New rank: level ':'You played your way up: level ')+R.gate+' is open':R.gift&&x.ok?'First Battle today: it opens right away':x.ok?'Tap to open':q?(x.need-x.has)+' crystals to hit':'One more match and you have one')+'</small></span></button>';
+   (R.gate?(R.rank?'New rank: level ':'You played your way up: level ')+R.gate+' is open':R.gift&&x.ok?(R.q.filter(function(y){return y.ok;}).length>1?'First Battle today: '+R.q.filter(function(y){return y.ok;}).length+' cores are ready':'First Battle today: it opens right away'):x.ok?'Tap to open':q?pct(x)+'% open. Your damage cracks it':'One more match and you have one')+'</small></span></button>';
   setTimeout(function(){var u=d.querySelector('u');if(u)u.style.width=(q?x.has/x.need*100:50).toFixed(0)+'%';},reduce?0:900);
   d.querySelector('button').onclick=function(){if(x.ok){openCore();d.querySelector('button').style.display='none';}else info();};}
 /* the first Daily of the day also gives Flux (shop_cn.js calls this) */
@@ -140,7 +154,7 @@ var css=document.createElement('style');css.id='lvCss';css.textContent=[
 '.cnHc .lvP.up i{background:linear-gradient(180deg,#a5ff8a,#35b84a)}.cnHc .lvP.up{box-shadow:0 0 10px #6dff7a}.cnHc .lvP.up:after{content:"";position:absolute;right:5px;top:2px;width:0;height:0;border:4.5px solid transparent;border-bottom:7px solid #fff;border-top:0;filter:drop-shadow(0 1px 0 #161233);animation:lvUp .8s ease-in-out infinite alternate}@keyframes lvUp{to{transform:translateY(2px)}}.cnHc .lvP.max i{background:linear-gradient(180deg,#ffe27a,#f0900e)}',
 '#lvCores{display:flex;align-items:center;gap:8px;flex:none;width:calc(100% - 28px);max-width:420px;box-sizing:border-box;margin:0 auto 9px}#lvCores .q{flex:1;display:flex;gap:6px}',
 'html body #lvCores .q button{position:relative!important;flex:1!important;min-width:0!important;width:auto!important;height:62px!important;min-height:62px!important;margin:0!important;padding:0!important;border-radius:18px!important;border:2.5px solid #161233!important;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--k,#4a35c8) 42%,#1b1260),#120b42 78%)!important;box-shadow:none!important;overflow:visible}#lvCores .q button.no{background:#0f0a38!important;border-style:dashed!important;border-color:#4a3aa8!important}',
-'#lvCores .q img{position:absolute;left:50%;top:1px;width:44px;height:44px;transform:translateX(-50%)}#lvCores .q .no img{opacity:.13;filter:grayscale(1)}#lvCores .q .hf img{opacity:.6;clip-path:inset(0 50% 0 0);filter:none}#lvCores .q em{position:absolute;left:6px;right:6px;bottom:4px;height:15px;border-radius:8px;background:#0b0733;overflow:hidden}#lvCores .q em u{display:block;height:100%;background:var(--k);opacity:.75}#lvCores .q em span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;font:400 12.5px/1 "Lilita One",system-ui;font-style:normal;color:#fff;text-shadow:0 1px 0 #161233,0 0 3px #161233}#lvCores .q em s{width:7px;height:7px;transform:rotate(45deg) skew(-8deg,-8deg);background:linear-gradient(135deg,#e8fbff,#5ab4ff);box-shadow:0 0 0 1.2px #161233}',
+'#lvCores .q img{position:absolute;left:50%;top:1px;width:44px;height:44px;transform:translateX(-50%)}#lvCores .q .no img{opacity:.13;filter:grayscale(1)}#lvCores .q .hf img{opacity:.6;clip-path:inset(0 50% 0 0);filter:none}#lvCores .q em{position:absolute;left:6px;right:6px;bottom:4px;height:15px;border-radius:8px;background:#0b0733;overflow:hidden}#lvCores .q em u{display:block;height:100%;background:var(--k);opacity:.75}#lvCores .q em span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;font:400 12.5px/1 "Lilita One",system-ui;font-style:normal;color:#fff;text-shadow:0 1px 0 #161233,0 0 3px #161233}',
 '#lvCores .q .ok{animation:lvOk 1.1s ease-in-out infinite}#lvCores .q .ok b{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 14px/1 "Lilita One",system-ui;color:#fff;text-shadow:0 2px 0 #161233,0 0 6px #161233}@keyframes lvOk{50%{box-shadow:0 0 18px var(--k);transform:translateY(-2px)}}',
 'html body #lvCores .fl{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;width:66px!important;min-width:66px!important;height:62px!important;min-height:62px!important;flex:none!important;margin:0!important;padding:3px!important;border-radius:18px!important;border:2.5px solid #161233!important;background:linear-gradient(180deg,#1d5fae,#0d2a6a)!important;box-shadow:inset 0 0 0 1.5px #4fe3ff88!important;color:#fff!important;font:400 15px/1 "Lilita One",system-ui!important}#lvCores .fl .fxI{width:30px;height:30px}',
 '#cnTab .lvDot{position:absolute;top:2px;right:18%;width:13px;height:13px;border-radius:50%;background:#5fe36a;border:2.5px solid #161233;box-shadow:0 0 8px #5fe36a}',
@@ -194,7 +208,7 @@ function paint(force){var pg=$('cnPg_heroes');if(!pg)return;hello();var op=on(),
   var q=queue(o);if(q.length&&q[0].ok)any=true;
   var tm=$('cnTeam');if(tm){if(!bx){bx=document.createElement('div');bx.id='lvCores';tm.insertAdjacentElement('afterend',bx);
       bx.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.classList.contains('ok'))openCore();else info();};}
-    var h='';for(var i=0;i<4;i++){var x=q[i];h+=x?'<button type="button" class="'+(x.ok?'ok':'')+'" style="--k:'+CC[x.k]+'" aria-label="'+CORE[x.k]+(x.ok?', ready to open':', '+x.has+' of '+x.need+' crystals')+'"><img alt="" src="skins/core'+x.k+'.webp">'+(x.ok?'<b>Open</b>':'<em><u style="width:'+(x.has/x.need*100).toFixed(0)+'%"></u><span><s></s>'+(x.need-x.has)+'</span></em>')+'</button>':
+    var h='';for(var i=0;i<4;i++){var x=q[i];h+=x?'<button type="button" class="'+(x.ok?'ok':'')+'" style="--k:'+CC[x.k]+'" aria-label="'+CORE[x.k]+(x.ok?', ready to open':', '+pct(x)+'% open')+'"><img alt="" src="skins/core'+x.k+'.webp">'+(x.ok?'<b>Open</b>':'<em><u style="width:'+(x.has/x.need*100).toFixed(0)+'%"></u><span>'+pct(x)+'%</span></em>')+'</button>':
       '<button type="button" class="no'+(i===q.length&&q.half?' hf':'')+'" aria-label="'+(i===q.length&&q.half?'Half a Storm Core':'Empty place')+'"><img alt="" src="skins/core0.webp"></button>';}
     bx.innerHTML='<div class="q">'+h+'</div><button type="button" class="fl" aria-label="'+fmt(flux(o))+' Flux. How levels work">'+FLUX+short(flux(o))+'</button>';}
   var tb=document.querySelector('#cnTab button[data-i="1"]');if(tb){if(any&&!dot)tb.insertAdjacentHTML('beforeend','<i class="lvDot"></i>');else if(!any&&dot)dot.remove();}}
@@ -207,10 +221,10 @@ function box(id){var s=$('cnSheet');if(!s||!s.classList.contains('open')||s.clas
   d.innerHTML='<div class="a">'+badge(l)+'<div><b>Level '+l+'</b><small>Damage '+p+(mx?'':' <u>▸ '+Math.round(100*mult(l+1))+' at level '+(l+1)+'</u>')+'</small>'+(mx?'':'<small class="gt">🏆 Now up to level '+g+'</small>')+'</div></div>'+
    (mx?'':'<div class="lvBar'+(n>=need?' up':'')+'"><i style="width:'+Math.min(100,n/need*100).toFixed(0)+'%"></i><span>'+fmt(n)+' / '+fmt(need)+' cards</span></div>')+
    '<div class="r"><button type="button" class="go"'+(ok||(!mx&&!shut&&n>=need)?'':' disabled')+'>'+bt+'</button>'+(mx?'':'<button type="button" class="ws'+(o.wish===id?' on':'')+'" aria-pressed="'+(o.wish===id)+'" aria-label="Favourite: more cards of '+esc(hname(id))+'">'+HEART+'</button>')+'</div>'+
-   '<p class="t">'+(o.wish===id?'Your favourite: half of the cards in your Storm Cores are for '+esc(hname(id))+'.':shut?'Reach '+opensAt(l+1)+' trophies, or play '+opensIn(o,l+1)+' more Battle'+(opensIn(o,l+1)===1?'':'s')+'.':'Tap the heart: half of the cards in your Storm Cores are then for '+esc(hname(id))+'.')+'</p>';
+   '<p class="t">'+(shut?'Reach '+opensAt(l+1)+' trophies, or play '+opensIn(o,l+1)+' more Battle'+(opensIn(o,l+1)===1?'':'s')+'.':o.wish===id?'Your favourite: at least half of the cards in your Storm Cores are for '+esc(hname(id))+'.':'Tap the heart: at least half of the cards in your Storm Cores are then for '+esc(hname(id))+'.')+'</p>';
   var hh=s.querySelector('.hh');if(hh)hh.insertAdjacentElement('afterend',d);else s.appendChild(d);
   d.querySelector('.go').onclick=function(e){e.stopPropagation();if(can(get(),id))levelUp(id);else{var m=c-flux(get());if(m>0){try{toast(fmt(m)+' Flux to go. Play, or trade Prisms in the Shop.','#7fe6ff');}catch(x){}buzz(20);}}};
-  var w=d.querySelector('.ws');if(w)w.onclick=function(e){e.stopPropagation();var q=get();q.wish=q.wish===id?'':id;put(q);snd('tick');buzz(12);box(id);};}
+  var w=d.querySelector('.ws');if(w)w.onclick=function(e){e.stopPropagation();var q=get();q.wish=q.wish===id?'':id;q.wt=Date.now();put(q);snd('tick');buzz(12);box(id);};}
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cnPg_heroes .cnHc[data-h]');if(c)setTimeout(function(){box(c.getAttribute('data-h'));},30);});
 
 /* ---------------- shows: level up, core, pack ---------------- */
@@ -224,17 +238,17 @@ function rays(col){var me=++RUN,cv=sh.querySelector('canvas'),t0=performance.now
     P=P.filter(function(p){p.l-=dt;if(p.l<=0)return false;p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.w*dt;c.save();c.globalAlpha=Math.min(1,p.l*2);c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;c.beginPath();c.moveTo(0,-p.s);c.lineTo(p.s*.6,0);c.lineTo(0,p.s);c.lineTo(-p.s*.6,0);c.closePath();c.fill();c.restore();return true;});
     c.restore();requestAnimationFrame(f);}requestAnimationFrame(f);
   return {burst:function(n,k){if(!reduce)for(var i=0;i<n;i++)P.push(bit(k||1));}};}
-function hide(){RUN++;sh.classList.remove('on');sh.innerHTML='';paint(true);try{COTS_SHOP.refresh();}catch(e){}var s=$('cnSheet');if(s&&s.classList.contains('open')&&box.id)box(box.id);}
+function hide(){RUN++;sh.onclick=null;sh.classList.remove('on');sh.innerHTML='';paint(true);try{COTS_SHOP.refresh();}catch(e){}var s=$('cnSheet');if(s&&s.classList.contains('open')&&box.id)box(box.id);}
 var TI=['','Storm light now turns around the ball.','Golden bolts now circle the ball.','The storm itself now rides along.'];
 function levelUp(id){var o=get();if(!can(o,id))return;var l=lvl(o,id);o.lv[id]=l+1;put(o);box.id=id;var h=heroById(id),T=tier(l+1);
   sh.innerHTML='<canvas></canvas><div><h3>'+esc(h.name)+'</h3><div class="bl'+(T?' h':'')+'"><img alt="" src="'+face(id)+'">'+(T?'<canvas class="hl" width="720" height="720"></canvas>':'')+badge(l+1)+'</div><div class="up" style="margin-top:26px">Damage '+Math.round(100*mult(l))+' <em>▸ '+Math.round(100*mult(l+1))+'</em></div>'+(T>tier(l)?'<p>'+TI[T]+'</p>':'')+'<button type="button" class="ok">Great</button></div>';
   sh.classList.add('on');var R=rays(h.col||'#8b5cff'),hl=sh.querySelector('.hl'),run=RUN;
   if(hl)(function f(ts){if(RUN!==run||!sh.classList.contains('on'))return;var o=cx,g=hl.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,720);g.setTransform(9.900,0,0,9.900,360,360);cx=g;try{halo(0,0,11,T,reduce?0:(ts||0)/1000);}finally{cx=o;}if(!reduce)requestAnimationFrame(f);})(0);
-  snd('riser',.35);setTimeout(function(){R.burst(60,1.4);snd('impact',1.4,true);snd('win');buzz([30,30,80]);},380);sh.querySelector('.ok').onclick=hide;}
+  snd('riser',.35);setTimeout(function(){if(RUN!==run)return;R.burst(60,1.4);snd('impact',1.4,true);snd('win');buzz([30,30,80]);},380);sh.querySelector('.ok').onclick=hide;}
 /* L = {c:[[hero,number]],f,p} was already given: this only shows it */
-function show(L,title,pic,next){sh.innerHTML='<canvas></canvas><div class="st"><h3>'+esc(title)+'</h3><img class="core" alt="" src="'+pic+'" style="--k:'+CC[L.k]+';margin-top:18px"><div class="tap">Tap to crack it</div></div>';sh.classList.add('on');var R=rays(CC[L.k]),st=0,im=sh.querySelector('.core'),tm=0;snd('tick');
-  function hit(){if(st>=3)return;/* a fourth tap may not stop the opening */clearTimeout(tm);st++;snd('impact',.4+st*.35,false);buzz(15+st*12);R.burst(10+st*8,.8);if(!reduce)try{im.animate([{transform:'translate(-8px,3px) rotate(-6deg)'},{transform:'translate(7px,-4px) rotate(5deg)'},{transform:'none'}],{duration:190});}catch(e){}im.style.transform='scale('+(1+st*.06)+')';im.style.filter='drop-shadow(0 0 '+(26+st*16)+'px '+CC[L.k]+') brightness('+(1+st*.22)+')';if(st===3)tm=setTimeout(open,260);else tm=setTimeout(hit,1500);}
-  function open(){var o=get();R.burst(80,1.7);snd('impact',1.6,true);buzz([40,30,90]);sh.onclick=null;
+function show(L,title,pic,next){sh.innerHTML='<canvas></canvas><div class="st"><h3>'+esc(title)+'</h3><img class="core" alt="" src="'+pic+'" style="--k:'+CC[L.k]+';margin-top:18px"><div class="tap">Tap to crack it</div></div>';sh.classList.add('on');var R=rays(CC[L.k]),run=RUN,st=0,im=sh.querySelector('.core'),tm=0;snd('tick');
+  function hit(){if(st>=3||RUN!==run)return;/* a fourth tap may not stop the opening; closed with the back button = over (25-12) */clearTimeout(tm);st++;snd('impact',.4+st*.35,false);buzz(15+st*12);R.burst(10+st*8,.8);if(!reduce)try{im.animate([{transform:'translate(-8px,3px) rotate(-6deg)'},{transform:'translate(7px,-4px) rotate(5deg)'},{transform:'none'}],{duration:190});}catch(e){}im.style.transform='scale('+(1+st*.06)+')';im.style.filter='drop-shadow(0 0 '+(26+st*16)+'px '+CC[L.k]+') brightness('+(1+st*.22)+')';if(st===3)tm=setTimeout(open,260);else tm=setTimeout(hit,1500);}
+  function open(){if(RUN!==run)return;var o=get();R.burst(80,1.7);snd('impact',1.6,true);buzz([40,30,90]);sh.onclick=null;
     var x='<h3>'+esc(title)+'</h3><div class="rs">'+L.c.map(function(c){var h=heroById(c[0]),l=lvl(o,c[0]),n=cards(o,c[0]),need=CARDS[l-1]||1,a=Math.max(0,n-c[1]);return '<div class="rc" style="--c:'+(h.col||'#8b5cff')+'"><img class="f" alt="" src="'+face(c[0])+'"><b>×'+c[1]+'</b><small>'+esc(h.name)+'</small><div class="lvBar'+(n>=need?' up':'')+'"><i style="width:'+Math.min(100,a/need*100).toFixed(0)+'%" data-w="'+Math.min(100,n/need*100).toFixed(0)+'%"></i><span>'+(l>=MAX?'MAX':fmt(n)+' / '+fmt(need))+'</span></div></div>';}).join('')+
       (L.f?'<div class="rc" style="--c:#35dcff"><img class="f" alt="" src="skins/flux.webp"><b>+'+fmt(L.f)+'</b><small>Flux</small></div>':'')+(L.p?'<div class="rc" style="--c:#ff8a3a"><img class="f" alt="" src="skins/prism.webp"><b>+'+fmt(L.p)+'</b><small>Prisms</small></div>':'')+'</div>';
     var nx=next&&next();x+='<button type="button" class="ok">'+(nx?'Open the next one':'Great')+'</button>';sh.querySelector('.st').innerHTML=x;
@@ -249,7 +263,7 @@ var _bk=window.cnBack;window.cnBack=function(){if(sh.classList.contains('on')){h
 var HAND='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M18 4c3 0 5 2 5 5v15c1-1 3-2 5-1 1 .5 2 1.500 2 3 1-1 3-1.500 5 0 1 .6 1.600 1.700 1.700 3 1.300-.8 3-.8 4.300.200 1 .9 1.500 2 1.500 3.500V40c0 8-5 13-13 13h-3c-5 0-8-2-11-6L6 36c-1.500-2-1-4.500 1-6s4-1 5.500.800L13 32V9c0-3 2-5 5-5Z" fill="#fff" stroke="#161233" stroke-width="3.200" stroke-linejoin="round"/></svg>';
 var hand=document.createElement('div');hand.id='lvHand';hand.innerHTML='<i></i>'+HAND;document.body.appendChild(hand);
 function first(o){return IDS.every(function(h){return lvl(o,h)===1;});}
-function hello(){if(!on()||!own().length)return;var o=get();if(sum(o.s)||sum(o.o)||!first(o))return;add(o,'s',2);add(o,'h',NEED[0]);put(o);}
+function hello(){if(!on()||!own().length)return;var o=get();if(sum(o.s)||sum(o.o)||!first(o))return;add(o,'s',2,HI);add(o,'h',NEED[0],HI);ls(K,JSON.stringify(o));/* without a date: an empty phone is never 'newer' than your account (25-12) */}
 function seen(el){if(!el)return false;var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(r.width<8||x<0||y<0||x>innerWidth||y>innerHeight)return false;var e=document.elementFromPoint(x,y);return !!e&&(e===el||el.contains(e));}
 function aim(){if(!on()||(window.G&&G.phase!=='over'))return null;if(sh.classList.contains('on')||inf.classList.contains('on'))return null;var o=get();if(!first(o)||!own().length)return null;
   var q=queue(o),up=own().filter(function(h){return can(o,h);})[0],s=$('cnSheet'),full=q.length&&q[0].ok&&!sum(o.o);if(!up&&!full)return null;
@@ -264,7 +278,7 @@ var inf=document.createElement('div');inf.id='lvInfo';inf.setAttribute('role','d
 function info(){var o=get(),q=queue(o),g=gateOf(o),d=false;try{d=!!COTS_DEV();}catch(e){}
   function r(ic,t){return '<div class="rw"><span class="ic">'+ic+'</span><span>'+t+'</span></div>';}function pic(n){return '<img alt="" src="skins/'+n+'.webp">';}
   inf.innerHTML='<h3>Hero levels</h3>'+r(badge(lvl(o,team()[0]||'ninja')),'<b>Cards and Flux</b> lift a hero one level. Every level hits a bit harder in Battle.')+
-   r(pic('core0'),'<b>Win: a Storm Core.</b> Lose: half a core. It cracks open by the crystals you hit in your next matches.'+(q.length&&!q[0].ok?' The first one needs '+(q[0].need-q[0].has)+' more.':''))+
+   r(pic('core0'),'<b>Win: a Storm Core.</b> Lose: half a core. It cracks open by the damage you do in your next matches.')+
    r(pic('core1'),'<b>Every 4th core is Rare, every 12th Legendary.</b> Your first Battle of the day opens one at once.')+
    r('<span style="font-size:30px">🏆</span>','<b>Your rank or your Battles open the next level.</b> Now up to level '+g+(g<MAX?'. Level '+(g+1)+': '+opensAt(g+1)+' trophies or '+opensIn(o,g+1)+' more Battles.':'.'))+
    r((function(){var R=window.RIVALS||[],i=R.length?(Math.floor(Date.now()/864e5)%R.length):0,h=R[i]&&R[i].team&&R[i].team[0];return h?'<img alt="" src="'+face(h)+'">':pic('flux');})(),'<b>AI rivals train too:</b> the more Battles you play, the higher their level.')+
@@ -278,18 +292,20 @@ inf.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)
   inf.classList.remove('on');paint(true);});
 
 /* ---------------- shop: Flux and packs for Prisms. Nothing here is a surprise: you see what you buy ---------------- */
-var FP=[[300,40,46],[1000,120,62],[3000,320,80]],PH='',SURE='';
-function packs(){var o=get(),m=own(),t=team();if(m.indexOf(PH)<0)PH=o.wish||t[0]||m[0]||'';
-  return [{id:'hero',n:'Hero Pack',k:0,p:90,c:PH?[[PH,30]]:[],f:200},{id:'team',n:'Team Pack',k:1,p:160,c:t.map(function(h){return [h,20];}),f:500},{id:'storm',n:'Storm Pack',k:2,p:300,c:m.map(function(h){return [h,12];}),f:1200}];}
-function shop(el){var P=COTS_SHOP.bal(),pk=packs(),m=own();if(!el)return;
+var FP=[[300,40,46],[1000,120,62],[3000,320,80]],PH='',SURE='',SURET=0;
+function open10(o,a){return a.filter(function(h){return lvl(o,h)<MAX;});}
+function packs(){var o=get(),m=own(),t=team(),m1=open10(o,m),t1=open10(o,t);if(m1.indexOf(PH)<0)PH=m1.indexOf(o.wish)>=0?o.wish:t1[0]||m1[0]||'';/* level 10 needs no cards: 10 Flux each in their place, as in the cores (25-12) */
+  return [{id:'hero',n:'Hero Pack',k:0,p:90,c:PH?[[PH,30]]:[],f:PH?200:500},{id:'team',n:'Team Pack',k:1,p:160,c:t1.map(function(h){return [h,20];}),f:500+200*(t.length-t1.length)},{id:'storm',n:'Storm Pack',k:2,p:300,c:m1.map(function(h){return [h,12];}),f:1200+120*(m.length-m1.length)}];}
+function shop(el){var P=COTS_SHOP.bal(),pk=packs(),m=own(),mo=open10(get(),m);if(!el)return;
   function by(id,p){return '<button type="button" class="by'+(P<p?' no':'')+(SURE===id?' sure':'')+'" data-b="'+id+'">'+(SURE===id?'Sure?':PRI+fmt(p))+'</button>';}
   el.innerHTML='<div class="in"><h4>Packs</h4>'+(m.length?pk.map(function(x){return '<div class="pk" style="--k:'+CC[x.k]+'"><img alt="" src="skins/core'+x.k+'.webp"><div class="m"><b>'+x.n+'</b><div class="ct">'+x.c.map(function(c){return '<span><img alt="'+esc(hname(c[0]))+'" src="'+face(c[0])+'">×'+c[1]+'</span>';}).join('')+'<span>'+FLUX+fmt(x.f)+'</span></div>'+
-     '</div>'+by(x.id,x.p)+(x.id==='hero'&&m.length>1?'<div class="hs">'+m.map(function(h){return '<button type="button" data-h="'+h+'" class="'+(h===PH?'on':'')+'" aria-label="'+esc(hname(h))+'"><img alt="" src="'+face(h)+'"></button>';}).join('')+'</div>':'')+'</div>';}).join(''):'<p>Win your first hero on the Storm Map. Then you can get cards here.</p>')+
+     '</div>'+by(x.id,x.p)+(x.id==='hero'&&mo.length>1?'<div class="hs">'+mo.map(function(h){return '<button type="button" data-h="'+h+'" class="'+(h===PH?'on':'')+'" aria-label="'+esc(hname(h))+'"><img alt="" src="'+face(h)+'"></button>';}).join('')+'</div>':'')+'</div>';}).join(''):'<p>Win your first hero on the Storm Map. Then you can get cards here.</p>')+
    '<h4>Flux</h4><div class="fx3">'+FP.map(function(f,i){return '<button type="button" data-b="f'+i+'" class="'+(P<f[1]?'no':'')+'"><span class="w"><img alt="" src="skins/flux.webp" style="--z:'+f[2]+'px"></span>'+fmt(f[0])+'<em>'+(SURE==='f'+i?'Sure?':PRI+fmt(f[1]))+'</em></button>';}).join('')+'</div></div>';
   el.onclick=function(e){var b=e.target.closest('button');if(!b)return;var h=b.getAttribute('data-h'),id=b.getAttribute('data-b');if(h){PH=h;SURE='';snd('tick');shop(el);return;}
     var F=id.charAt(0)==='f'?FP[+id.charAt(1)]:null,x=F?{k:0,c:[],f:F[0],p:F[1],n:fmt(F[0])+' Flux'}:packs().filter(function(q){return q.id===id;})[0];if(!x)return;
     if(COTS_SHOP.bal()<x.p){COTS_SHOP.earnSheet();return;}
-    if(SURE!==id){SURE=id;shop(el);setTimeout(function(){if(SURE===id){SURE='';shop(el);}},3500);return;}
+    if(SURE===id&&Date.now()-SURET<450)return;/* a double tap is not a yes */
+    if(SURE!==id){SURE=id;SURET=Date.now();shop(el);setTimeout(function(){if(SURE===id){SURE='';shop(el);}},3500);return;}
     SURE='';if(!COTS_SHOP.spend(x.p))return;var o=get();give(o,{c:x.c,f:x.f});put(o);COTS_SHOP.refresh();show({k:x.k,c:x.c,f:x.f,p:0},x.n,F?'skins/flux.webp':'skins/core'+x.k+'.webp');};}
 
 /* ---------------- in the match ---------------- */

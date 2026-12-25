@@ -34,10 +34,11 @@ def work(a):
         f.write(json.dumps({'errs':errs[:5]})+'\n');b.close()
     return out
 def pairs(s):
-    # '8-3' = two equal players, level 8 against 3; '5-6s' = the better player has level 5, his rival 6
+    # '8-3' = two equal players, level 8 against 3; '5-6s' = the better player has level 5, his rival 6; '10.10.1-1' = one team with levels 10, 10 and 1
+    T=lambda t:[int(v) for v in t.split('.')] if '.' in t else [int(t)]*3
     R=[]
     for x in s.split(','):
-        sk=x.endswith('s');a,b=x.rstrip('s').split('-');R.append((('better player with level %s against %s' if sk else 'level %s against %s')%(a,b),int(a),int(b),int(sk)))
+        sk=x.endswith('s');a,b=x.rstrip('s').split('-');R.append((('better player with level %s against %s' if sk else 'level %s against %s')%(a,b),T(a),T(b),int(sk)))
     return R
 def levels(a):
     """hero levels (level_cn.js). Two equal teams must play the same match as two teams of level 1; a lead may never beat skill"""
@@ -53,7 +54,7 @@ def levels(a):
         CP=json.load(open(os.path.join(HERE,'players.json')))['maps'];CO={m:CP[m or 'arena'] for m in MP};t0=time.time();n=seed*7;K=len(LV)
         while time.time()-t0<secs:
             c=n%K;m=MP[(n//K)%8];st=(n//(8*K))%2;x=LV[c];A,B=random.sample(HE,3),random.sample(HE,3)
-            pg.evaluate("([co,a,b])=>{CO=co;STR=[];HPS=[];BAL_LV=[[a,a,a],[b,b,b]];}",[CO[m],x[1],x[2]])
+            pg.evaluate("([co,a,b])=>{CO=co;STR=[];HPS=[];BAL_LV=[a,b];}",[CO[m],x[1],x[2]])
             r=pg.evaluate("MATCH('%s',%s,%s,[{k:'learn'},%s],%d,%d)"%(m,json.dumps(A),json.dumps(B),"{k:'rnd'}" if x[3] else "{k:'learn'}",st,p2));r['c']=c;f.write(json.dumps(r)+'\n');n+=1
         f.write(json.dumps({'errs':errs[:5]})+'\n');b.close()
     return out

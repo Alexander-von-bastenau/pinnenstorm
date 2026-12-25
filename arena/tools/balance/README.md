@@ -24,6 +24,9 @@ python3 -I balance.py run --minutes 50      # about 5,000 matches, for a decisio
 python3 -I balance.py levels --minutes 28 --pairs 5-6s,6-5s,5-6     full matches; 8-3 = two equal players, 5-6s = the better player has level 5 and his rival 6
 python3 -I economy.py                                               90 days of six kinds of players: how fast they level up and how big the lead in a normal Battle is
 ```
+Checked again on 25-12-2026: the 8% limit did not hold for a team with one low hero (levels 10, 10 and 1 against 1, 1 and 1 was worth 13%). It does now; teams with three equal levels did not change. `--pairs 10.10.1-1` measures such a team. Measured (767 matches): both level 8: 8.9 shots, 21.0% per shot, first player wins 52.7% (5.0). 10-10-1 against 1-1-1, two equal players: 58.9% (4.9). The rules themselves are tested in `arena/tools/levels/`.
+Storm Cores open by damage since 25-12-2026, not by crystals. Crystals per player and match, measured: 68 on Frost Anchor, 241 on Eye of the Storm. What the loser takes from his rival's health: 61 to 75% on every map. The 90-day simulation used 120 to 230 crystals, so on the newer maps the live game was two to three times slower than simulated; with damage it is what was simulated.
+
 Three rules that must stay true:
 1. Two equal teams of level 8 play the same match as two teams of level 1 (shots and % of health per shot).
 2. In a normal Battle the lead stays around zero, so the level does not decide who wins (rule of Jeffrey and David, 27-11). The AI rivals take care of that: they train along with the number of Battles you played (`PAR`).

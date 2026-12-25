@@ -355,5 +355,5 @@ function unlock(s){shw.innerHTML='<canvas></canvas><div class="rv"><h3>'+esc(s.n
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);}
 function bit(x,y,R,s,k){var a=Math.random()*6.283,v=(80+Math.random()*320)*k;return {x:x+Math.cos(a)*R*.5,y:y+Math.sin(a)*R*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,s:3+Math.random()*9,a:a,w:(Math.random()-.5)*12,l:.5+Math.random()*1.1,c:['#ffd23a','#fff3b0',s.c,s.c2][Math.floor(Math.random()*4)]};}
-window.COTS_SHOP={skins:SK,get:get,bal:bal,price:price,open:isOpen,select:function(h,l){VIEW='looks';SEL=h;LOOK=l||'';MODE='body';render();},view:function(v){VIEW=v;render();},spend:spend,gain:function(n){if(isOpen())earn(n);},refresh:function(){render();},earnSheet:function(){earnSheet();},mode:function(m){MODE=m;render();},earn:earnSheet};
+window.COTS_SHOP={skins:SK,get:get,bal:bal,price:price,open:isOpen,select:function(h,l){VIEW='looks';SEL=h;LOOK=l||'';MODE='body';render();},view:function(v){VIEW=v;render();},spend:spend,gain:function(n,once){if(!isOpen())return;if(!once)return earn(n);var o=get();if(o.e[once])return;o.e[once]=n;put(o);/* 25-12: booked by name, so two phones together count it once */},refresh:function(){render();},earnSheet:function(){earnSheet();},mode:function(m){MODE=m;render();},earn:earnSheet};
 })();
