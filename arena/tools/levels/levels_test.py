@@ -21,7 +21,7 @@ def say(ok,n,x=''):
 async def dev(pg):await pg.evaluate("()=>{window.COTS_DEV=()=>true}");await pg.wait_for_timeout(900)
 async def page(p,ls=None,w=393,h=852,wk=False):
     b=await (p.webkit.launch() if wk else p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']));c=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,is_mobile=True,has_touch=True)
-    if '127.0.0.1' in ROOT:await c.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    HOST=ROOT.split('/')[2];await c.route('**/*',lambda r:r.continue_() if r.request.url.split('/')[2:3]==[HOST] or r.request.url[:5] in('data:','blob:') else r.abort())# also against the live page (ROOT=...): never the real database, no real rivals, nothing in the ranking
     await c.add_init_script(INIT%json.dumps({**BASE,**(ls or {})}));pg=await c.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)[:220]));await pg.goto(ROOT);await pg.wait_for_timeout(6500);await dev(pg);return b,pg
 def W(h):return json.dumps({'intro':1,'last':h[0],'healed':{k:1 for k in h}})
 def T(t):return json.dumps({'t':t,'h':0,'w':5,'l':5,'d':0,'ts':1})
