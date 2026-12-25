@@ -16,7 +16,7 @@ Owners: Jeffrey and David (studio Rival Kin). Several chats work here at the sam
 - `python3 arena/tools/check.py` (seconds). The same check runs on GitHub.
 - Changed something in a match? `python3 arena/tools/play/play.py cpu 3`, `wild 3`, `daily 12`, `guild 2`: an automatic player with real taps looks for stuck balls, wrong aim lines, frozen turns and errors.
 - Hero levels, Flux, shop: `python3 arena/tools/levels/levels_test.py rules | account | evening | guide`. Online duel: `online_test.py` with the local Firebase emulator.
-- Storm Map: `python3 arena/tools/play/worldmap.py` flies to every world and zooms in on its village. The globes are calculated in `arena/tools/globes/` (change a colour or number in worlds.py and run ship.py).
+- Storm Map: `python3 arena/tools/play/worldmap.py` flies to every world and zooms in on its village. The globes are calculated in `arena/tools/globes/` (the steps stand at the top of `bake.py`).
 - Layout: `python3 arena/tools/screens/screencheck.py`, and look at the pictures yourself.
 - **Balance (rule of the owners):** a change that can touch damage, health, crystals or shots is measured before and after with `arena/tools/balance/balance.py`, and brought back to the line in `line.json` before it goes live. The line itself only moves when Jeffrey AND David say yes. The one who starts wins about 52%, never more than 53%.
 
