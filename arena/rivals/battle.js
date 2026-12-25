@@ -108,7 +108,7 @@ function openBattle(force){clearTimeout(tmr);clearInterval(reel);CR.cancel();
    '<div class="rvMain"><div class="rvArt"></div><div><div class="rvNm">'+esc(x.n)+'<span class="rvAi">AI</span></div><div class="rvTi">'+esc(x.ti)+'</div></div>'+
    '<div class="rvF"><div>🏆 '+t+'<small>Place '+place(i)+'</small></div><div>'+(met(i)?r.w+' – '+r.l:'New')+'<small>'+(met(i)?'You – '+esc(x.n):'First match')+'</small></div><div style="flex:1.35;font-size:14.5px">'+esc(MAPN[x.map])+'<small>Home map</small></div></div>'+
    heroRow(i)+noteRow(i)+'<div class="rvS"><b class="w">Win +'+pts(1,d)+'</b><b class="l">Loss −'+Math.min(o.t,-pts(0,d))+'</b></div><button class="rvGo">Choose heroes</button></div>';
-  try{var b=window.BGS&&BGS[MAPB[x.map]];if(b&&b.src)ov.querySelector('.bg').style.backgroundImage='url('+b.src+')';}catch(e){}
+  try{var b=window.BGS&&BGS[MAPB[x.map]];if(b&&window.needNow)needNow(b);if(b&&b.src)ov.querySelector('.bg').style.backgroundImage='url('+b.src+')';}catch(e){}
   ov.querySelector('.rvBk').onclick=back;ov.querySelector('.rvAl').onclick=function(){clearTimeout(tmr);clearInterval(reel);showAll(function(){openBattle(i);});};ov.querySelector('.rvGo').onclick=go;ov.classList.add('show');ov.scrollTop=0;
   var art=ov.querySelector('.rvArt');big(i,art);art.insertAdjacentHTML('beforeend','<div class="rvBub">'+esc(say(i))+'</div>');try{A.lit(x.av,function(){});}catch(e){}
   if(force!=null){ov.classList.add('on');return;}
