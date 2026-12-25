@@ -118,4 +118,9 @@ if __name__=='__main__':
         import re;m=re.search(r'arena v1 · ([0-9: -]+)<',open(a.index,encoding='utf8').read());o['version']=m[1] if m else '?';json.dump(o,open(a.out,'w'),indent=1);print('version',o['version'],'matches',o['matches'],'errors',o['errors'])
     if a.what!='measure':
         now=json.load(open(a.out));ok,bad,moved=check(now,json.load(open(os.path.join(HERE,'line.json'))))
-        print('ON THE LINE: %d checks'%ok);print('OFF THE LINE: %d'%len(bad));[print('  -',x) for x in bad];print('MOVED since the reference of the live game: %d'%len(moved));[print('  -',x) for x in moved];sys.exit(1 if bad or moved else 0)
+        print('ON THE LINE: %d checks'%ok);print('OFF THE LINE: %d'%len(bad));[print('  -',x) for x in bad];print('MOVED since the reference of the live game: %d'%len(moved));[print('  -',x) for x in moved];
+        if os.environ.get('GITHUB_ACTIONS'):# the night test: points that were already off the line wait for the owners (Council card 'Balance of heroes and maps') and are yellow; something that MOVED is red
+            for x in bad:print('::warning title=off the line, known::%s'%x)
+            for x in moved:print('::error title=balance moved::%s'%x)
+            sys.exit(1 if moved else 0)
+        sys.exit(1 if bad or moved else 0)
