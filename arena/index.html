@@ -109,7 +109,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 25-12 15:35</div>
+  <div id="ver">arena v1 · 25-12 16:07</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -751,7 +751,7 @@ function stepBall(b,pins,dt,cb){
   if(b.log){b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=0.08;b.t+=dt;if(b.x<br||b.x>W-br)b.vx=-b.vx*0.6;if(b.y>EXIT_Y+30||b.t>8)b.alive=false;return;}
   if(b.life!=null){b.life-=dt;if(b.life<=0){b.alive=false;b.ev.push({t:'poof',x:b.x,y:b.y});return;}}
   if(b.repl){b.repl.t+=dt;if(b.repl.t>=T2.replT)replSwap(b);}
-  if(b.exiting){b.vx+=(W/2-b.x)*3*dt;b.vy=Math.max(b.vy,220);b.y+=b.vy*dt;b.x+=b.vx*dt;b.t+=dt;b.rot+=0.1;
+  if(b.exiting){b.vx+=(W/2-b.x)*3*dt;b.vy=Math.max(b.vy,220);b.y+=b.vy*dt;b.x+=b.vx*dt;b.t+=dt;b.rot+=0.1;if(b.x<br){b.x=br;b.vx=Math.abs(b.vx)*0.4;}else if(b.x>W-br){b.x=W-br;b.vx=-Math.abs(b.vx)*0.4;}/* 25-12: a ball that is sent out after a long fall stays between the walls */
     if(b.y>EXIT_Y){if(b.repl){replSwap(b);return;}if(b.net>0){b.exiting=false;b.still=0;b.net--;b.y=EXIT_Y-4;b.vy=-1180;b.ghost=0.28;b.vx=(b.x<W/2?1:-1)*(120+Math.random()*160);b.tp=0;b.netted=(b.netted||0)+1;}else b.alive=false;}return;}
   if(b.lavaT>0)b.lavaT-=dt;if(b.wingT>0)b.wingT-=dt;if(b.revT>0)b.revT-=dt;
   var g=1,km=b.gk||1;if(b.revT>0)g=-0.8;if(b.wingT>0)g*=0.5;b.inZone=0;
@@ -1270,7 +1270,7 @@ function aimCtx(b){return {pins:G.pins,balls:[b],s:{n:0,sum:0,gold:0,hit:[],t:0,
 function aimHit(c,b,j){if(b.fzs&&b.fzs.indexOf(j)>=0)return false;if(b.hits.indexOf(j)<0){b.hits.push(j);try{_pinHit5(c,b,j);}catch(e){}}return !G.pins[j].wall;}
 /* the Gravity Zone starts together with the shot: with the Ultimate armed the line already bends through it */
 function aimZone(h){var z=HZ.zone;if(G.armed&&h.ultiId==='zone'){var m=Math.floor(L.rows/2),y0=L.y0+(m-T2.zoneRows/2)*L.dy-L.dy*0.5;HZ.zone={own:G.turn,y0:y0,y1:y0+T2.zoneRows*L.dy};}return z;}
-function predictHits(a,h,n){var b=newBall(a,h,false,G.turn),hs=[],c=aimCtx(b),z=aimZone(h);b.pv=true;G.pins._b=null;try{for(var i=0;i<1600&&b.alive&&hs.length<n&&!(window.AIMSTOP&&AIMSTOP(b));i++)stepBall(b,G.pins,1/240,function(j){if(aimHit(c,b,j)&&hs.indexOf(j)<0)hs.push(j);});}finally{HZ.zone=z;}G.pins._b=null;return hs;}
+function predictHits(a,h,n){var b=newBall(a,h,false,G.turn),hs=[],c=aimCtx(b),z=aimZone(h),am=window.AIMING;b.pv=true;window.AIMING=1;G.pins._b=null;try{for(var i=0;i<1600&&b.alive&&hs.length<n&&!(window.AIMSTOP&&AIMSTOP(b));i++)stepBall(b,G.pins,1/240,function(j){if(aimHit(c,b,j)&&hs.indexOf(j)<0)hs.push(j);});}finally{HZ.zone=z;window.AIMING=am;}G.pins._b=null;return hs;}
 /* ---------- effects ---------- */
 function burst(x,y,col,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=sp*(0.3+Math.random()*0.7);parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.6,max:0.6,col:col,sz:1.6+Math.random()*1.6});}}
 var toastT=null;function toast(t,col){if(typeof G!=='undefined'&&G&&G.phase!=='over'&&typeof inMatch==='function'&&inMatch())return; /* David: never letters on the board */var e=$('toast');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){e.style.opacity=0;},1100);}

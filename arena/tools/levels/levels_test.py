@@ -17,7 +17,9 @@ BASE={'cots-tut':'1','cots-seen':'1','cots-nick':'tester','cots-gate':'legacy','
 bad=[]
 def say(ok,n,x=''):
     print(('  ok  ' if ok else '  BUG ')+n,x if x!='' else '',flush=True)
-    if not ok:bad.append(n)
+    if not ok:
+        bad.append(n)
+        if os.environ.get('GITHUB_ACTIONS'):print('::error title=hero levels::%s %s'%(n,str(x)[:600]),flush=True)
 async def dev(pg):await pg.evaluate("()=>{window.COTS_DEV=()=>true}");await pg.wait_for_timeout(900)
 async def page(p,ls=None,w=393,h=852,wk=False):
     b=await (p.webkit.launch() if wk else p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']));c=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,is_mobile=True,has_touch=True)

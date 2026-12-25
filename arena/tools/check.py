@@ -5,7 +5,9 @@ import re,os,sys,subprocess,json,glob,tempfile
 A=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));bad=[]
 def say(ok,n,x=''):
     print(('  ok  ' if ok else '  BAD ')+n,x)
-    if not ok:bad.append(n)
+    if not ok:
+        bad.append(n)
+        if os.environ.get('GITHUB_ACTIONS'):print('::error title=quick check::%s %s'%(n,str(x)[:600]))
 rd=lambda f:open(os.path.join(A,f),encoding='utf8').read();s=rd('index.html')
 def node(f):r=subprocess.run(['node','--check',f],capture_output=True,text=True);return r.stderr.strip().split('\n')[:4]
 with tempfile.TemporaryDirectory() as t:

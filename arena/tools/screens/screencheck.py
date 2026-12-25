@@ -36,11 +36,11 @@ def stress(b,log):
         c.route('**/*',lambda r:r.abort() if any(x in r.request.url for x in('googleapis','gstatic','firebase')) else r.continue_())
         pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:90]))
         pg.add_init_script("localStorage.setItem('cots-tut','1');localStorage.setItem('cots-seen','1');localStorage.setItem('cots-nick','Tester');")
-        pg.goto('file://'+SRC);pg.wait_for_timeout(5500)
+        pg.goto('file://'+SRC);ready(pg);pg.wait_for_timeout(2500)
         if css:pg.add_style_tag(content=css);pg.wait_for_timeout(600)
         return c,pg,errs
     def start(pg):
-        pg.click('#bDaily',timeout=3000);pg.wait_for_timeout(700);pg.click('#dlyGo',timeout=3000);pg.wait_for_timeout(1800)
+        pg.click('#bDaily',timeout=20000);pg.wait_for_timeout(700);pg.click('#dlyGo',timeout=20000);pg.wait_for_timeout(1800)
     def report(name,bad):
         nonlocal fails
         ok=not bad;fails+=0 if ok else 1
@@ -100,16 +100,25 @@ def webkit_run(p,log):
         c.route('**/*',lambda r:r.abort() if any(x in r.request.url for x in('googleapis','gstatic','firebase')) else r.continue_())
         pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:90]))
         pg.add_init_script("localStorage.setItem('cots-tut','1');localStorage.setItem('cots-seen','1');localStorage.setItem('cots-nick','Tester');")
-        pg.goto('file://'+SRC);pg.wait_for_timeout(7000)
+        pg.goto('file://'+SRC);ready(pg);pg.wait_for_timeout(2500)
         bad=['home: '+x for x in pg.evaluate(HOME)];slug=n.replace(' ','_');pg.screenshot(path=f'screencheck/{slug}_home.png')
         try:
-            pg.click('#bDaily',timeout=4000);pg.wait_for_timeout(900);pg.click('#dlyGo',timeout=4000);pg.wait_for_timeout(2500)
+            pg.click('#bDaily',timeout=20000);pg.wait_for_timeout(900);pg.click('#dlyGo',timeout=20000);pg.wait_for_timeout(2500)
             bad+=['match: '+x for x in pg.evaluate(MATCH)];pg.screenshot(path=f'screencheck/{slug}_match.png')
         except Exception as e:bad.append('could not start a match: '+str(e)[:60])
         bad+=['script error: '+e for e in errs];ok=not bad;fails+=0 if ok else 1
         log(('PASS ' if ok else 'FAIL ')+f'{n:34s}'+('' if ok else '  -> '+'; '.join(bad)));c.close()
     b.close();return fails
 
+def ready(pg):
+    # a slow computer may need longer: wait for the game itself, not for the clock
+    try:pg.wait_for_function("document.documentElement.classList.contains('cnReady')",timeout=40000)
+    except Exception:pass
+if os.environ.get('GITHUB_ACTIONS'):
+    import builtins
+    def print(*a,**k):
+        builtins.print(*a,**k)
+        if a and str(a[0]).startswith('FAIL'):builtins.print('::error title=screen check::'+' '.join(map(str,a)).replace('\n',' ')[:900])
 def run():
     fails=0
     with sync_playwright() as p:
@@ -123,11 +132,11 @@ def run():
             if app:init+="Object.defineProperty(screen,'height',{get:()=>%d});Object.defineProperty(screen,'width',{get:()=>%d});const mm=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode/.test(q)?{matches:true,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}}:mm(q);"%(app,w)
             pg.add_init_script(init)
             if st or sb:pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--sim:1}';document.head.appendChild(s)})")
-            pg.goto('file://'+SRC);pg.wait_for_timeout(5500)
-            bad=['home: '+x for x in pg.evaluate(HOME)];slug=n.replace(' ','_')
+            pg.goto('file://'+SRC);ready(pg);pg.wait_for_timeout(2500)
+            bad=['home: '+x for x in pg.evaluate(HOME)];slug=n.replace(' ','_').replace(':','-')
             pg.screenshot(path=f'screencheck/{slug}_home.png')
             try:
-                pg.click('#bDaily',timeout=3000);pg.wait_for_timeout(700);pg.click('#dlyGo',timeout=3000);pg.wait_for_timeout(1800)
+                pg.click('#bDaily',timeout=20000);pg.wait_for_timeout(700);pg.click('#dlyGo',timeout=20000);pg.wait_for_timeout(1800)
                 bad+=['match: '+x for x in pg.evaluate(MATCH)];pg.screenshot(path=f'screencheck/{slug}_match.png')
             except Exception as e:bad.append('could not start a match: '+str(e)[:60])
             bad+=['script error: '+e for e in errs]

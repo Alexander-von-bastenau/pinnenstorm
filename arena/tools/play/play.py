@@ -77,6 +77,7 @@ def report(tot):
     print('%d matches, %d shots, %d minutes of play, %d aim lines checked %s'%(tot['n'],tot['shots'],tot['s']/60,tot['aim'],json.dumps(tot['did']) if tot['did'] else ''))
     if not tot['bugs']:print('nothing found')
     for k,v in sorted(tot['bugs'].items(),key=lambda x:-x[1]['n']):
+        if os.environ.get('GITHUB_ACTIONS') and not k.startswith('note:'):print('::error title=automatic player::%d x %s: %s'%(v['n'],k,' || '.join(v['ex'][:3])[:800].replace('\n',' ')))
         print('%5d x %s'%(v['n'],k));[print('          ',e[:330]) for e in v['ex'][:4]]
     return 1 if [k for k in tot['bugs'] if not k.startswith('note:')] else 0  # note: = known and harmless (the game frees the ball by itself)
 async def main():
