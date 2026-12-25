@@ -58,7 +58,7 @@ async def special(p,j,mode,n,tot):
             i=await pg.evaluate("d=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));DAILY.playDay(d);const P=DAILY.puzzle(d);return d+' '+P.type+' '+P.hero+' '+(P.map||'main')}",x)
         elif k=='guild':i=await pg.evaluate("i=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));const H=WSG.house(),M=H[i%H.length];WSM.play(M,{});document.querySelectorAll('.wsPop .go,#wsIntro .go').forEach(b=>b.click());return 'guild map '+M.id+' '+M.def.h}",x)
         else:i=await pg.evaluate("i=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));CAMP.play(i);return 'campaign level '+(i+1)}",x)
-        r=await pg.evaluate("a=>PLAY.go(a.i,a.o)",{'i':i,'o':{'finger':'calm','max':300,'tail':12000,'wants':1}});sc=await pg.evaluate("()=>window.DAILY&&DAILY.st&&DAILY.st()") if k=='daily' else None
+        r=await pg.evaluate("a=>PLAY.go(a.i,a.o)",{'i':i,'o':{'finger':'calm','max':900 if k=='campaign' else 300,'tail':12000,'wants':1}});sc=await pg.evaluate("()=>window.DAILY&&DAILY.st&&DAILY.st()") if k=='daily' else None
         if k=='guild':
             v=await pg.evaluate("()=>{const w=PLAY.ws;PLAY.ws=null;if(!w)return null;const o=WS.run(w.M.def,w.run);return {game:Math.round(w.tot),again:Math.round(o.tot),game3:w.pts.map(Math.round),again3:o.shots.map(x=>Math.round(x.p))}}")
             if not v or v['game']!=v['again']:await pg.evaluate("x=>PLAY.bug('guild score differs from the check',x)",json.dumps([i,v]))

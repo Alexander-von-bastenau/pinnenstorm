@@ -54,7 +54,7 @@
  /* run until the match is over (or a limit in game seconds) */
  P.go=async function(info,o){o=o||{};INFO=info;reset();if(o.full&&window.G)G.meter=[CFG.ulti,CFG.ulti];P.last=null;V.fast=true;if(!o.pics)P.draw(false);var end=V.t+(o.max||420)*1000,k=0,t0=V.t;
   while(V.t<end&&window.G&&!S.dead){V.step(1000/60);watch();if(o.finger)finger(o.finger==='wild');if(++k%8===0)await null;if(k%240===0)await new Promise(function(r){V.N.st(r,0);});
-   if(o.until&&V.t-t0>o.until*1000)break;if(window.G&&G.phase==='over'){if(!S.over)S.over=V.t;if(V.t-S.over>(o.tail||6500))break;}}
+   if(o.until&&V.t-t0>o.until*1000)break;if(window.G&&G.phase!=='over')S.over=0;/* the campaign starts again by itself after a miss */if(window.G&&G.phase==='over'){if(!S.over)S.over=V.t;if(V.t-S.over>(o.tail||6500))break;}}
   if(V.t>=end)P.bug('match not finished in '+(o.max||420)+' s','phase '+(window.G&&G.phase)+' shots '+S.shots);
   if(o.wants&&!ov().length)P.bug('no result screen after the match','phase '+(window.G&&G.phase));
   P.draw(true);V.fast=false;V.real=V.N.pn();P.n++;return {s:Math.round((V.t-t0)/1000),shots:S.shots,phase:window.G?G.phase:'home',ov:ov(),min:S.minP,max:S.maxP,p0:S.pins0};};
