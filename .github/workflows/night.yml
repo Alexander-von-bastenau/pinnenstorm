@@ -1,0 +1,20 @@
+# Every night: long play by automatic players and the balance line. Nothing goes online from here; a red cross = look at it in the morning.
+name: Night test
+on:
+  schedule: [{cron: "17 1 * * *"}]
+  workflow_dispatch: {}
+permissions: {contents: read}
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ["play/play.py cpu 25", "play/play.py wild 25", "play/play.py finger 15", "play/play.py daily 45", "play/play.py guild 6", "levels/levels_test.py evening 10", "levels/levels_test.py guide webkit", "balance/balance.py run --minutes 20"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - if: contains(matrix.what, 'webkit')
+        run: python3 -m playwright install --with-deps webkit
+      - run: python3 -u arena/tools/${{ matrix.what }}

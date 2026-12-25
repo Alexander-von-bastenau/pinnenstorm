@@ -109,7 +109,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 25-12 10:52</div>
+  <div id="ver">arena v1 · 25-12 14:45</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -731,7 +731,7 @@ function wallHit(b,pins,kk){if(!HZ.walls.length||isMagma(b))return;if(b.wpass&&b
   for(var k=0;k<HZ.walls.length;k++){var w=HZ.walls[k],P=pins[w.a],Q=pins[w.b];if(!P||!Q||!P.alive||!Q.alive)continue;var vx=Q.x-P.x,vy=Q.y-P.y,l2=vx*vx+vy*vy||1,u=((b.x-P.x)*vx+(b.y-P.y)*vy)/l2;if(u<=0.02||u>=0.98)continue;
     var cx0=P.x+vx*u,cy0=P.y+vy*u,dx=b.x-cx0,dy=b.y-cy0,d2=dx*dx+dy*dy,R=wr+br;if(d2>=R*R)continue;var d=Math.sqrt(d2)||0.001,nx=dx/d,ny=dy/d,vn=b.vx*nx+b.vy*ny;b.x=cx0+nx*R;b.y=cy0+ny*R;if(vn<0){b.vx-=kk*0.9*vn*nx;b.vy-=kk*0.9*vn*ny;}if(b.wlast==null||b.t-b.wlast>0.2)b.wc0=b.t;b.wlast=b.t;if(b.t-b.wc0>0.45){b.wpass=b.t+0.8;b.wc0=b.t;b.vy=Math.min(b.vy,-260);b.vx+=nx*140;return;}/* anti-stuck: a ball pinned between a vine/ice wall and a crystal slips through the wall for a moment */if(!b.pv&&(!b.wl||b.t-b.wl>0.15)){b.wl=b.t;b.ev.push({t:'wall',x:b.x,y:b.y,k:w.k});}}}
 function snowBlast(b,pins,x,y){var near=[];pins.forEach(function(p,i){if(!p.alive||p.wall||p.gold||p.jack||p.sp||p.fz!=null)return;var d=Math.hypot(p.x-x,p.y-y);if(d<=T2.blastR*L.gap)near.push({i:i,d:d});});
-  var got=near.sort(function(a,c){return a.d-c.d;}).slice(0,T2.blastMax);if(!b.pv){got.forEach(function(o){var p=pins[o.i];p.fz=b.att;p.fzNew=1;p.born=NOW_();});pins._b=null;}b.ev.push({t:'blast',x:x,y:y,n:got.length});return got.length;}
+  var got=near.sort(function(a,c){return a.d-c.d;}).slice(0,T2.blastMax);if(!b.pv){got.forEach(function(o){var p=pins[o.i];p.fz=b.att;p.fzNew=1;p.born=NOW_();});pins._b=null;}else b.fzs=(b.fzs||[]).concat(got.map(function(o){return o.i;}));b.ev.push({t:'blast',x:x,y:y,n:got.length});return got.length;}
 function NOW_(){return typeof NOW!=='undefined'?NOW:0;}
 function replSwap(b){var r=b.repl;if(!r)return;b.repl=null;b.replDone=1;
   (b.spawn=b.spawn||[]).push({log:true,alive:true,x:b.x,y:b.y,vx:b.vx,vy:b.vy,r:b.r,rot:b.rot,t:0,hero:b.hero,ev:[],hits:[],att:b.att});
@@ -1264,7 +1264,11 @@ function cpuTurn(){var p=G.turn;setTimeout(function(){if(!G||G.turn!==p||G.phase
   var best=null;for(var k=0;k<10;k++){var a=(Math.random()*2-1)*1.25,s=simShot(G.pins,a,h,ul,p),v=shotEnergy(s)*h.dmg+(ul?0:s.gold*600);if(!best||v>best.v)best={a:a,v:v};}
   G.pins._b=null;var a0=G.angle,t0=performance.now();
   (function sweep(){var u=Math.min(1,(performance.now()-t0)/700);G.angle=a0+(best.a-a0)*(1-Math.pow(1-u,3));if(u<1)requestAnimationFrame(sweep);else{if(CFG.callShot){var ph=predictHits(best.a,h,3);if(ph.length)G.call=ph[Math.min(ph.length-1,Math.random()<0.5?1:2)];}setTimeout(shoot,450);}})();},700);}
-function predictHits(a,h,n){var b=newBall(a,h,false),hs=[];b.pv=true;G.pins._b=null;for(var i=0;i<1600&&b.alive&&hs.length<n;i++)stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(hs.indexOf(j)<0&&!G.pins[j].wall)hs.push(j);});G.pins._b=null;return hs;}
+/* 25-12: the aim line feels what the ball will feel after a hit: your own hero crystals (reverse gravity, wings, lava, the ice of a Snowblast), Graviton getting heavier, and an anchor that catches the ball.
+   aimHit = true when the crystal counts; crystals frozen by the Snowblast only bounce */
+function aimCtx(b){return {pins:G.pins,balls:[b],s:{n:0,sum:0,gold:0,hit:[],t:0,att:b.att}};}
+function aimHit(c,b,j){if(b.fzs&&b.fzs.indexOf(j)>=0)return false;if(b.hits.indexOf(j)<0){b.hits.push(j);try{_pinHit5(c,b,j);}catch(e){}}return !G.pins[j].wall;}
+function predictHits(a,h,n){var b=newBall(a,h,false,G.turn),hs=[],c=aimCtx(b);b.pv=true;G.pins._b=null;for(var i=0;i<1600&&b.alive&&hs.length<n&&!(window.AIMSTOP&&AIMSTOP(b));i++)stepBall(b,G.pins,1/240,function(j){if(aimHit(c,b,j)&&hs.indexOf(j)<0)hs.push(j);});G.pins._b=null;return hs;}
 /* ---------- effects ---------- */
 function burst(x,y,col,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=sp*(0.3+Math.random()*0.7);parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.6,max:0.6,col:col,sz:1.6+Math.random()*1.6});}}
 var toastT=null;function toast(t,col){if(typeof G!=='undefined'&&G&&G.phase!=='over'&&typeof inMatch==='function'&&inMatch())return; /* David: never letters on the board */var e=$('toast');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){e.style.opacity=0;},1100);}
@@ -1402,11 +1406,11 @@ function drawPortal(){var p=G.turn,col=PCOL[p],x=PORTAL.x,y=PORTAL.y-(G.kick||0)
   for(var k=0;k<3;k++){cx.rotate(NOW*(1.5+k*0.7));cx.strokeStyle=k===1?'#fff':col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,r-k*5,0,4.4);cx.stroke();}
   cx.restore();}
 function drawAim(){window.AIM_H1=null;var p=G.turn;if(!human(p)&&!G.armed&&false)return;var bl=G.balls[p][G.sel[p]];if(!bl)return;
-  var b=newBall(G.angle,bl.h,false),hit=(b.pv=true,false),pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1;G.pins._b=null;
+  var b=newBall(G.angle,bl.h,false,p/* 25-12: the ball of the one who aims. It was always player 1, so the line of player 2 (the guest online) was wrong near special crystals and trails */),hit=(b.pv=true,false),pts=[],pts2=[],nh=0,h1=null,want=CFG.preview2?2:1,ac=aimCtx(b);G.pins._b=null;
   var plen=0,hits2=[],lx=0,ly=0,seen={};
   /* after the first crystal, keep tracing until at least ~150px of path or 3 crystals, so the second line never ends right next to the first hit */
   var hid=bl.h.id,std=G.daily||G.ranked,ax=hid==='sniper'||std?0:Math.max(0,CFG.aimX|0),wantS=std?8:(CFG.aimS|0||8);/* 22-12: aimX = extra crystals on the aim line for every hero except Sniper (developer setting, 0 = the normal game); aimS = Sniper's own number. Never in the Daily or in Battle for trophies: rankings stay equal for everyone. Online the host's setting goes to both phones */
-  for(var i=0;i<(hid==='sniper'?3600:1400+ax*400)&&b.alive;i++){if(hid==='ninja'?nh>=1+ax:hid==='sniper'?(nh>=wantS||plen>1400):(nh>=want+ax&&(!CFG.preview2||plen>150||nh>=3+ax)))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){b.hits.push(j);if(seen[j]||G.pins[j].wall)return;seen[j]=1;nh++;hit=true;if(nh===1){h1={x:b.x,y:b.y,r:b.r};window.AIM_H1={j:j,px:G.pins[j].x,py:G.pins[j].y,g:G.pins[j].gold};}else hits2.push({x:b.x,y:b.y,r:b.r,px:G.pins[j].x,py:G.pins[j].y});});}
+  for(var i=0;i<(hid==='sniper'?3600:1400+ax*400)&&b.alive;i++){if(hid==='ninja'?nh>=1+ax:hid==='sniper'?(nh>=wantS||plen>1400):(nh>=want+ax&&(!CFG.preview2||plen>150||nh>=3+ax)))break;if(window.AIMSTOP&&AIMSTOP(b))break;if(nh){plen+=Math.hypot(b.x-lx,b.y-ly);}lx=b.x;ly=b.y;if(i%2===0)(nh?pts2:pts).push([b.x,b.y]);stepBall(b,G.pins,1/240,function(j){if(!aimHit(ac,b,j)||seen[j])return;seen[j]=1;nh++;hit=true;if(nh===1){h1={x:b.x,y:b.y,r:b.r};window.AIM_H1={j:j,px:G.pins[j].x,py:G.pins[j].y,g:G.pins[j].gold};}else hits2.push({x:b.x,y:b.y,r:b.r,px:G.pins[j].x,py:G.pins[j].y});});}
   G.pins._b=null;cx.save();
   if(pts2.length>1){cx.save();cx.lineCap='round';cx.lineJoin='round';
     var seg=function(w,col,a){cx.lineWidth=w;cx.strokeStyle=col;for(var k=1;k<pts2.length;k++){cx.globalAlpha=a*(1-k/pts2.length*0.6);cx.beginPath();cx.moveTo(pts2[k-1][0],pts2[k-1][1]);cx.lineTo(pts2[k][0],pts2[k][1]);cx.stroke();}};
@@ -4116,8 +4120,8 @@ function flash(t,s){tst.innerHTML=t+(s?'<small>'+s+'</small>':'');tst.classList.
 var _eg=endGame;endGame=function(){_eg.apply(this,arguments);if(!G||!G.camp||G.camp.daily||G.daily||G.phase!=='over'||G.camp.shown)return;G.camp.shown=1;
   var c=G.camp,i=c.i,nd=NODES[i],won=c.res?c.res==='win':G.hp[0]>G.hp[1],used=mine().length,medal=won&&used<=nd.medal;
   if(!won){FAIL[i]=(FAIL[i]||0)+1;sv('cots-cf',FAIL);var easy=FAIL[i]===2;
-    setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');G=null;try{updBar();}catch(e){}restore();
-      flash(i===4?(easy?'Let\'s go again!':'Orvan wins this round'):(easy?'Let\'s go again!':'Out of balls!'),'Orvan: '+(i===4?(easy?'Perhaps I got a little carried away.':'Still got it, apparently.'):(easy?'I\'ve adjusted the lesson a little.':'Same board. Try a different angle.')));setTimeout(function(){play(i);},1250);},700);return;}
+    var g0=G;setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');if(G!==g0)return;/* 25-12: the board stays in view until the retry starts. It used to jump to the map of the home for a second, under the words 'Same board' */
+      flash(i===4?(easy?'Let\'s go again!':'Orvan wins this round'):(easy?'Let\'s go again!':'Out of balls!'),'Orvan: '+(i===4?(easy?'Perhaps I got a little carried away.':'Still got it, apparently.'):(easy?'I\'ve adjusted the lesson a little.':'Same board. Try a different angle.')));setTimeout(function(){if(G===g0)play(i);},1250);},700);return;}
   setProg(i+1);delete SEED[i];FAIL[i]=0;sv('cots-cf',FAIL);if(medal){MED[i]=1;sv('cots-medal',MED);}
   setTimeout(function(){document.getElementById('ovEnd').classList.remove('show');
     G=null;try{updBar();}catch(e){}restore();
@@ -4218,8 +4222,15 @@ function mapOf(day){var n6=dayNo(day)-dayNo('2026-12-15');if(n6>=0){var b6=Math.
 /* 20-12 (Jeffrey + vote of Claude/ChatGPT/Gemini/Grok): from 21-12 two new types join, Map Master (4/4 votes) and Combo Chain (3/4).
    Earlier days keep the old list, so their puzzles never change. Storm Arena has no twist, so Map Master falls back to Combo Chain there. */
 var TWG={crown:'Crack the ice: every crystal your crack breaks counts.',caldera:'Wake the vents: every crystal the lava veins burn counts.',orbit:'Break the seals: each seal and every crystal the supernova swallows counts.',canopy:'Ride the flowers: every crystal you hit after a flower spits you out counts.',glacier:'Use the anchors: every crystal you hit after an anchor relaunch counts.'};
+/* 25-12: from 28-12 on, a type of the last 4 days and a hero of the last 3 days never come back at once (25 and 26 December were both Combo Chain, 1 and 2 January both Duck Hunt).
+   Every phone works out the same row from the date alone. Earlier days keep their puzzle. */
+var DROW=[],DR0='2026-12-28';
+function drow(day,types){var n0=dayNo(DR0),k=dayNo(day)-n0;for(var i=DROW.length;i<=k;i++){var d=new Date((n0+i)*864e5).toISOString().slice(0,10),r=mul(hash('cots-'+d)),m=mapOf(d),old=[],oh=[];
+  for(var q=1;q<=4;q++){var o=DROW[i-q];if(!o){var P=puzzle(new Date((n0+i-q)*864e5).toISOString().slice(0,10));o={t:P.type,h:P.hero};}old.push(o.t);if(q<4)oh.push(o.h);}
+  var a=types.filter(function(t){return old.indexOf(t)<0&&(t!=='mapmaster'||TWG[m]);}),b=HEROLIST.filter(function(h){return oh.indexOf(h)<0;});DROW.push({t:a[Math.floor(r()*a.length)],h:b[Math.floor(r()*b.length)]});}
+  return DROW[k];}
 function puzzle(day){var r=mul(hash('cots-'+day)),types=day>='2026-12-21'?['rush','ducks','gold','damage','mapmaster','combo','sweep','ricochet','heist','bounty','route']:['rush','ducks','gold','damage'];
-  var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=mapOf(day);if(t==='mapmaster'&&!TWG[m])t='combo';
+  var t=types[Math.floor(r()*types.length)],h=HEROLIST[Math.floor(r()*HEROLIST.length)],m=mapOf(day);if(t==='mapmaster'&&!TWG[m])t='combo';if(day>=DR0){var dr=drow(day,types);t=dr.t;h=dr.h;}
   var P={day:day,type:t,hero:h,map:m,seed:Math.floor(r()*1e9)};
   if(t==='rush'){P.title='Crystal Rush';P.icon='💎';P.goal='Hit as many crystals as you can in 3 shots.';P.unit='crystals';}
   if(t==='ducks'){P.title='Duck Hunt';P.icon='🦆';P.goal='Hit as many of the 20 storm ducks as you can in 3 shots.';P.unit='ducks';P.n=20;}
@@ -7567,6 +7578,8 @@ setInterval(rankPage,600);rankPage();
  function live(){return G&&G.live;}
  function mainBall(lv){var al=lv.balls.filter(function(b){return b.alive&&!b.log&&!b.clone;});return al.length===1&&lv.balls.filter(function(b){return b.alive;}).length===1?al[0]:null;}
 
+ /* 25-12: the aim line ends where an anchor catches the ball (it used to run on as if nothing was there) */
+ window.AIMSTOP=function(b){if(b.w&&b.w.hold)return true;/* a cannon of a guild map holds the ball: from there the player decides */if(!G||!G.pins||G.pins.kind!=='frostAnchor')return false;for(var k=0;k<AN.length;k++)if(Math.hypot(b.x-AN[k].x,b.y-AN[k].y)<R-3)return true;return false;};
  MAPX.frostAnchor={at:AN,r:R,
   step:function(b,pins,dt,cb,_sb){var r=_sb(b,pins,dt,cb),lv=live();
    if(lv&&!lv.fz&&!lv.fzUsed&&!b.pv&&!window.AIMING&&!b.exiting&&b.alive&&mainBall(lv)===b){

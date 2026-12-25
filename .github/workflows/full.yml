@@ -1,0 +1,44 @@
+# After every push: the real game is played by automatic players and opened on 17 screens. Only when all of it is good, a push to `main` goes live.
+name: Full check
+on:
+  push: {branches: [main, test]}
+  workflow_dispatch: {}
+permissions: {contents: read}
+concurrency: {group: "full-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - run: BASE=HEAD~1 python3 arena/tools/check.py && python3 arena/tools/site/build_test.py
+  levels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - run: python3 arena/tools/levels/levels_test.py rules
+      - run: python3 arena/tools/levels/levels_test.py account
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ["cpu 3", "wild 3", "daily 14", "campaign 1", "guild 2"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - run: python3 arena/tools/play/play.py ${{ matrix.what }}
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright pillow && python3 -m playwright install --with-deps webkit
+      - run: python3 arena/tools/screens/screencheck.py
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: {name: screens, path: "**/screencheck/*", retention-days: 7}

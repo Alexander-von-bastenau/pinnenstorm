@@ -1,0 +1,18 @@
+# After every push: a check of a few seconds. When it is good, a push to `test` goes to the test site.
+name: Quick check
+on:
+  push: {branches: [main, test]}
+  workflow_dispatch: {}
+permissions: {contents: read}
+concurrency: {group: "quick-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - run: BASE=HEAD~1 python3 arena/tools/check.py
+      - run: python3 arena/tools/site/build_test.py
+      - run: pip install -q playwright
+      - run: python3 arena/tools/levels/levels_test.py rules

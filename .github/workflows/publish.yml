@@ -1,0 +1,47 @@
+# Puts the site online: the live game at /arena/, the test game at /test/arena/.
+# Live = the newest version of `main` that passed the Full check. Test = the newest version of `test` that passed the Quick check.
+# Going back: Actions > Publish > Run workflow, and write "previous", or a version such as "25-12 10:52", or a commit number.
+name: Publish
+on:
+  workflow_run:
+    workflows: ["Quick check", "Full check"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version: {description: 'Which version must be live? "previous", "25-12 10:52" or a commit number', required: true, default: previous}
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      ((github.event.workflow_run.name == 'Full check' && github.event.workflow_run.head_branch == 'main') || (github.event.workflow_run.name == 'Quick check' && github.event.workflow_run.head_branch == 'test')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - id: plan
+        name: Which version goes where
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch || 'main' }}
+          WANT: ${{ inputs.version }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          code=$(curl -s -o old.json -w '%{http_code}' --retry 4 --retry-all-errors "$SITE/versions.json?x=$GITHUB_RUN_ID$GITHUB_RUN_ATTEMPT" || true)
+          case "$code" in 200) ;; 404) echo '{}' > old.json ;; *) echo "The site does not answer ($code): nothing changed, try again"; exit 1 ;; esac
+          git fetch -q origin main test || git fetch -q origin main
+          text=$(git show "$SHA:arena/index.html" | grep -o 'arena v1 · [0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]' | head -1)
+          python3 arena/tools/site/build.py plan --old old.json --branch "$BRANCH" --sha "$SHA" --text "$text" --want "$WANT" --plan plan.json | tee plan.txt
+          LIVE=$(sed -n 's/^LIVE=//p' plan.txt); TEST=$(sed -n 's/^TEST=//p' plan.txt)
+          git worktree add -q ../live "$LIVE"
+          if [ -n "$TEST" ]; then git worktree add -q ../test "$TEST"; python3 arena/tools/site/build.py make --live ../live --test ../test --plan plan.json --out _site; else python3 arena/tools/site/build.py make --live ../live --plan plan.json --out _site; fi
+          { echo '### What is online now'; echo '```'; python3 -c "import json;p=json.load(open('plan.json'));print('live:',p['live']);print('test:',p.get('test'));print('before:');[print('  ',h['when'],h['text'],h['sha'][:8]) for h in p['history'][:10]]"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site, retention-days: 1}
+      - id: deploy
+        uses: actions/deploy-pages@v4
