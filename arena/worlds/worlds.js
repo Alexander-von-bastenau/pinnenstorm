@@ -31,13 +31,21 @@ var W = D.worlds.map(function (w, i) {
 });
 var SP = { rad: 2.3, y: 0.2, yaw: 0, pitch: 0, sx: 0, sy: 0, sr: 0, z: 1 };
 
+/* what Orvan says about a world you have helped */
+function STORY(id) { var q = window.COTS_STORIES_DATA && COTS_STORIES_DATA.worlds[id]; return q && q.orvan || ''; }
 /* ---------- pictures ---------- */
 var IM = {};
 function pic(k, src) { if (IM[k]) return IM[k]; var im = new Image(), u = null; im.onload = function () { im.ok = true; }; IM[k] = im;
   if (window.fetch && !/^data:/.test(src)) fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { im.src = u = URL.createObjectURL(b); }).catch(function () { im.src = src; }); else im.src = src; return im; }
 function img(k, src) { if (IM[k]) return IM[k]; var im = new Image(); im.onload = function () { im.ok = true; }; im.src = src; IM[k] = im; return im; }
 function heroSrc(id) { try { if (window.HERO_FULL && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h_' + id + '.webp'; }
-function loadArt() { pic('storm', BASE + 'p_storm.webp'); W.forEach(function (w) { pic('p' + w.d.id, BASE + 'p_' + w.d.id + '.webp'); img('h' + w.d.id, heroSrc(w.d.id)); }); }
+/* 25-12: a world is a globe with three pictures (m_ landmark, g_ map, d_ height, light and water). Only a device without 3D gets the painted balls p_ */
+function loadArt() { pic('storm', BASE + 'p_storm.webp'); var three = gl && gl.globes; if (three) pic('clouds', BASE + 'clouds.webp'); else paintings(); W.forEach(function (w) { if (three) ['m', 'g', 'd'].forEach(function (k) { pic(k + w.d.id, BASE + k + '_' + w.d.id + '.webp'); }); img('h' + w.d.id, heroSrc(w.d.id)); }); }
+function paintings() { SP.gl = false; W.forEach(function (w) { w.gl = false; pic('p' + w.d.id, BASE + 'p_' + w.d.id + '.webp'); }); }
+/* one globe goes to the graphics card per frame, so the map never stands still */
+var UP = 0;
+function globe(w) { var id = w.d.id, b = w.d.body || [0.5, 0.53, 0.34]; if (!gl.globes || w.flat) return skin(id, IM['p' + id], b, 512); if (gl.has(id)) return true; var a = ['m' + id, 'g' + id, 'd' + id, 'clouds'].map(function (k) { return IM[k]; }); if (UP || !a.every(function (i) { return i && i.ok; })) return false; UP = 1;
+  try { if (gl.globe(id, a[0], b, 512, a[1], a[2], a[3])) return true; } catch (e) {} w.flat = 1; pic('p' + id, BASE + 'p_' + id + '.webp'); return false; }
 var GLOW = {};
 function glow(col) { if (GLOW[col]) return GLOW[col]; var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.35, rgba(col, 0.42)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); c._glow = col; return GLOW[col] = c; }
@@ -131,7 +139,7 @@ function sizeGL() { QUAL = LV[lv][0]; var big = Math.min(1, Math.sqrt(2600000 / 
 /* ---------- the 3D storm lives in worlds_gl.js ---------- */
 function initGL() {
   try { gl = window.COTS_STORM_GL ? COTS_STORM_GL(el.wmGL) : null; } catch (e) { gl = null; if (window.console) console.warn('Storm Map: 3D off', e.message); }
-  noGL = !gl; el.wmGL.addEventListener('webglcontextlost', function () { gl = null; noGL = true; });
+  noGL = !gl; el.wmGL.addEventListener('webglcontextlost', function () { gl = null; noGL = true; paintings(); });
 }
 /* planet pictures go to the graphics card. Loaded as data first, so the browser never blocks them */
 function skin(key, im, body, px) { if (!gl || !im || !im.ok) return false; if (gl.has(key)) return true; try { return gl.tex(key, im, body, px); } catch (e) { return false; } }
@@ -272,21 +280,22 @@ function step(dt) {
   var tc = (mode === 'focus' || mode === 'land') && sel ? rgb(sel.d.col) : [0, 0, 0]; for (var i = 0; i < 3; i++) tint[i] += (tc[i] / 255 - tint[i]) * Math.min(1, dt * 3);
   W.forEach(function (w) { var p = place(w), q = proj(p[0], p[1], p[2]); w.sx = q.x; w.sy = q.y; w.z = q.z; w.sr = w.rad * q.k; w.X = p[0]; w.Y = p[1]; w.Z = p[2];
     /* the painted ball turns: a slow rocking, the spin of the storm, your finger */
-    var fo = mode === 'focus' && sel === w, ty = (REDUCE ? 0 : 0.26 * Math.sin(now * 0.33 + w.bob) + mx * 0.12) - spinS * 0.09 + (fo ? clamp(-look * 0.42, -0.5, 0.5) : 0); w.yaw = clamp((w.yaw || 0) + (ty - (w.yaw || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3.4)), -0.55, 0.55); w.pitch = REDUCE ? 0 : 0.07 * Math.sin(now * 0.27 + w.bob * 2) + my * 0.07; });
+    var fo = mode === 'focus' && sel === w, ty = (REDUCE ? 0 : 0.26 * Math.sin(now * 0.33 + w.bob) + mx * 0.12) - spinS * 0.09 + (fo ? clamp(-look * 0.42, -0.5, 0.5) : 0); w.yaw = clamp((w.yaw || 0) + (ty - (w.yaw || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3.4)), -0.55, 0.55); w.pitch = REDUCE ? 0 : 0.07 * Math.sin(now * 0.27 + w.bob * 2) + my * 0.07;
+    /* the globe turns round; when you drag it, it goes where you go (in turns: 1 = all the way round) */ var lk = fo ? -look * 0.16 : 0; w.lk = (w.lk || 0) + (lk - (w.lk || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3)); w.turn = w.seed * 0.13 + (REDUCE ? 0 : now * 0.0055) + w.lk + w.yaw * 0.06; });
   var fc = (mode === 'focus' || mode === 'land') && sel; W.concat(SP).forEach(function (w) { var to = 1; if (fc && w !== sel) { var gap = Math.hypot(w.sx - sel.sx, w.sy - sel.sy) - (w.sr * (w === SP ? 1.25 : 1.5) + sel.sr * 1.45); if (w.z < 1.3 || (w.z < sel.z - 0.1 && gap < 0)) to = 0; else if (w !== SP && mode === 'focus' && wide() && w.sx + w.sr > Wd * 0.57 && w.sx - w.sr < Wd * 0.96 && Math.abs(w.sy - H * 0.52) < H * 0.24 + w.sr) to = 0.22; } if (w.fade == null) w.fade = 1; w.fade += (to - w.fade) * Math.min(1, dt * 6); if (w.fade < 0.02 && !to) w.fade = 0; });
   SP.yaw += ((REDUCE ? 0 : 0.16 * Math.sin(now * 0.24) + mx * 0.1) - spinS * 0.09 - SP.yaw) * Math.min(1, dt * 3); var s = proj(0, SP.y, 0); SP.sx = s.x; SP.sy = s.y; SP.z = s.z; SP.sr = SP.rad * s.k;
 }
 function render(dt) {
   var sx = shake > 0.01 && !REDUCE ? rnd(-9, 9) * shake : 0, sy = shake > 0.01 && !REDUCE ? rnd(-9, 9) * shake : 0;
-  if (gl) { SP.gl = skin('storm', IM.storm, D.stormBody || [0.5, 0.5, 0.43], 1024); W.forEach(function (w) { w.gl = skin(w.d.id, IM['p' + w.d.id], w.d.body || [0.5, 0.53, 0.34], 512); });
-    if (sel && sel.gl && render.hi !== sel.d.id) { render.hi = sel.d.id; try { gl.tex('hi', IM['p' + sel.d.id], sel.d.body || [0.5, 0.53, 0.34], 1024); } catch (e) {} }
+  if (gl) { SP.gl = skin('storm', IM.storm, D.stormBody || [0.5, 0.5, 0.43], 1024); UP = 0; W.forEach(function (w) { w.gl = globe(w); });
+    if (sel && sel.gl && render.hi !== sel.d.id) { var si = sel.d.id, sb = sel.d.body || [0.5, 0.53, 0.34], bg; if (!gl.globes || sel.flat) { render.hi = si; try { gl.tex('hi', IM['p' + si], sb, 1024); } catch (e) {} } else { bg = pic('G' + si, BASE + 'G_' + si + '.webp'); /* close by: the same map, twice as sharp */ if (bg.ok) { render.hi = si; try { if (!gl.globe('hi', IM['m' + si], sb, 1024, bg, IM['d' + si], IM.clouds, true)) render.hi = si + '-'; } catch (e) { render.hi = si + '-'; } } } }
     var bw = W.filter(function (w) { return w.d.id === D.beacon; })[0], K = gl.bench.k || '', real = x, foc = (mode === 'focus' || mode === 'land') && sel, sc = C.d, list = [{ storm: true, key: 'storm', x: 0, y: SP.y, z: 0, rad: SP.rad, sx: SP.sx, sy: SP.sy, sr: SP.sr, depth: SP.z, col: [0.55, 0.36, 1], lit: 1, dim: SP.fade == null ? 1 : SP.fade, yaw: SP.yaw, pitch: 0, fog: foc ? clamp((SP.z - sc) * 0.05, 0, 0.5) : 0, seed: 3 }];
-    W.forEach(function (w) { var c = w.rgb || (w.rgb = rgb(w.d.col).map(function (v) { return v / 255; })); list.push({ w: w, key: w.d.id, hi: foc && sel === w && render.hi === w.d.id ? 'hi' : null, x: w.X, y: w.Y, z: w.Z, rad: w.rad, sx: w.sx, sy: w.sy, sr: w.sr, pop: popOf(w), depth: w.z, col: c, lit: ease(w.lit), dim: w.fade == null ? 1 : w.fade, yaw: w.yaw, pitch: w.pitch, heal: !!ST.healed[w.d.id], seed: w.seed % 17, fog: clamp((w.z - sc) * 0.042 + 0.02, 0, 0.5) }); });
+    W.forEach(function (w) { var c = w.rgb || (w.rgb = rgb(w.d.col).map(function (v) { return v / 255; })); list.push({ w: w, key: w.d.id, hi: foc && sel === w && render.hi === w.d.id ? 'hi' : null, x: w.X, y: w.Y, z: w.Z, rad: w.rad, sx: w.sx, sy: w.sy, sr: w.sr, pop: popOf(w), depth: w.z, col: c, lit: ease(w.lit), dim: w.fade == null ? 1 : w.fade, yaw: w.yaw, pitch: w.pitch, turn: w.turn, lean: clamp(0.10 + C.p * 0.45 - w.pitch * 0.6, -0.1, 0.8), air: w.d.air, heal: !!ST.healed[w.d.id], seed: w.seed % 17, fog: clamp((w.z - sc) * 0.042 + 0.02, 0, 0.5) }); });
     /* the small things go into one batch: behind each world, in front of it, far away, and on top of everything */
     x = gl.pen; x.begin(); var far = [0, 0], i0; function span(f) { i0 = x.mark(); f(); return [i0, x.mark()]; }
     if (gl.bench.no2 !== 1) { if (mode === 'sys' || mode === 'intro') far = span(tethers); list.forEach(function (l) { var w = l.w; if (!w || w.z < 0.3 || w.sr < 1 || w.fade < 0.5) return; var solo = !foc || sel === w; l.back = span(function () { if (w === bw) beacon(w, true); if (solo && K.indexOf('p') < 0) living(w, false, w.sr, ease(w.lit)); }); l.front = span(function () { if (solo && K.indexOf('p') < 0) living(w, true, w.sr, ease(w.lit)); if (w === bw) beacon(w, false); if (solo) unrest(w); }); }); }
     var top = span(function () { if (gl.bench.no2 === 1) return; if (K.indexOf('d') < 0) dust(); drawStorm(); drawShards(dt); drawBolts(dt); W.forEach(function (w) { if (w.hp || sel === w) hero(w, dt); }); if (K.indexOf('l') < 0) labels(); }); x = real;
-    gl.draw({ w: Wd, h: H, dpr: DPR * G3, scale: glS, p: C.p, ex: C.x, ey: C.y + C.d * Math.sin(C.p), ez: C.z + C.d * Math.cos(C.p), F: F, cx: C.cx, cy: C.cy, shx: sx, shy: sy, t: REDUCE ? 3 : now, spin: spin + sway, shockR: shock.r, shockA: shock.a, charge: REDUCE ? charge * 0.3 : charge, gold: calm, high: 1, dim: dimZ, near: mode === 'focus' ? 0.6 : 1, tx: C.x, tz: C.z, clear: roomy, tint: tint, f0: [L[0].x, L[0].z, REDUCE ? 0 : L[0].a], f1: [L[1].x, L[1].z, REDUCE ? 0 : L[1].a], far: far, near2: top, planets: list }); if (gl.lost) { gl = null; noGL = true; } }
+    gl.draw({ w: Wd, h: H, dpr: DPR * G3, scale: glS, p: C.p, ex: C.x, ey: C.y + C.d * Math.sin(C.p), ez: C.z + C.d * Math.cos(C.p), F: F, cx: C.cx, cy: C.cy, shx: sx, shy: sy, t: REDUCE ? 3 : now, spin: spin + sway, shockR: shock.r, shockA: shock.a, charge: REDUCE ? charge * 0.3 : charge, gold: calm, high: 1, dim: dimZ, near: mode === 'focus' ? 0.6 : 1, tx: C.x, tz: C.z, clear: roomy, tint: tint, f0: [L[0].x, L[0].z, REDUCE ? 0 : L[0].a], f1: [L[1].x, L[1].z, REDUCE ? 0 : L[1].a], far: far, near2: top, planets: list }); if (gl.lost) { gl = null; noGL = true; paintings(); } }
   /* the plain canvas is only needed for devices without 3D */
   var busy = !gl; if (busy || dirty) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, Wd, H); } if (busy !== dirty) cv.style.visibility = busy ? '' : 'hidden'; dirty = busy;
   if (!gl) flat(dt, sx, sy); if (busy) W.forEach(function (w) { if (w.hp || sel === w) hero(w, dt); });
@@ -325,7 +334,7 @@ function go(m, w, fast) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function canPlay(w) { return !!(w.d.chapter && typeof w.d.chapter === 'function') && D.order.every(function (id) { return id === w.d.id || ST.healed[id] || D.order.indexOf(id) > D.order.indexOf(w.d.id) && D.order.indexOf(w.d.id) >= 0; }); }
 function card(w) { var d = w.d; el.wmCard.style.setProperty('--c', d.col);
-  el.wmCard.innerHTML = '<h2>' + esc(d.name) + '</h2><div class="who">World of ' + esc(d.hero) + '</div><div class="tx">' + esc(d.trouble) + '</div><div class="row"><button class="go" id="wmGo">Land here</button></div>';
+  el.wmCard.innerHTML = '<h2>' + esc(d.name) + '</h2><div class="who">World of ' + esc(d.hero) + '</div><div class="tx">' + (ST.healed[d.id] && STORY(d.id) ? '<b>Orvan:</b> ' + esc(STORY(d.id)) : esc(d.trouble)) + '</div><div class="row"><button class="go" id="wmGo">Land here</button></div>';
   E('wmGo').onclick = function () { snd.tap(); go('land', w); }; }
 function around(dir) { var a = W.slice().sort(function (p, q) { return ang(p) - ang(q); }), i = a.indexOf(sel); return a[(i + dir + a.length) % a.length]; }
 function ang(w) { return ((-w.a % TAU) + TAU) % TAU; }

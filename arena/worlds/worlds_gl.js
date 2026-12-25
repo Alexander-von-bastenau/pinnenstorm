@@ -132,6 +132,40 @@ var FS_P = COMMON + 'varying vec2 v;uniform sampler2D uI;uniform vec3 uBd;unifor
   ' float hl=exp(-max(r-1.,0.)*(uSt>.5?2.6:4.2))*smoothstep(uSt>.5?2.3:1.75,1.,r)*(r>1.?1.:0.);vec3 ha=mix(uCl,vec3(.55,.35,1.2),uSt*.6)*hl*(uSt>.5?.50+uCh*1.1:.46*(.25+.75*uLt));' +
   ' gl_FragColor=vec4((c*a+ha*(1.-a))*uDm,a*uDm+(1.-uDm)*0.);}';
 
+/* 4b (25-12, Jeffrey: the worlds must look like worlds): a real globe. A map of the whole planet (land, sea, mountains, towns; g_<id>.webp) and
+   a map with its height, its own light and its water (d_<id>.webp) are wrapped round the ball, so it really turns, with day and night, clouds that
+   throw a shadow and the glowing places where the crystals fell. On top stands the landmark of that world (m_<id>.webp). */
+var FS_G = 'varying vec2 v;uniform sampler2D uI,uA,uD,uK;uniform vec3 uBd,uCl,uCo;uniform vec4 uAi;uniform vec2 uRo,uV;uniform float uTn,uLt,uDm,uCh,uFg,uHe,uPx,uT,uHs;' +
+  'vec4 tx(vec2 o){vec2 q=uBd.xy+vec2(o.x,-o.y)*uBd.z,e=smoothstep(vec2(0.),vec2(.012),q)*smoothstep(vec2(1.),vec2(.988),q);return texture2D(uI,q)*e.x*e.y;}' +
+  /* the seam of the map lies on the far side of the ball; this keeps it invisible */
+  '\n#ifdef DRV\nfloat wrap(float u){float a=fract(u),b=fract(u+.5)-.5;return fwidth(a)<=fwidth(b)+.0005?a:b;}\n#else\nfloat wrap(float u){return u;}\n#endif\n' +
+  'float cloud(vec2 q){return texture2D(uK,vec2(wrap(q.x),q.y)).r;}' +
+  'void main(){float r=length(v),in1=1.-smoothstep(1.-uPx,1.+uPx,r);vec2 o=v+vec2(-sin(uRo.x),-sin(uRo.y))*.10*max(0.,1.-r*r);vec4 t=tx(o);' +
+  ' float hl=exp(-max(r-1.,0.)*4.6)*smoothstep(1.75,1.,r);vec3 ha=mix(uCl,vec3(.45,.75,1.3),.25)*hl*.56*(.25+.75*uLt);' +
+  ' if(in1<=0.&&t.a<.004){gl_FragColor=vec4(ha*uDm,0.);return;}' +
+  ' vec3 L=normalize(vec3(-.50,.62,.60)),c=vec3(0.),rim=mix(uCl,vec3(.50,.80,1.35),.38);float fr=0.;' +
+  ' if(in1>0.){vec2 vv=r<1.?v:v/r*.9999;vec3 N=vec3(vv,sqrt(max(0.,1.-dot(vv,vv))));vec3 w=vec3(N.x,N.y*uV.y+N.z*uV.x,-N.y*uV.x+N.z*uV.y);' +
+  '  float ln=atan(w.x,w.z)*.15915494,la=.5-asin(clamp(w.y,-1.,1.))*.31830989,u=ln-uTn;vec2 m=vec2(wrap(u),la);vec4 k=texture2D(uA,m),d=texture2D(uD,m);' +
+  '  const vec2 e=vec2(.0021,.0042);float hx=texture2D(uD,m+vec2(e.x,0.)).r-texture2D(uD,m-vec2(e.x,0.)).r,hy=texture2D(uD,m-vec2(0.,e.y)).r-texture2D(uD,m+vec2(0.,e.y)).r;' +
+  '  float cl=sqrt(max(1.-w.y*w.y,.02));vec3 E=vec3(w.z,0.,-w.x)/cl,Q=cross(w,E),n=normalize(w-(E*hx+Q*hy)*2.1*smoothstep(.0,.30,N.z));vec3 nb=vec3(n.x,n.y*uV.y-n.z*uV.x,n.y*uV.x+n.z*uV.y);' +
+  '  float key=dot(nb,L),co=dot(nb,uCo),lit=smoothstep(-.24,.74,key*.82+co*.36);vec3 a=k.rgb;c=a*mix(vec3(.27,.21,.58),vec3(1.24,1.19,1.17),lit);' +
+  '  c+=a*d.g*(.32+1.15*(1.-lit))*(.92+.08*sin(uT*1.9+uHs*40.));' +
+  '  float sp=pow(max(0.,dot(nb,normalize(vec3(-.36,.50,1.35)))),42.);c+=vec3(.95,.97,1.)*sp*(.10+.75*d.b);' +
+  /* where the crystals fell: violet light that breathes, gone as soon as this world is helped */
+  '  float sc=clamp((1.-k.a)*2.,0.,1.)*(1.-uHe);c+=vec3(.74,.36,1.25)*sc*(1.05+.35*sin(uT*2.1+uHs*30.));' +
+  /* clouds, a little higher than the ground, with their shadow on it */
+  '  vec2 cu=vec2(u+uT*.0016+uHs,la);float sh=cloud(cu+vec2(.007,-.010)),c0=cloud(cu),th=1.-uAi.a;c*=1.-.34*smoothstep(th,th+.34,sh);' +
+  '  float ca=smoothstep(th,th+.30,c0)*.94*smoothstep(0.,.22,N.z+.06),c2=smoothstep(-.35,.80,dot(N,L)*.85+dot(N,uCo)*.35+(c0-sh)*1.6);' +
+  '  c=mix(c,mix(uAi.rgb*vec3(.30,.26,.66),uAi.rgb*1.14,c2),ca);' +
+  /* air: thin in the middle, bright on the edge that looks at the light */
+  '  float day=smoothstep(-.45,.8,dot(N,L));fr=pow(1.-clamp(N.z,0.,1.),2.7);c=mix(c,rim*(.30+.85*day),.05+.62*fr);c+=rim*fr*day*.42;c+=vec3(.55,1.,1.35)*fr*max(0.,dot(N,uCo))*.38;' +
+  '  float s2=tx(o+vec2(-.045,.075)).a;c*=1.-.40*s2*(1.-t.a);}' +
+  /* the landmark */
+  ' vec3 lm=t.rgb/max(t.a,.02);float mx=max(lm.r,max(lm.g,lm.b)),mn=min(lm.r,min(lm.g,lm.b)),em=smoothstep(.72,1.,mx)*smoothstep(.25,.7,mx-mn);vec3 so=mix(vec3(.42,.34,.66),vec3(1.12,1.08,1.08),smoothstep(-1.0,.55,dot(normalize(vec3(v,.55)),L)));lm*=mix(so,vec3(1.1),em*.6);' +
+  ' float a1=max(in1,t.a);c=mix(c,lm,t.a);c=mix(c,c*vec3(1.13,1.05,.86)+vec3(.12,.08,0.)*fr*2.,uHe);' +
+  ' c=mix(vec3(.055,.030,.17)+c*.10+uCl*fr*.10,c,uLt);float gr=dot(c,vec3(.3,.55,.15));c=mix(c,mix(vec3(gr)*vec3(.62,.50,1.25),vec3(.13,.06,.38),.45),min(uFg*1.25,.62));' +
+  ' gl_FragColor=vec4((c*a1+ha*(1.-a1))*uDm,a1*uDm);}';
+
 /* 5: all the small moving things (snow, sparks, bats, dust, lightning, names): one batch for the graphics card.
    PEN speaks the same language as a normal 2D canvas, so the drawing code in worlds.js did not have to change. */
 var VS_S = 'attribute vec2 p;attribute vec2 aU;attribute vec4 aC;attribute vec4 aP;attribute vec2 aE;uniform vec2 uR,uOf;varying vec2 u;varying vec4 c,q;varying vec2 e;void main(){u=aU;c=aC;q=aP;e=aE;vec2 s=(p+uOf)/uR*2.-1.;gl_Position=vec4(s.x,-s.y,0.,1.);}';
@@ -179,6 +213,13 @@ window.COTS_STORM_GL = function (cv) {
   function mk(vs, fs) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     var u = {}, k = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), i; for (i = 0; i < k; i++) { var a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p: p, u: u }; }
   var PH = mk(VS, FS_H), PL = mk(VS, FS_L), PA = null, PM = null, PF = null, P3 = null, PR = null, XB = gl.getExtension('WEBGL_draw_buffers'), PB = mk(VS, FS_B), PP = mk(VS_P, FS_P), PS = (function () { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS_S)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS_S)); ['p', 'aU', 'aC', 'aP', 'aE'].forEach(function (k, i) { gl.bindAttribLocation(p, i, k); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p)); return { p: p, uR: gl.getUniformLocation(p, 'uR'), uOf: gl.getUniformLocation(p, 'uOf'), uI: gl.getUniformLocation(p, 'uI') }; })(), PEN = Pen(), SB = gl.createBuffer(), AT = null;
+  /* the globes; a card that cannot do them keeps the painted balls */
+  var PG = null, DRV = gl.getExtension('OES_standard_derivatives'), CLD = null; try { PG = mk(VS_P, (DRV ? '#extension GL_OES_standard_derivatives : enable\n#define DRV\n' : '') + 'precision highp float;' + FS_G); } catch (e) { PG = null; if (window.console) console.warn('Storm Map: no globes', e.message); }
+  /* one map: width and height are powers of two, so it can repeat round the ball */
+  function map(im, w, h) { var c = im; if (im.width !== w || im.height !== h) { c = document.createElement('canvas'); c.width = w; c.height = h; var q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, w, h); }
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) { gl.deleteTexture(t); return null; }
+    if (DRV) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, DRV ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (AF) gl.texParameterf(gl.TEXTURE_2D, AF.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t; }
+  var AF = gl.getExtension('EXT_texture_filter_anisotropic');
   /* one walk through the clouds fills all three pictures; older cards walk three times */
   if (XB && gl.getParameter(XB.MAX_DRAW_BUFFERS_WEBGL) >= 3) { try { P3 = mk(VS, '#extension GL_EXT_draw_buffers : require\n#define LAYER 3\n' + FS_C); PR = mk(VS, '#extension GL_EXT_draw_buffers : require\n' + FS_R); } catch (e) { P3 = null; } }
   function three() { P3 = null; PA = mk(VS, '#define LAYER 0\n' + FS_C); PM = mk(VS, '#define LAYER 1\n' + FS_C); PF = mk(VS, '#define LAYER 2\n' + FS_C); }
@@ -217,9 +258,12 @@ window.COTS_STORM_GL = function (cv) {
     pen: PEN, bench: B, times: function () { var o = {}; for (var k in QT) o[k] = +(QT[k][0] / QT[k][1]).toFixed(2); QT = {}; return o; }, one: function () { return !!P3; }, info: function () { var e = gl.getExtension('WEBGL_debug_renderer_info'); return (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?') + ' ' + cv.width + 'x' + cv.height + ' clouds ' + (FA ? FA.w + 'x' + FA.h : '') + (P3 ? ' one walk' : ' three walks'); },
     get lost() { return lost; },
     has: function (k) { return !!T[k]; },
+    get globes() { return !!PG; },
+    /* a globe: landmark, map of the planet, map with height / light / water */
+    globe: function (k, im, body, px, col, dat, cloud, big) { if (!PG || !this.tex(k, im, body, px)) return false; if (!CLD) CLD = map(cloud, 1024, 512); var w = big ? Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)) : 1024, a = map(col, w, w / 2), d = map(dat, big ? 1024 : 512, big ? 512 : 256); if (!a || !d || !CLD) { delete T[k]; return false; } T[k].a = a; T[k].d = d; return true; },
     /* body = [centre x, centre y, radius] of the round body, as a part of the picture */
     tex: function (k, im, body, px) { px = px || 512; var c = document.createElement('canvas'); c.width = c.height = px; var q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, px, px);
-      gl.activeTexture(gl.TEXTURE0); if (T[k]) gl.deleteTexture(T[k].t); var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.activeTexture(gl.TEXTURE0); if (T[k]) { gl.deleteTexture(T[k].t); if (T[k].a) { gl.deleteTexture(T[k].a); gl.deleteTexture(T[k].d); } } var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) { gl.deleteTexture(t); delete T[k]; return false; } finally { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
       gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); T[k] = { t: t, b: body, px: px }; return true; },
     draw: function (o) {
@@ -240,11 +284,11 @@ window.COTS_STORM_GL = function (cv) {
       part('join'); if (P3) { var q2 = q * 2, me = { o: [(o.cx + o.shx) * q2, (o.cy + o.shy) * q2], e: [o.ex, o.ey, o.ez], v: [sp, cp], f: o.F * q2, s: -o.spin, t: o.t }, w0 = was || me, dtt = Math.min(0.2, Math.max(0, me.t - w0.t)); gl.useProgram(PR.p); u = PR.u; to(HB); LO.a.forEach(function (f, k) { bind(u['u' + k], k, f.t); }); HA.a.forEach(function (f, k) { bind(u['h' + k], 3 + k, f.t); });
         gl.uniform2f(u.uRl, cw, ch); gl.uniform2f(u.uPh, ph[0], ph[1]); gl.uniform3f(u.uJ, jx, jy, 0); gl.uniform2fv(u.uO, me.o); gl.uniform2fv(u.uOp, w0.o); gl.uniform3fv(u.uE, me.e); gl.uniform3fv(u.uEp, w0.e); gl.uniform2fv(u.uV, me.v); gl.uniform2fv(u.uVp, w0.v); gl.uniform4f(u.uM, me.f, w0.f, me.s - w0.s, dtt); gl.uniform1f(u.uOk, was ? 1 : 0); full(); was = me; var sw = HA; HA = HB; HB = sw; FA = HA.a[0]; FM = HA.a[1]; FF = HA.a[2]; }
       function copy(f) { gl.useProgram(PB.p); bind(PB.u.uI, 3, f.t); gl.uniform2f(PB.u.uR, fw, fh); gl.uniform2f(PB.u.uE, 1 / f.w, 1 / f.h); gl.uniform1f(PB.u.uSh, P3 ? 0.35 : 0); full(); }
-      function balls(grp) { var u = PP.u; function ready() { gl.useProgram(PP.p); bind(u.uN, 0, noise); ptr(3); } ready(); gl.uniform2f(u.uR, W, H); gl.uniform2f(u.uV, sp, cp); gl.uniform1f(u.uT, o.t);
+      function balls(grp) { var u, was = null; function use(P) { u = P.u; if (was === P) return; was = P; gl.useProgram(P.p); if (u.uN) bind(u.uN, 0, noise); ptr(3); gl.uniform2f(u.uR, W, H); gl.uniform1f(u.uT, o.t); }
         pl.filter(function (w) { return w.g === grp; }).sort(function (a, b) { return b.depth - a.depth; }).forEach(function (w) { var t = T[w.hi && T[w.hi] ? w.hi : w.key]; if (!t || w.dim < 0.01 || w.depth < 0.3 || w.sr < 1 || w.sx < -w.sr * 2.5 || w.sx > W + w.sr * 2.5 || w.sy < -w.sr * 2.5 || w.sy > H + w.sr * 2.5) return;
         var dx = -w.x, dy = 0.5 - w.y, dz = -w.z, l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1; dx /= l; dy /= l; dz /= l; if (w.storm) { dx = -0.3; dy = 0.7; dz = 0.4; }
-        if (w.back) { sprites(w.back[0], w.back[1], W, H, o.shx, o.shy); ready(); } bind(u.uI, 3, t.t); gl.uniform4f(u.uQd, w.sx + o.shx, w.sy + o.shy, w.sr * (w.pop || 1), w.storm ? 2.3 : 1.78); gl.uniform3f(u.uBd, t.b[0], t.b[1], t.b[2]); gl.uniform2f(u.uRo, w.yaw || 0, w.pitch || 0); gl.uniform3f(u.uCl, w.col[0], w.col[1], w.col[2]); gl.uniform3f(u.uCo, dx, dy * cp - dz * sp, dy * sp + dz * cp);
-        gl.uniform1f(u.uLt, w.lit); gl.uniform1f(u.uDm, w.dim); gl.uniform1f(u.uSt, w.storm ? 1 : 0); gl.uniform1f(u.uCh, o.charge); gl.uniform1f(u.uFg, w.fog); gl.uniform1f(u.uHe, w.heal ? 1 : 0); gl.uniform1f(u.uPx, 1.1 / Math.max(2, w.sr * dp)); gl.uniform1f(u.uHs, (w.seed || 0) * 0.137); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (w.front) { sprites(w.front[0], w.front[1], W, H, o.shx, o.shy); ready(); } }); }
+        if (w.back) { sprites(w.back[0], w.back[1], W, H, o.shx, o.shy); was = null; } use(t.a ? PG : PP); if (t.a) { bind(u.uA, 4, t.a); bind(u.uD, 5, t.d); bind(u.uK, 6, CLD); gl.uniform1f(u.uTn, w.turn || 0); var ai = w.air || [0.95, 0.97, 1.1, 0.5], far1 = Math.max(0.62, Math.min(1, w.sr / 130)); gl.uniform4f(u.uAi, ai[0], ai[1], ai[2], ai[3] * far1); /* far away: fewer clouds, so you recognise the world */ var ti = w.lean == null ? 0.3 : w.lean; gl.uniform2f(u.uV, Math.sin(ti), Math.cos(ti)); } else { gl.uniform2f(u.uV, sp, cp); gl.uniform1f(u.uSt, w.storm ? 1 : 0); } bind(u.uI, 3, t.t); gl.uniform4f(u.uQd, w.sx + o.shx, w.sy + o.shy, w.sr * (w.pop || 1), w.storm ? 2.3 : 1.78); gl.uniform3f(u.uBd, t.b[0], t.b[1], t.b[2]); gl.uniform2f(u.uRo, w.yaw || 0, w.pitch || 0); gl.uniform3f(u.uCl, w.col[0], w.col[1], w.col[2]); gl.uniform3f(u.uCo, dx, dy * cp - dz * sp, dy * sp + dz * cp);
+        gl.uniform1f(u.uLt, w.lit); gl.uniform1f(u.uDm, w.dim); gl.uniform1f(u.uCh, o.charge); gl.uniform1f(u.uFg, w.fog); gl.uniform1f(u.uHe, w.heal ? 1 : 0); gl.uniform1f(u.uPx, 1.1 / Math.max(2, w.sr * dp)); gl.uniform1f(u.uHs, (w.seed || 0) * 0.137); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (w.front) { sprites(w.front[0], w.front[1], W, H, o.shx, o.shy); was = null; } }); }
       to(null, fw, fh); if (B.noP) { tick++; part(); return; } part('copy1'); loadSprites(); copy(FA); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (o.far) sprites(o.far[0], o.far[1], W, H, o.shx, o.shy); part('planets1'); if (!B.noB) balls(0); part('copy2'); copy(FM); part('planets2'); if (!B.noB) balls(1); part('copy3'); copy(FF); if (o.near2) { part('small'); sprites(o.near2[0], o.near2[1], W, H, o.shx, o.shy); } part(); tick++;
     }
   };

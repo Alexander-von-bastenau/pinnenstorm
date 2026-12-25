@@ -3,3 +3,5 @@ __pycache__/
 screencheck/
 _site/
 node_modules/
+arena/tools/globes/out/
+arena/tools/globes/n.so
