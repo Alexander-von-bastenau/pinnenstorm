@@ -14,7 +14,7 @@ m-<map> = sounds of a map, h-<hero> = abilities, v-<hero> = the hero's crystal v
 
 x-battle, x-play (24-12-2026) = search, rival found, VS screen, countdown, team choice, Storm Route, ducks, vault, Flux Shop, challenges: 30 sounds, all made with our own code.
 
-Voices (folder voice/, 24-12-2026): nine heroes, the announcer and the Storm Child (a boy and a girl), 324 lines. Synthetic voices, no recording of a real person was used.
+Voices (folder voice/, 24 and 25-12-2026): nine heroes, the announcer and 32 Storm Children (the main boy and girl and the 30 portraits), 624 lines. Synthetic voices, no recording of a real person was used.
 - Acted with VoxCPM2 by OpenBMB (Apache 2.0) - https://huggingface.co/openbmb/VoxCPM2
 - Starting voices of the announcer, Snowman, Graviton and Vampira: Kokoro-82M by hexgrad (Apache 2.0) - https://huggingface.co/hexgrad/Kokoro-82M
-Lines: David and Jeffrey, ChatGPT, Gemini, Grok and Claude. The character sounds (mask, lava, space, shadow, storm hall) are our own code.
+Lines: David and Jeffrey, ChatGPT, Gemini, Grok and Claude. The character sounds (mask, lava, space, shadow, storm hall, helmet radio, bells, purring cub ...) are our own code.
