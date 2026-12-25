@@ -14,4 +14,4 @@ for name,x,tapit in (('new sound','',1),('voices off',"localStorage.setItem('cot
     for i,(mp,a,b) in enumerate((('living',.12,0),('canopy',-.3,1),('',.4,2),('storm',-.1,0))):
         r=g.ev(SHOT,dict(map=mp,seed=1000+i*77,a=a,b=b)); R[name].append(r); g.ev("()=>{G.mode='cpu';}"); g.wait(300)
     print('%-12s'%name,'ctx',g.ev("()=>CMUS.ctx()?CMUS.ctx().state:'none'"),[(r['steps'],r['hash'],'throws',r['throws'],'by my sound',r['bySound']) for r in R[name]],g.err[:2]); g.close()
-print([r['by'] for r in R['new sound']]); print('SAME PATH ON ALL PHONES:',all(len({json.dumps([R[n][i]['hash'],R[n][i]['throws']]) for n in R})==1 for i in range(4)))
+print([r['by'] for r in R['new sound']]); print('SAME PATH ON ALL PHONES:',all(len({R[n][i]['hash'] for n in R})==1 for i in range(4)),'| same number of throws:',[len({R[n][i]['throws'] for n in R})==1 for i in range(4)],'(since the hero levels of 24-12 the game itself throws a few more or fewer for its own sparks, also with Classic: repeat before you blame the sound)')

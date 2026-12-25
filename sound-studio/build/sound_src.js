@@ -60,7 +60,10 @@ function med(){var a=SHIFT.slice(-41).sort(function(p,q){return p-q;});return a.
 
 /* ---------- short sounds ---------- */
 var SP={},VO=[],LAST={};
-function load(name){var s=SP[name];if(s)return s.p;if(/^[vhs]-/.test(name)&&!/^s-(ann|boy|girl)$/.test(name)&&!MOT[name.slice(2)])return Promise.resolve(null);/* the plain Storm Spark has no voice of its own */s=SP[name]={buf:null};s.p=get(name).then(function(h){return decode(h.bin.s).then(function(b){s.h=h;s.off=shift(b,h.c)+h.h;s.buf=b;h.bin=null;return s;});}).catch(function(e){delete SP[name];err(e,'load '+name);});return s.p;}
+var KV=' astro astro2 crown crown2 dancer dancer2 inventor inventor2 jester jester2 knight knight2 monk monk2 pirate pirate2 priest priest2 punk punk2 rider rider2 shadow shadow2 tank tank2 wild wild2 witch witch2 ';/* the 30 portraits: each has a voice of his own (voice/<portrait>); the page and the game both need this list */
+/* there are 32 Storm Children: only the ones heard last stay in memory (4 in the game, 6 on the page), never one who plays right now. All of them at once is too much for an iPhone */
+var KL=[];function kidMem(n){if(!/^s-(boy|girl)$/.test(n)&&KV.indexOf(' '+n.slice(2)+' ')<0)return;KL=KL.filter(function(x){return x!==n;});KL.push(n);for(var i=0;KL.length>(DEMO?6:4)&&i<KL.length-1;){if(API.plays&&API.plays(KL[i])){i++;continue;}delete SP[KL[i]];KL.splice(i,1);}}
+function load(name){var s=SP[name];if(s){if(name.charAt(0)==='s')kidMem(name);return s.p;}if(/^[vhs]-/.test(name)&&!/^s-(ann|boy|girl)$/.test(name)&&!MOT[name.slice(2)]&&!(name.charAt(0)==='s'&&KV.indexOf(' '+name.slice(2)+' ')>=0))return Promise.resolve(null);/* the plain Storm Spark has no voice of its own */s=SP[name]={buf:null};s.p=get(name).then(function(h){return decode(h.bin.s).then(function(b){s.h=h;s.off=shift(b,h.c)+h.h;s.buf=b;h.bin=null;if(name.charAt(0)==='s')kidMem(name);return s;});}).catch(function(e){delete SP[name];err(e,'load '+name);});return s.p;}
 /* fetch the opening of a piece that is about to be needed, so it starts at once */
 var WARM={};function warm(id){var c=navigator.connection;if(!id||!META[id]||WARM[id]||c&&c.saveData)return;WARM[id]=1;get(id+'-0').catch(function(){delete WARM[id];});}
 /* only fetch: the file waits in the phone, it is unpacked when somebody needs it */
@@ -87,8 +90,8 @@ function toneOf(id){return META[id]?semi((META[id].ton-2+18)%12-6):1;}
 
 /* ---------- voices: one at a time ----------
    talk(who,moment,o)  who = a hero or 'ann'; moment = 'big' (any of his lines for it, never the same one twice in a row) or 'map.2' (exactly this one)
-   o: p how important (a line that matters 2 more cuts in), wait seconds, ttl how long it may wait for its turn, ch chance, key = also in 'Less', cut = always cuts in, when = asked just before he speaks: false = too late, forget it, g, pan, far */
-var VC=null,VQ=[],BAG={},LASTV={},VT=-9;
+   o: p how important (a line that matters 2 more cuts in), wait seconds, ttl how long it may wait for its turn, ch chance, key = also in 'Less', cut = always cuts in, when = asked just before he speaks: false = too late, forget it, gap = silence before an answer, g, pan, far */
+var VC=null,VQ=[],BAG={},LASTV={},VT=-9,VE=-9;/* VE = when the last voice ended */
 function vmode(){var m=DEMO?'all':LS('cots-voices');try{if(!DEMO&&typeof CFG!=='undefined'&&CFG.voice===0)return 'off';}catch(e){}return m==='off'||m==='less'?m:'all';}
 function takes(b,m){var x=b.vx=b.vx||{};if(x[m])return x[m];return x[m]=Object.keys(b.h.sp).filter(function(k){return k===m||k===m+'b'||k.indexOf(m+'.')===0;});}
 function variant(b,who,m){var k=who+'/'+m,L=takes(b,m),B=BAG[k];if(!L.length)return null;if(L.length<2)return L[0];if(!B||!B.length){B=BAG[k]=L.slice();for(var i=B.length-1;i>0;i--){var j=Math.floor(RND()*(i+1)),z=B[i];B[i]=B[j];B[j]=z;}if(B[B.length-1]===LASTV[k])B.unshift(B.pop());}return LASTV[k]=B.pop();}
@@ -96,10 +99,10 @@ function talk(who,m,o){o=o||{};var md=vmode();if(!run()||md==='off'||md==='less'
   if(!b||!b.buf){load('s-'+who).then(function(x){if(!x||!run())return;var n=ctx.currentTime;if(n<q.z+(o.late||0)){q.a=Math.max(q.a,n);q.z=Math.max(q.z,n+0.3);VQ.push(q);voices();}});return true;}
   if(!takes(b,m).length)return false;VQ.push(q);voices();return true;}
 function hush(f){if(!VC)return;kill(VC.v,f==null?0.06:f);VC=null;}
-function voices(){if(!ctx)return;var t=ctx.currentTime;if(VC&&t>=VC.e)VC=null;if(!VQ.length)return;VQ=VQ.filter(function(q){return q.z>=t;});var r=null;VQ.forEach(function(q){if(q.a<=t+0.03&&(!r||q.p>r.p||q.p===r.p&&q.a<r.a))r=q;});if(!r)return;if(r.o.when&&!r.o.when()){VQ.splice(VQ.indexOf(r),1);voices();return;}/* its moment is over */
+function voices(){if(!ctx)return;var t=ctx.currentTime;if(VC&&t>=VC.e)VC=null;if(!VQ.length)return;VQ=VQ.filter(function(q){return q.z>=t;});var r=null;VQ.forEach(function(q){if(q.a<=t+0.03&&(!r||q.p>r.p||q.p===r.p&&q.a<r.a))r=q;});if(!r)return;if(r.o.when&&!r.o.when()){VQ.splice(VQ.indexOf(r),1);voices();return;}/* its moment is over */if(r.o.gap&&!VC&&t-VE<r.o.gap)return;/* an answer waits a moment */
   if(VC){if(!(r.o.cut||r.p>=VC.p+2&&t-VC.t>0.2))return;hush(0.05);}
   VQ.splice(VQ.indexOf(r),1);var k='s-'+r.w,b=SP[k],n=b&&b.buf?variant(b,r.w,r.m):null;if(!n)return;var o=r.o,d=(b.h.sp[n][2]||b.h.sp[n][1])/(o.r||1),pr=o.pre&&xf(o.pre,{pri:9,at:t+0.02,pan:o.far?0.3:0})?0.19:0,v=play(k,n,{g:(o.g||1)*(o.far?0.8:1),bus:voG,pri:10,r:o.r||1,at:t+0.02+pr,pan:o.pan||(o.far?0.22:0),wet:o.far?0.22:0});if(!v)return;
-  VC={v:v,p:r.p,t:t,e:t+pr+d+0.12,w:r.w,n:n,m:r.m};VT=t;duck(o.duck||0.3,Math.max(0.2,pr+d-0.05),0.35);var fd=fxD.gain;fd.cancelScheduledValues(t);fd.setTargetAtTime(r.p>=4?0.42:0.6,t+pr*0.8,0.045);fd.setTargetAtTime(1,t+pr+Math.max(0.15,d-0.08),0.16);/* the crystals and the blows make room too */if(window.CMUS_VLOG)window.CMUS_VLOG.push([+t.toFixed(2),r.w,n,r.p]);if(API.onvoice)API.onvoice(r.w,n,d);}
+  VC={v:v,p:r.p,t:t,e:t+pr+d+0.12,w:r.w,n:n,m:r.m};VT=t;VE=VC.e;duck(o.duck||0.3,Math.max(0.2,pr+d-0.05),0.35);var fd=fxD.gain;fd.cancelScheduledValues(t);fd.setTargetAtTime(r.p>=4?0.42:0.6,t+pr*0.8,0.045);fd.setTargetAtTime(1,t+pr+Math.max(0.15,d-0.08),0.16);/* the crystals and the blows make room too */if(window.CMUS_VLOG)window.CMUS_VLOG.push([+t.toFixed(2),r.w,n,r.p]);if(API.onvoice)API.onvoice(r.w,n,d);}
 
 /* ---------- the band ---------- */
 var MU={id:null,cur:null,T:{}},want=null,wantT=0;

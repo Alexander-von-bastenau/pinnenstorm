@@ -26,7 +26,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function blow(){var i=IM;IM=null;if(!i||!run())return;if(i.ko){core('ko',{pri:9,from:0.27});duck(0.04,1.6,0.6);return;}var n=i.k<0.35?1:i.k<0.8?2:i.k<1.35?3:4;core('impact'+n,{pri:7,gap:0.05});if(n>1)duck([1,1,0.6,0.42,0.3][n],0.22*n,0.35);if(i.c)core('mask',{g:0.9,pri:6,at:now()+0.05});}
  function finale(w){var id=MU.id||mapOf(g0()||{}),k='end-'+((META[id]||{}).win||'D');HOT=false;muffle(20000,0.05);var ko=now()-(LAST['core/ko']||-9)<2.2,wait=ko?0.75:0.15;stopTrack(0.6);wantT++;want=null;EN.u=now()+wait+(w?5.6:5.9);var g=g0(),h='';try{for(var i=g.log.length-1;i>=0;i--){var p=g.log[i].p;if(w===(g.mode==='duo'?g.hp[p]>0&&g.hp[p]>=g.hp[1-p]:my(p))||w&&g.mode==='duo'&&g.hp[p]>g.hp[1-p]){h=g.log[i].h;break;}}}catch(e){}
    /* Victory! > his tune > his words */
-   var dr=g.hp&&g.hp[0]===g.hp[1],d2=twoHumans();ann(dr?'draw':w?'win':'lose',10,wait+0.28,4,{key:1});if(!dr&&!solo(g)&&!g.tutorial){KT=1-KT;if(KT&&w&&!d2&&cousin(g)&&RND()<0.3)kid(1-meSeat(),'lose.2',9,wait+3.7,3,{key:1});/* a good loser */else if(KT&&(w||!d2))kid(d2?(g.hp[0]>g.hp[1]?0:1):meSeat(),w?'win':'lose',9,wait+(w?3.7:2.3),3,{key:1});else if(w&&h)talk(h,'win',{p:9,wait:wait+3.7,ttl:3,key:1});else if(!w&&!d2)hero(meSeat(),'lose',9,wait+2.3,3,{key:1});}
+   var dr=g.hp&&g.hp[0]===g.hp[1],d2=twoHumans();ann(dr?'draw':w?'win':'lose',10,wait+0.28,4,{key:1});if(!dr&&!solo(g)&&!g.tutorial)lastWords(g,w,h,d2,wait);
    load(k).then(function(){if(!run())return;var t=now()+wait,M=META[id]||{};play(k,w?'win':'lose',{g:0.82,pri:9,at:t});if(w&&h)motif(h,{at:t+2.08,beat:60/138,g:0.8,key:{ton:M.ton,base:M.base||74,sc:'maj',pen:'M'}});});}
 
  /* ---------- who speaks when ----------
@@ -46,14 +46,26 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  /* ---------- the Storm Child (boy or girl) ----------
     David (16-12): he speaks only at the start, at the end, when somebody falls below half, and when his Ultimate is ready. Always between two turns, never over a hero.
     On the VS screen my own Storm Child speaks, never the rival's (vote of 24-12). Every rival has his own size of voice. */
- var GIRLS=' astro2 crown2 dancer inventor2 jester2 knight monk2 pirate2 priest punk2 rider2 shadow2 tank2 wild2 witch ',KT=RND()<0.5?1:0;
- function kidOf(p){var b=window.KIDBASE&&KIDBASE[p]!=null?KIDBASE[p]:p,k='';if(b<2)return b?'girl':'boy';try{k=AVA.ids[b-2]||'';}catch(e){}return GIRLS.indexOf(' '+k+' ')>=0?'girl':'boy';}
- function kidSize(p){var g=g0(),n='',h=7,i;try{n=String(g.names[p]||'');}catch(e){}for(i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%997;return 0.94+0.12*h/996;}
+ /* 24-12, evening: every one of the 30 other portraits has a voice, a sound and words of his own (voice/<portrait>). GIRLS is only for a portrait that comes later and has no voice yet */
+ var GIRLS=' ',KT=RND()<0.5?1:0;
+ function kidOf(p){var b=window.KIDBASE&&KIDBASE[p]!=null?KIDBASE[p]:p,k='';if(b<2)return b?'girl':'boy';try{k=AVA.ids[b-2]||'';}catch(e){}return KV.indexOf(' '+k+' ')>=0?k:GIRLS.indexOf(' '+k+' ')>=0?'girl':'boy';}
+ function sizeOf(n){var h=7,i;for(i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%997;return 0.94+0.12*h/996;}/* two rivals can wear the same portrait: the name makes the voice a little bigger or smaller */
+ function kidSize(p){var g=g0(),n='';try{n=String(g.names[p]||'');}catch(e){}return sizeOf(n);}
  function cousin(g){return !!(g&&(g.ranked||g.mode==='online'));}/* the other side is a Storm Child as well, not Orvan or a training match */
  function kid(p,m,pr,wait,ttl,o){var g=g0(),me=my(p);if(!g||g.tutorial||!me&&!cousin(g))return false;return talk(kidOf(p),m,Object.assign({p:pr,wait:wait||0,ttl:ttl==null?1.5:ttl,far:!me,pre:me?'spark':'sparkR',r:me?1:kidSize(p),when:between},o||{}));}
  function between(){return !fly();}/* the next ball is already on its way: the moment between two turns is over */
  function onlyResult(){VQ=VQ.filter(function(q){return q.p>=9;});}/* after a knock out nothing else matters */
  function meSeat(){return my(0)?0:1;}
+ /* one of the 60 AI rivals: his own words stand on the end screen and on his card, so his voice says exactly those (wi, lo, hi, re in rivals_data.js) */
+ function rivalOf(g){try{var n=String(g.names[1-meSeat()]||'');if(!/ \u00b7 AI$/.test(n))return null;n=n.slice(0,-5);return RIVALS.filter(function(r){return r.n===n;})[0]||null;}catch(e){return null;}}
+ function voiceOf(r){return KV.indexOf(' '+r.av.k+' ')>=0?r.av.k:r.av.r?'girl':'boy';}
+ function rivalSays(r,m,o){return !!r&&talk(voiceOf(r),m+'-'+r.n.toLowerCase(),Object.assign({r:sizeOf(r.n+' \u00b7 AI')},o));}/* the same size as in the match */
+ /* the last words are a small talk: the winner first, then the loser answers. My hero and my Storm Child take turns from match to match */
+ function lastWords(g,w,h,d2,wait){var r=d2?null:rivalOf(g),t=wait+(w?3.7:2.3),o={key:1,when:open},me=meSeat();function open(){var q=g0();return q===g&&g.phase==='over'&&!!$('endText')&&$('endText').getClientRects().length>0;}
+   KT=1-KT;if(r&&!w){rivalSays(r,'wi',{p:9,wait:t,ttl:3,far:1,pre:'sparkR',when:open});t+=0.5;o.gap=0.45;}var P=r&&!w?8:9,T=r&&!w?6:3;
+   if(KT&&w&&!r&&!d2&&cousin(g)&&RND()<0.3)kid(1-me,'lose',9,t,3,{key:1});/* a good loser */
+   else if(KT&&(w||!d2))kid(d2?(g.hp[0]>g.hp[1]?0:1):me,w?'win':'lose',P,t,T,o);else if(w&&h)talk(h,'win',Object.assign({p:9,wait:t,ttl:3},o));else if(!w&&!d2)hero(me,'lose',P,t,T,o);
+   if(r&&w)rivalSays(r,'lo',{p:8,wait:t+0.5,ttl:6,far:1,pre:'sparkR',gap:0.45,when:open});}
  function landed(g,e){/* a shot has hit: e = {p,h,dmg,pct,ulti,jack} */
    var o=1-e.p,mx=g.mx&&g.mx[o]||g.max||1,f=e.dmg/mx,ko=g.hp[o]<=0,mine=my(e.p),h=MOT[e.h]?e.h:'',k=0;if(g.daily||g.ws){/* alone against the board: nobody to moan or tease */k=grade(f);if(k>1)ann('g'+k,k>=4?7:5,0.1,0.8,{key:k>=4});else if(k<1&&h&&!used('miss',1))hero(e.p,'miss',4,0.3,1.2,{h:h});return;}if(ko)return;
    if(!D.first&&e.dmg>0){D.first=1;if(f<0.3){ann('first',5,0.12,1.2);D.vd=1;}}
@@ -147,7 +159,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  /* ================= round 3 (24-12): the screens before a Battle, the team, the Daily, the shop, the friends =================
     Decided by vote with ChatGPT, Gemini and Grok: no sound per face while the game searches; the bolt of the VS screen stands alone, then my Storm Child speaks;
     the countdown climbs 1, 2, 3 and the storm opens on 5: together that is our storm call. */
- var VS={},SK=null,SH={},IV=null,WT='',PF=0;
+ var VS={},SK=null,SH={},IV=null,WT='',PF=0,RB=null;
  function on(i){var o=$(i);return !!(o&&(o.classList.contains('show')||o.classList.contains('on')));}
  function vsOn(){var v=$('onVs');return !!(v&&v.classList.contains('show'));}
  function quietBand(s){stopTrack(0.3);wantT++;want=null;EN.u=now()+s;muffle(20000,0.05);}
@@ -184,6 +196,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function tune(h,n,g){if(MOT[h])load('v-'+h).then(function(){motif(h,{n:n,g:g,at:now()+0.03});});}
  document.addEventListener('click',function(e){try{if(!run()||!e.target||!e.target.closest)return;var q=function(x){return e.target.closest(x);},b;
    if(q('.tmPut button')){var o=team();SH.t=now();setTimeout(function(){var h=team().filter(function(x){return o.indexOf(x)<0;})[0];xf('slot',{pri:6});if(h){tune(h,3,0.6);talk(h,'pick',{p:6,cut:1,wait:0.45,ttl:1.5,late:1,key:1});}},30);return;}
+   if((b=q('.pfEdRig button,.rvGr button'))){/* choose who you are: he introduces himself, also the ones you still have to earn */var w=b.getAttribute('data-r');w=w!=null?(w==='1'?'girl':'boy'):String(b.getAttribute('aria-label')||'').replace(' (2)','2');if(vmode()!=='off'&&(w==='boy'||w==='girl'||KV.indexOf(' '+w+' ')>=0))talk(w,'start',{p:7,cut:1,wait:0.12,ttl:1.5,late:2.5,key:1});return;}
    if((b=q('#cnPg_heroes .cnHc[data-h]'))){var lk=b.classList.contains('hoLk');tune(b.getAttribute('data-h'),lk?3:4,lk?0.32:0.6);return;}/* a hero you do not have yet hums from far away */
    if((b=q('#fxHive .fxO'))){SH.t=now();var h=b.getAttribute('data-h');if(MOT[h])tune(h,3,0.55);else xf('spark',{pri:4,g:1.3});return;}
    if(q('#fxLooks .fxL')){SH.t=now();xf('look',{pri:4});return;}
@@ -194,6 +207,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function screens(){var v=$('onVs');if(v&&!v._cm){v._cm=1;new MutationObserver(vsTick).observe(v,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true});vsTick();}
    var k=$('ovSeek'),s=!!(k&&k.classList.contains('show')&&!k.classList.contains('hit')),t=now();if(s&&!SK)seekOn();else if(!s&&SK&&!vsOn()&&t-SK.t>0.1)seekOff(0.18);
    if(VS.on&&!vsOn())vsTick();
+   var bub=document.querySelector('#rvSh.on .rvNm')||document.querySelector('#ovRival.show.on .rvBub');if(bub!==RB){RB=bub;if(bub)try{var card=bub.closest('#rvSh,#ovRival'),nm=card.querySelector('.rvNm').textContent.trim(),rr=RIVALS.filter(function(q){return nm.indexOf(q.n)===0;})[0];rivalSays(rr,rr&&bub.textContent===rr.re?'re':'hi',{p:7,cut:1,wait:0.35,ttl:1.5,late:2.5,key:1});}catch(e){err(e,'card');}}/* open a rival's card: he greets you */
    if(IV){if(!on('onInv'))IV=null;else if(IV.n<3&&t-IV.t>7*IV.n){IV.n++;xf('calling',{g:0.55,pri:5});}}
    var w=on('onWait')?($('onWT')||{}).textContent||'':'';if(w!==WT){if(/^Waiting/.test(w)&&/seconds to accept/.test(($('onWS')||{}).textContent||''))xf('sent',{pri:6});else if(/^Joining/.test(w)||!w&&/^Waiting/.test(WT)&&shown('ovPick'))xf('yes',{pri:6});WT=w;}
    if(PF++%5)return;var f=document.querySelector('.ov.show .fxGain');if(f&&!f._cm){if(!f._t0)f._t0=t;if(t>=EN.u-0.1&&t-f._t0>0.35){f._cm=1;xf('flux',{pri:5});}}
@@ -204,7 +218,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function left(g,p){var n=0;try{g.balls[p].forEach(function(b){if(b&&!b.used)n++;});}catch(e){}return n;}
  function bs(b){var o=BM.get(b);if(!o){o={};BM.set(b,o);}return o;}
  function newMatch(g){S={g:g,turn:-1,round:-1,ph:'',lead:0,t0:now(),aim:now(),tot:Math.max(1,left(g,0)+left(g,1)),amb:now()+6};HOT=false;D={n:{},log:(g.log||[]).length};if(!g.tutorial&&!g.ws&&!g.pins.ws){var st0=step(g),nm=st0?'w-'+st0.w:g.daily?'today':'m-'+mapOf(g);if(!NAMED[nm]){NAMED[nm]=1;ann(nm,6,0.7,2.5,{late:3});}if((!st0||st0.duel)&&!(g.camp&&!g.camp.k)&&!g.daily&&now()-(LAST['s-ann/fight.1']||-9)>6){ann('start',5,0.9,5,{late:3,key:1});if(now()-(VS.t||-99)>12)kid(meSeat(),'start',5,2.4,5,{late:2,key:1});}}var id=mapOf(g),me0=S;/* some places have a sign of their own when a match begins */
-   load('m-'+id).then(function(b){if(b&&b.h.sp.round&&S===me0&&run()&&now()-me0.t0<6)play('m-'+id,'round',{g:0.8,pri:5,at:Math.max(now()+0.05,me0.t0+0.9)});});var hs={};try{g.balls.forEach(function(a){a.forEach(function(b){hs[b.h.id]=1;});});}catch(e){}unload(new RegExp('^(m-(?!'+id+'$)|end-|s-(?!(ann|boy|girl'+Object.keys(hs).map(function(h){return '|'+h;}).join('')+')$))'));var L=[];Object.keys(hs).forEach(function(h){L.push('v-'+h);if(MOT[h]&&vmode()!=='off')L.push('s-'+h);L.push('h-'+h);});L.push('end-'+((META[id]||{}).win||'D'));if(vmode()!=='off'&&!g.daily){L.unshift('s-'+kidOf(meSeat()));if(cousin(g))L.push('s-'+kidOf(1-meSeat()));}(function nx(){var n=L.shift();if(!n)return;var p=load(n);(p||Promise.resolve()).then(function(){setTimeout(nx,60);});})();}
+   load('m-'+id).then(function(b){if(b&&b.h.sp.round&&S===me0&&run()&&now()-me0.t0<6)play('m-'+id,'round',{g:0.8,pri:5,at:Math.max(now()+0.05,me0.t0+0.9)});});var hs={};try{g.balls.forEach(function(a){a.forEach(function(b){hs[b.h.id]=1;});});}catch(e){}unload(new RegExp('^(m-(?!'+id+'$)|end-|s-(?!(ann|'+kidOf(0)+'|'+kidOf(1)+Object.keys(hs).map(function(h){return '|'+h;}).join('')+')$))'));var L=[];Object.keys(hs).forEach(function(h){L.push('v-'+h);if(MOT[h]&&vmode()!=='off')L.push('s-'+h);L.push('h-'+h);});L.push('end-'+((META[id]||{}).win||'D'));if(vmode()!=='off'&&!g.daily){L.unshift('s-'+kidOf(meSeat()));if(cousin(g))L.push('s-'+kidOf(1-meSeat()));}(function nx(){var n=L.shift();if(!n)return;var p=load(n);(p||Promise.resolve()).then(function(){setTimeout(nx,60);});})();}
  /* the first match on a map opens with its theme; a rematch opens with another part */
  var OP={},NAMED={};function opening(id){var n=META[id].parts,k=OP[id]=(OP[id]==null?0:OP[id]+1);return n>3?[0,2,1,3][k%4]:0;}
  function mood(g){try{var p=g.pins;if(p.kind==='living'&&window.LS&&LS.st){var n=LS.st(p).n;return n>=5?2:n>=3?1:0;}if(p.lw)return Math.min(2,Math.floor((p[0].lwt||0)/4));}catch(e){}return 0;}
@@ -250,7 +264,7 @@ if(!DEMO&&window.AU&&window.SND)(function(){
  function soonMap(sc){if(t10++%10)return;var m=null;if(sc==='menu'&&shown('ovPick')&&!NAMED.pick){NAMED.pick=1;ann('choose',4,0.35,1.5,{late:1.5});(function nx(L){var h=L.shift();if(h&&vmode()!=='off')fetchOnly('s-'+h).then(function(){setTimeout(function(){nx(L);},120);});})(Object.keys(MOT));}try{if(sc==='menu'&&shown('ovPick')){var p=window.COTS_RANKED&&COTS_RANKED.pend&&COTS_RANKED.pend();m=p&&p.map!=null?p.map:window.TEST?TEST.map:null;m=m==null?null:m===''||m==='arena'?'arena':m==='storm'?'eye':MAPT[m]||null;}else if(sc==='menu'&&window.CAMP&&CAMP.nodes&&CAMP.prog()>=CAMP.nodes.length||sc==='story')m='worlds';}catch(e){}warm(m);}
  function pause(){var p=shown('ovPause');if(p&&!S.pau){S.pau=1;muffle(480,0.12);musDuck.gain.cancelScheduledValues(now());musDuck.gain.setTargetAtTime(0.55,now(),0.1);}else if(!p&&S.pau){S.pau=0;muffle(20000,0.12);musDuck.gain.setTargetAtTime(1,now(),0.15);}}
  setInterval(function(){try{look();}catch(e){err(e,'look');}},50);
- API_READY.push(function(A){A._S=function(){return S;};A.scene=scene;});
+ API_READY.push(function(A){A._S=function(){return S;};A.scene=scene;A.plays=function(n){return n==='s-'+kidOf(0)||n==='s-'+kidOf(1);};/* these two are in the match: their voices stay */});
 
  /* ---------- Settings: New or Classic, and the iPhone ringer switch ---------- */
  function switched(s){try{if(s==='classic'){if(ctx&&ctx.state==='running'){stopTrack(0.3);muffle(20000);if(WX){WX.r.g.gain.value=0;WX.w.g.gain.value=0;WX.lg.gain.value=0;}}wantT++;want=null;Object.keys(MU.T).forEach(function(k){MU.T[k].dec=[];});volumes();window.dispatchEvent(new Event('pointerdown'));/* the first engine wakes up on a tap */}

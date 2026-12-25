@@ -1430,193 +1430,1693 @@
 "length": 1.44
 },
 "boy/start.1": {
-"take": "1",
-"spoken": 1.883,
-"length": 2.03
+"take": "3",
+"spoken": 2.163,
+"length": 3.15
 },
 "boy/start.2": {
-"take": "4",
-"spoken": 0.87,
-"length": 1.02
+"take": "3",
+"spoken": 1.207,
+"length": 1.41
 },
 "boy/start.3": {
-"take": "2",
-"spoken": 1.477,
-"length": 1.63
+"take": "3",
+"spoken": 1.858,
+"length": 2.06
 },
 "boy/ult.1": {
-"take": "4",
-"spoken": 1.27,
-"length": 1.89
+"take": "3",
+"spoken": 1.286,
+"length": 2.28
 },
 "boy/ult.2": {
-"take": "2",
-"spoken": 1.313,
-"length": 1.93
+"take": "3",
+"spoken": 1.47,
+"length": 2.46
 },
 "boy/ult.3": {
-"take": "2",
-"spoken": 1.063,
-"length": 1.68
+"take": "1",
+"spoken": 1.528,
+"length": 2.52
 },
 "boy/low.1": {
-"take": "4",
-"spoken": 0.99,
-"length": 1.14
+"take": "3",
+"spoken": 1.036,
+"length": 1.24
 },
 "boy/low.2": {
-"take": "2",
-"spoken": 1.064,
-"length": 1.21
+"take": "1",
+"spoken": 0.85,
+"length": 1.05
 },
 "boy/low.3": {
-"take": "1",
-"spoken": 1.405,
-"length": 1.55
+"take": "4",
+"spoken": 1.492,
+"length": 1.69
 },
 "boy/high.1": {
-"take": "2",
-"spoken": 1.768,
-"length": 2.39
+"take": "4",
+"spoken": 1.942,
+"length": 2.93
 },
 "boy/high.2": {
-"take": "5",
-"spoken": 1.027,
-"length": 1.18
+"take": "3",
+"spoken": 1.561,
+"length": 1.76
 },
 "boy/high.3": {
-"take": "2",
-"spoken": 1.197,
-"length": 1.35
+"take": "3",
+"spoken": 1.341,
+"length": 1.54
 },
 "boy/high.4": {
 "take": "2",
-"spoken": 1.203,
-"length": 1.35
+"spoken": 1.278,
+"length": 1.48
 },
 "boy/win.1": {
-"take": "5",
-"spoken": 2.016,
-"length": 2.17
+"take": "3",
+"spoken": 1.599,
+"length": 1.8
 },
 "boy/win.2": {
-"take": "1",
-"spoken": 1.506,
-"length": 1.66
+"take": "3",
+"spoken": 1.432,
+"length": 1.63
 },
 "boy/win.3": {
-"take": "8",
-"spoken": 1.177,
-"length": 1.33
+"take": "4",
+"spoken": 1.546,
+"length": 1.75
 },
 "boy/lose.1": {
-"take": "2",
-"spoken": 1.001,
-"length": 1.15
+"take": "1",
+"spoken": 1.385,
+"length": 1.59
 },
 "boy/lose.2": {
-"take": "5",
-"spoken": 1.449,
-"length": 1.6
+"take": "3",
+"spoken": 1.687,
+"length": 1.89
 },
 "boy/lose.3": {
-"take": "5",
-"spoken": 1.311,
-"length": 1.46
+"take": "2",
+"spoken": 1.602,
+"length": 1.8
 },
 "girl/start.1": {
 "take": "2",
-"spoken": 2.432,
-"length": 2.58
+"spoken": 2.738,
+"length": 3.73
 },
 "girl/start.2": {
-"take": "3",
-"spoken": 1.18,
-"length": 1.33
+"take": "1",
+"spoken": 1.068,
+"length": 1.27
 },
 "girl/start.3": {
 "take": "1",
-"spoken": 1.209,
-"length": 1.36
+"spoken": 1.569,
+"length": 1.77
 },
 "girl/ult.1": {
-"take": "1",
-"spoken": 1.678,
-"length": 2.3
+"take": "2",
+"spoken": 1.643,
+"length": 2.63
 },
 "girl/ult.2": {
-"take": "1",
-"spoken": 1.313,
-"length": 1.93
+"take": "2",
+"spoken": 1.572,
+"length": 2.56
 },
 "girl/ult.3": {
-"take": "5",
-"spoken": 1.429,
-"length": 2.05
+"take": "1",
+"spoken": 1.473,
+"length": 2.46
 },
 "girl/low.1": {
-"take": "1",
-"spoken": 1.154,
-"length": 1.3
+"take": "2",
+"spoken": 1.141,
+"length": 1.34
 },
 "girl/low.2": {
 "take": "1",
-"spoken": 1.311,
-"length": 1.46
+"spoken": 1.227,
+"length": 1.43
 },
 "girl/low.3": {
 "take": "1",
-"spoken": 1.803,
-"length": 1.95
+"spoken": 2.206,
+"length": 2.41
 },
 "girl/high.1": {
-"take": "3",
-"spoken": 1.712,
-"length": 2.33
+"take": "1",
+"spoken": 1.867,
+"length": 2.86
 },
 "girl/high.2": {
-"take": "7",
-"spoken": 1.483,
-"length": 1.63
+"take": "2",
+"spoken": 1.368,
+"length": 1.57
 },
 "girl/high.3": {
-"take": "6",
-"spoken": 1.361,
-"length": 1.51
+"take": "1",
+"spoken": 1.223,
+"length": 1.42
 },
 "girl/high.4": {
-"take": "3",
-"spoken": 1.348,
-"length": 1.5
+"take": "2",
+"spoken": 1.223,
+"length": 1.42
 },
 "girl/win.1": {
-"take": "3",
-"spoken": 1.875,
-"length": 2.02
+"take": "1",
+"spoken": 1.508,
+"length": 1.71
 },
 "girl/win.2": {
-"take": "3",
-"spoken": 1.72,
-"length": 1.87
+"take": "1",
+"spoken": 2.121,
+"length": 2.32
 },
 "girl/win.3": {
-"take": "5",
-"spoken": 1.132,
-"length": 1.28
+"take": "2",
+"spoken": 1.338,
+"length": 1.54
 },
 "girl/lose.1": {
-"take": "1",
-"spoken": 1.016,
-"length": 1.17
+"take": "2",
+"spoken": 1.021,
+"length": 1.22
 },
 "girl/lose.2": {
-"take": "3",
-"spoken": 1.693,
-"length": 1.84
+"take": "1",
+"spoken": 1.295,
+"length": 1.49
 },
 "girl/lose.3": {
+"take": "2",
+"spoken": 1.803,
+"length": 2.0
+},
+"astro/start.1": {
+"take": "1",
+"spoken": 1.66,
+"length": 1.82
+},
+"astro/low.1": {
+"take": "1",
+"spoken": 1.439,
+"length": 1.6
+},
+"astro/win.2": {
+"take": "1",
+"spoken": 1.866,
+"length": 2.03
+},
+"astro2/start.1": {
+"take": "1",
+"spoken": 2.686,
+"length": 2.85
+},
+"astro2/low.1": {
+"take": "1",
+"spoken": 1.058,
+"length": 1.22
+},
+"astro2/win.2": {
 "take": "3",
-"spoken": 1.363,
+"spoken": 1.575,
+"length": 1.74
+},
+"crown/start.1": {
+"take": "1",
+"spoken": 2.412,
+"length": 3.16
+},
+"crown/low.1": {
+"take": "1",
+"spoken": 1.527,
+"length": 2.28
+},
+"crown/win.2": {
+"take": "1",
+"spoken": 1.928,
+"length": 2.68
+},
+"crown2/start.1": {
+"take": "1",
+"spoken": 1.524,
+"length": 2.27
+},
+"crown2/low.1": {
+"take": "3",
+"spoken": 2.452,
+"length": 3.2
+},
+"crown2/win.2": {
+"take": "1",
+"spoken": 2.095,
+"length": 2.85
+},
+"dancer/start.1": {
+"take": "1",
+"spoken": 1.447,
+"length": 1.7
+},
+"dancer/low.1": {
+"take": "1",
+"spoken": 1.521,
+"length": 1.77
+},
+"dancer/win.2": {
+"take": "1",
+"spoken": 2.028,
+"length": 2.28
+},
+"dancer2/start.1": {
+"take": "1",
+"spoken": 1.584,
+"length": 1.83
+},
+"dancer2/low.1": {
+"take": "1",
+"spoken": 1.853,
+"length": 2.1
+},
+"dancer2/win.2": {
+"take": "1",
+"spoken": 2.188,
+"length": 2.44
+},
+"inventor/start.1": {
+"take": "1",
+"spoken": 2.225,
+"length": 2.34
+},
+"inventor/low.1": {
+"take": "1",
+"spoken": 1.219,
+"length": 1.34
+},
+"inventor/win.2": {
+"take": "1",
+"spoken": 1.428,
+"length": 1.55
+},
+"inventor2/start.1": {
+"take": "1",
+"spoken": 2.198,
+"length": 2.32
+},
+"inventor2/low.1": {
+"take": "1",
+"spoken": 1.39,
 "length": 1.51
+},
+"inventor2/win.2": {
+"take": "1",
+"spoken": 1.81,
+"length": 1.93
+},
+"jester/start.1": {
+"take": "1",
+"spoken": 2.903,
+"length": 3.18
+},
+"jester/low.1": {
+"take": "1",
+"spoken": 1.715,
+"length": 1.99
+},
+"jester/win.2": {
+"take": "1",
+"spoken": 1.763,
+"length": 2.04
+},
+"jester2/start.1": {
+"take": "1",
+"spoken": 1.773,
+"length": 2.05
+},
+"jester2/low.1": {
+"take": "1",
+"spoken": 1.171,
+"length": 1.45
+},
+"jester2/win.2": {
+"take": "3",
+"spoken": 1.625,
+"length": 1.9
+},
+"knight/start.1": {
+"take": "1",
+"spoken": 1.659,
+"length": 1.86
+},
+"knight/low.1": {
+"take": "1",
+"spoken": 0.969,
+"length": 1.17
+},
+"knight/win.2": {
+"take": "1",
+"spoken": 1.742,
+"length": 1.94
+},
+"knight2/start.1": {
+"take": "1",
+"spoken": 2.332,
+"length": 2.53
+},
+"knight2/low.1": {
+"take": "1",
+"spoken": 1.358,
+"length": 1.56
+},
+"knight2/win.2": {
+"take": "1",
+"spoken": 1.382,
+"length": 1.58
+},
+"monk/start.1": {
+"take": "1",
+"spoken": 1.713,
+"length": 2.51
+},
+"monk/low.1": {
+"take": "1",
+"spoken": 1.673,
+"length": 2.47
+},
+"monk/win.2": {
+"take": "1",
+"spoken": 1.749,
+"length": 2.55
+},
+"monk2/start.1": {
+"take": "1",
+"spoken": 2.235,
+"length": 3.04
+},
+"monk2/low.1": {
+"take": "3",
+"spoken": 2.606,
+"length": 3.41
+},
+"monk2/win.2": {
+"take": "1",
+"spoken": 2.341,
+"length": 3.14
+},
+"pirate/start.1": {
+"take": "2",
+"spoken": 1.863,
+"length": 2.14
+},
+"pirate/low.1": {
+"take": "1",
+"spoken": 1.155,
+"length": 1.43
+},
+"pirate/win.2": {
+"take": "1",
+"spoken": 1.692,
+"length": 1.97
+},
+"pirate2/start.1": {
+"take": "1",
+"spoken": 1.784,
+"length": 2.06
+},
+"pirate2/low.1": {
+"take": "1",
+"spoken": 1.578,
+"length": 1.86
+},
+"pirate2/win.2": {
+"take": "1",
+"spoken": 1.876,
+"length": 2.16
+},
+"priest/start.1": {
+"take": "1",
+"spoken": 2.539,
+"length": 3.34
+},
+"priest/low.1": {
+"take": "1",
+"spoken": 1.736,
+"length": 2.54
+},
+"priest/win.2": {
+"take": "1",
+"spoken": 1.337,
+"length": 2.14
+},
+"priest2/start.1": {
+"take": "1",
+"spoken": 2.402,
+"length": 3.2
+},
+"priest2/low.1": {
+"take": "1",
+"spoken": 1.813,
+"length": 2.61
+},
+"priest2/win.2": {
+"take": "1",
+"spoken": 2.428,
+"length": 3.23
+},
+"punk/start.1": {
+"take": "1",
+"spoken": 0.941,
+"length": 1.06
+},
+"punk/low.1": {
+"take": "1",
+"spoken": 2.044,
+"length": 2.16
+},
+"punk/win.2": {
+"take": "1",
+"spoken": 2.182,
+"length": 2.3
+},
+"punk2/start.1": {
+"take": "1",
+"spoken": 2.02,
+"length": 2.14
+},
+"punk2/low.1": {
+"take": "1",
+"spoken": 1.412,
+"length": 1.53
+},
+"punk2/win.2": {
+"take": "1",
+"spoken": 2.21,
+"length": 2.33
+},
+"rider/start.1": {
+"take": "1",
+"spoken": 1.552,
+"length": 1.89
+},
+"rider/low.1": {
+"take": "1",
+"spoken": 1.239,
+"length": 1.58
+},
+"rider/win.2": {
+"take": "3",
+"spoken": 1.394,
+"length": 1.73
+},
+"rider2/start.1": {
+"take": "1",
+"spoken": 2.395,
+"length": 2.73
+},
+"rider2/low.1": {
+"take": "1",
+"spoken": 1.692,
+"length": 2.03
+},
+"rider2/win.2": {
+"take": "1",
+"spoken": 2.013,
+"length": 2.35
+},
+"shadow/start.1": {
+"take": "1",
+"spoken": 0.823,
+"length": 1.58
+},
+"shadow/low.1": {
+"take": "1",
+"spoken": 1.004,
+"length": 1.76
+},
+"shadow/win.2": {
+"take": "1",
+"spoken": 2.641,
+"length": 3.4
+},
+"shadow2/start.1": {
+"take": "1",
+"spoken": 1.837,
+"length": 2.6
+},
+"shadow2/low.1": {
+"take": "1",
+"spoken": 1.6,
+"length": 2.36
+},
+"shadow2/win.2": {
+"take": "1",
+"spoken": 1.547,
+"length": 2.31
+},
+"tank/start.1": {
+"take": "1",
+"spoken": 1.552,
+"length": 1.7
+},
+"tank/low.1": {
+"take": "1",
+"spoken": 1.323,
+"length": 1.47
+},
+"tank/win.2": {
+"take": "1",
+"spoken": 2.339,
+"length": 2.49
+},
+"tank2/start.1": {
+"take": "1",
+"spoken": 1.703,
+"length": 1.85
+},
+"tank2/low.1": {
+"take": "1",
+"spoken": 1.342,
+"length": 1.49
+},
+"tank2/win.2": {
+"take": "1",
+"spoken": 1.965,
+"length": 2.12
+},
+"wild/start.1": {
+"take": "1",
+"spoken": 1.099,
+"length": 1.44
+},
+"wild/low.1": {
+"take": "1",
+"spoken": 1.389,
+"length": 1.73
+},
+"wild/win.2": {
+"take": "2",
+"spoken": 1.232,
+"length": 1.57
+},
+"wild2/start.1": {
+"take": "1",
+"spoken": 1.865,
+"length": 2.2
+},
+"wild2/low.1": {
+"take": "2",
+"spoken": 1.546,
+"length": 1.89
+},
+"wild2/win.2": {
+"take": "1",
+"spoken": 2.345,
+"length": 2.69
+},
+"witch/start.1": {
+"take": "1",
+"spoken": 3.733,
+"length": 4.18
+},
+"witch/low.1": {
+"take": "1",
+"spoken": 1.789,
+"length": 2.24
+},
+"witch/win.2": {
+"take": "1",
+"spoken": 1.648,
+"length": 2.1
+},
+"witch2/start.1": {
+"take": "1",
+"spoken": 1.25,
+"length": 1.7
+},
+"witch2/low.1": {
+"take": "1",
+"spoken": 1.357,
+"length": 1.81
+},
+"witch2/win.2": {
+"take": "1",
+"spoken": 2.175,
+"length": 2.63
+},
+"astro/start.2": {
+"take": "1",
+"spoken": 1.996,
+"length": 2.16
+},
+"astro/ult.1": {
+"take": "1",
+"spoken": 1.361,
+"length": 1.52
+},
+"astro/ult.2": {
+"take": "1",
+"spoken": 1.361,
+"length": 1.52
+},
+"astro/high.1": {
+"take": "1",
+"spoken": 1.817,
+"length": 1.98
+},
+"astro/win.1": {
+"take": "1",
+"spoken": 2.064,
+"length": 2.22
+},
+"astro/lose.1": {
+"take": "1",
+"spoken": 1.426,
+"length": 1.59
+},
+"astro/lose.2": {
+"take": "1",
+"spoken": 2.035,
+"length": 2.2
+},
+"astro2/start.2": {
+"take": "2",
+"spoken": 1.482,
+"length": 1.64
+},
+"astro2/ult.1": {
+"take": "3",
+"spoken": 2.47,
+"length": 2.63
+},
+"astro2/ult.2": {
+"take": "2",
+"spoken": 1.397,
+"length": 1.56
+},
+"astro2/high.1": {
+"take": "1",
+"spoken": 1.817,
+"length": 1.98
+},
+"astro2/win.1": {
+"take": "1",
+"spoken": 1.601,
+"length": 1.76
+},
+"astro2/lose.1": {
+"take": "1",
+"spoken": 1.471,
+"length": 1.63
+},
+"astro2/lose.2": {
+"take": "1",
+"spoken": 2.342,
+"length": 2.5
+},
+"crown/start.2": {
+"take": "1",
+"spoken": 1.548,
+"length": 2.3
+},
+"crown/ult.1": {
+"take": "1",
+"spoken": 1.696,
+"length": 2.45
+},
+"crown/ult.2": {
+"take": "1",
+"spoken": 1.906,
+"length": 2.66
+},
+"crown/high.1": {
+"take": "1",
+"spoken": 1.853,
+"length": 2.6
+},
+"crown/win.1": {
+"take": "2",
+"spoken": 1.376,
+"length": 2.13
+},
+"crown/lose.1": {
+"take": "2",
+"spoken": 1.91,
+"length": 2.66
+},
+"crown/lose.2": {
+"take": "1",
+"spoken": 0.993,
+"length": 1.74
+},
+"crown2/start.2": {
+"take": "2",
+"spoken": 2.241,
+"length": 2.99
+},
+"crown2/ult.1": {
+"take": "1",
+"spoken": 2.342,
+"length": 3.09
+},
+"crown2/ult.2": {
+"take": "1",
+"spoken": 2.41,
+"length": 3.16
+},
+"crown2/high.1": {
+"take": "1",
+"spoken": 1.834,
+"length": 2.58
+},
+"crown2/win.1": {
+"take": "1",
+"spoken": 1.408,
+"length": 2.16
+},
+"crown2/lose.1": {
+"take": "1",
+"spoken": 1.592,
+"length": 2.34
+},
+"crown2/lose.2": {
+"take": "1",
+"spoken": 2.413,
+"length": 3.16
+},
+"dancer/start.2": {
+"take": "1",
+"spoken": 1.795,
+"length": 2.05
+},
+"dancer/ult.1": {
+"take": "2",
+"spoken": 1.794,
+"length": 2.04
+},
+"dancer/ult.2": {
+"take": "1",
+"spoken": 1.308,
+"length": 1.56
+},
+"dancer/high.1": {
+"take": "1",
+"spoken": 1.269,
+"length": 1.52
+},
+"dancer/win.1": {
+"take": "1",
+"spoken": 2.906,
+"length": 3.16
+},
+"dancer/lose.1": {
+"take": "2",
+"spoken": 1.712,
+"length": 1.96
+},
+"dancer/lose.2": {
+"take": "1",
+"spoken": 1.219,
+"length": 1.47
+},
+"dancer2/start.2": {
+"take": "2",
+"spoken": 1.594,
+"length": 1.84
+},
+"dancer2/ult.1": {
+"take": "1",
+"spoken": 1.342,
+"length": 1.59
+},
+"dancer2/ult.2": {
+"take": "1",
+"spoken": 0.906,
+"length": 1.16
+},
+"dancer2/high.1": {
+"take": "1",
+"spoken": 1.043,
+"length": 1.29
+},
+"dancer2/win.1": {
+"take": "1",
+"spoken": 1.676,
+"length": 1.93
+},
+"dancer2/lose.1": {
+"take": "1",
+"spoken": 1.407,
+"length": 1.66
+},
+"dancer2/lose.2": {
+"take": "1",
+"spoken": 2.189,
+"length": 2.44
+},
+"inventor/start.2": {
+"take": "1",
+"spoken": 1.369,
+"length": 1.49
+},
+"inventor/ult.1": {
+"take": "1",
+"spoken": 1.414,
+"length": 1.53
+},
+"inventor/ult.2": {
+"take": "1",
+"spoken": 1.073,
+"length": 1.19
+},
+"inventor/high.1": {
+"take": "1",
+"spoken": 1.072,
+"length": 1.19
+},
+"inventor/win.1": {
+"take": "1",
+"spoken": 1.674,
+"length": 1.79
+},
+"inventor/lose.1": {
+"take": "1",
+"spoken": 1.651,
+"length": 1.77
+},
+"inventor/lose.2": {
+"take": "1",
+"spoken": 1.505,
+"length": 1.63
+},
+"inventor2/start.2": {
+"take": "1",
+"spoken": 2.343,
+"length": 2.46
+},
+"inventor2/ult.1": {
+"take": "1",
+"spoken": 1.52,
+"length": 1.64
+},
+"inventor2/ult.2": {
+"take": "1",
+"spoken": 1.976,
+"length": 2.1
+},
+"inventor2/high.1": {
+"take": "1",
+"spoken": 1.315,
+"length": 1.43
+},
+"inventor2/win.1": {
+"take": "1",
+"spoken": 1.967,
+"length": 2.09
+},
+"inventor2/lose.1": {
+"take": "1",
+"spoken": 2.169,
+"length": 2.29
+},
+"inventor2/lose.2": {
+"take": "1",
+"spoken": 2.345,
+"length": 2.47
+},
+"jester/start.2": {
+"take": "1",
+"spoken": 1.919,
+"length": 2.2
+},
+"jester/ult.1": {
+"take": "2",
+"spoken": 1.26,
+"length": 1.54
+},
+"jester/ult.2": {
+"take": "1",
+"spoken": 1.315,
+"length": 1.59
+},
+"jester/high.1": {
+"take": "1",
+"spoken": 1.937,
+"length": 2.22
+},
+"jester/win.1": {
+"take": "2",
+"spoken": 2.292,
+"length": 2.57
+},
+"jester/lose.1": {
+"take": "1",
+"spoken": 2.549,
+"length": 2.83
+},
+"jester/lose.2": {
+"take": "1",
+"spoken": 1.976,
+"length": 2.26
+},
+"jester2/start.2": {
+"take": "1",
+"spoken": 1.639,
+"length": 1.92
+},
+"jester2/ult.1": {
+"take": "1",
+"spoken": 1.629,
+"length": 1.91
+},
+"jester2/ult.2": {
+"take": "1",
+"spoken": 1.862,
+"length": 2.14
+},
+"jester2/high.1": {
+"take": "1",
+"spoken": 1.821,
+"length": 2.1
+},
+"jester2/win.1": {
+"take": "1",
+"spoken": 1.637,
+"length": 1.92
+},
+"jester2/lose.1": {
+"take": "1",
+"spoken": 1.435,
+"length": 1.71
+},
+"jester2/lose.2": {
+"take": "1",
+"spoken": 2.204,
+"length": 2.48
+},
+"knight/start.2": {
+"take": "1",
+"spoken": 1.687,
+"length": 1.89
+},
+"knight/ult.1": {
+"take": "2",
+"spoken": 1.273,
+"length": 1.47
+},
+"knight/ult.2": {
+"take": "1",
+"spoken": 1.743,
+"length": 1.94
+},
+"knight/high.1": {
+"take": "1",
+"spoken": 1.736,
+"length": 1.94
+},
+"knight/win.1": {
+"take": "1",
+"spoken": 1.167,
+"length": 1.37
+},
+"knight/lose.1": {
+"take": "1",
+"spoken": 2.235,
+"length": 2.43
+},
+"knight/lose.2": {
+"take": "1",
+"spoken": 1.775,
+"length": 1.98
+},
+"knight2/start.2": {
+"take": "1",
+"spoken": 1.267,
+"length": 1.47
+},
+"knight2/ult.1": {
+"take": "1",
+"spoken": 1.346,
+"length": 1.55
+},
+"knight2/ult.2": {
+"take": "1",
+"spoken": 1.181,
+"length": 1.38
+},
+"knight2/high.1": {
+"take": "1",
+"spoken": 1.381,
+"length": 1.58
+},
+"knight2/win.1": {
+"take": "2",
+"spoken": 1.547,
+"length": 1.75
+},
+"knight2/lose.1": {
+"take": "1",
+"spoken": 1.323,
+"length": 1.52
+},
+"knight2/lose.2": {
+"take": "1",
+"spoken": 1.104,
+"length": 1.3
+},
+"monk/start.2": {
+"take": "1",
+"spoken": 2.23,
+"length": 3.03
+},
+"monk/ult.1": {
+"take": "1",
+"spoken": 2.486,
+"length": 3.29
+},
+"monk/ult.2": {
+"take": "1",
+"spoken": 1.516,
+"length": 2.32
+},
+"monk/high.1": {
+"take": "1",
+"spoken": 1.906,
+"length": 2.71
+},
+"monk/win.1": {
+"take": "1",
+"spoken": 1.728,
+"length": 2.53
+},
+"monk/lose.1": {
+"take": "1",
+"spoken": 1.696,
+"length": 2.5
+},
+"monk/lose.2": {
+"take": "1",
+"spoken": 2.004,
+"length": 2.8
+},
+"monk2/start.2": {
+"take": "3",
+"spoken": 2.636,
+"length": 3.44
+},
+"monk2/ult.1": {
+"take": "1",
+"spoken": 1.765,
+"length": 2.57
+},
+"monk2/ult.2": {
+"take": "1",
+"spoken": 2.384,
+"length": 3.18
+},
+"monk2/high.1": {
+"take": "1",
+"spoken": 2.105,
+"length": 2.91
+},
+"monk2/win.1": {
+"take": "3",
+"spoken": 2.052,
+"length": 2.85
+},
+"monk2/lose.1": {
+"take": "1",
+"spoken": 2.491,
+"length": 3.29
+},
+"monk2/lose.2": {
+"take": "1",
+"spoken": 2.167,
+"length": 2.97
+},
+"pirate/start.2": {
+"take": "1",
+"spoken": 1.207,
+"length": 1.49
+},
+"pirate/ult.1": {
+"take": "1",
+"spoken": 1.391,
+"length": 1.67
+},
+"pirate/ult.2": {
+"take": "1",
+"spoken": 1.574,
+"length": 1.85
+},
+"pirate/high.1": {
+"take": "1",
+"spoken": 1.428,
+"length": 1.71
+},
+"pirate/win.1": {
+"take": "1",
+"spoken": 1.361,
+"length": 1.64
+},
+"pirate/lose.1": {
+"take": "1",
+"spoken": 1.908,
+"length": 2.19
+},
+"pirate/lose.2": {
+"take": "1",
+"spoken": 1.506,
+"length": 1.79
+},
+"pirate2/start.2": {
+"take": "1",
+"spoken": 1.904,
+"length": 2.18
+},
+"pirate2/ult.1": {
+"take": "1",
+"spoken": 1.289,
+"length": 1.57
+},
+"pirate2/ult.2": {
+"take": "1",
+"spoken": 1.492,
+"length": 1.77
+},
+"pirate2/high.1": {
+"take": "1",
+"spoken": 1.044,
+"length": 1.32
+},
+"pirate2/win.1": {
+"take": "1",
+"spoken": 2.506,
+"length": 2.79
+},
+"pirate2/lose.1": {
+"take": "2",
+"spoken": 2.169,
+"length": 2.45
+},
+"pirate2/lose.2": {
+"take": "1",
+"spoken": 2.304,
+"length": 2.58
+},
+"priest/start.2": {
+"take": "2",
+"spoken": 1.33,
+"length": 2.13
+},
+"priest/ult.1": {
+"take": "1",
+"spoken": 1.266,
+"length": 2.07
+},
+"priest/ult.2": {
+"take": "1",
+"spoken": 1.157,
+"length": 1.96
+},
+"priest/high.1": {
+"take": "1",
+"spoken": 1.435,
+"length": 2.23
+},
+"priest/win.1": {
+"take": "2",
+"spoken": 1.456,
+"length": 2.26
+},
+"priest/lose.1": {
+"take": "1",
+"spoken": 2.095,
+"length": 2.89
+},
+"priest/lose.2": {
+"take": "1",
+"spoken": 1.758,
+"length": 2.56
+},
+"priest2/start.2": {
+"take": "1",
+"spoken": 2.23,
+"length": 3.03
+},
+"priest2/ult.1": {
+"take": "1",
+"spoken": 1.21,
+"length": 2.01
+},
+"priest2/ult.2": {
+"take": "1",
+"spoken": 1.617,
+"length": 2.42
+},
+"priest2/high.1": {
+"take": "1",
+"spoken": 1.26,
+"length": 2.06
+},
+"priest2/win.1": {
+"take": "2",
+"spoken": 1.785,
+"length": 2.59
+},
+"priest2/lose.1": {
+"take": "1",
+"spoken": 1.981,
+"length": 2.78
+},
+"priest2/lose.2": {
+"take": "2",
+"spoken": 1.433,
+"length": 2.23
+},
+"punk/start.2": {
+"take": "1",
+"spoken": 0.828,
+"length": 0.95
+},
+"punk/ult.1": {
+"take": "1",
+"spoken": 1.512,
+"length": 1.63
+},
+"punk/ult.2": {
+"take": "1",
+"spoken": 1.913,
+"length": 2.03
+},
+"punk/high.1": {
+"take": "1",
+"spoken": 1.202,
+"length": 1.32
+},
+"punk/win.1": {
+"take": "1",
+"spoken": 1.812,
+"length": 1.93
+},
+"punk/lose.1": {
+"take": "1",
+"spoken": 2.481,
+"length": 2.6
+},
+"punk/lose.2": {
+"take": "1",
+"spoken": 2.339,
+"length": 2.46
+},
+"punk2/start.2": {
+"take": "1",
+"spoken": 1.72,
+"length": 1.84
+},
+"punk2/ult.1": {
+"take": "1",
+"spoken": 1.411,
+"length": 1.53
+},
+"punk2/ult.2": {
+"take": "2",
+"spoken": 1.631,
+"length": 1.75
+},
+"punk2/high.1": {
+"take": "1",
+"spoken": 1.972,
+"length": 2.09
+},
+"punk2/win.1": {
+"take": "1",
+"spoken": 1.833,
+"length": 1.95
+},
+"punk2/lose.1": {
+"take": "1",
+"spoken": 1.979,
+"length": 2.1
+},
+"punk2/lose.2": {
+"take": "1",
+"spoken": 2.015,
+"length": 2.13
+},
+"rider/start.2": {
+"take": "1",
+"spoken": 1.394,
+"length": 1.73
+},
+"rider/ult.1": {
+"take": "1",
+"spoken": 1.401,
+"length": 1.74
+},
+"rider/ult.2": {
+"take": "1",
+"spoken": 0.944,
+"length": 1.28
+},
+"rider/high.1": {
+"take": "1",
+"spoken": 1.239,
+"length": 1.58
+},
+"rider/win.1": {
+"take": "1",
+"spoken": 0.893,
+"length": 1.23
+},
+"rider/lose.1": {
+"take": "1",
+"spoken": 1.549,
+"length": 1.89
+},
+"rider/lose.2": {
+"take": "1",
+"spoken": 2.323,
+"length": 2.66
+},
+"rider2/start.2": {
+"take": "1",
+"spoken": 1.925,
+"length": 2.27
+},
+"rider2/ult.1": {
+"take": "1",
+"spoken": 1.408,
+"length": 1.75
+},
+"rider2/ult.2": {
+"take": "1",
+"spoken": 2.493,
+"length": 2.83
+},
+"rider2/high.1": {
+"take": "1",
+"spoken": 1.699,
+"length": 2.04
+},
+"rider2/win.1": {
+"take": "1",
+"spoken": 1.681,
+"length": 2.02
+},
+"rider2/lose.1": {
+"take": "1",
+"spoken": 1.675,
+"length": 2.02
+},
+"rider2/lose.2": {
+"take": "1",
+"spoken": 2.495,
+"length": 2.83
+},
+"shadow/start.2": {
+"take": "1",
+"spoken": 1.081,
+"length": 1.84
+},
+"shadow/ult.1": {
+"take": "1",
+"spoken": 2.325,
+"length": 3.08
+},
+"shadow/ult.2": {
+"take": "1",
+"spoken": 1.801,
+"length": 2.56
+},
+"shadow/high.1": {
+"take": "1",
+"spoken": 1.087,
+"length": 1.85
+},
+"shadow/win.1": {
+"take": "1",
+"spoken": 3.041,
+"length": 3.8
+},
+"shadow/lose.1": {
+"take": "1",
+"spoken": 1.596,
+"length": 2.36
+},
+"shadow/lose.2": {
+"take": "1",
+"spoken": 2.0,
+"length": 2.76
+},
+"shadow2/start.2": {
+"take": "1",
+"spoken": 2.177,
+"length": 2.94
+},
+"shadow2/ult.1": {
+"take": "1",
+"spoken": 1.345,
+"length": 2.11
+},
+"shadow2/ult.2": {
+"take": "1",
+"spoken": 1.407,
+"length": 2.17
+},
+"shadow2/high.1": {
+"take": "1",
+"spoken": 0.715,
+"length": 1.48
+},
+"shadow2/win.1": {
+"take": "1",
+"spoken": 1.427,
+"length": 2.19
+},
+"shadow2/lose.1": {
+"take": "1",
+"spoken": 1.54,
+"length": 2.3
+},
+"shadow2/lose.2": {
+"take": "1",
+"spoken": 1.536,
+"length": 2.3
+},
+"tank/start.2": {
+"take": "1",
+"spoken": 1.279,
+"length": 1.43
+},
+"tank/ult.1": {
+"take": "1",
+"spoken": 1.275,
+"length": 1.42
+},
+"tank/ult.2": {
+"take": "1",
+"spoken": 1.286,
+"length": 1.44
+},
+"tank/high.1": {
+"take": "3",
+"spoken": 0.944,
+"length": 1.09
+},
+"tank/win.1": {
+"take": "1",
+"spoken": 1.434,
+"length": 1.58
+},
+"tank/lose.1": {
+"take": "1",
+"spoken": 1.63,
+"length": 1.78
+},
+"tank/lose.2": {
+"take": "1",
+"spoken": 1.324,
+"length": 1.47
+},
+"tank2/start.2": {
+"take": "1",
+"spoken": 1.251,
+"length": 1.4
+},
+"tank2/ult.1": {
+"take": "1",
+"spoken": 1.967,
+"length": 2.12
+},
+"tank2/ult.2": {
+"take": "1",
+"spoken": 1.271,
+"length": 1.42
+},
+"tank2/high.1": {
+"take": "2",
+"spoken": 2.178,
+"length": 2.33
+},
+"tank2/win.1": {
+"take": "1",
+"spoken": 2.079,
+"length": 2.23
+},
+"tank2/lose.1": {
+"take": "1",
+"spoken": 1.274,
+"length": 1.42
+},
+"tank2/lose.2": {
+"take": "1",
+"spoken": 2.011,
+"length": 2.16
+},
+"wild/start.2": {
+"take": "1",
+"spoken": 1.962,
+"length": 2.3
+},
+"wild/ult.1": {
+"take": "1",
+"spoken": 1.564,
+"length": 1.9
+},
+"wild/ult.2": {
+"take": "1",
+"spoken": 1.455,
+"length": 1.79
+},
+"wild/high.1": {
+"take": "1",
+"spoken": 1.435,
+"length": 1.78
+},
+"wild/win.1": {
+"take": "2",
+"spoken": 1.884,
+"length": 2.22
+},
+"wild/lose.1": {
+"take": "1",
+"spoken": 1.985,
+"length": 2.32
+},
+"wild/lose.2": {
+"take": "1",
+"spoken": 1.628,
+"length": 1.97
+},
+"wild2/start.2": {
+"take": "1",
+"spoken": 2.322,
+"length": 2.66
+},
+"wild2/ult.1": {
+"take": "1",
+"spoken": 2.128,
+"length": 2.47
+},
+"wild2/ult.2": {
+"take": "1",
+"spoken": 1.971,
+"length": 2.31
+},
+"wild2/high.1": {
+"take": "2",
+"spoken": 1.69,
+"length": 2.03
+},
+"wild2/win.1": {
+"take": "1",
+"spoken": 2.302,
+"length": 2.64
+},
+"wild2/lose.1": {
+"take": "1",
+"spoken": 2.971,
+"length": 3.31
+},
+"wild2/lose.2": {
+"take": "1",
+"spoken": 1.42,
+"length": 1.76
+},
+"witch/start.2": {
+"take": "1",
+"spoken": 2.579,
+"length": 3.03
+},
+"witch/ult.1": {
+"take": "1",
+"spoken": 1.979,
+"length": 2.43
+},
+"witch/ult.2": {
+"take": "1",
+"spoken": 1.57,
+"length": 2.02
+},
+"witch/high.1": {
+"take": "1",
+"spoken": 1.532,
+"length": 1.98
+},
+"witch/win.1": {
+"take": "1",
+"spoken": 1.444,
+"length": 1.89
+},
+"witch/lose.1": {
+"take": "1",
+"spoken": 1.42,
+"length": 1.87
+},
+"witch/lose.2": {
+"take": "1",
+"spoken": 1.554,
+"length": 2.0
+},
+"witch2/start.2": {
+"take": "1",
+"spoken": 2.257,
+"length": 2.71
+},
+"witch2/ult.1": {
+"take": "1",
+"spoken": 1.806,
+"length": 2.26
+},
+"witch2/ult.2": {
+"take": "1",
+"spoken": 1.125,
+"length": 1.57
+},
+"witch2/high.1": {
+"take": "1",
+"spoken": 1.7,
+"length": 2.15
+},
+"witch2/win.1": {
+"take": "1",
+"spoken": 1.712,
+"length": 2.16
+},
+"witch2/lose.1": {
+"take": "1",
+"spoken": 1.845,
+"length": 2.3
+},
+"witch2/lose.2": {
+"take": "1",
+"spoken": 1.4,
+"length": 1.85
 }
 }

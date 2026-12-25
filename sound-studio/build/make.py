@@ -22,5 +22,9 @@ h=open(B+'soundtrack_src.html',encoding='utf8').read().replace('/*FONTS*/',F).re
 JSV=sys.argv[3] if len(sys.argv)>3 else VER   # version of sound_cn.js
 sys.path.insert(0,os.environ.get('LINES','/home/claude/voice/lines')); from lines import all_lines
 L={}
-for who,k,tx,st,ok in all_lines(): L.setdefault('ann' if who=='announcer' else who,{})[k]=tx
-v=open(B+'voices_src.html',encoding='utf8').read().replace('/*FONTS*/',F).replace('/*LINES*/{}/*END*/',json.dumps(L,ensure_ascii=False,separators=(',',':'))).replace('/*JSV*/',JSV); open(B+'voices.html','w',encoding='utf8').write(v); print('voices page',len(v))
+FIN=os.environ.get('FINAL','/home/claude/voice/final')
+for who,k,tx,st,ok in all_lines():
+    if k[:3] in('wi-','lo-','hi-','re-') and os.path.isdir(FIN) and not os.path.exists(f'{FIN}/{who}/{k}.wav'): continue   # a rival's line that was not recorded yet: not on the page
+    L.setdefault('ann' if who=='announcer' else who,{})[k]=tx
+from kids import B as KIDS
+v=open(B+'voices_src.html',encoding='utf8').read().replace('/*FONTS*/',F).replace('/*WHO*/{}/*END*/',json.dumps({k:q[0]+'.' for k,q in KIDS.items()},ensure_ascii=False,separators=(',',':'))).replace('/*LINES*/{}/*END*/',json.dumps(L,ensure_ascii=False,separators=(',',':'))).replace('/*JSV*/',JSV); open(B+'voices.html','w',encoding='utf8').write(v); print('voices page',len(v))

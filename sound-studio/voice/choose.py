@@ -1,6 +1,8 @@
 """listen to every take (two speech recognisers, voice likeness, cleanliness), keep the best, finish it, listen again as a phone would play it"""
 import sys,os,json,glob,re,difflib; sys.path[:0]=['/home/claude/voice','/home/claude/voice/lines']
-from check import *; from lines import all_lines; from post import finish,trim,bq,env
+from check import *; from lines import all_lines; from post import finish,trim,bq,env,KID
+KIDS={'boy','girl',*KID}; COOL={'boy','girl','crown','crown2','inventor2','jester2','monk','monk2','punk','punk2','rider','rider2','shadow','shadow2','tank','witch'}   # these never shout
+HOMES=dict(announcer=95,ninja=100,snowman=170,sniper=90,doctor=260,graviton=125,gasmask=140,magma=300,vampire=210,druid=250,boy=152,girl=235,**{k:v[0] for k,v in KID.items()})
 N='raw/notes.json'; NOTE=json.load(open(N)) if os.path.exists(N) else {}
 def norm(t):
     t=t.lower().replace('’',"'"); t=re.sub(r"\b100\b",'hundred',t); t=re.sub(r"[^a-z ]",'',t); return re.sub(r'\s+',' ',t).strip()
@@ -19,10 +21,11 @@ def score(n,cen,tx,key,key_who):
     if cps<4.5: q-=.5
     if cps>26: q-=.4
     if n['tail']>-24: q-=.35*min(1,(n['tail']+24)/12+.3)   # cut off at the end
-    kid=key_who in('boy','girl')
-    if kid: q+=.03*np.clip(n.get('hnr',9)-9,-5,5)-.35*np.clip((n['l']+(18 if key in('ult.1','high.1') else 23))/8,0,1)   # the Storm Child is cool: a voice that pushes loses
+    kid=key_who in KIDS
+    if key_who in COOL: q+=.03*np.clip(n.get('hnr',9)-9,-5,5)-.35*np.clip((n['l']+(18 if key in('ult.1','high.1') else 23))/8,0,1)   # a cool child: a voice that pushes loses
+    elif kid: q+=.02*np.clip(n.get('hnr',9)-9,-5,5)
     elif key.startswith('ult') or key in('ko.1','g7.1','g6.1','s6.1','s5.1'): q+=.35*min(1,max(0,(n['l']+30)/14))  # a shout has to be loud by itself
-    HOME=dict(announcer=95,ninja=100,snowman=170,sniper=90,doctor=260,graviton=125,gasmask=140,magma=300,vampire=210,druid=250,boy=215,girl=215)[key_who]; o=abs(np.log2(max(40,n['f0'])/HOME)); q-=(.9 if key_who in('boy','girl') else .55)*max(0,o-(.75 if key_who=='announcer' else .3 if key_who in('boy','girl') else 1.0))
+    HOME=HOMES[key_who]; o=abs(np.log2(max(40,n['f0'])/HOME)); q-=(.9 if kid else .55)*max(0,o-(.75 if key_who=='announcer' else .12 if key_who=='boy' else .35 if kid else 1.0))
     if n['d']>1.05 and len(norm(tx).split())==1: q-=.25*(n['d']-1.05)   # one word that takes too long
     return q,s
 if __name__=='__main__':

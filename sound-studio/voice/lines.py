@@ -148,7 +148,8 @@ def all_lines():
     for who,L in list(H.items())+[('announcer',A),('boy',K),('girl',K)]:
         for m,vs in L.items():
             for i,(t,s) in enumerate(vs): o.append((who,f'{m}.{i+1}' ,t.replace('*',''),s,'*' in t))
-    return o
+    from kids import kid_lines   # the 30 other Storm Children: kids.py
+    return o+kid_lines()
 if __name__=='__main__':
     L=all_lines(); from collections import Counter
     print(len(L),Counter(l[0] for l in L)); w=[l for l in L if l[0]!='announcer' and l[1].split('.')[0] in('go','map','ult','big') and len(l[2].split())>4]; print('too long in flight:',w)
