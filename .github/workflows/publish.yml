@@ -31,6 +31,7 @@ jobs:
           WANT: ${{ inputs.version }}
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
+          set -o pipefail
           code=$(curl -s -o old.json -w '%{http_code}' --retry 4 --retry-all-errors "$SITE/versions.json?x=$GITHUB_RUN_ID$GITHUB_RUN_ATTEMPT" || true)
           case "$code" in 200) ;; 404) echo '{}' > old.json ;; *) echo "The site does not answer ($code): nothing changed, try again"; exit 1 ;; esac
           git fetch -q origin main test || git fetch -q origin main

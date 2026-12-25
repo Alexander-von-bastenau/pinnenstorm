@@ -72,14 +72,19 @@ async def special(p,j,mode,n,tot):
         x=tot['bugs'].setdefault(k,{'n':0,'ex':[]});x['n']+=v['n'];x['ex']+=v['ex']
     for e in pg.errs:x=tot['bugs'].setdefault('page error',{'n':0,'ex':[]});x['n']+=1;x['ex'].append(e)
     tot['aim']+=R['a'];await b.close()
+def level(k,v):
+    # red = stops the publication. One single case of something small in hundreds of shots is a yellow note, so an old rarity never blocks a repair. STRICT=1 (the night test): everything is red
+    if k.startswith('note:'):return 'note'
+    small=k.startswith(('aim line','ball outside','ball hangs still','two crystals','crystal outside','board '));runs=len(set(e.split(' | ')[1] if ' | ' in e else e for e in v['ex']))
+    return 'warning' if small and runs<2 and not os.environ.get('STRICT') else 'error'
 def report(tot):
     [print('  ',x) for x in sorted(tot.get('list',[]))]
     print('%d matches, %d shots, %d minutes of play, %d aim lines checked %s'%(tot['n'],tot['shots'],tot['s']/60,tot['aim'],json.dumps(tot['did']) if tot['did'] else ''))
     if not tot['bugs']:print('nothing found')
     for k,v in sorted(tot['bugs'].items(),key=lambda x:-x[1]['n']):
-        if os.environ.get('GITHUB_ACTIONS') and not k.startswith('note:'):print('::error title=automatic player::%d x %s: %s'%(v['n'],k,' || '.join(v['ex'][:3])[:800].replace('\n',' ')))
-        print('%5d x %s'%(v['n'],k));[print('          ',e[:330]) for e in v['ex'][:4]]
-    return 1 if [k for k in tot['bugs'] if not k.startswith('note:')] else 0  # note: = known and harmless (the game frees the ball by itself)
+        if os.environ.get('GITHUB_ACTIONS') and level(k,v)!='note':print('::%s title=automatic player::%d x %s: %s'%(level(k,v),v['n'],k,' || '.join(v['ex'][:3])[:800].replace('\n',' ')))
+        print('%5d x %s (%s)'%(v['n'],k,level(k,v)));[print('          ',e[:330]) for e in v['ex'][:4]]
+    return 1 if [k for k in tot['bugs'] if level(k,tot['bugs'][k])=='error'] else 0
 async def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'cpu';mins=float(sys.argv[2]) if len(sys.argv)>2 else 3;tot={'n':0,'s':0,'shots':0,'bugs':{},'aim':0,'did':{},'pins':[]}
     async with async_playwright() as p:await asyncio.gather(*[special(p,j,mode,int(mins),tot) if mode in('daily','campaign','guild') else worker(p,j,mode,mins,tot) for j in range(int(os.environ.get('JOBS','2')))])
