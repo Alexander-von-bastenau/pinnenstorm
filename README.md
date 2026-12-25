@@ -70,3 +70,11 @@ The repository still uses the original name `pinnenstorm`. Work on the current g
 ## Report a playtest issue
 
 Include your device, OS, browser or home-screen mode, game mode, arena and hero. Describe what you did, what you expected and what happened. For an online duel, include what each player saw and whether either device lost connection. Leave account details and private room codes out of screenshots.
+
+## For makers
+
+- **Test site** (own saved data, no rankings or online duels): https://alexander-von-bastenau.github.io/pinnenstorm/test/arena/
+- **What is online now**, and what was online before: https://alexander-von-bastenau.github.io/pinnenstorm/versions.json
+- Every push is checked by itself: the game is played by automatic players and opened on 17 screens. Only a green check goes live.
+- **Something broken?** Actions > Publish > Run workflow > `previous` puts the version before it back in about 2 minutes.
+- Working with an AI chat? It must read [CLAUDE.md](CLAUDE.md) first.
