@@ -32,7 +32,7 @@ var W = D.worlds.map(function (w, i) {
 var SP = { rad: 2.3, y: 0.2, yaw: 0, pitch: 0, sx: 0, sy: 0, sr: 0, z: 1 };
 
 /* what Orvan says about a world you have helped */
-function STORY(id) { var q = window.COTS_STORIES_DATA && COTS_STORIES_DATA.worlds[id]; return q && q.orvan || ''; }
+function helped(id) { var q = window.COTS_STORIES_DATA && COTS_STORIES_DATA.worlds[id]; return q && q.orvan || ''; }
 /* ---------- pictures ---------- */
 var IM = {};
 function pic(k, src) { if (IM[k]) return IM[k]; var im = new Image(), u = null; im.onload = function () { im.ok = true; }; IM[k] = im;
@@ -91,6 +91,8 @@ var css = [
 '#wmLand .pic{position:absolute;inset:-4%;background-size:cover;background-position:center 30%;transform:scale(1.35);transition:transform 1.5s cubic-bezier(.15,.7,.2,1)}',
 '#wmLand.on .pic{transform:scale(1.02)}#wmLand.on .pic i{animation:wmKen 26s ease-in-out infinite alternate}',
 '#wmLand .pic i{position:absolute;inset:0;background:inherit}@keyframes wmKen{to{transform:scale(1.09) translate(1.4%,-1.6%)}}',
+/* 25-12 (Jeffrey): you zoom in on the planet, through the clouds, down to its village */
+'html body #ovWorlds canvas{box-shadow:none!important;border-radius:0!important}#wmLand.dive{opacity:1;background:none;transition:none;pointer-events:auto}#wmLand.dive .pic{transition:none;will-change:transform,opacity;opacity:0}#wmLand.dive .pic i{display:none}#wmLand.dive .sh,#wmLand.dive #wmLc{opacity:0}#wmLand .sh{transition:opacity .7s}#wmLand .fog{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:0;pointer-events:none;will-change:transform,opacity}',
 '#wmLand .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,24,.42),rgba(5,3,24,0) 22%,rgba(5,3,24,0) 46%,rgba(5,3,24,.88) 82%)}',
 '#wmLand .her{position:absolute;bottom:var(--bx,200px);height:min(44%,390px);width:auto;max-width:74%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 3px #1b0f4a) drop-shadow(0 10px 14px #000a);animation:wmIn .45s cubic-bezier(.2,1.4,.4,1) both}',
 '#wmLand .her.l{left:max(3%,calc(50% - 270px))}#wmLand .her.r{right:max(3%,calc(50% - 270px))}',
@@ -159,7 +161,7 @@ function target() {
   else if (mode === 'intro') { T.x = 0; T.y = SP.y; T.z = 0; T.p = 0.60 + br; T.d = land ? 9.2 : 8.6; T.cx = Wd / 2; T.cy = H * 0.43; }
   else if (mode === 'ground') { T.x = 0; T.y = SP.y; T.z = 0; T.p = 0.24; T.d = 3.3; T.cx = Wd / 2; T.cy = H * 0.5; }
   else if ((mode === 'focus' || mode === 'land') && sel) { var p = place(sel, sel.y); T.x = p[0]; T.y = p[1]; T.z = p[2]; T.p = clamp(0.27 + lookP + br * 0.6, 0.06, 1.05); var rp = big ? Math.min(H * 0.27, Wd * 0.17) : land ? H * 0.3 : Math.min(Wd * 0.36, H * 0.185);
-    T.d = sel.rad * F / rp / (mode === 'land' ? 3.4 : 1); T.cx = big ? Wd * 0.34 : land ? Wd * 0.26 : Wd / 2; T.cy = big ? H * 0.54 : land ? H * 0.54 : H * 0.385; }
+    T.d = sel.rad * F / rp / (mode === 'land' ? (DIVE ? 1.9 : 3.4) : 1); T.cx = big ? Wd * 0.34 : land ? Wd * 0.26 : Wd / 2; T.cy = big ? H * 0.54 : land ? H * 0.54 : H * 0.385; if (mode === 'land' && DIVE) { T.cx = Wd / 2; T.cy = H * 0.45; } }
 }
 function proj(X, Y, Z) { var dx = X - C.x, dy = Y - C.y, dz = Z - C.z, s = Math.sin(C.p), c = Math.cos(C.p), zc = C.d - (dy * s + dz * c); return { x: C.cx + F * dx / zc, y: C.cy - F * (dy * c - dz * s) / zc, z: zc, k: F / zc }; }
 
@@ -283,7 +285,7 @@ function step(dt) {
   W.forEach(function (w) { var p = place(w), q = proj(p[0], p[1], p[2]); w.sx = q.x; w.sy = q.y; w.z = q.z; w.sr = w.rad * q.k; w.X = p[0]; w.Y = p[1]; w.Z = p[2];
     /* the painted ball turns: a slow rocking, the spin of the storm, your finger */
     var fo = mode === 'focus' && sel === w, ty = (REDUCE ? 0 : 0.26 * Math.sin(now * 0.33 + w.bob) + mx * 0.12) - spinS * 0.09 + (fo ? clamp(-look * 0.42, -0.5, 0.5) : 0); w.yaw = clamp((w.yaw || 0) + (ty - (w.yaw || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3.4)), -0.55, 0.55); w.pitch = REDUCE ? 0 : 0.07 * Math.sin(now * 0.27 + w.bob * 2) + my * 0.07;
-    /* the globe turns round; when you drag it, it goes where you go (in turns: 1 = all the way round) */ var lk = fo ? -look * 0.16 : 0; w.lk = (w.lk || 0) + (lk - (w.lk || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3)); w.turn = w.seed * 0.13 + (REDUCE ? 0 : now * 0.0055) + w.lk + w.yaw * 0.06; });
+    /* the globe turns round; when you drag it, it goes where you go (in turns: 1 = all the way round) */ var lk = fo ? -look * 0.16 : 0; w.lk = (w.lk || 0) + (lk - (w.lk || 0)) * Math.min(1, dt * (fo && ptr.drag ? 14 : 3)); if (!(DIVE && sel === w)) w.turn = w.seed * 0.13 + (REDUCE ? 0 : now * 0.0055) + w.lk + w.yaw * 0.06; });
   var fc = (mode === 'focus' || mode === 'land') && sel; W.concat(SP).forEach(function (w) { var to = 1; if (fc && w !== sel) { var gap = Math.hypot(w.sx - sel.sx, w.sy - sel.sy) - (w.sr * (w === SP ? 1.25 : 1.5) + sel.sr * 1.45); if (w.z < 1.3 || (w.z < sel.z - 0.1 && gap < 0)) to = 0; else if (w !== SP && mode === 'focus' && wide() && w.sx + w.sr > Wd * 0.57 && w.sx - w.sr < Wd * 0.96 && Math.abs(w.sy - H * 0.52) < H * 0.24 + w.sr) to = 0.22; } if (w.fade == null) w.fade = 1; w.fade += (to - w.fade) * Math.min(1, dt * 6); if (w.fade < 0.02 && !to) w.fade = 0; });
   SP.yaw += ((REDUCE ? 0 : 0.16 * Math.sin(now * 0.24) + mx * 0.1) - spinS * 0.09 - SP.yaw) * Math.min(1, dt * 3); var s = proj(0, SP.y, 0); SP.sx = s.x; SP.sy = s.y; SP.z = s.z; SP.sr = SP.rad * s.k;
 }
@@ -310,7 +312,7 @@ function flat(dt, sx, sy) { x.fillStyle = '#0b0530'; x.fillRect(0, 0, Wd, H); fo
 /* screens of 120 or 144 Hz: every second refresh, always the same rhythm. An uneven rhythm looks like lag even at a high number */
 var vs = 0.0167, vT = 0, div = 1, tk = 0;
 function beatOK(ts) { var g = (ts - vT) / 1000; vT = ts; if (g > 0.003 && g < 0.03) vs = g < vs ? vs * 0.8 + g * 0.2 : vs * 0.995 + g * 0.005; var want = vs < 0.0092 ? Math.max(2, Math.round(0.0162 / vs)) : 1; if (div < want) div = want; /* by the clock, not by counting: a late picture is never followed by an extra wait */ if (ts - tk < (div - 0.5) * vs * 1000) return false; tk = ts; return true; }
-function loop(ts) { raf = requestAnimationFrame(loop); if (!beatOK(ts)) return; if (!last) last = ts; var raw = (ts - last) / 1000; last = ts; if (mode === 'land' && landed) { landFx(Math.min(raw, 0.05)); return; } var dt = Math.min(raw, 0.05); var c0 = performance.now(); step(dt); render(dt); cpu = cpu * 0.95 + (performance.now() - c0) * 0.05;
+function loop(ts) { raf = requestAnimationFrame(loop); if (!beatOK(ts)) return; if (!last) last = ts; var raw = (ts - last) / 1000; last = ts; if (mode === 'land' && landed) { landFx(Math.min(raw, 0.05)); return; } var dt = Math.min(raw, 0.05); var c0 = performance.now(); step(dt); render(dt); if (DIVE) diveStep(dt); cpu = cpu * 0.95 + (performance.now() - c0) * 0.05;
   /* slow phone: fewer storm pixels, never fewer worlds */
   frames++; if (frames > 45) { var goal = vs * div; slow = slow * 0.95 + (raw > Math.max(0.0245, goal * 1.45) ? 1 : 0) * 0.05; ms = ms * 0.96 + Math.min(raw, 0.2) * 0.04;
     /* room to spare: one step sharper. Too slow: one step softer, but only if that really makes it faster; otherwise the sharp picture comes back */
@@ -327,8 +329,8 @@ function go(m, w, fast) {
   if (m !== 'land' && (m !== 'focus' || w !== sel)) { look = 0; lookP = 0; }
   var was = mode; mode = m; t0 = now; acc = 0; if (m !== 'focus' && m !== 'land') sel = null; if (w) sel = w; camK = m === 'land' ? 5 : m === 'sys' && (was === 'intro' || was === 'ground') ? 1.9 : 3.2;
   el.wmCard.classList.toggle('on', m === 'focus'); el.wmPrev.classList.toggle('on', m === 'focus'); el.wmNext.classList.toggle('on', m === 'focus');
-  if (m !== 'land') { el.wmLand.classList.remove('on'); landed = false; }
-  if (m === 'focus') { unhint(); spinT = Math.PI / 2 - sel.a + SIDE(); ST.last = sel.d.id; save(); card(sel); snd.whoosh(); }
+  if (m !== 'land') { undive(); el.wmLand.classList.remove('on'); landed = false; }
+  if (m === 'focus') { unhint(); spinT = Math.PI / 2 - sel.a + SIDE(); ST.last = sel.d.id; save(); card(sel); img('l' + sel.d.id, BASE + 'l_' + sel.d.id + '.webp'); snd.whoosh(); }
   if (m === 'sys') { unhint(); spinT = null; if (was === 'focus' || was === 'land') zoom = 1; }
   if (m === 'land') { ST.seen = ST.seen || {}; ST.seen[sel.d.id] = 1; save(); openLand(sel, fast); }
   root.classList.toggle('cine', m === 'intro'); root.dataset.m = m;
@@ -336,7 +338,7 @@ function go(m, w, fast) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function canPlay(w) { return !!(w.d.chapter && typeof w.d.chapter === 'function') && D.order.every(function (id) { return id === w.d.id || ST.healed[id] || D.order.indexOf(id) > D.order.indexOf(w.d.id) && D.order.indexOf(w.d.id) >= 0; }); }
 function card(w) { var d = w.d; el.wmCard.style.setProperty('--c', d.col);
-  el.wmCard.innerHTML = '<h2>' + esc(d.name) + '</h2><div class="who">World of ' + esc(d.hero) + '</div><div class="tx">' + (ST.healed[d.id] && STORY(d.id) ? '<b>Orvan:</b> ' + esc(STORY(d.id)) : esc(d.trouble)) + '</div><div class="row"><button class="go" id="wmGo">Land here</button></div>';
+  el.wmCard.innerHTML = '<h2>' + esc(d.name) + '</h2><div class="who">World of ' + esc(d.hero) + '</div><div class="tx">' + (ST.healed[d.id] && helped(d.id) ? '<b>Orvan:</b> ' + esc(helped(d.id)) : esc(d.trouble)) + '</div><div class="row"><button class="go" id="wmGo">Land here</button></div>';
   E('wmGo').onclick = function () { snd.tap(); go('land', w); }; }
 function around(dir) { var a = W.slice().sort(function (p, q) { return ang(p) - ang(q); }), i = a.indexOf(sel); return a[(i + dir + a.length) % a.length]; }
 function ang(w) { return ((-w.a % TAU) + TAU) % TAU; }
@@ -347,7 +349,29 @@ var LFX = { snow: ['#ffffff', 0, 60, 26, 3], ember: ['#ffa52e', 1, -90, 30, 2.6]
 function openLand(w, fast) { unhint(); lw = w; var d = w.d, o = el.wmLand; o.style.setProperty('--c', d.col); var pic = 'url("' + BASE + 'l_' + d.id + '.webp")';
   o.innerHTML = '<div class="pic"><i></i></div><div class="sh"></div><canvas id="wmLc"></canvas><div class="act"></div>'; o.querySelector('.pic').style.backgroundImage = pic;
   lc = E('wmLc'); lc.width = Math.round(Wd * DPR); lc.height = Math.round(H * DPR); lx = lc.getContext('2d'); lp = []; for (var i = 0; i < 46; i++) lp.push({ x: Math.random() * Wd, y: Math.random() * H, s: rnd(0.4, 1), p: rnd(0, 6) });
-  snd.land(); if (fast) o.classList.add('on'); setTimeout(function () { if (mode !== 'land') return; o.classList.add('on'); }, 260); setTimeout(function () { if (mode === 'land' && sel === w) { landed = true; if (!(window.COTS_STORIES && COTS_STORIES.land(d, o, STORY))) talk(w, 0); } }, fast ? 60 : 900); }
+  function there() { if (mode === 'land' && sel === w && !landed) { landed = true; if (!(window.COTS_STORIES && COTS_STORIES.land(d, o, STORY))) talk(w, 0); } }
+  if (!fast && !REDUCE) { dive(w, o, there); return; }
+  snd.land(); if (fast) o.classList.add('on'); setTimeout(function () { if (mode !== 'land') return; o.classList.add('on'); }, 260); setTimeout(there, fast ? 60 : 900); }
+/* ---------- the dive: planet, clouds, village, in one movement ----------
+   The village picture starts as a small round spot on the globe and grows together with it, always at the same speed for the eye.
+   The picture of the globe itself is only made bigger (CSS), so this costs a phone nothing. A tap skips it. */
+var DIVE = null, FOG = {};
+function fog(col) { var k = col.join(); if (FOG[k]) return FOG[k]; var c = document.createElement('canvas'); c.width = c.height = 512; var y = c.getContext('2d'), i; for (i = 0; i < 90; i++) { var a = rnd(0, TAU), q = 256 * (0.30 + 0.42 * Math.sqrt(Math.random())), z = rnd(26, 70), X = 256 + Math.cos(a) * q, Y = 256 + Math.sin(a) * q, l = 0.72 + 0.28 * Math.random(), g = y.createRadialGradient(X, Y, 0, X, Y, z), t = 'rgba(' + col.map(function (v) { return Math.min(255, Math.round(v * 235 * l)); }).join() + ','; g.addColorStop(0, t + '.42)'); g.addColorStop(0.5, t + '.19)'); g.addColorStop(1, t + '0)'); y.fillStyle = g; y.fillRect(X - z, Y - z, z * 2, z * 2); } return FOG[k] = c; }
+function copyOf(c) { var o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; }
+function dive(w, o, there) { var d = w.d, air = (d.air || [1, 1, 1]).slice(0, 3).map(function (v, i) { return v * 0.55 + [0.62, 0.60, 0.95][i] * 0.45; }), pc = o.querySelector('.pic'), f1 = copyOf(fog(air)), f2 = copyOf(fog(air)); f1.className = f2.className = 'fog'; o.insertBefore(f1, o.querySelector('.act')); o.insertBefore(f2, o.querySelector('.act')); o.classList.add('dive');
+  try { if (window.COTS_STORIES && COTS_STORIES.dress) COTS_STORIES.dress(d.id, o); } catch (e) {}
+  /* where is the village on the picture? (always at 40% of the painting) */
+  var im = img('l' + d.id, BASE + 'l_' + d.id + '.webp'), pw = Wd * 1.08, ph = H * 1.08, ih = Math.max(ph, pw * 1.5), vy = clamp((ih * 0.40 - (ih - ph) * 0.30) / ph, 0.30, 0.66);
+  DIVE = { w: w, o: o, pc: pc, f: [f1, f2], im: im, there: there, t: 0, k: 0, T: ST.dove && ST.dove[d.id] ? 1.45 : 2.3, vy: vy, m: 0.27 * Math.min(pw, ph), s: 0 }; ST.dove = ST.dove || {}; ST.dove[d.id] = 1; save(); snd.whoosh(); o.onclick = function () { if (DIVE) DIVE.t = 99; }; }
+function undive() { var v = DIVE; DIVE = null; [el.wmGL, el.wmCv].forEach(function (c) { if (c) { c.style.transform = ''; c.style.transformOrigin = ''; } }); if (!v) return; v.o.classList.remove('dive'); v.pc.style.removeProperty('transform'); v.pc.style.removeProperty('transform-origin'); v.pc.style.opacity = v.pc.style.webkitMaskImage = v.pc.style.maskImage = ''; v.f.forEach(function (f) { f.remove(); }); v.o.onclick = null; }
+function diveStep(dt) { var v = DIVE, w = v.w; if (mode !== 'land' || sel !== w) { undive(); return; } v.k += dt; if ((v.im.ok || v.k > 1.4) || v.t > 90) v.t += dt; /* the picture must be there first */
+  var p = clamp((v.t - 0.30) / (v.T - 0.30), 0, 1), e = p * p * (3 - 2 * p); e = e * 0.75 + p * 0.25; if (p >= 1) { undive(); v.o.classList.add('on'); v.there(); return; }
+  var R = Math.max(20, w.sr), X = w.sx, Y = w.sy + R * 0.10, r0 = R * 0.20, k = Math.exp(Math.log(r0 / v.m) * (1 - e) + Math.log(1.02) * e), S = k * v.m / r0, cx = Wd / 2, cy = -0.04 * H + H * 1.08 * v.vy, q = e * e * (3 - 2 * e), Qx = X + (cx - X) * q, Qy = Y + (cy - Y) * q;
+  [el.wmGL, el.wmCv].forEach(function (c) { c.style.transformOrigin = X + 'px ' + Y + 'px'; c.style.transform = 'translate(' + (Qx - X).toFixed(1) + 'px,' + (Qy - Y).toFixed(1) + 'px) scale(' + S.toFixed(4) + ')'; });
+  var a = v.pc.style, g = 1.15 + 6 * Math.pow(clamp((e - 0.35) / 0.5, 0, 1), 2), z = clamp((k - 0.92) / 0.09, 0, 1), pw = Wd * 1.08, ph = H * 1.08, rx = Math.min(v.m * g, pw * 0.5) + pw * 2 * z * z, ry = Math.min(v.m * g, ph * Math.min(v.vy, 1 - v.vy)) + ph * 2 * z * z; /* never up to the edge of the picture before that edge is off the screen */ a.setProperty('transform-origin', '50% ' + (v.vy * 100) + '%'); a.setProperty('transform', 'translate(' + (Qx - cx).toFixed(1) + 'px,' + (Qy - cy).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')', 'important'); a.opacity = clamp((e - 0.03) / 0.22, 0, 1).toFixed(3);
+  a.webkitMaskImage = a.maskImage = 'radial-gradient(' + rx.toFixed(0) + 'px ' + ry.toFixed(0) + 'px at 50% ' + (v.vy * 100).toFixed(1) + '%,#000 38%,transparent 100%)';
+  v.f.forEach(function (f, i) { var u = clamp((e - (0.10 + i * 0.20)) / 0.62, 0, 1); f.style.opacity = (Math.sin(u * Math.PI) * 0.95).toFixed(3); f.style.transform = 'translate(' + (Qx - Wd / 2).toFixed(0) + 'px,' + (Qy - H / 2).toFixed(0) + 'px) rotate(' + (i ? 70 : 0) + 'deg) scale(' + (0.12 + 2.6 * u * u).toFixed(3) + ')'; });
+  if (!v.s && e > 0.55) { v.s = 1; snd.land(); } }
 /* what a story may use: see stories.js */
 var STORY = { fit: function (A) { fit(A); }, snd: null, go: function (m) { go(m); }, hint: function (a, b, ms) { if (mode === 'sys') hint(a, b, ms); }, fly: function (id) { var w = W.filter(function (q) { return q.d.id === id; })[0]; go('sys'); if (w) setTimeout(function () { if (mode === 'sys') go('focus', w); }, 700); } };
 function talk(w, k) { var d = w.d, A = el.wmLand.querySelector('.act'), L3 = [{ n: d.hero, c: d.col, s: d.heroLine, im: heroSrc(d.id), side: 'l' }, { n: '???', c: '#b9a8ff', s: d.rival, im: BASE + 'rival.webp', side: 'r', dark: 1 }];
@@ -409,7 +433,7 @@ function open(o) { OPT = o || {}; ST = load(); ST.healed = ST.healed || {}; buil
   if ((!ST.intro && !(o && o.direct)) || (o && o.intro)) { W.forEach(function (q) { q.lit = 0; q.pop = 0; }); ground(true); }
   else { W.forEach(function (q) { q.lit = 1; q.pop = 1; }); mode = 'sys'; if (w) spin = Math.PI / 2 - w.a; target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); C.d *= 0.45; go('sys'); if (o && o.world && w && o.land) { go('focus', w); target(); ['x', 'y', 'z', 'd', 'p', 'cx', 'cy'].forEach(function (k) { C[k] = T[k]; }); go('land', w, true); } else if (o && o.world && w) go('focus', w); else if (!ST.tip) { ST.tip = 1; save(); setTimeout(function () { if (mode === 'sys') hint('Spin the storm', 'Drag to turn it. Tap a world to fly there.', 6500); }, 1300); } }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-function close(quiet) { if (!isOpen()) return; root.classList.remove('cine'); hold(false); mode = 'off'; root.classList.remove('show'); document.documentElement.classList.remove('wmOpen'); el.wmLand.classList.remove('on'); landed = false; cancelAnimationFrame(raf); raf = 0; if (!quiet && OPT.onClose) OPT.onClose(); }
+function close(quiet) { if (!isOpen()) return; root.classList.remove('cine'); hold(false); mode = 'off'; undive(); root.classList.remove('show'); document.documentElement.classList.remove('wmOpen'); el.wmLand.classList.remove('on'); landed = false; cancelAnimationFrame(raf); raf = 0; if (!quiet && OPT.onClose) OPT.onClose(); }
 window.COTS_WORLDS = { snd: snd, open: open, close: close, back: back, isOpen: isOpen, worlds: D.worlds,
   heal: function (id, on) { if (!isOpen()) ST = load(); ST.healed = ST.healed || {}; if (on === false) delete ST.healed[id]; else ST.healed[id] = 1; save(); }, healed: function (id) { if (!isOpen()) ST = load(); return !!(ST.healed && ST.healed[id]); },
   go: function (m, id) { var w = W.filter(function (q) { return q.d.id === id; })[0]; if (m === 'ground') ground(false); else go(m, w); },

@@ -32,6 +32,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q playwright
       - run: python3 arena/tools/play/play.py ${{ matrix.what }}
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - run: python3 arena/tools/play/worldmap.py
   screens:
     runs-on: ubuntu-latest
     timeout-minutes: 20

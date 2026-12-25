@@ -360,7 +360,7 @@ var clk = 0; function wake() { clearInterval(clk); clk = setInterval(function ()
 document.addEventListener('pointerup', function () { if (chip.classList.contains('hide') || !st()) return; if (st().shots && NOW - st().t0 > 2.5) goalOff(); }, true);
 window.addEventListener('resize', function () { if (!chip.classList.contains('hide')) place(); if (LAY && CUR && CW.isOpen() && LAY.querySelector('.csCard')) { var w = W(CUR); if (w.s.a) path(CUR); } });
 
-window.COTS_STORIES = { land: land, orvan: orvan, next: next, needs: needs, begin: begin, back: back, state: function () { return P; }, world: W, need: need, goal: goal, st: st, value: value, open9: open9,
+window.COTS_STORIES = { dress: function (id, layer) { LAY = layer; setPic(id, CW.healed(id) && W(id).s.e); }, land: land, orvan: orvan, next: next, needs: needs, begin: begin, back: back, state: function () { return P; }, world: W, need: need, goal: goal, st: st, value: value, open9: open9,
   owns: function (id) { return id === 'spark' || open9() || CW.healed(id); }, count: function () { return open9() ? 9 : WD.worlds.filter(function (w) { return S.worlds[w.id] && CW.healed(w.id); }).length; },
   /* one line under the Campaign button */
   label: function () { var n = busy(); return n ? world(n).name : 'Storm Map'; }, /* only the name: longer texts are cut off on the button */

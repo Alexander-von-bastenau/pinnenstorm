@@ -159,7 +159,7 @@ var FS_G = 'varying vec2 v;uniform sampler2D uI,uA,uD,uK;uniform vec3 uBd,uCl,uC
   '  c=mix(c,mix(uAi.rgb*vec3(.30,.26,.66),uAi.rgb*1.14,c2),ca);' +
   /* air: thin in the middle, bright on the edge that looks at the light */
   '  float day=smoothstep(-.45,.8,dot(N,L));fr=pow(1.-clamp(N.z,0.,1.),2.7);c=mix(c,rim*(.30+.85*day),.05+.62*fr);c+=rim*fr*day*.42;c+=vec3(.55,1.,1.35)*fr*max(0.,dot(N,uCo))*.38;' +
-  '  float s2=tx(o+vec2(-.045,.075)).a;c*=1.-.40*s2*(1.-t.a);}' +
+  '  float s2=tx(o+vec2(-.045,.075)).a;c*=mix(vec3(1.),vec3(.50,.56,.86),s2*(1.-t.a));}' +
   /* the landmark */
   ' vec3 lm=t.rgb/max(t.a,.02);float mx=max(lm.r,max(lm.g,lm.b)),mn=min(lm.r,min(lm.g,lm.b)),em=smoothstep(.72,1.,mx)*smoothstep(.25,.7,mx-mn);vec3 so=mix(vec3(.42,.34,.66),vec3(1.12,1.08,1.08),smoothstep(-1.0,.55,dot(normalize(vec3(v,.55)),L)));lm*=mix(so,vec3(1.1),em*.6);' +
   ' float a1=max(in1,t.a);c=mix(c,lm,t.a);c=mix(c,c*vec3(1.13,1.05,.86)+vec3(.12,.08,0.)*fr*2.,uHe);' +
