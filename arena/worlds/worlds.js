@@ -106,6 +106,8 @@ var css = [
 '#wmFlash{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}',
 '@media (min-width:900px) and (min-height:560px){#wmCard{left:auto;right:5vw;bottom:auto;top:50%;transform:translate(calc(100% + 6vw),-50%);text-align:left;width:min(520px,34vw)}#wmCard.on{transform:translate(0,-50%)}#wmCard h2{font-size:60px}}',
 '@media (min-width:900px) and (min-height:900px){#wmCard h2{font-size:84px}#wmCard .tx{font-size:21px;padding:18px 22px}#wmCard .who{font-size:18px}#wmLand .her{height:min(46%,600px)}#wmLand .bx{width:680px}#wmLand .say{font-size:24px;padding:30px 26px 18px}#wmLand .nm{font-size:22px;top:-20px}#wmLand .her.l{left:calc(50% - 400px)}#wmLand .her.r{right:calc(50% - 400px)}#wmHint b{font-size:28px}#wmHint{font-size:18px}}',
+/* 25-12: on a wide screen the hint stands in the corner, so it never covers a world */
+'@media (min-aspect-ratio:1/1){#wmHint{left:auto;right:16px;transform:none;max-width:min(330px,40vw)}}',
 '@media (max-height:700px) and (max-width:899px){#wmCard h2{font-size:34px}#wmCard .tx{font-size:15.5px;padding:10px 14px}#ovWorlds .go,#ovWorlds .go2{min-height:48px!important}#wmCard .who{margin-bottom:6px}#ovWorlds .row{margin-top:9px}}',
 '@media (max-height:480px){#wmCard{left:auto;right:12px;bottom:12px;width:min(400px,50%);transform:translate(120%,0)}#wmCard.on{transform:none}#wmLand .say{min-height:0;font-size:16px}#wmLand .her{height:56%}}',
 '@media (prefers-reduced-motion:reduce){#wmLand .pic,#wmLand .pic i,#wmLand .her{animation:none!important;transition:none}}'
@@ -153,7 +155,7 @@ var LT = { w: null, x: 0, z: 0 }, look = 0, lookP = 0, sway = 0, tilt = 0, mx = 
 function place(w, y) { var a = w.a + spin + sway; return [Math.cos(a) * w.r, (y == null ? w.y : y) + (REDUCE ? 0 : 0.11 * Math.sin(now * 0.7 + w.bob)), Math.sin(a) * w.r]; }
 function target() {
   var land = Wd > H, big = wide(), br = REDUCE ? 0 : 0.022 * Math.sin(now * 0.31); F = 1.14 * Math.min(Wd, H * (land ? 1.02 : 0.72));
-  if (mode === 'sys') { T.x = 0; T.y = 0; T.z = 0; T.p = clamp((land ? 0.56 : 0.72) + tilt + br, 0.47, 1.3); T.d = (land ? 14.9 : 12.7) / zoom; T.cx = Wd / 2; T.cy = H * (land ? 0.46 : 0.455); }
+  if (mode === 'sys') { T.x = 0; T.y = 0; T.z = 0; T.p = clamp((land ? 0.56 : 0.72) + tilt + br, 0.47, 1.3); T.d = (land ? 15.6 : 12.7) / zoom; T.cx = Wd / 2; T.cy = H * (land ? 0.44 : 0.455); }
   else if (mode === 'intro') { T.x = 0; T.y = SP.y; T.z = 0; T.p = 0.60 + br; T.d = land ? 9.2 : 8.6; T.cx = Wd / 2; T.cy = H * 0.43; }
   else if (mode === 'ground') { T.x = 0; T.y = SP.y; T.z = 0; T.p = 0.24; T.d = 3.3; T.cx = Wd / 2; T.cy = H * 0.5; }
   else if ((mode === 'focus' || mode === 'land') && sel) { var p = place(sel, sel.y); T.x = p[0]; T.y = p[1]; T.z = p[2]; T.p = clamp(0.27 + lookP + br * 0.6, 0.06, 1.05); var rp = big ? Math.min(H * 0.27, Wd * 0.17) : land ? H * 0.3 : Math.min(Wd * 0.36, H * 0.185);
