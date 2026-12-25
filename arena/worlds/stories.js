@@ -332,7 +332,7 @@ function say(s) { chip.innerHTML = '<span style="text-align:center;flex:1">' + e
 function goalOff() { chip.classList.add('hide'); clearTimeout(chipT); }
 
 /* ---------- drawing: pickups, marks, little numbers ---------- */
-var TI = new Image(); TI.src = BASE + 'tokens.webp'; var TP = { window: 0, berries: 1, lantern: 2, house: 3, lamp: 4, cloud: 5, heart: 6 };
+var TI = new Image(); if (typeof later === 'function') later(TI, BASE + 'tokens.webp', 1); else TI.src = BASE + 'tokens.webp'; var TP = { window: 0, berries: 1, lantern: 2, house: 3, lamp: 4, cloud: 5, heart: 6 };
 function art(g, k, x, y, s, off) { if (TI.complete && TI.naturalWidth) { var c = TI.naturalWidth / 3, n = TP[k]; g.save(); if (off) g.filter = off; g.drawImage(TI, n % 3 * c, Math.floor(n / 3) * c, c, c, x - s / 2, y - s / 2, s, s); g.restore(); return; }
   g.save(); g.translate(x, y); g.fillStyle = { window: '#ffd23a', berries: '#5a7bff', lantern: '#ff8ae0', house: '#c9bcff', lamp: '#ffef6a', cloud: '#b6f03a', heart: '#ff5a6a' }[k]; g.beginPath(); g.arc(0, 0, s * 0.3, 0, 6.283); g.fill(); g.restore(); }
 /* the grey, sleeping version is drawn once and kept */
