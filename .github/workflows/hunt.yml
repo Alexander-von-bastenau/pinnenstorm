@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
+      max-parallel: 12 # GitHub gives us 20 machines at a time: keep some free, or a new version has to wait for the hunt
       max-parallel: 20
       matrix:
         what: ["monkey 1", "monkey 2", "monkey 3", "monkey 4", "wild 5", "wild 6", "wild 7", "wild 8", "cpu 9", "cpu 10", "finger 11", "builder 12", "builder 13", "safari-wild 14", "safari-monkey 15", "daily 16", "campaign 17", "online 18", "online 19", "online 20"]
