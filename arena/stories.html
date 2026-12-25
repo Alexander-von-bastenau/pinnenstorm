@@ -34,6 +34,7 @@ nav button:focus-visible,.next:focus-visible{outline:3px solid #ffd23a;outline-o
 .won{margin:16px 0 0;padding:10px 14px;border-radius:14px;background:#2b2206;border:1.5px solid #ffd23a88;color:#ffe9a6}.won b{color:#ffd23a}
 .join{margin:18px 0 0;font:400 24px "Lilita One";color:var(--c)}.orv{margin:6px 0 0;color:var(--dim)}
 .next{display:block;width:100%;margin:34px 0 0;padding:15px;border:0;border-radius:18px;background:linear-gradient(#ffd76a,#ffad1f);color:#1b0f4a;font:400 21px "Lilita One";cursor:pointer}
+  .ln .cd{display:block;font:800 12px/1.3 Nunito,system-ui;color:#ffd23a;margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav img{transition:none}}
 </style>
 </head>
@@ -57,7 +58,7 @@ L.forEach(function(w){var b=document.createElement('button');b.type='button';b.d
 function show(id,go){var w=L.filter(function(q){return q.id===id;})[0]||L[0],k=L.indexOf(w),n=0,h='';
   [].forEach.call(T.children,function(b){var on=b.dataset.id===w.id;b.setAttribute('aria-current',on);if(on)T.scrollTo({left:b.offsetLeft-T.clientWidth/2+39,behavior:go?'smooth':'auto'});});
   var s=S.worlds[w.id],WHO=s?{h:{n:w.hero,c:w.col,im:'worlds/r_'+w.id+'.webp'},r:{n:rname(s.rival),c:'#c9a8ff',im:'kids/'+s.rival.id+'.webp',r:1},y:{n:'You',c:'#7fe6ff',im:'worlds/you.webp',r:1},v:{n:'A voice',c:'#c9a8ff',im:'',r:1}}:{o:{n:'Orvan',c:'#c9a8ff',im:'worlds/orvan.webp'}};
-  function talk(a){var duo=a.some(function(l){return l[0]==='r';});return a.map(function(l){var q=WHO[l[0]],r=l[0]==='y'?!duo:q.r;n++;return '<div class="ln'+(r?' r':'')+'" id="l'+n+'" style="--w:'+q.c+'">'+(q.im?'<img class="f" alt="" src="'+q.im+'">':'<span class="f"></span>')+'<p><b>'+esc(q.n)+'</b>'+esc(l[1])+'</p><s>'+n+'</s></div>';}).join('');}
+  function talk(a){var duo=a.some(function(l){return l[0]==='r';});return a.map(function(l){var q=WHO[l[0]],r=l[0]==='y'?!duo:q.r;n++;return '<div class="ln'+(r?' r':'')+'" id="l'+n+'" style="--w:'+q.c+'">'+(q.im?'<img class="f" alt="" src="'+q.im+'">':'<span class="f"></span>')+'<p><b>'+esc(q.n)+'</b>'+(l[2]?'<em class="cd">'+(l[2].charAt(0)==='-'?'Only while '+esc(by(l[2].slice(1)).hero)+' has not joined you yet':'Only when '+esc(by(l[2]).hero)+' already travels with you')+'</em>':'')+esc(l[1])+'</p><s>'+n+'</s></div>';}).join('');}
   function step(i,t,g){return '<div class="step"><b><i>'+i+'</i></b><h3>'+esc(t)+(g?'<small>'+esc(g)+'</small>':'')+'</h3></div>';}
   document.documentElement.style.setProperty('--c',w.col||'#c9a8ff');
   if(!s)h='<div class="pic"><img alt="" src="worlds/l_storm.webp"><div><h2>The Storm Planet</h2><span>What Orvan tells you when the map opens for the first time</span></div></div>'+talk(COTS_WORLD_DATA.orvan.map(function(x){return['o',x];}));

@@ -36,7 +36,7 @@ function label() { var b = $('bCamp'); if (!b || !done()) return; var s = b.quer
 setInterval(label, 900);
 /* reward screen after the duel with Orvan */
 var R = $('ovReward'); if (R) new MutationObserver(function () { var bt = $('cpBattle'); if (!bt || $('cpWorlds')) return;
-  var t = R.querySelector('.cpTease'); if (t) t.innerHTML = 'Your kin are out there already.<br><b>The way into the storm is open.</b><br><b>Now unlocked:</b> Storm Map, Battle, Daily Challenge, Online';
+  var t = R.querySelector('.cpTease'); if (t) t.innerHTML = 'The other Storm Children are out there already.<br><b>The way into the storm is open.</b><br><b>Now unlocked:</b> Storm Map, Battle, Daily Challenge, Online';
   var b = document.createElement('button'); b.id = 'cpWorlds'; b.className = 'big'; b.textContent = 'Into the storm'; b.onclick = function () { show(); }; bt.classList.remove('big'); bt.parentNode.insertBefore(b, bt); }).observe(R, { childList: true, subtree: true });
 /* Android back button: one step back inside the map */
 window.addEventListener('popstate', function () { if (COTS_WORLDS.isOpen()) setTimeout(function () { COTS_WORLDS.back(); }, 0); });

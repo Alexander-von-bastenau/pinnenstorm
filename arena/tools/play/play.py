@@ -20,7 +20,7 @@ async def open_game(p,w=390,h=844,ls=None):
     b=await (p.webkit.launch() if os.environ.get('ENGINE')=='webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--mute-audio']));c=await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)
     HOST=ROOT.split('/')[2];await c.route('**/*',lambda r:r.continue_() if r.request.url.split('/')[2:3]==[HOST] or r.request.url[:5] in('data:','blob:') else r.abort())
     await c.add_init_script("for(const [k,v] of Object.entries(%s))localStorage.getItem(k)==null&&localStorage.setItem(k,v)"%json.dumps({k:v for k,v in {**LS,**(ls or {})}.items() if v is not None}));await c.add_init_script(path=os.path.join(HERE,'clock.js'))
-    pg=await c.new_page();pg.set_default_timeout(400000);pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)[:220]));pg.on('console',lambda m:pg.errs.append('console: '+m.text[:200]) if m.type=='error' and 'Failed to load' not in m.text and 'ERR_FAILED' not in m.text else None)
+    pg=await c.new_page();pg.set_default_timeout(400000);pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append((str(e)[:160]+' @ '+' < '.join(x.strip()[:70] for x in (getattr(e,'stack','') or '').split('\n')[1:9]))[:760]));pg.on('console',lambda m:pg.errs.append('console: '+m.text[:200]) if m.type=='error' and 'Failed to load' not in m.text and 'ERR_FAILED' not in m.text else None)
     await pg.goto(ROOT);await pg.wait_for_function("()=>typeof G!=='undefined'&&typeof COTS_LVL!=='undefined'&&typeof shoot==='function'",timeout=60000);await pg.wait_for_timeout(6500);await pg.add_script_tag(path=os.path.join(HERE,'player.js'))
     return b,pg
 # the monkey: a new player, somebody half way, somebody with everything, and saves that got damaged

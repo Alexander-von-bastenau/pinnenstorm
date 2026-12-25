@@ -1,7 +1,9 @@
 /* The automatic player and its detectors. Loaded in the game after it is ready. */
 (function(){
  var P=window.PLAY={bugs:{},n:0},V=VT,C2=CanvasRenderingContext2D.prototype,OFF={},NAMES=['fill','stroke','fillRect','strokeRect','clearRect','drawImage','fillText','strokeText','putImageData'];
- P.draw=function(on){NAMES.forEach(function(k){if(on){if(OFF[k]){C2[k]=OFF[k];delete OFF[k];}}else if(!OFF[k]){OFF[k]=C2[k];C2[k]=function(){};}});};
+ /* the 3D map of the worlds: drawing it without a graphics card takes seconds per picture */
+ var GL=[window.WebGLRenderingContext,window.WebGL2RenderingContext].filter(Boolean).map(function(c){return c.prototype;}),GO=[];
+ P.draw=function(on){GL.forEach(function(p,k){GO[k]=GO[k]||{};['drawArrays','drawElements','clear','drawArraysInstanced','drawElementsInstanced'].forEach(function(n){if(!p[n]&&!GO[k][n])return;if(on){if(GO[k][n]){p[n]=GO[k][n];delete GO[k][n];}}else if(!GO[k][n]){GO[k][n]=p[n];p[n]=function(){};}});});NAMES.forEach(function(k){if(on){if(OFF[k]){C2[k]=OFF[k];delete OFF[k];}}else if(!OFF[k]){OFF[k]=C2[k];C2[k]=function(){};}});};
  var INFO='';P.info=function(x){INFO=x;};P.bug=function(k,x){var b=P.bugs[k]=P.bugs[k]||{n:0,ex:[]};b.n++;if(b.ex.length<4)b.ex.push(INFO+' | '+x);P.last=k;};
  var ov=function(){return [].map.call(document.querySelectorAll('.ov.show'),function(o){return o.id||o.className;});},click=function(id){var b=document.getElementById(id);if(b)b.click();};P.ov=ov;
  function pt(type,x,y,el){var r=cv.getBoundingClientRect();(el||cv).dispatchEvent(new PointerEvent(type,{clientX:r.left+x*SCALE,clientY:r.top+y*SCALE,pointerId:1,bubbles:true,cancelable:true,isPrimary:true}));}P.pt=pt;

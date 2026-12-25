@@ -7,7 +7,7 @@
 <title>Children of the Storm</title>
 <!-- 25-12: fetch the code files before the pictures. Same names and ?v= as the script lines at the end of this page (checked automatically: tools/check.py) -->
 <link rel="preload" as="image" href="img/titlebg-ad81170c.webp"><link rel="preload" as="image" href="img/logocn-8bfb6900.webp">
-<link rel="preload" as="script" href="shop_cn.js?v=4"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=2"><link rel="preload" as="script" href="worlds/worlds_data.js?v=4"><link rel="preload" as="script" href="worlds/worlds_gl.js"><link rel="preload" as="script" href="worlds/worlds.js?v=4"><link rel="preload" as="script" href="worlds/stories_data.js?v=4"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=5"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=5"><link rel="preload" as="script" href="sound_cn.js?v=6">
+<link rel="preload" as="script" href="shop_cn.js?v=4"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=2"><link rel="preload" as="script" href="worlds/worlds_data.js?v=5"><link rel="preload" as="script" href="worlds/worlds_gl.js"><link rel="preload" as="script" href="worlds/worlds.js?v=5"><link rel="preload" as="script" href="worlds/stories_data.js?v=5"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=6"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js?v=2"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=5"><link rel="preload" as="script" href="sound_cn.js?v=6">
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,7 +101,9 @@ label.set input{width:120px}
 #ver{position:absolute;right:8px;bottom:8px;font-size:11px;opacity:.45;z-index:3;pointer-events:none}
 </style>
 </head>
-<body><div id="cnBoot" aria-hidden="true"><svg viewBox="0 0 100 100" width="104" height="104"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff4ff"/><stop offset="1" stop-color="#2a8fe0"/></linearGradient></defs><circle class="rg" cx="50" cy="50" r="45" fill="none" stroke="#ffcf4a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="190 94"/><g class="cr"><polygon points="50,16 66,38 50,48" fill="#e8fcff"/><polygon points="50,16 34,38 50,48" fill="#8fe6ff"/><polygon points="34,38 50,48 50,84" fill="#2a9be8"/><polygon points="66,38 50,48 50,84" fill="#1c6fc4"/><polygon points="34,38 50,84 28,40" fill="#4fc2f5" opacity=".0"/></g></svg></div><script>setTimeout(function(){document.documentElement.classList.add('cnReady');},9000);</script>
+<body><div id="cnBoot" aria-hidden="true"><svg viewBox="0 0 100 100" width="104" height="104"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff4ff"/><stop offset="1" stop-color="#2a8fe0"/></linearGradient></defs><circle class="rg" cx="50" cy="50" r="45" fill="none" stroke="#ffcf4a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="190 94"/><g class="cr"><polygon points="50,16 66,38 50,48" fill="#e8fcff"/><polygon points="50,16 34,38 50,48" fill="#8fe6ff"/><polygon points="34,38 50,48 50,84" fill="#2a9be8"/><polygon points="66,38 50,48 50,84" fill="#1c6fc4"/><polygon points="34,38 50,84 28,40" fill="#4fc2f5" opacity=".0"/></g></svg></div><script>/* 25-12: damaged saved data (half written, or the word null) is thrown away before anything reads it, so the game always opens */
+try{(function(L){var T={'pinstorm-stats':1,'cots-daily':0,'cots-ws':0,'cots-troph':0,'cots-lvl':0,'cots-worlds':0,'cots-story':0,'cots-post2':0,'cots-medal':0,'cots-cf':0};for(var i=L.length-1;i>=0;i--){var k=L.key(i),v=L.getItem(k),o,bad=false;if(!/^(cots|pinstorm)-/.test(k)||k==='cots-nick'||v==null)continue;if(v==='null'||v==='undefined')bad=true;else if(k in T||/^[{\[]/.test(v)){try{o=JSON.parse(v);if(k in T&&(o===null||typeof o!=='object'||T[k]&&!Array.isArray(o)))bad=true;}catch(e){bad=true;}}if(bad)L.removeItem(k);}})(localStorage);}catch(e){}</script>
+<script>setTimeout(function(){document.documentElement.classList.add('cnReady');},9000);</script>
 <div id="app">
  <div id="keys"></div>
  <div class="side" id="sideL"></div>
@@ -109,7 +111,7 @@ label.set input{width:120px}
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 25-12 17:34</div>
+  <div id="ver">arena v1 · 25-12 18:52</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1257,7 +1259,7 @@ function endGame(){
   var rec='<div style="margin-top:8px;font-size:13px;opacity:.85">All-time '+(G.mode==='cpu'?'vs Computer':'Stormchild 1 vs 2')+': <b>'+hh2[0]+' – '+hh2[1]+'</b></div>';
   $('bAgain').textContent=SERIES.done?'New series':(sw[0]===1&&sw[1]===1?'⚡ Play the decider':'Rematch');
   $('endText').innerHTML=head+tbl+rec;if(false)$('endText').innerHTML=[0,1].map(function(p){return '<b style="color:'+PCOL[p]+'">'+G.names[p]+'</b>: '+G.dealt[p].toLocaleString('en-US')+' damage, best shot '+G.best[p].toLocaleString('en-US')+', health left '+G.hp[p].toLocaleString('en-US')+(G.ultiUsed[p]?', Ulti used':'');}).join('<br>')+(G.terr?'<br>Average territory: '+Math.round(G.terr[0]*100)+'% vs '+Math.round(G.terr[1]*100)+'%':'')+'<br><span style="opacity:.7">'+(CFG.mode==='conquest'?'Conquest':'Classic')+' · field '+CFG.ver+' · '+CFG.gold+' gold · Ulti at '+CFG.ulti+'</span>';
-  setTimeout(function(){$('ovEnd').classList.add('show');},700);}
+  setTimeout(function(){if(document.querySelector('#ovTitle.show'))return;/* 25-12: you had already left for the home screen */$('ovEnd').classList.add('show');},700);}
 /* ---------- computer ---------- */
 function cpuTurn(){var p=G.turn;setTimeout(function(){if(!G||G.turn!==p||G.phase!=='aim')return;lockBall(p);
   var bl=G.balls[p][G.sel[p]],h=bl.h,ul=ultiReady(p);if(ul&&CFG.tele&&!G.ultiPend[p]){declareUlti(p);ul=false;}if(ul)G.armed=true;
@@ -1629,7 +1631,11 @@ setInterval(pauseBtn,500);
 if($('bPauseTop'))$('bPauseTop').onclick=function(){$('bPause').onclick();};$('bPause').onclick=function(){if(inMatch()){setPause(true);try{history.pushState({p:1},'');}catch(e){}}};
 $('bResume').onclick=function(){setPause(false);};
 $('bQuit').onclick=leaveToMenu;
-$('bRestart').onclick=function(){leaveToMenu();$('ovTitle').classList.remove('show');showPick();};
+$('bRestart').onclick=function(){var g=G;
+  /* 25-12: How to play and 'Try it' in the shop never opened the hero choice, so there was nothing to go back to: an empty screen. They start again as they were */
+  if(!pickState&&g&&g.picks){setPause(false);$('ovPause').classList.remove('show');if(g.tutorial&&window.startTutorial){leaveToMenu();$('ovTitle').classList.remove('show');startTutorial();return;}
+    var t=g.testMode;newGame(g.mode,g.picks);if(t&&G){G.testMode=t;G.names=g.names;}return;}
+  leaveToMenu();$('ovTitle').classList.remove('show');showPick();};
 window.addEventListener('keydown',function(e){if(e.code==='Escape'&&inMatch()){setPause(!G.paused);}});
 /* phone back button: first press pauses instead of leaving the page */
 try{history.pushState({p:1},'');}catch(e){}
@@ -3405,6 +3411,10 @@ var lg=document.getElementById('cnLogo');var sp=document.createElement('div');sp
   'body.dev-touch #ver,body.inmatch #ver{display:none}',
   'body.dev-desk canvas{border-radius:22px!important;box-shadow:0 0 0 2px #8b5cff88,0 0 80px #6a3cff66,0 30px 90px #000a!important}',
   'body.dev-desk .ov{border-radius:22px}',
+  /* 25-12 (Jeffrey): on a pc the menus were as narrow as the board (285 pixels on a laptop), so titles and buttons were cut off. The board keeps its shape, the menus get the room of a big phone */
+  'body.dev-desk #cv{display:block;margin:0 auto}','body.dev-desk:not(.inmatch) #stage{width:var(--pw)!important}','body.dev-desk.inmatch #stage{overflow-x:visible!important}',
+  'body.dev-desk.inmatch #stage>.ov{left:calc(50% - var(--pw)/2)!important;right:auto!important;width:var(--pw)!important}','body.dev-desk #bar{left:calc(50% - var(--cw)/2);right:auto;width:var(--cw)}',
+  'body.dev-desk #ovDaily .ic{flex:none;line-height:1.2}','body.dev-desk.compact #ovScene .who{width:min(240px,56%)}','html body.dev-desk.compact #ovTitle #cnLogo{margin-top:12px!important}','body.dev-desk.compact #pauseHeroes{max-height:29vh!important}','html body.dev-desk.compact #ovPause button{min-height:46px!important}','html body.dev-desk.compact .cpN{padding:5px 14px 5px 8px!important}','html body.dev-desk.compact .cpN .dot{flex-basis:46px!important;height:46px!important}',
   '.dpan{position:fixed;top:50%;transform:translateY(-50%);width:270px;z-index:2;color:#efe9ff;font-family:Nunito,system-ui,sans-serif;display:none;flex-direction:column;gap:16px}',
   'body.panels .dpan{display:flex}',
   'body.panels #keys,body.dev-desk .side{display:none!important}',
@@ -3451,7 +3461,9 @@ var lg=document.getElementById('cnLogo');var sp=document.createElement('div');sp
     var vw=window.innerWidth,vh=window.innerHeight,coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches,
         touch=coarse||(('ontouchstart' in window)&&Math.min(vw,vh)<900);
     var b=document.body;b.classList.toggle('dev-touch',!!touch);b.classList.toggle('dev-desk',!touch);
-    var stg=document.getElementById('stage'),sw=stg?stg.getBoundingClientRect().width:430;
+    var stg=document.getElementById('stage'),bw=Math.round(W*SCALE)||430,ph=stg?stg.getBoundingClientRect().height||vh:vh,pw0=Math.round(Math.max(bw,Math.min(vw-8,560,Math.max(440,ph*0.6)))),root=document.documentElement.style;
+    if(!touch&&(root.getPropertyValue('--pw')!==pw0+'px'||root.getPropertyValue('--cw')!==bw+'px')){root.setProperty('--pw',pw0+'px');root.setProperty('--cw',bw+'px');setTimeout(function(){window.dispatchEvent(new Event('resize'));},30);}
+    var sw=touch?(stg?stg.getBoundingClientRect().width:430):pw0;
     var room=(vw-sw)/2,show=!touch&&room>=300;b.classList.toggle('panels',show);b.classList.toggle('compact',vh<840);
     if(show){var pw=Math.min(300,room-48);L.style.width=R.style.width=pw+'px';L.style.left=Math.max(16,room-pw-28)+'px';R.style.right=Math.max(16,room-pw-28)+'px';}
   }
@@ -3478,7 +3490,7 @@ var lg=document.getElementById('cnLogo');var sp=document.createElement('div');sp
 
   function art(){
     var inMatch=typeof G!=='undefined'&&G&&G.phase&&G.phase!=='over'&&!document.querySelector('#ovTitle.show,#ovPick.show,#ovEnd.show');
-    document.body.classList.toggle('inmatch',!!inMatch);
+    if(document.body.classList.contains('inmatch')!==!!inMatch&&document.body.classList.contains('dev-desk'))setTimeout(function(){window.dispatchEvent(new Event('resize'));},40);document.body.classList.toggle('inmatch',!!inMatch);
     var src=inMatch&&typeof ARENA_CN!=='undefined'?((typeof BGIMG!=='undefined'&&BGIMG&&BGIMG.complete&&BGIMG.naturalWidth&&BGIMG.src)||ARENA_CN):(typeof TITLE_BG!=='undefined'?TITLE_BG:(typeof ARENA_CN!=='undefined'?ARENA_CN:''));
     if(!bleedOn&&src&&src!==lastArt){lastArt=src;bleed.style.backgroundImage='url("'+src+'")';}try{placeBleed();}catch(e){}
   }
@@ -3911,9 +3923,9 @@ var st=document.createElement('style');st.textContent=[
 '#ovScene{z-index:31;background:#05030f;padding:0!important;justify-content:flex-end!important;overflow:hidden}',
 '#ovScene .bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:saturate(1.05)}',
 '#ovScene .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,15,0) 35%,rgba(5,3,15,.55) 70%,rgba(5,3,15,.9))}',
-'#ovScene .who{position:absolute;bottom:var(--box,170px);width:min(300px,70%);max-height:calc(100% - var(--box,170px) - 70px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
+'#ovScene .who{position:absolute;bottom:calc(var(--box,170px) - 34px);width:min(300px,70%);max-height:calc(100% - var(--box,170px) - 70px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #000c);animation:scIn .35s ease;pointer-events:none}',
 '#ovScene .who.l{left:2vw}#ovScene .who.r{right:2vw}',
-'#ovScene .box{position:relative;margin:0 auto 18px;width:min(400px,92%);min-height:110px;box-sizing:border-box;padding:22px 18px 14px;border-radius:20px;background:linear-gradient(180deg,#24186acc,#110b38f2);border:2px solid #8b5cff;box-shadow:0 0 22px #8b5cff66;color:#fff;font:800 17px/1.4 Nunito,system-ui;text-align:left}',
+'#ovScene .box{position:relative;margin:0 auto 18px;width:min(400px,92%);min-height:110px;box-sizing:border-box;padding:22px 18px 14px;border-radius:20px;background:linear-gradient(180deg,#24186a,#110b38);border:2px solid #8b5cff;box-shadow:0 0 22px #8b5cff66;color:#fff;font:800 17px/1.4 Nunito,system-ui;text-align:left}',
 '#ovScene .nm{position:absolute;top:-15px;padding:3px 14px;border-radius:12px;font:400 16px "Lilita One",system-ui;letter-spacing:.04em;color:#1a1040;background:var(--nc,#ffd23a);box-shadow:0 2px 0 #0006}',
 '#ovScene .nm.l{left:16px}#ovScene .nm.r{right:16px}',
 '#ovScene .tap2{margin-top:8px;text-align:right;font:800 11px Nunito,system-ui;opacity:.55;letter-spacing:.1em}',
@@ -3969,19 +3981,20 @@ var INTRO=[
  ['🌍','Now the crystals <b>disturb those worlds</b>. Their people want them gone, but cannot do it alone.','i6'],
  ['✨','The blast struck the Storm Children down. One by one, they wake in the ruins. <b>Today, it is your turn.</b>','i7']];
 /* Orvan explains what happened (David's canon + Jeffrey 15-12, agreed by ChatGPT, Gemini and Grok) */
-var ORV=['bg_storm',[['me','My head... Where am I? What happened?'],
- ['orvan','Easy, little spark. The blast knocked every Storm Child out cold.'],
- ['orvan','I’m Orvan. I carried you all into these old ruins. One by one.'],
- ['me','There’s someone beside me. Still asleep.'],
- ['orvan','Aye. She’ll wake in her own time. I keep watch.'],
- ['me','All those empty blankets... Did the others make it?'],
- ['orvan','Aye. They woke first. Off to the worlds where the crystals fell.'],
- ['me','Then they’re already duelling for the throne. Without me.'],
- ['orvan','Easy. The crystals flinch from your kind now. You can’t touch them anymore.'],
- ['orvan','The locals can wake their power. Only you can channel it.'],
- ['me','After what we did to their worlds... why would they help us?'],
- ['orvan','They want those crystals gone. Help them, and their heroes fight beside you.'],
- ['orvan','These training crystals are mine. Harmless. Let’s see if your aim woke up.']]];
+/* 25-12 (Jeffrey): it was not clear who lies next to you, and "little spark" is gone: every line now says who, what and why */
+var RU=['i7','cover','50% 0'],GI=['i7','auto 190%','0 76%'];/* a line can have its own picture: the ruins with the sleeping Storm Children, and close to the girl beside you */
+var ORV=['bg_storm',[['me','My head... What happened? Where am I?',RU],
+ ['orvan','Easy. The blast knocked out every Storm Child. I’m Orvan. I carried all of you here, to the old ruins.',RU],
+ ['me','There is a girl lying next to me. Is she hurt?',GI],
+ ['orvan','She is a Storm Child, like you. She is only asleep. I’ll stay with her until she wakes up.',GI],
+ ['me','And the others? Some of the beds are empty.',RU],
+ ['orvan','Those Storm Children woke up before you. They have gone to the worlds where the crystals fell.',RU],
+ ['me','To get strong enough for the throne. So I’m already behind.'],
+ ['orvan','Not as far as you think. Since the blast, no Storm Child can touch a crystal any more.'],
+ ['orvan','But the heroes of those worlds can. They hit a crystal, and you get its power.'],
+ ['me','Our war wrecked their worlds. Why would they help me?'],
+ ['orvan','Because they want the crystals gone. Help them with that, and they will fight for you.'],
+ ['orvan','These crystals here are mine, and safe to break. Let’s see if you can still aim.']]];
 /* 15-12: rewritten for feeling (ChatGPT draft, Gemini + Grok review: approve with changes) */
 /* warm the intro pictures so the first panels never pop in late */
 try{if(!localStorage.getItem('cots-camp'))LZQ[0]=['i1','i2','i3','i4','i5','i6','i7','bg_storm'].map(function(k){var u=window.CAMP_ART&&CAMP_ART[k],im=new Image();im._s=u;return im;}).concat(LZQ[0]);/* 25-12: only for a new player, he needs them first */}catch(e){}
@@ -3997,15 +4010,15 @@ var SC={
  1:{post:['bg_ruins',[['me','That ringing... I heard it just before the blast.'],['orvan','Aye. Felt it in my teeth.'],['me','There’s something else down there. Like a heartbeat.'],['orvan','The Stormheart, in the glowing ring. Strike it and the whole shot hits harder.']]]},
  2:{post:['bg_cavern',[['me','Bet you’re tired of teaching us the same lesson.'],['orvan','I said good morning to sleeping faces for a long time.'],['orvan','I rather like getting an answer.'],['me','Good morning, Orvan. Now, can I break the big one?']]]},
  3:{post:['bg_cavern',[['me','I broke it! There are pieces everywhere.'],['orvan','Aye. The last one nearly took my ear off.'],['me','Maybe you should step back.'],['orvan','Oh no. I’m your next opponent.']]]},
- 4:{pre:['bg_cavern',[['orvan','Beat me, and you’re ready to face your kin.'],['me','Last time I aimed at someone... the sky broke.'],['orvan','My crystals, little spark. Nothing breaks here but pride.'],['me','Then let’s see if your aim woke up, too.']]],
-    post:['bg_cavern',[['orvan','Well played, little spark. You’re ready for your kin.'],['me','When she wakes up... tell her I said good morning.'],['orvan','Aye. I’ll tell her.'],['orvan','Now go. Those worlds are waiting. I’ll keep the kettle warm.']]]}};
+ 4:{pre:['bg_cavern',[['orvan','Beat me, and you are ready for the other Storm Children.'],['me','The last time I aimed at someone, the sky broke.'],['orvan','These are my crystals. Nothing breaks here but pride.'],['me','Then don’t hold back, Orvan.']]],
+    post:['bg_cavern',[['orvan','Well played. You are ready for the others.'],['me','When she wakes up, tell her I said good morning.'],['orvan','Aye. I’ll tell her.'],['orvan','Now go. Those worlds are waiting. I’ll keep the kettle warm.']]]}};
 function G_seenPost(i){try{var s=JSON.parse(localStorage.getItem('cots-post2')||'{}');if(s[i])return true;s[i]=1;localStorage.setItem('cots-post2',JSON.stringify(s));}catch(e){}return false;}
 function art(k){var A=window.CAMP_ART||{};if((k==='bg_ruins'||k==='bg_cavern')&&A.bg_storm)return A.bg_storm;return A[k]||(k==='bg_storm'?(A.bg_ruins||''):'');}
 function bust(who){if(who==='me')return (typeof STORM_KIDS!=='undefined'&&STORM_KIDS[0])||'';return art(SPK[who].k);}
 function scene(def,done){if(window.ONLINE_BUSY&&ONLINE_BUSY())return;if(!def){done&&done();return;}hideAll();var k=0,lines=def[1],bg=art(def[0]),ws=def[2];
   function fin(){ovSc.onclick=null;ovSc.classList.remove('show');done&&done();}
   function show(){var l=lines[k],sp=SPK[l[0]],b=bust(l[0]);
-    ovSc.innerHTML='<div class="bg" style="background-image:url(\''+bg+'\')"></div><button class="skip">Skip scene</button>'+(b?'<img class="who '+sp.side+(sp.dark?' dark':'')+'" src="'+b+'">':'')+
+    var g=l[2]&&art(l[2][0]);ovSc.innerHTML='<div class="bg" style="background-image:url(\''+(g||bg)+'\')'+(g?';background-size:'+l[2][1]+';background-position:'+l[2][2]:'')+'"></div><button class="skip">Skip scene</button>'+(b?'<img class="who '+sp.side+(sp.dark?' dark':'')+'" src="'+b+'">':'')+
       '<div class="box"><div class="nm '+sp.side+'" style="--nc:'+sp.c+'">'+sp.n+'</div>'+l[1]+'<div class="tap2">TAP ▸</div></div>';
     /* 15-12: measure the text box only once the scene is visible (it measured 0 on the first line, so the box covered Orvan) */
     ovSc.classList.add('show');var bx=ovSc.querySelector('.box');function fit(){ovSc.style.setProperty('--box',(bx.offsetHeight+18+10)+'px');}fit();requestAnimationFrame(fit);setTimeout(fit,120);
@@ -5710,7 +5723,7 @@ pill();applyMatch();setInterval(pill,3000);setTimeout(function(){ensureClaim();i
  });
  ov.insertBefore(box,ov.firstChild);
  /* the painting is drawn with background-size:cover, top centre: the layers follow the same box */
- var fit=function(){var W=ov.clientWidth,H=ov.clientHeight;if(!W||!H)return;var k=(window.cnArtK&&cnArtK())||Math.max(W/SW,H/SH),w=SW*k,h=SH*k;box.style.width=w+'px';box.style.height=h+'px';box.style.left=((W-w)/2)+'px';};
+ var fit=function(){var W=ov.clientWidth,H=ov.clientHeight;if(!W||!H)return;var k=(window.cnArtK&&cnArtK())||Math.max(W/SW,H/SH),w=SW*k,h=SH*k;box.style.width=w+'px';box.style.height=h+'px';box.style.left=((W-w)/2)+'px';box.style.top=((window.cnArtT&&cnArtT())||0)+'px';};
  fit();window.addEventListener('resize',fit);setInterval(fit,800);
  /* logo sparks: a copy of the logo sparks that follows the logo image */
  var lg=document.getElementById('cnLogo'),lw=null;
@@ -5999,18 +6012,18 @@ var CN_TABICO={"shop": "img/cntabico-shop-492b4ce7.webp", "heroes": "img/cntabic
   +'@media (max-height:700px){html body #ovTitle #cnLogo{width:min(128px,36vw)!important;margin-top:50px!important}}';
  var vx=document.createElement('div');vx.id='cnVortex';vx.innerHTML='<div class="sq"><div class="r"></div></div>';
  var g=document.getElementById('cnGlow');if(g&&g.nextSibling)ov.insertBefore(vx,g.nextSibling);else ov.insertBefore(vx,ov.firstChild);
- var K=0;window.cnArtK=function(){return K||0;};
+ var K=0,KT=0;window.cnArtK=function(){return K||0;};window.cnArtT=function(){return KT;};
  var last='';
  function fit(){var W=ov.clientWidth,H=ov.clientHeight;if(!W||!H)return;
   var c=document.getElementById('bCamp'),tt=c&&c.offsetParent?(c.getBoundingClientRect().top-ov.getBoundingClientRect().top):H*0.75;
   var k=(tt-58)/VY;k=Math.max(W/SW,Math.min(k,H/SH));K=k;
-  var w=SW*k,h=SH*k,L=(W-w)/2;
+  var w=SW*k,h=SH*k,L=(W-w)/2,T=Math.min(0,Math.max(H*.8-h,tt-58-VY*k+(W/SW*VY>tt+80?62:0)));KT=T;/* 25-12: on a wide column (pc) the picture moves up, so the two children stand above the buttons */
   var tab=H-78,g0=Math.max(0,tt-8),img=(typeof TITLE_BG!=='undefined')?TITLE_BG:null;
   var sig=[W,H,Math.round(tt),img?1:0].join(',');
   if(sig!==last){last=sig;
    var grad='linear-gradient(180deg,rgba(5,11,36,0) 0px,rgba(5,11,36,0) '+g0+'px,rgba(5,11,36,.5) '+(tt+40)+'px,rgba(5,11,36,.9) '+tab+'px,#050b24 '+H+'px)';
-   st.textContent=base+(img?'html body #ovTitle#ovTitle{background:'+grad+',url('+img+') '+L.toFixed(1)+'px 0/'+w.toFixed(1)+'px '+h.toFixed(1)+'px no-repeat,#050b24!important}':'');}
-  var s=RX*2*k;vx.style.left=(L+(VX-RX)*k).toFixed(1)+'px';vx.style.top=((VY-RX)*k).toFixed(1)+'px';vx.style.width=s.toFixed(1)+'px';vx.style.height=s.toFixed(1)+'px';
+   st.textContent=base+(img?'html body #ovTitle#ovTitle{background:'+grad+',url('+img+') '+L.toFixed(1)+'px '+T.toFixed(1)+'px/'+w.toFixed(1)+'px '+h.toFixed(1)+'px no-repeat,#050b24!important}':'');}
+  var s=RX*2*k;vx.style.left=(L+(VX-RX)*k).toFixed(1)+'px';vx.style.top=(T+(VY-RX)*k).toFixed(1)+'px';vx.style.width=s.toFixed(1)+'px';vx.style.height=s.toFixed(1)+'px';
   var sq=vx.firstChild;sq.style.height=s.toFixed(1)+'px';sq.style.marginTop=(-s/2).toFixed(1)+'px';sq.style.transform='scaleY('+(RY/RX).toFixed(3)+')';}
  fit();window.addEventListener('resize',fit);setInterval(fit,700);var n=0,t=setInterval(function(){fit();if(++n>30)clearInterval(t);},80);
 })();
@@ -7110,7 +7123,7 @@ check();setInterval(check,1500);
 (function(){
 var K='cots-troph';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
-function get(){var o=null;try{o=JSON.parse(ls(K)||'null');}catch(e){}return o||{t:0,h:0,w:0,l:0,fl:0,hfl:0,ts:0};}
+function get(){var o=null;try{o=JSON.parse(ls(K)||'null');}catch(e){}if(!o||typeof o!=='object')o={};['t','h','w','l','fl','hfl','ts'].forEach(function(k){if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=0;});if(o.h<o.t)o.h=o.t;return o;}
 function put(o){ls(K,JSON.stringify(o));}
 var BANDS=[[0,'rookie','Rookie'],[100,'normal','Normal'],[250,'hard','Hard'],[500,'master','Master']];
 function band(t){var b=BANDS[0];BANDS.forEach(function(x){if(t>=x[0])b=x;});return b;}
@@ -9503,7 +9516,7 @@ window.WSG=(function(){
  '#cnPg_guild.ws .wsScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px));touch-action:pan-y;scrollbar-width:none}#cnPg_guild.ws .wsScroll::-webkit-scrollbar{display:none}',
  '.wsTitle{text-align:center;position:relative}.wsTitle h2{margin:0;font:400 27px/1.1 "Lilita One",system-ui;color:#ffe27a;text-shadow:0 2px 0 #3a1a00,0 0 16px #ff9a1a88}.wsTitle span{display:block;margin-top:2px;font:800 12.5px Nunito,system-ui;color:#d9d2ff}',
  'html body .wsTitle button{position:absolute!important;right:0;top:-2px;width:40px!important;height:40px!important;min-width:0!important;margin:0!important;padding:0!important;border-radius:14px!important;background:#1d1360cc!important;border:2px solid #6a4fe0!important;box-shadow:none!important}.wsTitle button svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
- '#cnPg_guild.ws .wsStage{height:min(206px,50vw);pointer-events:none}.wsHall .hp{position:absolute;left:0;top:0;width:100%;height:0;padding-top:223.06%/* 1606 : 720, Safari shrinks an aspect-ratio with a maximum height */}.wsHall .fl{position:absolute;z-index:1;top:25.9%;width:8.06%;height:8.66%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:3%;cursor:pointer;pointer-events:auto}.wsHall .fl.l{left:18.33%}.wsHall .fl.r{left:73.9%}.wsHall .fl canvas{position:relative;width:var(--cw)!important;height:var(--cw)!important;filter:drop-shadow(0 2px 3px #0008)}.wsHall .fl:before{content:"";position:absolute;inset:0;background:var(--gc);opacity:.8;mix-blend-mode:color}.wsHall .fl.l:before{clip-path:polygon(0 1.5%,100% 5%,100% 79%,52% 100%,0 79%)}.wsHall .fl.r:before{clip-path:polygon(0 5%,100% 1.5%,100% 79%,47.500% 100%,0 79%)}',
+ '#cnPg_guild.ws .wsStage{height:var(--st,min(206px,50vw));pointer-events:none}.wsHall .hp{position:absolute;left:0;top:0;width:100%;height:0;padding-top:223.06%/* 1606 : 720, Safari shrinks an aspect-ratio with a maximum height */}.wsHall .fl{position:absolute;z-index:1;top:25.9%;width:8.06%;height:8.66%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:3%;cursor:pointer;pointer-events:auto}.wsHall .fl.l{left:18.33%}.wsHall .fl.r{left:73.9%}.wsHall .fl canvas{position:relative;width:var(--cw)!important;height:var(--cw)!important;filter:drop-shadow(0 2px 3px #0008)}.wsHall .fl:before{content:"";position:absolute;inset:0;background:var(--gc);opacity:.8;mix-blend-mode:color}.wsHall .fl.l:before{clip-path:polygon(0 1.5%,100% 5%,100% 79%,52% 100%,0 79%)}.wsHall .fl.r:before{clip-path:polygon(0 5%,100% 1.5%,100% 79%,47.500% 100%,0 79%)}',
  'html body .wsGold{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%!important;max-width:420px;margin:0 auto 10px!important;padding:12px 18px!important;min-height:56px;border-radius:20px!important;border:3px solid #fff3b0!important;background:linear-gradient(#ffdf5a,#ff9d1c)!important;color:#2a1240!important;font:400 22px "Lilita One",system-ui!important;letter-spacing:.02em;box-shadow:0 5px 0 #8a4a00,0 0 22px #ffb84a66!important;text-shadow:none!important;cursor:pointer}html body .wsGold canvas{width:38px;height:38px;margin:-8px 0}html body .wsGold:active{transform:translateY(3px);box-shadow:0 2px 0 #8a4a00!important}',
  '.wsTabs{display:flex;gap:6px;margin:0 auto 10px;max-width:460px}html body .wsTabs button{flex:1;min-width:0!important;width:auto!important;margin:0!important;padding:9px 4px!important;min-height:42px;border-radius:14px!important;font:400 14.5px "Lilita One",system-ui!important;background:#17104acc!important;color:#c9c3ff!important;border:2px solid #5b3fd0!important;box-shadow:none!important;text-shadow:none!important}html body .wsTabs button.on{background:#ffd23a!important;color:#2a1240!important;border-color:#fff3b0!important}',
  '.wsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:760px;margin:0 auto}',
@@ -9571,7 +9584,7 @@ window.WSG=(function(){
  /* the hall behind the page: one element that is kept, so the picture does not blink. It starts just below the tabs, however tall the top of the phone or the name is (126 = bottom of the tabs without an island) */
  var HL=null;function hall(sc,U){if(!HL){HL=document.createElement('div');HL.className='wsHall';HL.innerHTML='<div class="hp"><div class="fl l"></div><div class="fl r"></div></div>';HL.querySelectorAll('.fl').forEach(function(f){f.onclick=GCU.crest;});}
   sc.insertBefore(HL,sc.firstChild);var iw=Math.max(pg.clientWidth||400,430),k=U.e+iw;if(HL._k!==k){HL._k=k;HL.querySelectorAll('.fl').forEach(function(f){f.style.setProperty('--cw',Math.round(iw*0.078)+'px');f.style.setProperty('--gc',CREST.PL[CREST.dec(U.e).c][1]);f.innerHTML='';f.appendChild(CREST.cv(U.e,Math.round(iw*0.078)));});}
-  function put(){var tb=sc.querySelector('.wsTabs');if(tb)pg.style.setProperty('--by',(-96+Math.max(0,tb.offsetTop+tb.offsetHeight-126))+'px');}put();try{document.fonts&&document.fonts.status!=='loaded'&&document.fonts.ready.then(put);}catch(e){}}
+  function put(){var tb=sc.querySelector('.wsTabs');var q=Math.max(1,sc.clientWidth/430);if(q>1)pg.style.setProperty('--st',Math.round(206*q)+'px');else pg.style.removeProperty('--st');if(tb)pg.style.setProperty('--by',Math.round(126-222*q+Math.max(0,tb.offsetTop+tb.offsetHeight-126))+'px');}put();try{document.fonts&&document.fonts.status!=='loaded'&&document.fonts.ready.then(put);}catch(e){}}
  function render(){if(!pg)return;WSM.fresh();pg.classList.add('ws');GCU.index();var U=GCU.ours(),g=guild(),d=WSM.db(),H=house(),NT=window.WSN?WSN.N:{st:'off',maps:[],rivals:[]},on=NT.st==='in',me=mine(),li=NT.rivals.concat(links()),got=H.reduce(function(a,M){return a+((d.done[M.id]||{}).m||0);},0);
   pg.innerHTML='<div class="wsScroll"><div class="wsTitle gc"><div class="hd"><h2>'+esc(gName(U))+'</h2></div><span>'+(on?NT.members.length+(NT.members.length===1?' member':' members')+' · build, prove, defend':'Guild Workshop · build it, prove it, defend it')+'</span><button class="q" aria-label="How it works">?</button></div><div class="wsTabs"><button data-t="gates">Storm gates</button><button data-t="mine">My guild</button><button data-t="links">Challenges'+(li.length?' '+li.length:'')+'</button></div><div class="wsStage"></div><button class="wsGold bld"><span>Build a map</span></button><div class="bd"></div></div>';
   var sc=pg.querySelector('.wsScroll');sc.scrollTop=pg._st||0;function dk(){pg._st=sc.scrollTop;pg.style.setProperty('--dk',Math.min(0.86,sc.scrollTop/230));}sc.onscroll=dk;
@@ -9662,7 +9675,7 @@ window.WSG=(function(){
 <!-- AI rivals, 23-12: 60 fixed rivals, their brain, the league and 30 more portraits. Everything is in the folder rivals/. Other builds: keep this line. -->
 <script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js?v=2"></script>
 <!-- Storm Map, 23-12: the worlds after Chapter 1. Everything is in the folder worlds/. Other builds: keep this line. -->
-<script src="worlds/worlds_data.js?v=4"></script><script src="worlds/worlds_gl.js"></script><script src="worlds/worlds.js?v=4"></script><script src="worlds/stories_data.js?v=4"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js?v=5"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js"></script>
+<script src="worlds/worlds_data.js?v=5"></script><script src="worlds/worlds_gl.js"></script><script src="worlds/worlds.js?v=5"></script><script src="worlds/stories_data.js?v=5"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js?v=6"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js?v=2"></script>
 <!-- 24-12: Battle finds a real player first, your Battle team on the Heroes page, profile plate (David). Other builds: keep this line after rivals and worlds. -->
 <script src="match_cn.js?v=4"></script>
 <!-- hero levels, Storm Cores and packs, 24-12-2026 (Jeffrey) -->

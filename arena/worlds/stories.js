@@ -16,7 +16,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
 function load() { try { var o = JSON.parse(localStorage.getItem(K) || '{}'); return fresh(o && typeof o === 'object' && !Array.isArray(o) ? o : {}); } catch (e) { return fresh({}); } }
 /* 24-12: the talks were written anew. What you still have to play is told again in the new words */
-function fresh(o) { if ((o.v | 0) >= 2) return o; o.v = 2; var a = o.w && typeof o.w === 'object' ? o.w : {}; Object.keys(a).forEach(function (k) { var w = a[k], n = w && w.n | 0; if (!w || !w.s || n >= 5) return; if (!n) delete w.s.a; if (n === 1) delete w.s.p; for (var i = Math.max(1, n); i < 5; i++) delete w.s['q' + i]; }); return o; }
+function fresh(o) { if ((o.v | 0) >= 3) return o; o.v = 3; var a = o.w && typeof o.w === 'object' ? o.w : {}; Object.keys(a).forEach(function (k) { var w = a[k], n = w && w.n | 0; if (!w || !w.s || n >= 5) return; if (!n) delete w.s.a; if (n === 1) delete w.s.p; for (var i = Math.max(1, n); i < 5; i++) delete w.s['q' + i]; }); return o; }
 var P = load();
 function save() { P.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(P)); } catch (e) {} }
 function W(id) { P.w = P.w || {}; var w = P.w[id] || (P.w[id] = {}); w.n = Math.max(0, Math.min(5, w.n | 0)); ['st', 'f', 's'].forEach(function (k) { if (!w[k] || typeof w[k] !== 'object' || Array.isArray(w[k])) w[k] = {}; }); return w; } /* objects, not lists: the cloud save combines two phones key by key */
@@ -24,7 +24,9 @@ function world(id) { return WD.worlds.filter(function (w) { return w.id === id; 
 function open9() { try { return localStorage.getItem('cots-open-all') === '1'; } catch (e) { return false; } }
 /* which world has to be helped first (null = come in) */
 function needs(id) { if (open9()) return null; var o = S.order, i = o.indexOf(id), n = i < 0 ? o.length : i; for (var k = 0; k < n; k++) if (!CW.healed(o[k])) return o[k]; return null; }
-/* the world Orvan points at: David's order first, then the one you already started, then the rest */
+/* the world where you are busy ('' = none: since 25-12 every world is open and nobody tells you where to go) */
+function busy() { var a = WD.worlds.filter(function (w) { return S.worlds[w.id] && !CW.healed(w.id) && W(w.id).n > 0; }).sort(function (a, b) { return W(b.id).n - W(a.id).n; }); return a[0] ? a[0].id : ''; }
+/* one world to name when a hero is missing: the order in stories_data.js first, then the one you already started, then the rest */
 function next() { var all = WD.worlds.map(function (w) { return w.id; }).filter(function (id) { return S.worlds[id] && !CW.healed(id); }), a = S.order.filter(function (id) { return all.indexOf(id) >= 0; });
   if (a.length) return a[0]; var b = all.filter(function (id) { return W(id).n > 0; }); return b[0] || all[0] || ''; }
 /* the other Storm Child of a story is one of the fixed rivals of Battle (same portrait, own colours): then he has that name everywhere */
@@ -124,9 +126,11 @@ function wait(id, nd) { var d = world(id), f = world(nd); LAY.onclick = null;
   A().innerHTML = '<img class="her l" alt="" src="' + heroImg(id) + '"><div class="bx"><div class="say" style="--c:' + d.col + '"><div class="nm l">' + esc(d.hero) + '</div>Not yet, Storm Child. ' + esc(f.name) + ' is worse off than we are. Go there first.</div><div class="row"><button class="go2" id="csBack">Look around</button><button class="go" id="csTo">Fly to ' + esc(f.name) + '</button></div></div>'; fit();
   $('csBack').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.go('sys'); }; $('csTo').onclick = function (e) { e.stopPropagation(); API.snd.tap(); API.fly(nd); }; }
 
+/* a line with a third word belongs to one case: 'magma' = he already travels with you, '-magma' = he does not */
+function fits(l) { return !l[2] || (l[2].charAt(0) === '-' ? !CW.healed(l[2].slice(1)) : !!CW.healed(l[2])); }
 /* speech: the hero stands left and you right; when the other Storm Child is there, your side stands left and he stands right.
    v = a voice: somebody you hear but do not see yet. With pic the people are already in the picture. */
-function scene(id, lines, done, o) { o = o || {}; LAY.classList.remove('csOnPath'); var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
+function scene(id, lines, done, o) { o = o || {}; lines = (lines || []).filter(fits); LAY.classList.remove('csOnPath'); var d = world(id), sd = S.worlds[id], i = 0, slot = {}, a = A(); if (!lines || !lines.length) { done && done(); return; }
   var duo = lines.some(function (l) { return l[0] === 'r'; });
   var WHO = { h: { n: d.hero, c: d.col, im: heroImg(id), s: 'l' }, r: { n: rname(id), c: '#c9a8ff', im: kid(sd.rival.id), s: 'r', k: 1 }, y: { n: 'You', c: '#7fe6ff', im: me(), s: duo ? 'l' : 'r', k: 1 }, v: { n: 'A voice', c: '#c9a8ff', im: '', s: 'r' } };
   a.innerHTML = '<div class="csCast' + (o.pic ? ' pic' : '') + '"></div><div class="bx"><div class="say"></div><button class="csSkip">Skip</button><button class="csPrev" aria-label="One line back">Back</button></div>'; var cast = a.querySelector('.csCast'), box = a.querySelector('.say'), prev = a.querySelector('.csPrev');
@@ -192,10 +196,10 @@ var JOIN = {
   doctor: ['Heals a little with every crystal.', 'Pills that make you stronger for the whole match.', 'Heals you with the damage you do.'] };
 function join(id) { var d = world(id), h = heroById(id), j = JOIN[id] || ['', '', ''], n = next(), f = n && world(n); LAY.onclick = null; snd(function () { AU.win(); }); setTimeout(function () { snd(function () { heroSay(h, 'ulti'); }); }, 500);
   A().innerHTML = '<div class="csJoin"><div class="ray"></div><div class="who"><img alt="" src="' + heroImg(id) + '"></div><h2>' + esc(d.hero) + ' joins you!</h2><p>At your side in every Battle.</p><ul><li><b>Ball</b><span>' + esc(j[0]) + '</span></li><li><b>Map</b><span>' + esc(j[1]) + '</span></li><li><b>Ultimate</b><span>' + esc(j[2]) + '</span></li></ul><div class="row"><button class="go" id="csOn">Into the storm</button></div></div>';
-  $('csOn').onclick = function (e) { e.stopPropagation(); API.snd.tap(); A().innerHTML = ''; friends(); point(); API.go('sys'); setTimeout(function () { if (f && S.order.indexOf(id) >= 0 && S.order.indexOf(n) < 0) return API.hint('Now you choose the way', 'Every world is open to you.', 7000); API.hint(f ? 'Orvan points at ' + f.name : 'The storm is quiet tonight.', f ? d.name + ' can breathe again.' : 'You helped them all.', 6000); }, 1200); }; }
+  $('csOn').onclick = function (e) { e.stopPropagation(); API.snd.tap(); A().innerHTML = ''; friends(); point(); API.go('sys'); setTimeout(function () { API.hint(f ? d.name + ' can breathe again.' : 'The storm is quiet tonight.', f ? 'Where to next? Every world is open.' : 'You helped them all.', 6000); }, 1200); }; }
 
 /* ---------- Storm Map: friends, the next world, Orvan ---------- */
-function point() { WD.beacon = next(); }
+function point() { WD.beacon = busy(); }
 function friends() { var r = $('ovWorlds'); if (!r) return; var b = $('csWith'); if (!b) { b = document.createElement('div'); b.id = 'csWith'; r.appendChild(b); } b.innerHTML = WD.worlds.filter(function (w) { return S.worlds[w.id] && CW.healed(w.id); }).map(function (w) { return '<img alt="' + esc(w.hero) + '" src="' + ball(w.id) + '">'; }).join(''); }
 var _open = CW.open; CW.open = function (o) { P = load(); point(); var r = _open.call(CW, o); point(); friends(); return r; };
 function orvan() { if (!next()) return 'It is quiet tonight. Don\'t worry. It never lasts.'; var s = P.last && S.worlds[P.last]; return s && s.orvan || ''; }
@@ -359,7 +363,7 @@ window.addEventListener('resize', function () { if (!chip.classList.contains('hi
 window.COTS_STORIES = { land: land, orvan: orvan, next: next, needs: needs, begin: begin, back: back, state: function () { return P; }, world: W, need: need, goal: goal, st: st, value: value, open9: open9,
   owns: function (id) { return id === 'spark' || open9() || CW.healed(id); }, count: function () { return open9() ? 9 : WD.worlds.filter(function (w) { return S.worlds[w.id] && CW.healed(w.id); }).length; },
   /* one line under the Campaign button */
-  label: function () { var n = next(); return n ? world(n).name : 'Storm Map'; }, /* only the name: longer texts are cut off on the button */
+  label: function () { var n = busy(); return n ? world(n).name : 'Storm Map'; }, /* only the name: longer texts are cut off on the button */
   reset: function () { P = fresh({}); save(); WD.worlds.forEach(function (w) { CW.heal(w.id, false); }); },
   _sim: function (v) { SIM = v; }, _seed: SEED, _path: path, _join: join, _scene: scene, _ending: ending, _live: live, _settle: settle };
 })();

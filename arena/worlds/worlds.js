@@ -37,7 +37,7 @@ function pic(k, src) { if (IM[k]) return IM[k]; var im = new Image(), u = null; 
   if (window.fetch && !/^data:/.test(src)) fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { im.src = u = URL.createObjectURL(b); }).catch(function () { im.src = src; }); else im.src = src; return im; }
 function img(k, src) { if (IM[k]) return IM[k]; var im = new Image(); im.onload = function () { im.ok = true; }; im.src = src; IM[k] = im; return im; }
 function heroSrc(id) { try { if (window.HERO_FULL && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h_' + id + '.webp'; }
-function loadArt() { pic('storm', BASE + 'p_storm.webp'); img('orvic', BASE + 'orvic.jpg'); W.forEach(function (w) { pic('p' + w.d.id, BASE + 'p_' + w.d.id + '.webp'); img('h' + w.d.id, heroSrc(w.d.id)); }); }
+function loadArt() { pic('storm', BASE + 'p_storm.webp'); W.forEach(function (w) { pic('p' + w.d.id, BASE + 'p_' + w.d.id + '.webp'); img('h' + w.d.id, heroSrc(w.d.id)); }); }
 var GLOW = {};
 function glow(col) { if (GLOW[col]) return GLOW[col]; var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.35, rgba(col, 0.42)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); c._glow = col; return GLOW[col] = c; }
@@ -161,7 +161,7 @@ function blast() {
   if (!REDUCE && el.wmFlash.animate) el.wmFlash.animate([{ opacity: 0.5 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
   shards = shards.filter(function (s) { return !s.inn; });
   W.forEach(function (w) { w.lit = 0; for (var i = 0; i < 9; i++) shards.push({ w: w, t: -i * 0.035, dur: rnd(0.75, 1.0) * (0.55 + w.r / 11), off: rnd(-0.5, 0.5), h: rnd(0.5, 2.2), s: rnd(0.07, 0.17), rot: rnd(0, 6), rv: rnd(-7, 7), inn: false }); });
-  if (mode === 'intro') setTimeout(function () { if (mode === 'intro') { ST.intro = 1; save(); go('sys'); hint('Spin the storm', 'Orvan would start with ' + bn() + '.', 7000); } }, 900);
+  if (mode === 'intro') setTimeout(function () { if (mode === 'intro') { ST.intro = 1; save(); go('sys'); hint('Spin the storm', 'Every world is open. Tap one to fly there.', 7000); } }, 900);
 }
 function bolt(x0, y0, x1, y1, w, col, life) { var pts = [[x0, y0]], n = 9, i, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; for (i = 1; i < n; i++) { var k = i / n, o = (Math.random() - 0.5) * l * 0.2 * Math.sin(k * Math.PI); pts.push([x0 + dx * k - dy / l * o, y0 + dy * k + dx / l * o]); } pts.push([x1, y1]); bolts.push({ p: pts, w: w, c: col, t: 0, l: life || 0.28 }); }
 
@@ -227,12 +227,7 @@ function tethers() { W.forEach(function (w) { if (!ST.healed[w.d.id] || w.z < 0.
   for (var i = 0; i < 3; i++) { var k = (now * 0.25 + i / 3) % 1, u = 1 - k, px = u * u * w.sx + 2 * u * k * mx + k * k * SP.sx, py = u * u * w.sy + 2 * u * k * my + k * k * SP.sy; x.drawImage(glow('#ffe08a'), px - 7, py - 7, 14, 14); } x.globalCompositeOperation = 'source-over'; x.restore(); }); }
 function beacon(w, back) { if (!w || ST.healed[w.d.id] || mode !== 'sys' || w.lit < 0.9) return; var i, k, r = w.sr, tl = 0.24 + 0.5 * Math.sin(C.p); function ring(a, b) { for (i = 0; i < 3; i++) { k = (now * 0.42 + i / 3) % 1; x.globalAlpha = (1 - k) * 0.9; x.lineWidth = Math.max(1.5, r * 0.09 * (1 - k)); x.strokeStyle = '#ffe27a'; x.beginPath(); x.ellipse(w.sx, w.sy + r * 0.12, r * (1.18 + k * 1.05), r * (1.18 + k * 1.05) * tl, 0, a, b); x.stroke(); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   if (back) ring(Math.PI, TAU); else ring(0, Math.PI); }
-/* Orvan points: his face in a bubble above the world he suggests first */
-var OB = null;
-function pointer() { ORV = null; if (mode !== 'sys') return; var im = IM.orvic, r = clamp(SP.sr * 0.27, 20, 34), X = SP.sx + SP.sr * 0.98 + r * 0.7, Y = SP.sy - SP.sr * 0.74 + Math.sin(now * 2) * 3; ORV = { x: X, y: Y, r: r + 8 };
-  if (!OB || OB._d !== DPR || OB._i !== !!(im && im.ok)) { var c = document.createElement('canvas'), y = c.getContext('2d'), R = 34, z = DPR; c.width = 112 * z; c.height = 84 * z; y.setTransform(z, 0, 0, z, 68 * z, 42 * z); y.fillStyle = '#ffd23a'; y.strokeStyle = 'rgba(11,7,38,.55)'; y.lineWidth = 6; y.beginPath(); y.arc(0, 0, R + 3, 0, TAU); y.stroke(); y.beginPath(); y.moveTo(-R * 0.55, -R * 0.55); y.lineTo(-R * 1.75, R * 0.62); y.lineTo(-R * 0.1, R * 0.95); y.closePath(); y.fill(); y.beginPath(); y.arc(0, 0, R + 3, 0, TAU); y.fill(); if (im && im.ok) { y.save(); y.beginPath(); y.arc(0, 0, R, 0, TAU); y.clip(); y.drawImage(im, -R, -R, R * 2, R * 2); y.restore(); } c._d = DPR; c._i = !!(im && im.ok); OB = c; }
-  var k = r / 34; x.globalAlpha = 1; x.drawImage(OB, X - 68 * k, Y - 42 * k, 112 * k, 84 * k); }
-var LB = [], ORV = null;
+var LB = [];
 function labels() { if (mode !== 'sys') return; LB = []; W.slice().sort(function (a, b) { return a.z - b.z; }).forEach(label); }
 /* names are drawn once and then reused: outlined letters are slow to draw again every frame */
 var NM = {}, fontOk = false, fontT = 0;
@@ -290,7 +285,7 @@ function render(dt) {
     /* the small things go into one batch: behind each world, in front of it, far away, and on top of everything */
     x = gl.pen; x.begin(); var far = [0, 0], i0; function span(f) { i0 = x.mark(); f(); return [i0, x.mark()]; }
     if (gl.bench.no2 !== 1) { if (mode === 'sys' || mode === 'intro') far = span(tethers); list.forEach(function (l) { var w = l.w; if (!w || w.z < 0.3 || w.sr < 1 || w.fade < 0.5) return; var solo = !foc || sel === w; l.back = span(function () { if (w === bw) beacon(w, true); if (solo && K.indexOf('p') < 0) living(w, false, w.sr, ease(w.lit)); }); l.front = span(function () { if (solo && K.indexOf('p') < 0) living(w, true, w.sr, ease(w.lit)); if (w === bw) beacon(w, false); if (solo) unrest(w); }); }); }
-    var top = span(function () { if (gl.bench.no2 === 1) return; if (K.indexOf('d') < 0) dust(); drawStorm(); drawShards(dt); drawBolts(dt); W.forEach(function (w) { if (w.hp || sel === w) hero(w, dt); }); if (K.indexOf('l') < 0) labels(); if (K.indexOf('o') < 0) pointer(); }); x = real;
+    var top = span(function () { if (gl.bench.no2 === 1) return; if (K.indexOf('d') < 0) dust(); drawStorm(); drawShards(dt); drawBolts(dt); W.forEach(function (w) { if (w.hp || sel === w) hero(w, dt); }); if (K.indexOf('l') < 0) labels(); }); x = real;
     gl.draw({ w: Wd, h: H, dpr: DPR * G3, scale: glS, p: C.p, ex: C.x, ey: C.y + C.d * Math.sin(C.p), ez: C.z + C.d * Math.cos(C.p), F: F, cx: C.cx, cy: C.cy, shx: sx, shy: sy, t: REDUCE ? 3 : now, spin: spin + sway, shockR: shock.r, shockA: shock.a, charge: REDUCE ? charge * 0.3 : charge, gold: calm, high: 1, dim: dimZ, near: mode === 'focus' ? 0.6 : 1, tx: C.x, tz: C.z, clear: roomy, tint: tint, f0: [L[0].x, L[0].z, REDUCE ? 0 : L[0].a], f1: [L[1].x, L[1].z, REDUCE ? 0 : L[1].a], far: far, near2: top, planets: list }); if (gl.lost) { gl = null; noGL = true; } }
   /* the plain canvas is only needed for devices without 3D */
   var busy = !gl; if (busy || dirty) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, Wd, H); } if (busy !== dirty) cv.style.visibility = busy ? '' : 'hidden'; dirty = busy;
@@ -300,7 +295,7 @@ function render(dt) {
 var dirty = true;
 function flat(dt, sx, sy) { x.fillStyle = '#0b0530'; x.fillRect(0, 0, Wd, H); for (var i = 0; i < 90; i++) { var r = 1.6 + i * 0.07, a = i * 0.42 - spin * -1 + now * 0.01, p = proj(Math.cos(a) * r, 0, Math.sin(a) * r); if (p.z < 0.4) continue; var pw = 1.9 * p.k; x.globalAlpha = 0.5; x.drawImage(puff(), p.x - pw, p.y - pw / 3, pw * 2, pw * 0.7); } x.globalAlpha = 1;
   x.translate(sx, sy); dust(); if (mode === 'sys' || mode === 'intro') tethers(); var bw = W.filter(function (w) { return w.d.id === D.beacon; })[0], all = W.slice(); all.push(SP); all.sort(function (a, b) { return b.z - a.z; });
-  all.forEach(function (w) { if (w === SP) drawStorm(); else { if (w === bw) { outside([w]); beacon(w, true); x.restore(); beacon(w, false); } drawPlanet(w); } }); drawShards(dt); drawBolts(dt); labels(); pointer(); x.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  all.forEach(function (w) { if (w === SP) drawStorm(); else { if (w === bw) { outside([w]); beacon(w, true); x.restore(); beacon(w, false); } drawPlanet(w); } }); drawShards(dt); drawBolts(dt); labels(); x.setTransform(DPR, 0, 0, DPR, 0, 0); }
 /* screens of 120 or 144 Hz: every second refresh, always the same rhythm. An uneven rhythm looks like lag even at a high number */
 var vs = 0.0167, vT = 0, div = 1, tk = 0;
 function beatOK(ts) { var g = (ts - vT) / 1000; vT = ts; if (g > 0.003 && g < 0.03) vs = g < vs ? vs * 0.8 + g * 0.2 : vs * 0.995 + g * 0.005; var want = vs < 0.0092 ? Math.max(2, Math.round(0.0162 / vs)) : 1; if (div < want) div = want; /* by the clock, not by counting: a late picture is never followed by an extra wait */ if (ts - tk < (div - 0.5) * vs * 1000) return false; tk = ts; return true; }
@@ -327,7 +322,6 @@ function go(m, w, fast) {
   if (m === 'land') { ST.seen = ST.seen || {}; ST.seen[sel.d.id] = 1; save(); openLand(sel, fast); }
   root.classList.toggle('cine', m === 'intro'); root.dataset.m = m;
 }
-function bn() { var b = D.worlds.filter(function (w) { return w.id === D.beacon; })[0]; return b ? b.name : 'any world'; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function canPlay(w) { return !!(w.d.chapter && typeof w.d.chapter === 'function') && D.order.every(function (id) { return id === w.d.id || ST.healed[id] || D.order.indexOf(id) > D.order.indexOf(w.d.id) && D.order.indexOf(w.d.id) >= 0; }); }
 function card(w) { var d = w.d; el.wmCard.style.setProperty('--c', d.col);
@@ -365,7 +359,7 @@ function ground(first) { mode = 'ground'; root.dataset.m = 'ground'; sel = null;
 
 /* ---------- fingers, mouse, keys ---------- */
 var ptr = { m: {}, n: 0, drag: false }, acc = 0;
-function hit(px, py) { if (mode === 'sys' && ORV && Math.hypot(px - ORV.x, py - ORV.y) < ORV.r) return SP; var b = null, bd = 1e9; W.forEach(function (w) { if (w.lit < 0.5 || w.z < 0.3 || w.fade < 0.5) return; var d = Math.hypot(px - w.sx, py - w.sy) - Math.max(w.sr * 1.15, 28); if (d < 0 && (b === null || w.z < b.z)) { b = w; bd = d; } }); if (mode === 'sys' || mode === 'intro') { var s = Math.hypot(px - SP.sx, py - SP.sy); if (s < SP.sr * 1.1 && (!b || b.z > SP.z)) return SP; } return b; }
+function hit(px, py) { var b = null, bd = 1e9; W.forEach(function (w) { if (w.lit < 0.5 || w.z < 0.3 || w.fade < 0.5) return; var d = Math.hypot(px - w.sx, py - w.sy) - Math.max(w.sr * 1.15, 28); if (d < 0 && (b === null || w.z < b.z)) { b = w; bd = d; } }); if (mode === 'sys' || mode === 'intro') { var s = Math.hypot(px - SP.sx, py - SP.sy); if (s < SP.sr * 1.1 && (!b || b.z > SP.z)) return SP; } return b; }
 function zoomBy(f, px, py) { if (mode === 'sys') { zoom *= f; if (zoom > 1.75) { var w = hit(px, py), best = null; if (w === SP) { zoom = 1; ground(false); return; } if (!w) { W.forEach(function (q) { var d = Math.hypot(q.sx - px, q.sy - py); if (!best || d < best.d) best = { d: d, w: q }; }); w = best.w; } zoom = 1; go('focus', w); } zoom = clamp(zoom, 0.6, 1.8); }
   else if (mode === 'focus') { acc += Math.log(f); if (acc < -0.28) go('sys'); else if (acc > 0.42) go('land', sel); }
   else if (mode === 'land') { acc += Math.log(f); if (acc < -0.28) go('focus', sel); } }
