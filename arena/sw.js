@@ -1,4 +1,4 @@
-/* Children of the Storm service worker v3 (25-12): never hand out an old copy of the game.
+/* Children of the Storm service worker v4 (1-1-27: messages on the phone, at the end of this file) (25-12): never hand out an old copy of the game.
    - 25-12: the first visit is never reloaded (there is no older version to replace; on slow phones the game started twice), and pictures in img/ carry a fingerprint in their name, so a saved one is used without asking the server.
    - Opening the game always asks the server for the newest file (a quick 'did it change?' check, so it opens faster).
    - Exactly one saved copy is kept, used only when there is no internet.
@@ -24,3 +24,8 @@ self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||r
   if(/\/img\/[a-z0-9-]+-[0-9a-f]{8}\.[a-z]+$/.test(u.pathname)){e.respondWith(caches.match(u.href).then(function(o){return o||fetch(r.url,{credentials:'same-origin'}).then(function(x){if(x.ok){var k=x.clone();e.waitUntil(caches.open(C).then(function(c){return c.put(u.href,k);}).catch(function(){}));}return x;});}));return;}
   e.respondWith(fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(function(x){if(x.ok){var k=x.clone(),key=u.origin+u.pathname;e.waitUntil(caches.open(C).then(function(c){return c.put(key,k);}).catch(function(){}));}return x;})
     .catch(function(){return caches.match(u.origin+u.pathname).then(function(o){return o||Response.error();});}));});
+/* 1-1-27: a message from arena/tools/push, only for players who said yes in the game. While somebody is playing nothing pops up. */
+self.addEventListener('push',function(e){var d={};try{d=e.data.json();}catch(x){}var go=d.go==='pack'?'pack':'daily';
+  e.waitUntil(self.registration.showNotification(String(d.t||'Children of the Storm').slice(0,80),{body:String(d.b||'').slice(0,160),tag:'cots-'+go,icon:'icon-192.png',badge:'icon-192.png',data:{go:go}}));});
+self.addEventListener('notificationclick',function(e){e.notification.close();var go=(e.notification.data||{}).go;
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){for(var i=0;i<l.length;i++)if(isGame(new URL(l[i].url))&&'focus' in l[i])return l[i].focus().then(function(c){(c||l[i]).postMessage({cotsGo:go});});return self.clients.openWindow(HOME+(go==='daily'||go==='pack'?'?go='+go:''));}));});

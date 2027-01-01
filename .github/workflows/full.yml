@@ -21,6 +21,17 @@ jobs:
       - run: pip install -q playwright
       - run: python3 arena/tools/levels/levels_test.py rules
       - run: python3 arena/tools/levels/levels_test.py account
+  shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ["levels/shop_test.py", "levels/season_test.py", "play/second_shot.py", "play/map_scale.py", "push/test_send.py"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright cryptography
+      - run: python3 arena/tools/${{ matrix.what }}
   play:
     runs-on: ubuntu-latest
     timeout-minutes: 20

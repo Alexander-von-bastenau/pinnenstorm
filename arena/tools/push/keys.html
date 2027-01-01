@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Keys for messages · Children of the Storm</title>
+<style>body{margin:0;background:#120a40;color:#fff;font:17px/1.5 system-ui;padding:24px;max-width:640px;margin:auto}h1{font-size:26px}button{font:700 17px system-ui;padding:12px 18px;border-radius:14px;border:0;background:#ffc23a;color:#231040;cursor:pointer}textarea{width:100%;box-sizing:border-box;height:92px;border-radius:12px;padding:10px;font:13px monospace;background:#0b0633;color:#bfefff;border:2px solid #5b46c8}.s{border-color:#ff8aa4}li{margin:0 0 16px}[hidden]{display:none}</style>
+<h1>Keys for messages on the phone</h1><p>This page makes two keys on this computer. Nothing is sent anywhere.</p><button id="go">Make the keys</button>
+<ol id="o" hidden><li><b>Secret.</b> Only for GitHub: Settings, Secrets and variables, Actions, New repository secret. Name: <b>COTS_PUSH_KEY</b>. Never put this in a chat, a mail or a file.<br><textarea class="s" id="a" readonly></textarea><button data-c="a">Copy the secret</button></li>
+<li><b>Public.</b> Give this one to Claude. It may be seen by everybody.<br><textarea id="b" readonly></textarea><button data-c="b">Copy the public part</button></li></ol><p>Close this page when both are copied. Made a mistake? Make new keys and do both steps again.</p>
+<script>
+const $=i=>document.getElementById(i),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('go').onclick=async()=>{const S=crypto.subtle,P={name:'ECDH',namedCurve:'P-256'},one=async()=>{const k=await S.generateKey(P,true,['deriveBits']),j=await S.exportKey('jwk',k.privateKey);return{s:j.d,p:b64(await S.exportKey('raw',k.publicKey))}};const v=await one(),b=await one();
+$('a').value=JSON.stringify({v:v.s,b:b.s});$('b').value=JSON.stringify({v:v.p,b:b.p});$('o').hidden=false};
+document.onclick=async e=>{const c=e.target.dataset.c;if(c){await navigator.clipboard.writeText($(c).value);e.target.textContent='Copied'}};
+</script></html>

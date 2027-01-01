@@ -31,7 +31,7 @@ function next() { var all = WD.worlds.map(function (w) { return w.id; }).filter(
   if (a.length) return a[0]; var b = all.filter(function (id) { return W(id).n > 0; }); return b[0] || all[0] || ''; }
 /* the other Storm Child of a story is one of the fixed rivals of Battle (same portrait, own colours): then he has that name everywhere */
 function rname(id) { var r = S.worlds[id].rival, x = (window.RIVALS || []).filter(function (q) { var a = q.av || {}; return a.k === r.id && !a.hc && !a.ec && !a.cc; })[0]; return x ? x.n : r.name; }
-function heroImg(id) { try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h_' + id + '.webp'; }
+function heroImg(id) { try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h2_' + id + '.webp'; }
 function ball(id) { return (typeof BALL_V4_ICON !== 'undefined' && BALL_V4_ICON[id]) || (typeof BALL_IMG !== 'undefined' && BALL_IMG[id]) || ''; }
 function kid(id) { return 'kids/' + id + '.webp'; }
 function me() { try { if (KIDIMG[0] && KIDIMG[0].src) return KIDIMG[0].src; } catch (e) {} return (typeof STORM_KIDS !== 'undefined' && STORM_KIDS[0]) || ''; }
@@ -224,7 +224,7 @@ function begin(id, i) { var sd = S.worlds[id], l = sd.levels[i], d = world(id), 
   ['FX3', 'VINES', 'parts', 'floats', 'RINGS'].forEach(function (k) { if (Array.isArray(window[k])) window[k].length = 0; }); /* no ice or fire of the last step on a fresh board */
   var t = { w: id, n: i, l: l, kind: l.kind, duel: duel, need: need(id, i), one: l.one ? 1 : 0, ult: l.one ? 1 : 0, tot: 0, best: 0, cur: 0, tk: null, mk: null, ez: ez, res: -1, t0: NOW };
   G.ranked = null; G.camp = { i: -1, daily: 1, st: t, rv: duel ? (l.kind === 'hero' ? 'st_h_' + id : 'st_k_' + sd.rival.id) : 'st_crystal' };
-  CAMP_ART[G.camp.rv] = CAMP_ART[G.camp.rv] || (duel ? (l.kind === 'hero' ? BASE + 'r_' + id + '.webp' : kid(sd.rival.id)) : BASE + 'crystal.webp');
+  CAMP_ART[G.camp.rv] = CAMP_ART[G.camp.rv] || (duel ? (l.kind === 'hero' ? BASE + 'r2_' + id + '.webp' : kid(sd.rival.id)) : BASE + 'crystal.webp');
   G.names = ['You', duel ? (l.kind === 'hero' ? d.hero : rname(id)) : l.unit]; var HP = 80000;
   G.hp = [HP, HP]; G.mx = [HP, HP];
   if (duel) { var e = [1, 0.92, 0.84, 0.76][ez], h2 = Math.round(l.hp * e / 1000) * 1000; G.hp[1] = G.mx[1] = h2; G.camp.k = [1, l.k * [1, 0.88, 0.76, 0.64][ez]]; }

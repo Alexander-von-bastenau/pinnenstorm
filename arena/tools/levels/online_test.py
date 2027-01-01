@@ -56,6 +56,18 @@ async def duel(p,name,la,lb,friend=False,quit=False,late=False,uneven=False):
     else:
         H=await x.evaluate("()=>({hp:G.hp,l:G.log.map(l=>l.dmg)})");I=await y.evaluate("()=>({hp:G.hp,l:G.log.map(l=>l.dmg)})");say(H==I,'same shots and same end on both phones',H['hp']);say(sorted([d(a,a0),d(b,b0)])==[[25,1,1],[35,2,1]] and a['row'] and b['row'],'winner and loser get their part',[a['row'],b['row']])
     say(not x.errs+y.errs,'no script errors',x.errs+y.errs);await br.close()
+async def looks(p):
+    """a mixed outfit with an aura: I see mine, my rival sees it on my ball and never on his own"""
+    print('--- a mixed outfit in a duel',flush=True);br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);x=await mk(br,'phonea',430,['ninja','sniper','magma'],{});y=await mk(br,'phoneb',455,['ninja','snowman','doctor'],{})
+    for q in(x,y):await q.wait_for_function("window.COTS_LVL&&window.COTS_SHOP");await q.evaluate("()=>{window.COTS_DEV=()=>true}")
+    await x.evaluate("()=>{for(const i of ['ninja_bamboo','ninja_eclipse','au_frost'])COTS_SHOP.grant(i);const o=COTS_SHOP.get();o.eq.ninja={h:'eclipse',t:'bamboo',l:'',g:'eclipse',a:'au_frost'};COTS_SHOP.put(o)}");await x.wait_for_timeout(900)
+    say(await x.evaluate("()=>(COTS_SKINS.mine()||{}).ninja")=='eclipse.bamboo..eclipse~frost','the outfit as one word',await x.evaluate("()=>COTS_SKINS.mine()"))
+    ok=[await wait(q,"window.NETCN&&NETCN.ready&&Object.keys(NETCN.peers).length>=1") for q in(x,y)]
+    for q in(x,y):await q.evaluate("()=>COTS_RANKED.open()")
+    ok=[await wait(q,"window.G&&G.mode==='online'") for q in(x,y)];say(all(ok),'the two phones find each other');await x.wait_for_timeout(2500)
+    F="p=>{const _=COTS_SHOP._;const f=_.look&&COTS_SHOP.skinOf(p,'ninja');return f?_.code(f):''}"
+    r=[await q.evaluate(F,i) for q in(x,y) for i in(0,1)];m=await x.evaluate("()=>G.me|0");w=['eclipse.bamboo..eclipse~frost' if i==m else '' for i in(0,1)];say(r==w+w,'both phones show it on the same player only',r)
+    say(not x.errs+y.errs,'no script errors',x.errs+y.errs);await br.close()
 import random
 async def bots(p,mins):
     """two phones that play one duel after the other, each with bad luck: a phone call, a network that drops, taps that come twice, a turned phone. Whatever happens, both must end, and with the same board"""
@@ -96,6 +108,7 @@ async def main():
         await duel(p,'Battle to the end, uneven teams',{'ninja':10,'sniper':10,'magma':1},{})
         for i in range(3):await duel(p,'the rival gives up %d'%(i+1),{'ninja':5},{'druid':3},quit=True)
         for i in range(2):await duel(p,'the rival gives up and his last board comes late %d'%(i+1),{'ninja':5},{},quit=True,late=True)
+        await looks(p)
         await duel(p,'friend duel to the end',{'ninja':4},{},friend=True);await duel(p,'friend duel, given up',{'ninja':4},{},friend=True,quit=True)
     print('BUGS: '+(', '.join(bad) if bad else 'none'));sys.exit(1 if bad else 0)
 asyncio.run(main())

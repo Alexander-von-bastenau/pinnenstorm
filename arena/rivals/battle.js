@@ -3,7 +3,7 @@
    - they are in the Trophies ranking, always with an AI badge, and play each other the whole day
    - points follow the rank difference: same band of 100 = +30/-30, rival one band higher = +40/-20, two bands higher = +50/-10,
      mirrored for the other one; you never meet somebody three bands away
-   - beat a rival and his or her look is yours to wear
+   - 1-1-27 (Jeffrey and David): beating a rival no longer gives his or her look. Looks are bought in the shop or won in a special event (shop_cn.js). Looks won before stay yours
    The league needs no server: every match has a fixed moment and a fixed dice roll, so every phone works out the same table. */
 (function(){
 'use strict';
@@ -19,7 +19,7 @@ function put(o){ls(K,JSON.stringify(o));}
 function rec(i){return get().r[i]||{w:0,l:0,d:0};}
 function met(i){var r=rec(i);return r.w+r.l+(r.d||0);}
 function mine(){try{return CNPROF.get().av||{};}catch(e){return {};}}
-function open(k){return !!get().u[k]||!!(window.COTS_DEV&&COTS_DEV()&&ls('cots-rv-all')==='1');}
+function open(k){try{if(COTS_SHOP.owned('kd_'+k))return true;}catch(e){}return !!get().u[k]||!!(window.COTS_DEV&&COTS_DEV()&&ls('cots-rv-all')==='1');}
 /* ---------- the league ---------- */
 var E0=Date.UTC(2026,11,1),RH=3*36e5,BACK=24*8;
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
@@ -87,7 +87,7 @@ var css=document.createElement('style');css.textContent=[
 '.rvEnd{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px auto 8px;max-width:330px;text-align:left}.rvEnd canvas{flex:0 0 54px;width:54px;height:54px;border-radius:50%;background:#2a1f86;box-shadow:0 0 0 3px #8b5cff}.rvEnd small{display:block;margin-bottom:1px;font:800 11px Nunito,system-ui;color:#7a5cf0}.rvEnd span{padding:8px 12px;border-radius:15px 15px 15px 4px;background:#fff;color:#241a50;font:800 13.5px/1.25 Nunito,system-ui}',
 '.rvNew{display:flex;align-items:center;gap:10px;margin:0 auto 8px;max-width:330px;padding:8px 10px;border-radius:17px;background:linear-gradient(90deg,#ffd23a33,#8b5cff33);border:2px solid #ffd23a;text-align:left}.rvNew canvas{flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:#2a1f86}.rvNew b{display:block;font:400 17px/1.15 "Lilita One",system-ui;color:#ffe27a}.rvNew small{font:700 12px/1.3 Nunito,system-ui;color:#fff}html body .rvNew button{flex:0 0 auto;width:auto!important;min-width:66px!important;min-height:44px!important;margin:0!important;padding:0 12px!important;border-radius:14px!important;font:400 15px "Lilita One",system-ui!important}',
 /* editor: faces */
-'.rvGr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}html body .rvGr button{position:relative;width:100%!important;min-width:0!important;aspect-ratio:1;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#1a1158!important;border:3px solid #3b2d8a!important;box-shadow:none!important;overflow:visible}html body .rvGr button.on{border-color:#ffd23a!important;box-shadow:0 0 12px #ffb000!important}.rvGr canvas{display:block;width:100%;height:100%;border-radius:12px}.rvGr .lk canvas{filter:brightness(.34) saturate(.45)}.rvGr .lk:after{content:"";position:absolute;left:50%;top:50%;width:14px;height:11px;margin:-3px 0 0 -7px;border-radius:3px;background:#b9a8ff}.rvGr .lk:before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:8px;height:8px;margin:-10px 0 0 -6px;border:2.5px solid #b9a8ff;border-bottom:0;border-radius:6px 6px 0 0}'
+'.rvGr{margin-top:12px}.rvGr>div{display:flex;justify-content:center;gap:5px}.rvGr>div+div{margin-top:-12px}html body .rvGr button{position:relative;flex:none!important;width:60px!important;height:68px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#8f7bff,#3b2d8a)!important;box-shadow:none!important}.rvGr button:before{content:"";position:absolute;inset:2.5px;clip-path:inherit;background:radial-gradient(circle at 50% 30%,#3a279a,#0d0838)}html body .rvGr button.on{background:linear-gradient(#fff3b0,#ff9a1a)!important}.rvGr button.on:before{inset:4px}html body .rvGr button.nw{background:linear-gradient(#b8ffb0,#35b84a)!important}.rvGr canvas{position:absolute;left:5px;top:9px;display:block;width:50px!important;height:50px!important;border-radius:50%}',
 ].join('\n');document.head.appendChild(css);
 /* ---------- pieces ---------- */
 function cv(w,h,c){var e=document.createElement('canvas');e.width=w;e.height=h;if(c)e.className=c;return e;}
@@ -131,20 +131,17 @@ function points(win,human,cur){if(!human)return pts(win,cur&&cur.d||0);
 function oppTrophies(uid){var F=window.COTS_FB,g=window.G;if(!F||!F.apiKey||!uid||!g)return;fetch('https://firestore.googleapis.com/v1/projects/'+F.projectId+'/databases/(default)/documents/trophies/'+encodeURIComponent(uid)+'?key='+F.apiKey).then(function(r){return r.status===404?{fields:{t:{integerValue:'0'}}}:r.ok?r.json():null;}).then(function(j){if(j&&j.fields&&j.fields.t&&window.G===g)g.oppT=+j.fields.t.integerValue||0;}).catch(function(){});}
 /* ---------- after the match ---------- */
 function done(win,d,cur){if(!cur||cur.ri==null)return;var o=get(),i=cur.ri,r=o.r[i]||(o.r[i]={w:0,l:0,d:0}),x=D[i],nw=false;
-  if(win===1){r.w++;r.lr='w';if(!o.u[x.av.k]){o.u[x.av.k]=1;nw=true;}}else if(win===0){r.l++;r.lr='l';}else{r.d=(r.d||0)+1;r.lr='d';}
+  if(win===1){r.w++;r.lr='w';}else if(win===0){r.l++;r.lr='l';}else{r.d=(r.d||0)+1;r.lr='d';}
   r.ts=Date.now();o.ef[i]=[Math.round(eff(o,i)-pts(win,cur.d||0)),Date.now()];put(o);LC=null;
   if(window.G)G.rvEnd={i:i,win:win,nw:nw};}
 setInterval(function(){try{var g=window.G,et=$('endText');if(!g||g.phase!=='over'||!g.rvEnd||!et||et.querySelector('.rvEnd'))return;var e=g.rvEnd,x=D[e.i],h=document.createElement('div');h.className='rvEnd';var c=cv(112,112);h.appendChild(c);A.face(c,x.av);h.insertAdjacentHTML('beforeend','<span><small>'+esc(x.n)+' says</small>'+esc(e.win===1?x.lo:e.win===0?x.wi:'A draw? Again soon!')+'</span>');
-  var a=et.querySelector('.rkEnd');if(a)a.insertAdjacentElement('afterend',h);else et.insertAdjacentElement('afterbegin',h);
-  if(e.nw){var n=document.createElement('div');n.className='rvNew';var f=cv(116,116);n.appendChild(f);A.face(f,{k:x.av.k,hc:0,ec:0,cc:0});n.insertAdjacentHTML('beforeend','<div style="flex:1"><b>New look!</b><small>Wear this Storm Child and pick your own hair, eyes and cape.</small></div><button>Wear</button>');h.insertAdjacentElement('afterend',n);
-    n.querySelector('button').onclick=function(){wear(x.av.k);this.textContent='Done';this.disabled=true;};}}catch(e){}},300);
-function wear(k){try{CNPROF.wear({k:k});}catch(e){}}
+  var a=et.querySelector('.rkEnd');if(a)a.insertAdjacentElement('afterend',h);else et.insertAdjacentElement('afterbegin',h);}catch(e){}},300);
 /* ---------- ranking: people and rivals in one list ---------- */
 function rank(o,finish,topList){var tb=table(),ids={},me=(ls('cots-nick')||'You').slice(0,14);
-  function build(l){var a=(l||[]).map(function(p){return {n:p.name,v:p.v,me:p.me};}),mineIn=a.some(function(p){return p.me;});a.forEach(function(p){if(p.me)p.v=o.t;});if(!mineIn&&(o.t>0||o.w+o.l>0))a.push({n:me,v:o.t,me:1});
+  function build(l){var a=(l||[]).map(function(p){return {n:p.name,v:p.v,me:p.me,id:p.u};}),mineIn=a.some(function(p){return p.me;});a.forEach(function(p){if(p.me)p.v=o.t;});if(!mineIn&&(o.t>0||o.w+o.l>0))a.push({n:me,v:o.t,me:1});
     tb.forEach(function(x){a.push({n:D[x.i].n,v:x.t,i:x.i,u:x.t-x.y});});a.sort(function(p,q){return q.v-p.v||(q.me?1:0)-(p.me?1:0);});
     var rk=0,pv=null,my=0,h=a.map(function(p,k){if(p.v!==pv){rk=k+1;pv=p.v;}if(p.me)my=rk;var u=p.i==null?'':p.u>=1?'<span class="rvU">▲'+p.u+'</span>':p.u<=-1?'<span class="rvU dn">▼'+(-p.u)+'</span>':'<span class="rvU z">•</span>';
-      return '<div class="r'+(p.me?' me':'')+'"'+(p.i!=null?' data-rv="'+p.i+'"':'')+'><span class="n">'+rk+'</span><canvas class="rvC" width="68" height="68"></canvas><span class="nm">'+esc(p.n)+(p.i!=null?'<span class="rvA">AI</span>':'')+'</span>'+(u||'<span class="rvU z"></span>')+'<span class="sc">'+Number(p.v).toLocaleString('en')+'</span></div>';}).join('');
+      return '<div class="r'+(p.me?' me':'')+'"'+(p.i!=null?' data-rv="'+p.i+'"':p.id?' data-u="'+esc(p.id)+'" data-n="'+esc(p.n)+'" style="cursor:pointer"':'')+'><span class="n">'+rk+'</span><canvas class="rvC" width="68" height="68"></canvas><span class="nm">'+esc(p.n)+(p.i!=null?'<span class="rvA">AI</span>':'')+'</span>'+(u||'<span class="rvU z"></span>')+'<span class="sc">'+Number(p.v).toLocaleString('en')+'</span></div>';}).join('');
     var beat=Object.keys(get().r).filter(function(k){return get().r[k].w>0;}).length;
     finish('<div class="cnCard"><div class="big3"><div><b>🏆 '+o.t+'</b><small>Your trophies</small></div><div id="rvMy" style="cursor:pointer"><b>'+(my?'#'+my:'–')+'</b><small>Your place ↓</small></div><div><b>'+o.w+' – '+o.l+'</b><small>Won – lost</small></div></div></div><button class="rvBtn" id="rvShow">See all rivals · beaten '+beat+' of '+N+'</button>'+(l?'':'<div class="lbNote">Other players could not load (no internet?).</div>')+'<div class="cnCard" style="padding:6px"><div class="lb">'+h+'</div></div><div class="lbNote">AI rivals play each other all day. The arrows show the last 24 hours. Only people: see the tab Players.</div>');
     var bd=$('cnRBody');if(!bd)return;var Q=[];bd.querySelectorAll('.lb .r').forEach(function(row,k){var p=a[k],c=row.querySelector('canvas');if(!c)return;if(p.i!=null)Q.push([c,D[p.i].av]);else if(p.me){try{CNPROF.draw(c,mine(),'face');}catch(e){}}else{try{CNPROF.draw(c,{r:k%2,hc:0,ec:0,cc:0},'face');}catch(e){}}});
@@ -159,7 +156,7 @@ function sheet(i){var x=D[i],r=rec(i),l=league().L[i].slice(0,3),now=Date.now();
   sh.innerHTML='<div class="b"><button class="x" aria-label="Close">✕</button><div class="rvArt"></div><div><div class="rvNm">'+esc(x.n)+'<span class="rvAi">AI</span></div><div class="rvTi">'+esc(x.ti)+'</div></div><div class="q">'+esc(x.q)+'</div>'+
    '<div class="rvF"><div>🏆 '+tro(i)+'<small>Place '+place(i)+'</small></div><div>'+(met(i)?r.w+' – '+r.l:'–')+'<small>'+(met(i)?'You – '+esc(x.n):'Not met yet')+'</small></div></div>'+heroRow(i)+noteRow(i)+
    (l.length?'<div class="lg">'+l.map(function(m){return (m[2]?'Beat ':'Lost to ')+'<b>'+esc(D[m[1]].n)+'</b> '+(m[3]>0?'+':'')+m[3]+' · '+ago(now-m[0]);}).join('<br>')+'</div>':'')+
-   (r.w?'<div class="lg">You own this look.</div>':'<div class="lg">Beat '+esc(x.n)+' to wear this look.</div>')+'</div>';
+   '</div>';
   big(i,sh.querySelector('.rvArt'));sh.querySelector('.x').onclick=function(){sh.classList.remove('on');};sh.classList.add('on');}
 /* ---------- all rivals: a storm of faces, the strongest next to the eye ---------- */
 var al=document.createElement('div');al.id='rvAll';document.body.appendChild(al);var AF=0;
@@ -190,11 +187,12 @@ function showAll(after){var tb=table().sort(function(a,b){return b.t-a.t;}),o=ge
   cancelAnimationFrame(AF);AF=requestAnimationFrame(draw);if(still)setTimeout(function(){draw(performance.now());},700);
   c.onclick=function(ev){var b=c.getBoundingClientRect(),x=(ev.clientX-b.left)*W/b.width,y=(ev.clientY-b.top)*Hh/b.height,n=-1,bd=1.2;P.forEach(function(p,k){var d=Math.hypot(p[0]-x,p[1]-y)/rd(k);if(d<bd){bd=d;n=k;}});if(n>=0)sheet(tb[n].i);};
   al._P=P;al._tb=tb;}
-/* ---------- profile editor: 2 free looks and 30 to earn ---------- */
-A.editor=function(box,av,redo){var rig=box.querySelector('.pfEdRig');if(!rig||rig.parentNode.querySelector('.rvGr'))return;var g=document.createElement('div');g.className='rvGr';
-  A.ids.forEach(function(k){var b=document.createElement('button'),ok=open(k),c=cv(96,96);b.className=(av.k===k?'on':'')+(ok?'':' lk');b.setAttribute('aria-label',k.replace('2',' (2)'));b.appendChild(c);A.face(c,{k:k,hc:av.k===k?av.hc:0,ec:av.k===k?av.ec:0,cc:av.k===k?av.cc:0});
-    b.onclick=function(){if(ok){av.k=k;redo();return;}var w=D.filter(function(x){return x.av.k===k;}).map(function(x){return x.n;});tip.textContent='Beat '+w.join(' or ')+' in Battle to wear this look.';tip.style.color='#ffe27a';};g.appendChild(b);});
-  var tip=document.createElement('div');tip.className='pfNote';tip.style.textAlign='center';var n=A.ids.filter(open).length;tip.textContent=n<A.ids.length?'Beat a rival in Battle to wear his or her look. '+n+' of '+A.ids.length+' earned.':'You own every look.';
+/* ---------- profile editor: your own looks in a honeycomb, the newest first. 1-1-27: the others are in the shop ---------- */
+A.editor=function(box,av,redo){var rig=box.querySelector('.pfEdRig');if(!rig||rig.parentNode.querySelector('.rvGr'))return;var g=document.createElement('div');g.className='rvGr';var sh=false,nw=[];try{sh=COTS_SHOP.open();nw=COTS_SHOP.news();}catch(e){}
+  var L=A.ids.filter(open).sort(function(a,b){return nw.indexOf('kd_'+b)-nw.indexOf('kd_'+a);}),n=0,k=0;
+  while(n<L.length){var rw=document.createElement('div'),m=k%2?4:5;L.slice(n,n+m).forEach(function(k){var b=document.createElement('button'),c=cv(104,104);b.type='button';b.className=(av.k===k?'on':'')+(nw.indexOf('kd_'+k)>=0?' nw':'');b.setAttribute('aria-label',k.replace('2',' (2)'));b.appendChild(c);A.face(c,{k:k,hc:av.k===k?av.hc:0,ec:av.k===k?av.ec:0,cc:av.k===k?av.cc:0});b.onclick=function(){av.k=k;redo();};rw.appendChild(b);});g.appendChild(rw);n+=m;k++;}
+  var tip=document.createElement(sh&&L.length<A.ids.length?'button':'div');tip.className=sh&&L.length<A.ids.length?'rvBtn':'pfNote';tip.style.textAlign='center';tip.style.marginTop='10px';tip.textContent=L.length>=A.ids.length?'You own every look.':sh?(A.ids.length-L.length)+' more looks in the shop':'More looks are coming to the shop.';
+  if(tip.tagName==='BUTTON')tip.onclick=function(){document.querySelectorAll('.ov.show').forEach(function(o){o.classList.remove('show');});$('ovTitle').classList.add('show');setTimeout(function(){try{cnGo(0,false);COTS_SHOP.jump('kids',true);}catch(e){}},80);};
   rig.insertAdjacentElement('afterend',g);g.insertAdjacentElement('afterend',tip);
   if(window.COTS_DEV&&COTS_DEV()){var tb=document.createElement('button');tb.className='rvBtn';tb.style.marginTop='8px';tb.textContent=ls('cots-rv-all')==='1'?'Test: lock looks again':'Test: open all looks';tb.onclick=function(){ls('cots-rv-all',ls('cots-rv-all')==='1'?'0':'1');redo();};tip.insertAdjacentElement('afterend',tb);}
   /* the colour dots were hidden by the general button style: show them again */

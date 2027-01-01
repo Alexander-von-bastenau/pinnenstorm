@@ -374,8 +374,8 @@ if(!DEMO&&window.AU&&window.SND)(function(){
    if(q('.tmPut button')){var o=team();SH.t=now();setTimeout(function(){var h=team().filter(function(x){return o.indexOf(x)<0;})[0];xf('slot',{pri:6});if(h){tune(h,3,0.6);talk(h,'pick',{p:6,cut:1,wait:0.45,ttl:1.5,late:1,key:1});}},30);return;}
    if((b=q('.pfEdRig button,.rvGr button'))){/* choose who you are: he introduces himself, also the ones you still have to earn */var w=b.getAttribute('data-r');w=w!=null?(w==='1'?'girl':'boy'):String(b.getAttribute('aria-label')||'').replace(' (2)','2');if(vmode()!=='off'&&(w==='boy'||w==='girl'||KV.indexOf(' '+w+' ')>=0))talk(w,'start',{p:7,cut:1,wait:0.12,ttl:1.5,late:2.5,key:1});return;}
    if((b=q('#cnPg_heroes .cnHc[data-h]'))){var lk=b.classList.contains('hoLk');tune(b.getAttribute('data-h'),lk?3:4,lk?0.32:0.6);return;}/* a hero you do not have yet hums from far away */
-   if((b=q('#fxHive .fxO'))){SH.t=now();var h=b.getAttribute('data-h');if(MOT[h])tune(h,3,0.55);else xf('spark',{pri:4,g:1.3});return;}
-   if(q('#fxLooks .fxL')){SH.t=now();xf('look',{pri:4});return;}
+   if((b=q('.fxHive .fxO'))){SH.t=now();var h=b.getAttribute('data-h');if(MOT[h])tune(h,3,0.55);else xf('spark',{pri:4,g:1.3});return;}
+   if(q('.fxLooks .fxL')){SH.t=now();xf('look',{pri:4});return;}
    if((b=q('#fxAct [data-a],#fxShow [data-x]'))){var a=b.getAttribute('data-a')||b.getAttribute('data-x');if(a==='eq'||a==='wear'){SH.w=now();xf('wear',{pri:6});}else if(a==='need')xf('poor',{pri:5});return;}
   }catch(x){err(x,'tap');}},true);
  wrap('toast',function(o,t,a){try{if(run()&&/said not now|No answer|Your friend left/.test(String(a[0]||'')))xf('not',{pri:6});}catch(e){err(e,'toast');}return o.apply(t,a);});

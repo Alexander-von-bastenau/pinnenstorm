@@ -38,7 +38,7 @@ var IM = {};
 function pic(k, src) { if (IM[k]) return IM[k]; var im = new Image(), u = null; im.onload = function () { im.ok = true; }; IM[k] = im;
   if (window.fetch && !/^data:/.test(src)) fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { im.src = u = URL.createObjectURL(b); }).catch(function () { im.src = src; }); else im.src = src; return im; }
 function img(k, src) { if (IM[k]) return IM[k]; var im = new Image(); im.onload = function () { im.ok = true; }; im.src = src; IM[k] = im; return im; }
-function heroSrc(id) { try { if (window.HERO_FULL && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h_' + id + '.webp'; }
+function heroSrc(id) { try { if (window.HERO_FULL && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} try { if (typeof HERO_FULL !== 'undefined' && HERO_FULL[id]) return HERO_FULL[id]; } catch (e) {} return BASE + 'h2_' + id + '.webp'; }
 /* 25-12: a world is a globe with three pictures (m_ landmark, g_ map, d_ height, light and water). Only a device without 3D gets the painted balls p_ */
 function loadArt() { pic('storm', BASE + 'p_storm.webp'); var three = gl && gl.globes; if (three) { pic('clouds', BASE + 'clouds.webp'); pic('puff', BASE + 'puff.webp'); } else paintings(); W.forEach(function (w) { if (three) ['m', 'g', 'd'].forEach(function (k) { pic(k + w.d.id, BASE + k + '_' + w.d.id + '.webp'); }); img('h' + w.d.id, heroSrc(w.d.id)); }); }
 function paintings() { SP.gl = false; W.forEach(function (w) { w.gl = false; pic('p' + w.d.id, BASE + 'p_' + w.d.id + '.webp'); }); }

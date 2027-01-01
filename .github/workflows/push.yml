@@ -1,0 +1,22 @@
+# Every 15 minutes: messages for players who said yes (arena/tools/push/README.md). Does nothing until the secret COTS_PUSH_KEY exists. Changes nothing in the game.
+name: Messages
+on:
+  schedule: [{cron: "7,22,37,52 * * * *"}]
+  workflow_dispatch: {}
+permissions: {contents: read}
+concurrency: {group: push-messages, cancel-in-progress: false}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env: {HAS: "${{ secrets.COTS_PUSH_KEY != '' }}"}
+    steps:
+      - if: env.HAS == 'true'
+        uses: actions/checkout@v4
+        with: {sparse-checkout: "arena/index.html\narena/tools/push", sparse-checkout-cone-mode: false}
+      - if: env.HAS == 'true'
+        uses: actions/cache@v4
+        with: {path: state.json, key: "push-${{ github.run_id }}", restore-keys: push-}
+      - if: env.HAS == 'true'
+        run: pip install -q pywebpush cryptography && python3 arena/tools/push/send.py --state state.json
+        env: {COTS_PUSH_KEY: "${{ secrets.COTS_PUSH_KEY }}"}

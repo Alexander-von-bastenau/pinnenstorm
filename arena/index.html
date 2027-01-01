@@ -7,7 +7,7 @@
 <title>Children of the Storm</title>
 <!-- 25-12: fetch the code files before the pictures. Same names and ?v= as the script lines at the end of this page (checked automatically: tools/check.py) -->
 <link rel="preload" as="image" href="img/titlebg-ad81170c.webp"><link rel="preload" as="image" href="img/logocn-8bfb6900.webp">
-<link rel="preload" as="script" href="shop_cn.js?v=4"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js?v=2"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=2"><link rel="preload" as="script" href="worlds/worlds_data.js?v=7"><link rel="preload" as="script" href="worlds/worlds_gl.js?v=4"><link rel="preload" as="script" href="worlds/worlds.js?v=9"><link rel="preload" as="script" href="worlds/stories_data.js?v=5"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=8"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js?v=2"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=5"><link rel="preload" as="script" href="sound_cn.js?v=6">
+<link rel="preload" as="script" href="seasons_cn.js?v=3"><link rel="preload" as="script" href="home4_cn.js?v=1"><link rel="preload" as="script" href="shop_cn.js?v=6"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js?v=2"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=3"><link rel="preload" as="script" href="worlds/worlds_data.js?v=7"><link rel="preload" as="script" href="worlds/worlds_gl.js?v=4"><link rel="preload" as="script" href="worlds/worlds.js?v=10"><link rel="preload" as="script" href="worlds/stories_data.js?v=5"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=9"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js?v=2"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=6"><link rel="preload" as="script" href="sound_cn.js?v=7">
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -111,7 +111,7 @@ try{(function(L){var T={'pinstorm-stats':1,'cots-daily':0,'cots-ws':0,'cots-trop
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 01-01 15:24</div>
+  <div id="ver">arena v1 · 01-01 17:27</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -625,7 +625,7 @@ function lzGo(){if(LZG)return;LZG=true;LZQ[0].splice(0).forEach(needNow);try{pic
 function lzQuiet(){var im;while((im=LZQ[1].shift())&&!im._s);if(!im)return;im.addEventListener('load',function(){setTimeout(lzQuiet,250);});im.addEventListener('error',function(){setTimeout(lzQuiet,250);});needNow(im);}
 var ARENA_BGS=['img/oldsky-0-c6f98d21.webp', 'img/oldsky-1-40615800.webp', 'img/oldsky-2-5410e92d.webp', 'img/oldsky-3-16a3334b.webp', 'img/oldsky-4-ad0a20ee.webp'];
 var BALL_IMG={};/* filled by BALL_V4_ICON */
-var HERO_FULL={"graviton": "img/herofull-graviton-63b2d63b.webp", "sniper": "img/herofull-sniper-ea122150.webp", "ninja": "img/herofull-ninja-fda5792d.webp", "snowman": "img/herofull-snowman-28ca11be.webp", "magma": "img/herofull-magma-3bf50139.webp", "druid": "img/herofull-druid-1a327213.webp", "vampire": "img/herofull-vampire-f318ee81.webp", "doctor": "img/herofull-doctor-d190271d.webp", "gasmask": "img/herofull-gasmask-d2f008a6.webp"};
+var HERO_FULL={"graviton": "img/herofull-graviton-71c86de8.webp", "sniper": "img/herofull-sniper-4a9805a0.webp", "ninja": "img/herofull-ninja-6967ff13.webp", "snowman": "img/herofull-snowman-c8c63f64.webp", "magma": "img/herofull-magma-94a7a623.webp", "druid": "img/herofull-druid-b9e6a585.webp", "vampire": "img/herofull-vampire-0852d964.webp", "doctor": "img/herofull-doctor-58c4f3a0.webp", "gasmask": "img/herofull-gasmask-99928e2a.webp"};
 var STORM_KIDS=["img/stormkids-3e30abd8.webp", "img/stormkids-2b7109ea.webp"];
 
 var STORM_KIDS_ULT=["img/stormkidsult-8143cb69.webp", "img/stormkidsult-a03445cc.webp"];
@@ -1498,7 +1498,7 @@ function drawHudFramed(dt){[0,1].forEach(function(p){var act=G.turn===p&&G.phase
   var playP=CFG.hud&&BPIMG[p][wr],bi=playP?BPIMG[p][wr]:BIMG[p][wr],mx=X(HL.med.x),my=y0+HL.med.y,R=HL.med.r;
   if(G.lastWear&&G.lastWear[p]!==wr&&wr>G.lastWear[p]){burst(mx,my,col,24,160);G.flash[p]=0.9;if(wr===3)toast(G.names[p]+' is crumbling!',col);}(G.lastWear=G.lastWear||[0,0])[p]=wr;
   cx.save();cx.beginPath();cx.arc(mx,my,R+1,0,6.28);cx.clip();
-  if(bi&&bi.complete&&bi.naturalWidth){var jit=wr===3?Math.sin(NOW*40)*0.8:0;cx.save();if(p===1&&!playP){cx.translate(mx*2,0);cx.scale(-1,1);}if(playP)cx.drawImage(bi,mx-R*1.12+jit,my-R*1.12,R*2.24,R*2.24);else cx.drawImage(bi,mx-R*1.15+jit,my-R*1.05,R*2.3,R*2.3);cx.restore();}
+  if(bi&&bi.complete&&bi.naturalWidth){var jit=wr===3?Math.sin(NOW*40)*0.8:0;cx.save();if(playP)cx.drawImage(bi,mx-R*1.12+jit,my-R*1.12,R*2.24,R*2.24);else cx.drawImage(bi,mx-R*1.15+jit,my-R*1.05,R*2.3,R*2.3);cx.restore();}
   if(G.flash[p]>0){G.flash[p]-=dt;cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.6)+')';cx.fillRect(mx-R,my-R,2*R,2*R);}
   cx.restore();
   /* health bar */
@@ -1881,7 +1881,7 @@ function drawHud(dt){if(CFG.hud===4)return drawHudCorner(dt);if(CFG.hud!==3)retu
   if(G.lastWear&&G.lastWear[p]!==wr&&wr>G.lastWear[p]){burst(mx,my,col,24,160);G.flash[p]=0.9;if(wr===3)toast(G.names[p]+' is crumbling!',col);}(G.lastWear=G.lastWear||[0,0])[p]=wr;
   var playP=BPIMG[p]&&BPIMG[p][wr],bi=playP||BIMG[p][wr];
   cx.save();cx.shadowColor=act?col:'rgba(0,0,0,0.6)';cx.shadowBlur=act?18:8;cx.fillStyle='#120a2a';cx.beginPath();cx.arc(mx,my,R+5,0,6.28);cx.fill();cx.restore();
-  cx.save();cx.beginPath();cx.arc(mx,my,R,0,6.28);cx.clip();if(bi&&bi.complete&&bi.naturalWidth){var jit=wr===3?Math.sin(NOW*40)*0.8:0;cx.save();if(p===1&&!playP){cx.translate(mx*2,0);cx.scale(-1,1);}cx.drawImage(bi,mx-R*1.15+jit,my-R*1.1,R*2.3,R*2.3);cx.restore();}
+  cx.save();cx.beginPath();cx.arc(mx,my,R,0,6.28);cx.clip();if(bi&&bi.complete&&bi.naturalWidth){var jit=wr===3?Math.sin(NOW*40)*0.8:0;cx.save();cx.drawImage(bi,mx-R*1.15+jit,my-R*1.1,R*2.3,R*2.3);cx.restore();}
   if(G.flash[p]>0){G.flash[p]-=dt;cx.fillStyle='rgba(255,40,70,'+(G.flash[p]*0.6)+')';cx.fillRect(mx-R,my-R,2*R,2*R);}cx.restore();
   cx.strokeStyle=col;cx.lineWidth=4;cx.beginPath();cx.arc(mx,my,R+2,0,6.28);cx.stroke();cx.strokeStyle='rgba(255,255,255,0.7)';cx.lineWidth=1.2;cx.beginPath();cx.arc(mx,my,R+4.5,-2.4,-0.8);cx.stroke();
   if(wr>0){cx.strokeStyle='rgba(235,225,255,0.8)';cx.lineWidth=1.3;for(var c=0;c<wr;c++){var a=c*2.1+0.4;cx.beginPath();cx.moveTo(mx+Math.cos(a)*(R+3),my+Math.sin(a)*(R+3));cx.lineTo(mx+Math.cos(a+0.15)*(R-8),my+Math.sin(a+0.15)*(R-8));cx.lineTo(mx+Math.cos(a-0.1)*(R-16),my+Math.sin(a-0.1)*(R-16));cx.stroke();}}
@@ -2783,7 +2783,7 @@ else if(k==='implode'){if(rr()<0.04*fa){var a=rr()*6.28;parts.push({x:x+Math.cos
 else if(k==='hole'){if(rr()<0.025*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*60,vy:(rr()-0.5)*60,life:0.35,max:0.35,col:'#ffb08a',sz:1.4});}
 else if(k==='plus'){if(rr()<0.03*fa)parts.push({x:x+(rr()-0.5)*10,y:y,vx:(rr()-0.5)*10,vy:-25-rr()*20,life:0.9,max:0.9,col:'#7dffb0',sz:1.8});}
 else if(k==='slash'){if(rr()<0.025*fa)parts.push({x:x,y:y,vx:(rr()-0.5)*50,vy:(rr()-0.5)*50,life:0.3,max:0.3,col:'#f0d8ff',sz:1.4});}});}}catch(e){}};
-var PK_ART={"graviton": "img/pkart-graviton-e66eccca.webp", "sniper": "img/pkart-sniper-a5394486.webp", "ninja": "img/pkart-ninja-335882d4.webp", "snowman": "img/pkart-snowman-2a9d2721.webp", "magma": "img/pkart-magma-85d9275c.webp", "druid": "img/pkart-druid-96e5c229.webp", "vampire": "img/pkart-vampire-b72d3290.webp", "doctor": "img/pkart-doctor-74c63751.webp", "gasmask": "img/pkart-gasmask-92a34091.webp"};
+var PK_ART={"graviton": "img/pkart-graviton-8954d061.webp", "sniper": "img/pkart-sniper-4c8bcc76.webp", "ninja": "img/pkart-ninja-21276ef4.webp", "snowman": "img/pkart-snowman-36122abc.webp", "magma": "img/pkart-magma-3d3e4e59.webp", "druid": "img/pkart-druid-b88b5295.webp", "vampire": "img/pkart-vampire-a60259bf.webp", "doctor": "img/pkart-doctor-0e5c960f.webp", "gasmask": "img/pkart-gasmask-597bc799.webp"};
 /* ---------- pick3: clean full-screen menus + 3x3 hero select, fixed power panel, no scroll ---------- */
 (function(){
 var st=document.createElement('style');st.textContent=[
@@ -4326,8 +4326,8 @@ function submit(day,P,score,tb){var k=Math.round(score)*1000+Math.min(999,Math.r
   if(!fbOn()||!nick())return Promise.resolve(b);
   return tok().then(function(a){return fetch(docBase(day)+'/scores/'+a.uid+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.id},
     body:JSON.stringify({fields:{name:{stringValue:nick()},score:{integerValue:String(b.score)},tb:{integerValue:String(b.tb)},k:{integerValue:String(b.k)},type:{stringValue:P.type}}})});}).then(function(){return b;}).catch(function(){return b;});}
-function top(day){if(!fbOn())return Promise.resolve(null);
-  return fetch(docBase(day)+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'k'},direction:'DESCENDING'}],limit:20}})})
+function top(day,lim){if(!fbOn())return Promise.resolve(null);
+  return fetch(docBase(day)+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'k'},direction:'DESCENDING'}],limit:lim||20}})})
    .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,t:f.type&&f.type.stringValue,me:id===((window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid)};})
      /* 21-12: a phone on an old version can play a different Daily that day; only scores of today's real type are ranked */
      .filter(function(x){var T=puzzle(day).type;return !x.t||x.t===T;});}).catch(function(){return null;});}
@@ -4372,6 +4372,8 @@ function seasonChip(){var s=seasonLeft();return s==null?'':'<div class="seT'+(s<
 setInterval(function(){var l=document.querySelectorAll('.seN');if(l.length){var t=seasonText();l.forEach(function(e){if(e.textContent!==t)e.textContent=t;});}},1000);
 (function(){var c=document.createElement('style');c.textContent='.seT{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:100%;margin:0 auto 10px;padding:7px 15px 7px 11px;border-radius:999px;background:#2a1f86;border:2px solid #7a5cf0;color:#fff;font:800 13.5px/1 Nunito,system-ui}.seT svg{width:18px;height:18px;color:#ffd23a;flex:none}.seT b{font:400 16px/1 "Lilita One",system-ui;color:#ffd23a;letter-spacing:.02em}.seT.hot{background:#7a1f3a;border-color:#ff8aa4}.seT.hot b{color:#fff}';document.head.appendChild(c);})();
 window.COTS_SEASON={sync:seasonSync,top:seasonTop,points:dayPoints,left:seasonLeft,text:seasonText,chip:seasonChip};
+/* 1-1-27: used by seasons_cn.js, home4_cn.js and notify_cn.js */
+window.COTS_DLY={today:today,prev:prevDay,puzzle:puzzle,top:top,rankOf:rankOf,best:myBest,uid:function(){return myUid();},nick:nick,on:fbOn,fmt:fmt,pts:dayPoints,board:function(l){return boardBody(l,puzzle(today()));},open:function(){showCard();},refresh:function(){refreshBtn();}};
 var LBM='all';
 function myUid(){try{if(window.CN_AUTH&&CN_AUTH.user)return CN_AUTH.user.uid;return JSON.parse(localStorage.getItem('cots-fbauth')||'{}').uid||'';}catch(e){return '';}}
 function friendsTop(day){if(!fbOn())return Promise.resolve(null);var me=myUid(),ids=[];
@@ -4380,9 +4382,9 @@ function friendsTop(day){if(!fbOn())return Promise.resolve(null);var me=myUid(),
    .then(function(a){return a.filter(function(x){return x&&x.fields&&x.fields.k;}).map(function(x){var f=x.fields,id=x.name.split('/').pop();return {u:id,name:f.name.stringValue,score:+f.score.integerValue,tb:+f.tb.integerValue,k:+f.k.integerValue,t:f.type&&f.type.stringValue,me:id===me};})
      /* 21-12: same type filter as the Everyone ranking (Friends showed David's old Big Damage score) */
      .filter(function(x){var T=puzzle(day).type;return !x.t||x.t===T;}).sort(function(a,b){return b.k-a.k;});});}
-function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:clamp(4px,2vw,8px);justify-content:center;margin:0 0 8px">'+[['all','Today'],['fr','Friends'],['se','Season']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px clamp(7px,3.4vw,16px);min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
+function lbTabs(){return '<div class="lbTabs" style="display:flex;gap:clamp(4px,2vw,8px);justify-content:center;margin:0 0 8px">'+[['all','Today'],['fr','Friends'],['wk','Week'],['mo','Month']].map(function(t){return '<button class="lbTab" data-m="'+t[0]+'" style="font:400 15px \'Lilita One\',sans-serif;border-radius:999px;padding:6px clamp(7px,3.4vw,16px);min-height:34px;color:#fff;border:2px solid '+(LBM===t[0]?'#ffd23a':'#5a3fd0')+';background:'+(LBM===t[0]?'#3a2a8a':'#1a1450')+'">'+t[1]+'</button>';}).join('')+'</div>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ovDaily .lbTab');if(!b)return;LBM=b.getAttribute('data-m');var el=document.getElementById('dlyLb');if(!el)return;
-  el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());if(LBM==='se'){seasonSync().then(function(){return seasonTop();}).then(function(l){el.innerHTML=lbTabs()+seasonBody(l);});return;}(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
+  el.innerHTML=lbTabs()+'<div class="lbNote">Loading…</div>';var P=puzzle(today());if(LBM==='wk'||LBM==='mo'){if(!window.COTS_SEAS)return;var M0=LBM;COTS_SEAS.html(M0==='wk'?'w':'m').then(function(h){if(LBM===M0)el.innerHTML=lbTabs()+h;});return;}(LBM==='fr'?friendsTop:top)(P.day).then(function(l){el.innerHTML=boardHtml(l,P);});});
 function boardHtml(list,P){return lbTabs()+boardBody(list,P);}
 function boardBody(list,P){if(!fbOn())return '<div class="lbNote">Online ranking switches on as soon as the server is connected. Your best today is saved on this phone.</div>';
   if(!list)return '<div class="lbNote">Ranking could not load (no internet?).</div>';if(!list.length)return LBM==='fr'?'<div class="lbNote">None of your friends has a score today yet. Add friends in your Profile, or tap a name in the Everyone ranking.</div>':'<div class="lbNote">No scores yet today. Be the first!</div>';
@@ -5051,7 +5053,7 @@ var sc=document.getElementById('cnSetCard');if(sc){frame(sc);sc.classList.add('c
 var FB=window.COTS_FB;if(!FB||!FB.apiKey)return;
 var VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 /* 20-12 review: trophies, campaign medals/misses, glacier quests and sound/aim settings were not in the profile, so they were lost on a new phone and survived a logout */
-var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-rivals','cots-ws','cots-gid','cots-worlds','cots-story','cots-team','cots-lvl'];/* 24-12: own maps, medals and the guild were only on the phone */
+var KEYS=['cots-gate','cots-camp','cots-daily','cots-nick','cots-tut','cots-seen','cots-map','pinstorm-stats','pinstorm-h2h','pinstorm7-cfg-v8','pinstorm7-nomusic','pinstorm7-mute','cots-prof','cots-troph','cots-medal','cots-cf','cots-glq','cots-vol-s','cots-vol-m','cots-aimsens','cots-shop','cots-rivals','cots-ws','cots-gid','cots-worlds','cots-story','cots-team','cots-lvl','cots-awards'];/* 24-12: own maps, medals and the guild were only on the phone */
 var PREFIX=['cots-dbest-'];
 var A={user:null,state:'loading',err:''};window.CN_AUTH=A;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
@@ -5074,6 +5076,7 @@ function merge(loc,rem,remNewer){var o={};Object.keys(rem).forEach(function(k){o
   /* trophies: the side with more matches played wins (ties: newer) */
   if(loc['cots-troph']||rem['cots-troph']){var ta=null,tb=null;try{ta=JSON.parse(loc['cots-troph']||'null');tb=JSON.parse(rem['cots-troph']||'null');}catch(e){}var ga=ta?(ta.w||0)+(ta.l||0)+(ta.d||0):-1,gb=tb?(tb.w||0)+(tb.l||0)+(tb.d||0):-1;var tw=(gb>ga||(gb===ga&&tb&&ta&&(tb.ts||0)>(ta.ts||0)))?tb:ta;if(tw)o['cots-troph']=JSON.stringify(tw);}
   /* 23-12 shop: Flux and looks of both phones are combined (shop_cn.js) */
+  if(window.COTS_AWARDS_MERGE&&('cots-awards' in loc)&&('cots-awards' in rem))o['cots-awards']=COTS_AWARDS_MERGE(loc['cots-awards'],rem['cots-awards']);
   if(window.COTS_SHOP_MERGE&&('cots-shop' in loc)&&('cots-shop' in rem))o['cots-shop']=COTS_SHOP_MERGE(loc['cots-shop'],rem['cots-shop']);
   /* 24-12 hero levels, cards and Flux of both phones are combined (level_cn.js) */
   if(window.COTS_LVL_MERGE&&('cots-lvl' in loc)&&('cots-lvl' in rem))o['cots-lvl']=COTS_LVL_MERGE(loc['cots-lvl'],rem['cots-lvl']);
@@ -5401,7 +5404,7 @@ function openEdit(){var o=getP(),av=Object.assign({},o.av),nm=nick(),locked=!!nm
 function cardHtml(d){var crest=function(id,t){return '<div><img src="'+hicon(id)+'" style="border-color:'+(t>=0?TIERS[t].c:'#3b2d8a')+'"><div>'+esc(hname(id))+'</div><div style="color:'+(t>=0?TIERS[t].c:'#8f86c8')+';font-weight:800">'+(t>=0?TIERS[t].n:'')+'</div></div>';};
   return '<div class="pf pfCard"><h2>Player card</h2><div class="pfSec">'+avHtml(d.av,150,'bust')+'<div class="nm">'+esc(d.name||'Stormchild')+'</div>'+'<div class="gcCard" style="display:flex;align-items:center;justify-content:center;gap:8px;font:400 17px \'Lilita One\';color:#ffe27a"></div>'+(d.ts?'<div class="pfNote" style="margin:2px 0 6px">'+presence(d.ts)+'</div>':'')+
     (d.feat.length?'<div class="hrow">'+d.feat.map(function(f){return crest(f.id,f.t);}).join('')+'</div>':'<div class="pfNote">No heroes shown yet.</div>')+
-    (d.emb.length?'<div class="erow">'+d.emb.map(function(id){var e=EMB.filter(function(x){return x.id===id;})[0];return e?'<div>'+badge(e,true)+'<div style="margin-top:3px">'+esc(e.n)+'</div></div>':'';}).join('')+'</div>':'')+'</div>'+
+    (d.emb.length?'<div class="erow">'+d.emb.map(function(id){var e=EMB.filter(function(x){return x.id===id;})[0];return e?'<div>'+badge(e,true)+'<div style="margin-top:3px">'+esc(e.n)+'</div></div>':'';}).join('')+'</div>':'')+(d.st&&d.st.md&&window.COTS_SEAS?COTS_SEAS.row(d.st.md):'')+'</div>'+
     (d.st?'<div class="pfSec" style="margin-top:8px"><h3>STATS</h3>'+statTiles(d.st)+'</div>':'')+'<div class="pfNote">'+(d.me?'This is what other players see: your name, look, guild, emblems and these stats. Never your email.':'')+'</div>'+(!d.me&&d.u&&d.u!==myUid()?'<div class="col" style="margin-bottom:6px"><button class="pfBtn" id="pfFr">'+(isFriend(d.u)?'Remove friend':'Add friend')+'</button></div>':'')+'<div class="col"><button class="big" id="pfCardX">Close</button></div></div>';}
 
 function agoTxt(ms){var m=Math.floor(ms/60000);if(m<60)return m+' min';var h=Math.floor(m/60);if(h<48)return h+' h';return Math.floor(h/24)+' days';}
@@ -5410,7 +5413,7 @@ function presence(ts){return isOnline(ts)?'<span style="color:#3cf9c2">● Onlin
 function statTiles(s){var wr=s.m?Math.round(100*s.w/s.m)+'%':'–';
   return '<div class="pfGrid3"><div class="tile"><b>'+(s.m||0)+'</b><span>Duels</span></div><div class="tile"><b>'+wr+'</b><span>Win rate</span></div><div class="tile"><b>'+(s.bs?s.bs.pct+'%':'–')+'</b><span>Best shot'+(s.bs?' · '+esc(hname(s.bs.h)):'')+'</span></div>'+
    '<div class="tile"><b>'+(s.uc||0)+'</b><span>Ultimates</span></div><div class="tile"><b>'+(s.jk||0)+'</b><span>Stormheart hits</span></div><div class="tile"><b>'+(s.ds||0)+'</b><span>Daily streak best</span></div></div>';}
-function myStats(){var o=getP();return {m:o.m,w:o.w,bs:o.bs?{pct:o.bs.pct,h:o.bs.h}:null,uc:o.uc,jk:o.jk,ds:dailyBest()};}
+function myStats(){var o=getP();return {m:o.m,w:o.w,bs:o.bs?{pct:o.bs.pct,h:o.bs.h}:null,uc:o.uc,jk:o.jk,ds:dailyBest(),se:window.COTS_SEAS?COTS_SEAS.mine():null,md:window.COTS_SEAS?COTS_SEAS.medals():''};}
 function myCard(){var o=getP();return {me:1,g:window.GCU?GCU.pack():'',name:nick(),st:myStats(),ts:Date.now(),av:o.av,feat:o.feat.map(function(id){return {id:id,t:tierOf(o.h[id])};}),emb:o.emb.filter(function(id){return EMB.some(function(e){return e.id===id&&earned(o,e);});})};}
 function showCard(d){ovCard.innerHTML=cardHtml(d);try{var gu=window.GCU&&GCU.unpack(d.g),ge=ovCard.querySelector('.gcCard');if(gu&&ge){ge.appendChild(CREST.cv(gu.e,46,{o:gu.o}));ge.insertAdjacentHTML('beforeend','<span>'+esc(CREST.name(gu))+'</span>');}}catch(e){}ovCard.scrollTop=0;ovCard.classList.add('show');document.getElementById('pfCardX').onclick=function(){ovCard.classList.remove('show');};
   var fb=document.getElementById('pfFr');if(fb)fb.onclick=function(){var on=toggleFriend(d.u,d.name);fb.textContent=on?'Remove friend':'Add friend';if(TAB&&ov.classList.contains('show'))render();};}
@@ -5842,7 +5845,7 @@ var CN_TABICO={"shop": "img/cntabico-shop-492b4ce7.webp", "heroes": "img/cntabic
  /* ---- swipe ---- */
  function home(){return document.body.classList.contains('cnCar');}
  function rubber(x,w){var lo=0,hi=4*w;if(x<lo){var d=lo-x;return lo-w*(.55*d)/(w+.55*d);}if(x>hi){var d2=x-hi;return hi+w*(.55*d2)/(w+.55*d2);}return x;}
- stage.addEventListener('pointerdown',function(e){if(!home()||e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest&&e.target.closest('#cnTab,input,textarea,#cnSheet'))return;
+ stage.addEventListener('pointerdown',function(e){if(!home()||e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest&&e.target.closest('#cnTab,input,textarea,#cnSheet,.noSwp'))return;/* .noSwp: rows you slide sideways yourself (shop) */
   anim0=!!raf;stopAnim();V=0;P0=P;startPage=Math.round(P/W());sx=e.clientX;sy=e.clientY;t0=Date.now();pid=e.pointerId;drag=false;moved=false;dx=0;samples=[{t:e.timeStamp||performance.now(),x:e.clientX}];if(anim0)swallow=true;},true);
  stage.addEventListener('pointermove',function(e){if(pid!==e.pointerId||!home())return;var ddx=e.clientX-sx,ddy=e.clientY-sy,now=e.timeStamp||performance.now();
   if(!drag){if(Math.abs(ddx)>SLOP&&Math.abs(ddx)>Math.abs(ddy)*1.4){drag=true;moved=true;try{stage.setPointerCapture(e.pointerId);}catch(x){}}else if(Math.abs(ddy)>SLOP*1.7){pid=null;if(anim0){swallow=false;settle(cur*W(),0);}return;}}
@@ -7186,7 +7189,7 @@ $('rkGo').onclick=function(){if(!PEND)return;
   CFG.cpuLvl=PEND.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(PEND.map);}catch(e){}
   ov.classList.remove('show');try{SERIES.done=true;}catch(e){}openPick('cpu');};
 function restore(){if(!SAVE)return;CFG.cpuLvl=SAVE.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(SAVE.map);}catch(e){}SAVE=null;}
-window.COTS_RANKED={open:openBattle,get:get,band:band,pend:function(){return PEND;},cancel:function(){PEND=null;if(!CUR)restore();},
+window.COTS_RANKED={open:openBattle,get:get,band:band,cut:function(){return cut();},half:function(v,ms){return half(v,ms);},month:function(ms){return mon(ms);},gap:function(a,b){return gap(a,b);},first:'2027-01',rows:function(f,n){return topList(f,n);},pend:function(){return PEND;},cancel:function(){PEND=null;if(!CUR)restore();},
   ready:function(o){PEND=o;if(!SAVE)SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};CFG.cpuLvl=o.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(o.map);}catch(e){}try{SERIES.done=true;}catch(e){}mark(true,'b',o.d);},/* 24-12: the rival is known, from here leaving is a loss */
   start:function(o){PEND=o;if(!SAVE)SAVE={lvl:CFG.cpuLvl,map:(window.TEST&&TEST.map)||''};CFG.cpuLvl=o.lvl;try{if(window.TEST&&TEST.setMap)TEST.setMap(o.map);}catch(e){}try{SERIES.done=true;}catch(e){}openPick('cpu');}};
 
@@ -7202,6 +7205,13 @@ function apply(win,human){var o=get(),d=window.RIV?RIV.points(win,human,CUR):win
   o.t=Math.max(0,o.t+d);o.fl=0;
   if(human){o.h=Math.max(0,o.h+d);o.hfl=0;}d=o.t-t0;
   if(win===1)o.w++;else if(win===0)o.l++;else o.d=(o.d||0)+1;o.ts=Date.now();put(o);push();return d;}
+/* 1-1-27 (Jeffrey and David): a Battle season is one month. At its end all trophies are halved. o.s = the month these trophies belong to.
+   The first season is January 2027, so nothing is halved before 1 February. Hero levels keep your best rank ever (level_cn.js, o.b). */
+var S1='2027-01';
+function mon(ms){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms==null?new Date():new Date(ms)).slice(0,7);}catch(e){return new Date(ms==null?Date.now():ms).toISOString().slice(0,7);}}
+function gap(a,b){if(a<S1)a=S1;if(b<=a)return 0;return (b.slice(0,4)-a.slice(0,4))*12+(b.slice(5)-a.slice(5));}
+function half(v,ms){return Math.floor(v/Math.pow(2,gap(mon(ms),mon())));}
+function cut(){var o=get(),m=mon();if(o.s===m||(o.s&&o.s>m))return null;if(!o.s){o.s=m;put(o);return null;}var k=gap(o.s,m),r={m:o.s,t:o.t,h:o.h,k:k};o.s=m;if(!k){put(o);return null;}var q=Math.pow(2,k);o.t=Math.floor(o.t/q);o.h=Math.floor(o.h/q);put(o);r.now=o.t;return r;}
 var _ss=window.saveStat;
 if(typeof _ss==='function'){window.saveStat=saveStat=function(w){var r=_ss.apply(this,arguments);
   try{if(G&&G.ranked&&!G._rkDone){G._rkDone=1;mark(false);var d=apply(w===-1?-1:(w===0?1:0),false);G._rkD=d;if(window.RIV)RIV.done(w===-1?-1:(w===0?1:0),d,CUR);CUR=null;restore();}
@@ -7258,8 +7268,9 @@ function doc(u){return 'https://firestore.googleapis.com/v1/projects/'+FB.projec
 function nick(){return (ls('cots-nick')||'').slice(0,14);}
 var busy=false;
 function push(){if(!FB||!FB.apiKey||!window.CN_TOK||busy)return;var n=nick();if(n.length<2)return;var o=get();if(!(o.w+o.l+(o.d||0)))return;busy=true;
-  CN_TOK().then(function(a){return fetch(doc(a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({fields:{name:{stringValue:n},t:{integerValue:String(o.t)},h:{integerValue:String(o.h)},w:{integerValue:String(o.w)},l:{integerValue:String(o.l)},d:{integerValue:String(o.d||0)},ts:{integerValue:String(o.ts)}}})});})
+  function send(o){return CN_TOK().then(function(a){return fetch(doc(a.uid)+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
+    body:JSON.stringify({fields:{name:{stringValue:n},t:{integerValue:String(o.t)},h:{integerValue:String(o.h)},w:{integerValue:String(o.w)},l:{integerValue:String(o.l)},d:{integerValue:String(o.d||0)},ts:{integerValue:String(o.ts)}}})});});}
+  send(o)
    .then(function(r){if(r&&r.ok){ls('cots-troph-sync',String(o.ts));/* 20-12 review: mark what was really sent, not a newer match */return;}
      /* 20-12 review: refused (e.g. new phone started at 0 while the server has more matches): adopt the server row instead of retrying forever */
      if(r&&r.status===403)return CN_TOK().then(function(a){return fetch(doc(a.uid)+'?key='+FB.apiKey,{headers:{Authorization:'Bearer '+a.id}});}).then(function(x){return x.ok?x.json():null;}).then(function(j){
@@ -7267,34 +7278,35 @@ function push(){if(!FB||!FB.apiKey||!window.CN_TOK||busy)return;var n=nick();if(
        var me=get(),gs=sv.w+sv.l+sv.d,gm=me.w+me.l+(me.d||0);
        /* server has at least as many matches: take it (keep the higher protection floors). Otherwise (two phones played
           at the same time) combine: highest win/loss/draw counts so every counter only goes up, which the rules accept */
-       var o2=gs>=gm?Object.assign({},me,sv):Object.assign({},me,{w:Math.max(me.w,sv.w),l:Math.max(me.l,sv.l),d:Math.max(me.d||0,sv.d),ts:Math.max(me.ts||0,sv.ts)+1});
-       if(gs<gm){var dg=(o2.w+o2.l+o2.d)-gs;var cl=function(v,b){return Math.max(b-50*dg,Math.min(b+50*dg,v));};o2.t=Math.max(0,cl(me.t,sv.t));o2.h=Math.max(0,cl(me.h||0,sv.h));}/* stay inside what the rules allow per added match */
+       var o2=gs>=gm?Object.assign({},me,sv,{t:half(sv.t,sv.ts),h:half(sv.h,sv.ts),s:mon()}):Object.assign({},me,{w:Math.max(me.w,sv.w),l:Math.max(me.l,sv.l),d:Math.max(me.d||0,sv.d),ts:Math.max(me.ts||0,sv.ts)+1}),step=null;
+       if(gs<gm){var dg=(o2.w+o2.l+o2.d)-gs;o2.t=Math.max(0,Math.min(sv.t+50*dg,me.t));o2.h=Math.max(0,Math.min(sv.h+50*dg,me.h||0));/* stay inside what the rules allow per added match */
+         /* 1-1-27: after the end of a season the trophies are halved, more than 50 down per match. The public row then goes down in steps, your own number does not wait for that */
+         if(o2.t<sv.t-50*dg||o2.h<sv.h-50*dg)step={t:Math.max(o2.t,sv.t-50*dg),h:Math.max(o2.h,sv.h-50*dg)};}
        o2.fl=0;o2.hfl=0;/* 23-12: no floors any more */
-       ls(K,JSON.stringify(o2));if(gs>=gm)ls('cots-troph-sync',String(o2.ts));});}).catch(function(){}).then(function(){busy=false;});}
+       ls(K,JSON.stringify(o2));if(step)return send(Object.assign({},o2,step)).then(function(r2){if(r2&&r2.ok)ls('cots-troph-sync',String(o2.ts));});
+       if(gs>=gm)ls('cots-troph-sync',String(o2.ts));});}).catch(function(){}).then(function(){busy=false;});}
 setInterval(function(){var o=get();if(o.ts&&ls('cots-troph-sync')!==String(o.ts))push();},30000);
-function topList(field){if(!FB||!FB.apiKey)return Promise.resolve(null);var me='';try{me=(window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(ls('cots-fbauth')||'{}').uid||'';}catch(e){}
+function topList(field,lim){if(!FB||!FB.apiKey)return Promise.resolve(null);var me='';try{me=(window.CN_AUTH&&CN_AUTH.user&&CN_AUTH.user.uid)||JSON.parse(ls('cots-fbauth')||'{}').uid||'';}catch(e){}
   return fetch('https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents:runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({structuredQuery:{from:[{collectionId:'trophies'}],where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{integerValue:'0'}}},orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:30}})})
-   .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();return {name:f.name.stringValue,v:+(f[field]&&f[field].integerValue||0),me:id===me};});}).catch(function(){return null;});}
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:'trophies'}],where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{integerValue:'0'}}},orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:lim||30}})})
+   .then(function(r){return r.json();}).then(function(a){return (a||[]).filter(function(x){return x.document;}).map(function(x){var f=x.document.fields,id=x.document.name.split('/').pop();var ts=+(f.ts&&f.ts.integerValue||0),v0=+(f[field]&&f[field].integerValue||0);return {u:id,name:f.name.stringValue,v0:v0,v:half(v0,ts),ts:ts,me:id===me};}).sort(function(p,q){return q.v-p.v;});}).catch(function(){return null;});}
 window.COTS_TROPHY_TOP=topList;
 
 /* ---------- Ranking page: Trophies · Humans · Daily · Season ---------- */
 var RM='tro';
 function rankPage(){var pg=document.querySelector('.cnRk');if(!pg)return;var root=pg.parentNode,seg=root&&root.querySelector('.cnSeg');if(!seg)return;
   if(seg.dataset.rk){if(RM!=='all'&&!pg.querySelector('.rkMine')&&!pg.dataset.rkBusy)render(RM);return;}seg.dataset.rk=1;
-  seg.innerHTML='<button data-m="tro" class="on">Trophies</button><button data-m="hum">Players</button><button data-m="all">Daily</button><button data-m="se">Season</button>';
+  seg.innerHTML='<button data-m="tro" class="on">Trophies</button><button data-m="hum">Players</button><button data-m="dl">Daily</button>';
   root.addEventListener('click',function(e){var b=e.target.closest('.cnSeg button');if(!b)return;var m=b.getAttribute('data-m');
     [].forEach.call(seg.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
-    RM=m;if(m==='all')return; /* the existing Daily ranking handles it */
+    RM=m;/* 1-1-27: Daily and Season are one tab now, with day, week and month */
     e.stopImmediatePropagation();render(m);},true);
   render('tro');}
 var RSEQ=0;/* 20-12 review: a slow answer for an older tab must not overwrite the tab the player switched to */
 function render(m){var body=$('cnRBody'),sub=$('cnRSub');if(!body)return;var o=get(),my=++RSEQ;body.dataset.rkBusy=1;var done=function(h){if(my!==RSEQ)return;body.innerHTML='<i class="rkMine" style="display:none"></i>'+h;delete body.dataset.rkBusy;};
-  if(m==='se'){if(sub)sub.textContent='Daily Challenge season';body.innerHTML='<div class="lbNote">Loading…</div>';
-    var S=window.COTS_SEASON;if(!S){body.innerHTML='<div class="lbNote">Season ranking not available.</div>';return;}
-    S.sync().then(function(){return S.top();}).then(function(l){done((S.chip?S.chip():'')+'<div class="lbNote" style="margin-bottom:8px">Every day you play the Daily gives 20 points, plus up to 80 for your place.</div>'+list(l,'pts','No points yet this season. Points arrive the day after you play the Daily.'));});return;}
+  if(m==='dl'){if(sub)sub.textContent='Daily Challenge · day, week and month';if(window.COTS_SEAS)COTS_SEAS.page(body,function(){return my===RSEQ;});return;}
   var f=m==='hum'?'h':'t';if(sub)sub.textContent=m==='hum'?'Trophies from duels against people':'Trophies · Battle and online duels';
-  if(f==='t'&&window.RIV){body.innerHTML='<div class="lbNote">Loading…</div>';RIV.rank(o,done,topList);return;}/* 23-12: people and AI rivals in one ranking */
+  if(f==='t'&&window.RIV){body.innerHTML='<div class="lbNote">Loading…</div>';RIV.rank(o,function(h){done((window.COTS_SEAS?COTS_SEAS.head():'')+h);},topList);return;}/* 23-12: people and AI rivals in one ranking */
   var head='<div class="cnCard"><div class="big3"><div><b>🏆 '+(f==='h'?o.h:o.t)+'</b><small>Your trophies</small></div><div><b>'+o.w+' – '+o.l+'</b><small>Won – lost</small></div></div></div>';
   body.innerHTML=head+'<div class="lbNote">Loading…</div>';
   topList(f).then(function(l){done(head+list(l,'v',f==='h'?'No duels against people yet. Challenge a friend!':'No trophies yet. Play a Battle!'));});}
@@ -7481,7 +7493,7 @@ setInterval(rankPage,600);rankPage();
  function chip(){try{var p=$('cnProf');if(!p)return;var s=p.querySelector('span');if(!s)return;var t=trophies();if(t==null)return;
    var em=s.querySelector('em'),sm=s.querySelector('small');
    if(!em){var name=s.textContent;s.textContent='';em=document.createElement('em');em.textContent=name;sm=document.createElement('small');s.appendChild(em);s.appendChild(sm);s.classList.add('fxTr');}
-   var txt='\uD83C\uDFC6 '+t;if(sm.textContent!==txt)sm.textContent=txt;}catch(e){}}
+   var txt='\uD83C\uDFC6 '+t;if(!sm.firstChild)sm.textContent=txt;else if(sm.firstChild.nodeValue!==txt)sm.firstChild.nodeValue=txt;/* 1-1-27: behind it stands the place in the ranking, home4_cn.js */}catch(e){}}
  chip();setInterval(chip,1000);
  /* ---------- 2. never stay on an old version ---------- */
  var mine=(($('ver')||{}).textContent||'').trim(),hiddenAt=0,pending=false,busy=false;
@@ -7582,7 +7594,7 @@ setInterval(rankPage,600);rankPage();
  var AN=[{x:116,y:450},{x:316,y:450}],R=25,HOLD=12,CPU_T=0.9,ACLAMP=1.25,SP2=SPEED*0.92;
  /* 21-12 (Jeffrey): from the anchor you can aim all the way round (360°) */
  function wrap(a){while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a;}
- window.COTS_FROST={on:on,set:function(v){try{if(v)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(e){}},anchors:AN};
+ window.COTS_FROST={held:function(){return !!mine();},release:function(){if(mine())release();},on:on,set:function(v){try{if(v)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(e){}},anchors:AN};
 
  /* the angle from the portal whose free flight passes through an anchor (used to keep a clear lane to it) */
  function lane(a){var best=null;for(var ang=-1.3;ang<=1.3;ang+=0.002){var vx=Math.sin(ang)*SPEED,vy=Math.cos(ang)*SPEED,dy=a.y-PORTAL.y,t=(-vy+Math.sqrt(vy*vy+2*GRAV*dy))/GRAV,x=PORTAL.x+vx*t,d=Math.abs(x-a.x);if(!best||d<best.d)best={ang:ang,d:d};}return best.ang;}
@@ -8567,7 +8579,11 @@ window.WSM=(function(){
  function pace(){var w=G.ws,g=w.gs,p=0,i;if(!g)return 0;for(i=0;i<w.shot&&i<g.shots.length;i++)p+=g.shots[i].p;var lv=G.live;if(w.shot>=g.shots.length)return g.tot;if(lv&&!lv._cnt){var t=wtNow(lv),tl=g.shots[w.shot].tl;for(i=tl.length-1;i>=0;i--)if(tl[i][0]<=t){p+=tl[i][1];break;}}return p;}
 
  var _sh=shoot;shoot=window.shoot=function(){var w=G&&G.ws,l0=G&&G.live;if(w&&G.phase==='aim'&&!w.rep)G.angle=Math.round(G.angle*1e4)/1e4;var r=_sh.apply(this,arguments);if(w&&G&&G.live&&G.live!==l0){var lv=G.live;lv.fury=false;w.lv=lv;if(w.rep){lv.balls[0].wtaps=(w.rep.run.t[w.shot]||[]).slice();}w.run.a.push(Math.round(G.angle*1e4));}return r;};
- $('bShoot').onclick=function(){shoot();};
+ /* 1-1-27: this line used to throw away the Frost Anchor handler, so the button was dead while a ball waited in an anchor.
+    One button for every second shot: a frozen ball (Frost Anchor) and a ball inside a storm cannon (guild maps) leave when you press SHOOT. */
+ function inGun(){var w=G&&G.ws,lv=G&&G.live;return !!(w&&!w.rep&&lv&&lv.balls.some(function(b){return b.alive&&b.w&&b.w.hold;}));}
+ $('bShoot').onclick=function(){if(window.COTS_FROST&&COTS_FROST.held&&COTS_FROST.held()){COTS_FROST.release();return;}if(inGun()){doTap();return;}shoot();};
+ setInterval(function(){try{if(inGun()){var b=$('bShoot');if(b&&b.disabled)b.disabled=false;}}catch(e){}},80);
  var _dt=window.doTap;doTap=window.doTap=function(){if(G&&G.ws){if(G.ws.rep)return false;var lv=G.live,h=false;if(lv)lv.balls.forEach(function(b){if(b.alive&&b.w&&b.w.hold){b.w.tap=1;h=true;}});if(h)tapped();return h;}return _dt.apply(this,arguments);};
  var _nt=nextTurn;nextTurn=function(){if(!G)return;if(!G.ws)return _nt.apply(this,arguments);after();};
  var _eg=endGame;endGame=function(){if(G&&G.ws)return;return _eg.apply(this,arguments);};
@@ -9675,18 +9691,20 @@ window.WSG=(function(){
  return {show:show,start:start,intro:intro,open:open,render:render,sheet:sheet,result:result,published:published,share:share,remix:remix,close:close,KID:KID,house:house,invited:joinSheet};
 })();
 </script>
-<script src="shop_cn.js?v=4"></script>
+<script src="shop_cn.js?v=6"></script>
 <!-- 23-12: home with three buttons, friends button, Training on the Heroes page, gold Ultimate button. Other builds: keep this line. -->
 <script src="home3_cn.js"></script>
 <!-- AI rivals, 23-12: 60 fixed rivals, their brain, the league and 30 more portraits. Everything is in the folder rivals/. Other builds: keep this line. -->
-<script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js?v=2"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js?v=2"></script>
+<script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js?v=2"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js?v=3"></script>
 <!-- Storm Map, 23-12: the worlds after Chapter 1. Everything is in the folder worlds/. Other builds: keep this line. -->
-<script src="worlds/worlds_data.js?v=7"></script><script src="worlds/worlds_gl.js?v=4"></script><script src="worlds/worlds.js?v=9"></script><script src="worlds/stories_data.js?v=5"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js?v=8"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js?v=2"></script>
+<script src="worlds/worlds_data.js?v=7"></script><script src="worlds/worlds_gl.js?v=4"></script><script src="worlds/worlds.js?v=10"></script><script src="worlds/stories_data.js?v=5"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js?v=9"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js?v=2"></script>
 <!-- 24-12: Battle finds a real player first, your Battle team on the Heroes page, profile plate (David). Other builds: keep this line after rivals and worlds. -->
 <script src="match_cn.js?v=4"></script>
 <!-- hero levels, Storm Cores and packs, 24-12-2026 (Jeffrey) -->
-<script src="level_cn.js?v=5"></script>
+<script src="level_cn.js?v=6"></script>
+<!-- seasons (Battle month with an Emperor, Daily day/week/month), ranks and money on the home screen, messages, 1-1-2027 (Jeffrey and David) -->
+<script src="seasons_cn.js?v=3"></script><script src="home4_cn.js?v=1"></script>
 <!-- New music and sound, 24-12: sound_cn.js + the folder music/. Other builds: keep this line and the CMUS_ON check in AU.unlock. -->
-<script src="sound_cn.js?v=6" onerror="window.CMUS_ON=false"></script>
+<script src="sound_cn.js?v=7" onerror="window.CMUS_ON=false"></script>
 </body>
 </html>

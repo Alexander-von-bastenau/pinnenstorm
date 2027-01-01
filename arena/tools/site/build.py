@@ -39,7 +39,7 @@ def shut(d):
     s=once(s,'<meta charset="utf-8">\n','<meta charset="utf-8">\n'+GUARD,'page head')
     m=re.findall(r'window\.COTS_FB=\{[^}]*\};',s)
     if len(m)!=1:raise SystemExit('test site: database settings found %d times'%len(m))
-    s=s.replace(m[0],'window.COTS_FB=null;/* test site: no database */');s=once(s,'<title>Children of the Storm</title>','<title>TEST · Children of the Storm</title>','title')
+    demo=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'demo_db.js'),encoding='utf8').read();s=s.replace(m[0],'/* test site: no database, a pretend one with pretend players */'+demo);s=once(s,'<title>Children of the Storm</title>','<title>TEST · Children of the Storm</title>','title')
     i=s.rfind('</body>');s=(s[:i]+TAIL+s[i:]) if i>=0 else s+TAIL;open(f,'w',encoding='utf8').write(s)
     f=os.path.join(d,'arena','sw.js');s=open(f,encoding='utf8').read();s=once(s,"var C='cots-v2'","var C='cotstest-v2'",'cache name');s=once(s,"k==='pinstorm-v1'||(k.indexOf('cots-')===0&&k!==C)","(k.indexOf('cotstest-')===0&&k!==C)",'cache clean-up');open(f,'w',encoding='utf8').write(s)
     f=os.path.join(d,'arena','manifest.webmanifest');j=json.load(open(f,encoding='utf8'));j['name']='TEST '+j['name'];j['short_name']='TEST CotS';json.dump(j,open(f,'w',encoding='utf8'))
