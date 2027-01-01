@@ -51,6 +51,11 @@ async def main():
         say('b3.2701' in a['md'],'medals for the player card',a['md']);R=await pg.evaluate("()=>COTS_SEAS.table('m','2027-02').then(r=>r.map(x=>x.p))");say(max(R)<=100,'February starts at 0',R)
         say(await pg.evaluate("()=>((COTS_SEAS.get().a['m:2027-01']||[9])[0]===1)=== !!COTS_SHOP.owned('au_sun')"),'the best of the month of the Daily has the aura, others not',a['g']['a'].get('m:2027-01'))
         rows=await pg.evaluate("()=>COTS_RANKED.rows('t').then(r=>r.map(x=>[x.name,x.v]))");say(dict(rows)=={'Nova':350,'Milo':520,'tester':320,'Rayo':150},'in the list everybody who did not play yet counts half',rows)
+        on="()=>document.getElementById('seShow').classList.contains('on')"
+        # a slow phone: as if it opens now for the first time, and the card is asked for while the days are still being counted
+        while await pg.evaluate(on):await pg.evaluate("()=>document.querySelector('#seShow button').click()");await pg.wait_for_timeout(100)
+        x=await pg.evaluate("()=>{const o=COTS_SEAS.get();o.seen={};o.ck={};o.a={};localStorage.setItem('cots-awards',JSON.stringify(o));const r=COTS_SEAS.check();COTS_SEAS.show();const a=document.getElementById('seShow').classList.contains('on');return r.then(()=>[a,Object.keys(COTS_SEAS.get().a).length])}")
+        say(x[0]==False and x[1]>20,'no card while the phone is still counting',x)
         await pg.evaluate("()=>COTS_SEAS.show()");await pg.wait_for_timeout(900)
         last=''
         for i in range(8):

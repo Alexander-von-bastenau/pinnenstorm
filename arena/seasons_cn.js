@@ -75,7 +75,8 @@ var EB=0;function empLoad(){var m=prevM(now('m')),e=js(KE);if(m<CR.first||!Y.on(
 var BUSY=false;
 function book(o){/* again at every check: what the shop could not take yet is paid later, and never twice */
   Object.keys(o.a).forEach(function(k){var z=PZ[k.charAt(0)],q=z&&z[o.a[k][0]-1];if(!q)return;try{COTS_SHOP.gain(q[0],'aw-'+k);if(q[1])COTS_LVL.gain(q[1],'aw-'+k);if(o.a[k][0]===1&&shopOn()&&EVT[k.charAt(0)])COTS_SHOP.grant(EVT[k.charAt(0)]);}catch(e){}});}
-function check(){if(BUSY||!Y.on())return P();
+var RUN=null;
+function check(){if(BUSY)return RUN||P();if(!Y.on())return P();
   var c=CR.cut(),o=get();if(c){o.fin[c.m]=[c.t,c.h];o.cutTo=c.now;put(o);try{CNPROF.publish&&CNPROF.publish();}catch(e){}}
   if(!Y.uid()||!Y.nick())return P();var t=Y.today(),y=Y.prev(t);if(86400-left('d')<660)y=Y.prev(y);/* the first minutes after midnight somebody can still be playing yesterday's Daily */
   var J=[],d,w,m;
@@ -84,11 +85,11 @@ function check(){if(BUSY||!Y.on())return P();
   for(m=o.ck.m?nextM(o.ck.m):CR.first;add(nextM(m)+'-01',-1)<=y;m=nextM(m))J.push(['m',m]);
   for(m=o.ck.b?nextM(o.ck.b):CR.first;add(nextM(m)+'-01',-1)<=y;m=nextM(m))J.push(['b',m]);
   if(!J.length){book(o);return P();}BUSY=true;
-  return J.reduce(function(pr,j){return pr.then(function(go){if(!go)return false;var k=j[0],key=j[1];
+  return RUN=J.reduce(function(pr,j){return pr.then(function(go){if(!go)return false;var k=j[0],key=j[1];
     return (k==='b'?final(key):table(k,key)).then(function(R){if(!R||(k!=='b'&&!R.ok))return k==='b'?false:!R?false:false;var x=placeIn(R),o=get();
       if(wins(x,R.length))o.a[k+':'+key]=[x.k,R.length];
       if(k==='b'){o.end=o.end||{};o.end[key]={k:x?x.k:0,n:R.length,top:R.slice(0,3).map(function(q){return [q.u,q.n,q.p];}),t:o.fin[key]?o.fin[key][0]:x?x.p:0};}
-      o.ck[k]=key;put(o);return true;});});},P(true)).catch(function(){}).then(function(){BUSY=false;book(get());});}
+      o.ck[k]=key;put(o);return true;});});},P(true)).catch(function(){}).then(function(){BUSY=false;RUN=null;book(get());});}
 
 /* ---------- medals on the player card: "b1.2701" = Emperor of January 2027 ---------- */
 function medals(){var o=get(),L=[],n=0;Object.keys(o.a).forEach(function(k){var t=k.charAt(0),p=o.a[k][0];if(t==='d'){if(p===1)n++;return;}L.push([{b:0,m:1,w:2}[t]*3+p,t+p+'.'+k.slice(4).replace(/-/g,'')]);});
@@ -154,7 +155,8 @@ function won(k){var it=null;try{it=shopOn()&&COTS_SHOP.item(EVT[k]);}catch(e){}r
 function pz(q){return shopOn()?'<div class="pr"><span>'+PR+'+'+q[0]+'</span>'+(q[1]?'<span>'+FX+'+'+q[1]+'</span>':'')+'</div>':'';}
 function next(){if(!Q.length){sh.classList.remove('on');sh.innerHTML='';try{COTS_SHOP.refresh();}catch(e){}return;}var c=Q[0];sh.innerHTML=card(c.h);sh.classList.add('on');snd(c.w>1?'win':'gold');try{navigator.vibrate&&navigator.vibrate(c.w>1?[30,40,80]:25);}catch(e){}
   sh.querySelector('button').onclick=function(){if(c.k.length){var o=get();c.k.forEach(function(k){o.seen[k]=1;});put(o);}Q.shift();next();};}
-function show(){if(sh.classList.contains('on')||!home())return;Q=[];queue();if(Q.length)next();}
+/* never while the days are still being counted: the card would show half a number */
+function show(){if(BUSY||sh.classList.contains('on')||!home())return;Q=[];queue();if(Q.length)next();}
 /* every 20 seconds: cheap, because days that are finished are on the phone already */
 var T0=0;function tick(){if(document.hidden||(window.G&&G.phase!=='over'))return;show();if(Date.now()-T0<300000)return;T0=Date.now();check().then(show);empLoad();}
 setTimeout(tick,4000);setInterval(tick,20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)T0=Math.min(T0,Date.now()-240000);});
