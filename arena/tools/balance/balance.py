@@ -13,7 +13,7 @@ MP=['','living','storm','orbit','crown','canopy','caldera','glacier']
 MN={'':'Storm Arena','living':'The Living Storm','storm':'Eye of the Storm','orbit':'Event Horizon','crown':'Shattered Crown','canopy':'Spore-Lung Canopy','caldera':'Hungry Caldera','glacier':'Frost Anchor'}
 INIT="".join("localStorage.setItem('%s','%s');"%kv for kv in {'cots-tut':1,'cots-seen':1,'cots-nick':'Bot','cots-gate':'legacy','cots-testnote':1,'cots-tnote':1,'cots-open-all':1,'cots-map-main':1,'cots-tel':1}.items())
 def work(a):
-    seed,secs,index,out=a
+    seed,secs,index,out,only=a
     from playwright.sync_api import sync_playwright
     random.seed(seed);R=[]
     with sync_playwright() as p,open(out,'w') as f:
@@ -24,9 +24,9 @@ def work(a):
         pg.add_script_tag(path=os.path.join(HERE,'harness.js'))
         p2=pg.evaluate("()=>CFG_DEFAULT.p2hp");pg.evaluate("()=>{BAL_SETUP();BAL_PLAYERS();}")
         CP=json.load(open(os.path.join(HERE,'players.json')))['maps'];CO={m:CP[m or 'arena'] for m in MP}
-        t0=time.time();n=seed*7
+        t0=time.time();n=seed*7;ms=[m for m in MP if (m or 'arena') in only] if only else MP
         while time.time()-t0<secs:
-            m=MP[n%8];k=n//8;st=k%2;q=(k//2)%3;A,B=random.sample(HE,3),random.sample(HE,3);sk=0 if q<2 else (1 if (k//6)%2 else -1)
+            m=ms[n%len(ms)];k=n//len(ms);st=k%2;q=(k//2)%3;A,B=random.sample(HE,3),random.sample(HE,3);sk=0 if q<2 else (1 if (k//6)%2 else -1)
             L,Z="{k:'learn'}","{k:'rnd'}";pa,pb=(L,L) if sk==0 else (L,Z) if sk==1 else (Z,L)
             pg.evaluate("co=>{CO=co;STR=[];HPS=[];}",CO[m])
             r=pg.evaluate("MATCH('%s',%s,%s,[%s,%s],%d,%d)"%(m,json.dumps(A),json.dumps(B),pa,pb,st,p2));r['sk']=sk
@@ -101,7 +101,7 @@ def check(now,L):
         one(d['name']+', shots per match',d['shots'],0.3,*t['shots'],o.get('shots') and [o['shots'],0.3]);one(d['name']+', damage per normal shot in % of health',d['shot'],0.8,*t['shot'],o.get('shot') and [o['shot'],0.8])
     return ok,bad,moved
 if __name__=='__main__':
-    A=argparse.ArgumentParser();A.add_argument('what',choices=['measure','check','run','levels']);A.add_argument('--minutes',type=float,default=12);A.add_argument('--pairs',default='8-8,8-3,3-8s,8-8s',help='only for levels, see pairs()');A.add_argument('--index',default=os.path.join(HERE,'..','..','index.html'));A.add_argument('--out',default='/tmp/balance_now.json');A.add_argument('--jobs',type=int,default=os.cpu_count() or 2);A.add_argument('--seed',type=int,default=1);a=A.parse_args()
+    A=argparse.ArgumentParser();A.add_argument('what',choices=['measure','check','run','levels']);A.add_argument('--minutes',type=float,default=12);A.add_argument('--pairs',default='8-8,8-3,3-8s,8-8s',help='only for levels, see pairs()');A.add_argument('--maps',default='',help='only these maps, for example crown,glacier (arena = Storm Arena)');A.add_argument('--index',default=os.path.join(HERE,'..','..','index.html'));A.add_argument('--out',default='/tmp/balance_now.json');A.add_argument('--jobs',type=int,default=os.cpu_count() or 2);A.add_argument('--seed',type=int,default=1);a=A.parse_args()
     if a.what=='levels':
         LV=pairs(a.pairs);J=[(a.seed+i,a.minutes*60,os.path.abspath(a.index),a.out+'.lv%d.jsonl'%(a.seed+i),LV) for i in range(a.jobs)]
         with mp.Pool(a.jobs) as P:P.map(levels,J)
@@ -112,7 +112,7 @@ if __name__=='__main__':
             print('%s: %d matches, first team wins %s %%, first player wins %s %%, %.1f shots, %.1f %% of health per shot'%(x[0],len(S),pc(sum(w(r)==0 for r in S),len(S)),pc(sum(w(r)==r['st'] for r in S),len(S)),sum(sh)/len(sh),100*sum(d)/len(d)))
         sys.exit(0)
     if a.what!='check':
-        J=[(a.seed+i,a.minutes*60,os.path.abspath(a.index),a.out+'.%d.jsonl'%(a.seed+i)) for i in range(a.jobs)]
+        J=[(a.seed+i,a.minutes*60,os.path.abspath(a.index),a.out+'.%d.jsonl'%(a.seed+i),[x for x in a.maps.split(',') if x]) for i in range(a.jobs)]
         with mp.Pool(a.jobs) as P:P.map(work,J)
         R=[json.loads(l) for j in J for l in open(j[3])];E=[r for r in R if 'errs' in r];R=[r for r in R if r.get('r')=='done'];o=analyse(R);o['errors']=sum(1 for r in R if r['err'])+sum(len(e['errs']) for e in E)
         import re;m=re.search(r'arena v1 · ([0-9: -]+)<',open(a.index,encoding='utf8').read());o['version']=m[1] if m else '?';json.dump(o,open(a.out,'w'),indent=1);print('version',o['version'],'matches',o['matches'],'errors',o['errors'])

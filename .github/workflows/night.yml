@@ -14,7 +14,7 @@ jobs:
         what: ["play/play.py cpu 25", "play/play.py wild 25", "play/play.py finger 15", "play/play.py daily 45", "play/play.py guild 6", "levels/levels_test.py evening 10", "levels/levels_test.py guide webkit", "balance/balance.py run --minutes 20"]
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q playwright
+      - run: pip install -q playwright numpy
       - if: contains(matrix.what, 'webkit')
         run: python3 -m playwright install --with-deps webkit
       - run: STRICT=1 python3 -u arena/tools/${{ matrix.what }}

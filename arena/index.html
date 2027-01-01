@@ -7,7 +7,7 @@
 <title>Children of the Storm</title>
 <!-- 25-12: fetch the code files before the pictures. Same names and ?v= as the script lines at the end of this page (checked automatically: tools/check.py) -->
 <link rel="preload" as="image" href="img/titlebg-ad81170c.webp"><link rel="preload" as="image" href="img/logocn-8bfb6900.webp">
-<link rel="preload" as="script" href="shop_cn.js?v=4"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=2"><link rel="preload" as="script" href="worlds/worlds_data.js?v=7"><link rel="preload" as="script" href="worlds/worlds_gl.js?v=4"><link rel="preload" as="script" href="worlds/worlds.js?v=9"><link rel="preload" as="script" href="worlds/stories_data.js?v=5"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=8"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js?v=2"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=5"><link rel="preload" as="script" href="sound_cn.js?v=6">
+<link rel="preload" as="script" href="shop_cn.js?v=4"><link rel="preload" as="script" href="home3_cn.js"><link rel="preload" as="script" href="rivals/avatars.js"><link rel="preload" as="script" href="rivals/rivals_data.js?v=2"><link rel="preload" as="script" href="rivals/rivals_brain.js"><link rel="preload" as="script" href="rivals/battle.js?v=2"><link rel="preload" as="script" href="worlds/worlds_data.js?v=7"><link rel="preload" as="script" href="worlds/worlds_gl.js?v=4"><link rel="preload" as="script" href="worlds/worlds.js?v=9"><link rel="preload" as="script" href="worlds/stories_data.js?v=5"><link rel="preload" as="script" href="worlds/stories_boards.js"><link rel="preload" as="script" href="worlds/stories.js?v=8"><link rel="preload" as="script" href="worlds/team.js"><link rel="preload" as="script" href="worlds/worlds_hook.js?v=2"><link rel="preload" as="script" href="match_cn.js?v=4"><link rel="preload" as="script" href="level_cn.js?v=5"><link rel="preload" as="script" href="sound_cn.js?v=6">
 <style>
 :root{--p0:#35e0d0;--p1:#ff4fa8;--gold:#ffc93a;--ink:#f3eefe;--bg:#07051a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -111,7 +111,7 @@ try{(function(L){var T={'pinstorm-stats':1,'cots-daily':0,'cots-ws':0,'cots-trop
   <canvas id="cv"></canvas>
   <div id="toast"></div>
   <div class="ov" id="ovRotate" style="z-index:9"><h2>Turn your phone</h2><div class="story">Children of the Storm is played upright.</div></div>
-  <div id="ver">arena v1 · 25-12 21:46</div>
+  <div id="ver">arena v1 · 01-01 15:24</div>
   <button class="ghost" id="bPauseTop" title="Menu">☰</button>
   <div id="bar">
   <button class="ghost" id="bPause" title="Pause / leave (Esc)">❚❚</button>
@@ -1111,7 +1111,7 @@ function newGame(mode,picks){var key=mode+'|'+JSON.stringify(picks);if(SERIES.ke
      live:null,cpu:null,round:0,inRound:0,ctrl:[],trapLeft:[1,1],trapMode:false,ultiPend:[null,null]};
   G.mx=[hp,hp];G.lock=[false,false];HZ.trails=[];HZ.zone=null;HZ.walls=[];FX2=[];MOON=0;var op2=orbPos();HZ.tgt=[{x:op2.x,y:op2.y},{x:op2.x,y:op2.y}];G.angle=0.2;G.turn=SERIES.n%2;
   /* BALANCE: the player who shoots SECOND starts with +CFG.p2hp % HP (Council card p1-advantage, decided 15-12: +15%). RULE: whenever damage, HP, crystals or match length change, re-measure and review this bonus. */
-  var _pb=(window.TEST&&TEST.map==='storm'&&window.LW&&LW.P2!=null)?LW.P2:(window.TEST&&TEST.map==='living'&&window.LS)?LS.P2[CFG.lsOpen?1:0]:CFG.p2hp;/* 23-12: Eye of the Storm has its own measured bonus */
+  var _pb=(window.TEST&&TEST.map==='storm'&&window.LW&&LW.P2!=null)?LW.P2:(window.TEST&&TEST.map==='living'&&window.LS)?LS.P2[CFG.lsOpen?1:0]:(window.TEST&&TEST.p2&&TEST.p2[TEST.map]!=null&&CFG.p2hp===CFG_DEFAULT.p2hp)?TEST.p2[TEST.map]:CFG.p2hp;/* 23-12: Eye of the Storm has its own measured bonus */
   if(_pb){var _sb=1-G.turn,_h2=Math.round(hp*(1+_pb/100));G.hp[_sb]=_h2;G.mx[_sb]=_h2;}G.combo=[0,0];G.crys=[0,0];G.zones=null;parts=[];floats=[];placeJack();
   ['ovTitle','ovPick','ovSet','ovEnd'].forEach(function(id){$(id).classList.remove('show');});
   startTurn();
@@ -1172,7 +1172,7 @@ function stepLive(dt){var lv=G.live,slow=1;
   lv.balls.forEach(function(b){while(b.ev&&b.ev.length){var ev0=b.ev.shift();powerFx(ev0,lv.h,b);powerFx2(ev0,lv.h,b);}if(!b.alive||b.log)return;(b.trail=b.trail||[]).push([b.x,b.y]);if(b.trail.length>16)b.trail.shift();if(Math.random()<0.8)shed(lv.h,b.x,b.y,b.ulti?3:1,b.r*(b.ulti?1:0.7));if(b.ulti&&b.netted>(b.vined||0)){b.vined=b.netted;VINES.push({x:b.x,t:0});burst(b.x,EXIT_Y-10,'#7ddc4a',30,300);}});}
 function resolve(){var g0=G,/* 24-12: the timers below belong to this match only. They used to run on in the next one: its health dropped or its aim jumped back when you restarted quickly */lv=G.live,s=lv.s,p=lv.p,o=1-p,pins=G.pins;G.phase='resolve';
   var dmg=Math.round(shotEnergy(s)*lv.h.dmg*ultiMult(lv.h,lv.ulti));
-  if(lv.ulti){var av=G.max/5*(window.TEST&&TEST.map==='storm'&&window.LW?LW.UK:window.TEST&&TEST.map==='living'&&window.LS?LS.UK:1)*(lv.h.lx||1)/* 24-12: hero level, level_cn.js */,uid=lv.h.ultiId,heals=uid==='transfusion'||uid==='bloodmoon'||uid==='iceage'||uid==='hot'||uid==='toxic'||uid==='zone',lo=av*(heals?1.3:1.9),hi=av*(heals?2.1:2.7);/* fired during the fall: no guaranteed minimum, same upper limit */dmg=lv.mid?Math.round(Math.min(Math.max(hi,lv.mid.d),dmg)):Math.round(Math.max(lo,Math.min(hi,dmg)));}
+  if(lv.ulti){var av=G.max/5*(window.TEST&&TEST.map==='storm'&&window.LW?LW.UK:window.TEST&&TEST.map==='living'&&window.LS?LS.UK:window.TEST&&TEST.ms&&TEST.ms[TEST.map]&&!G.daily&&!G.camp?TEST.uk:1)*(lv.h.lx||1)/* 24-12: hero level, level_cn.js */,uid=lv.h.ultiId,heals=uid==='transfusion'||uid==='bloodmoon'||uid==='iceage'||uid==='hot'||uid==='toxic'||uid==='zone',lo=av*(heals?1.3:1.9),hi=av*(heals?2.1:2.7);/* fired during the fall: no guaranteed minimum, same upper limit */dmg=lv.mid?Math.round(Math.min(Math.max(hi,lv.mid.d),dmg)):Math.round(Math.max(lo,Math.min(hi,dmg)));}
   if(s.trapped&&CFG.traps)dmg=Math.round(dmg*0.6);
   if(lv.weak)dmg=Math.round(dmg*0.6);
   var zm=zoneMult(p);if(zm!==1){dmg=Math.round(dmg*zm);toast((zm>1?'ZONES +':'ZONES ')+Math.round((zm-1)*100)+'%',zm>1?PCOL[p]:'#ff8a8a');}
@@ -3789,7 +3789,13 @@ var ORB={on:false,cur:0,cx:216,cy:556,last:0,
   if(TEST.fg&&pn&&!pn.wall&&s.first==null){s.first=i;if(pn.gold){s.fg=1;
     if(b&&!b.pv&&typeof G!=='undefined'&&G&&G.live){try{burst(pn.x,pn.y,'#ffd75a',70,480);burst(pn.x,pn.y,'#ffffff',30,300);RINGS.push({x:pn.x,y:pn.y,t:0,gold:true,big:1});RINGS.push({x:pn.x,y:pn.y,t:-0.12,gold:true,big:1});strike(true,pn.x,pn.y);thunder=Math.max(thunder,0.7);G.live.hitstop=0.14;AU.whomp&&AU.whomp();navigator.vibrate&&navigator.vibrate([20,30,60]);TEST.flash=1;}catch(e){}}}}
   return _add(s,pins,i,b);};
- var _se=shotEnergy;shotEnergy=function(s){if(!TEST.on)return _se(s);var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k;if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
+ /* 1-1-27 (yes of Jeffrey and David): on these four maps a shot did too much damage, so a match was over before anybody had the gold for an Ultimate.
+    Only in matches of two players: the Daily (scores must stay comparable) and the campaign (own numbers per level) keep what they had. Measured with tools/balance. */
+ TEST.ms={crown:0.80,canopy:0.72,caldera:0.73,glacier:0.68};
+ TEST.p2={crown:15,canopy:13,caldera:15,glacier:18};
+ TEST.uk=0.85;/* the Ultimate moves along, so it stays about twice a normal shot and aiming keeps deciding the match */
+ function mapScale(){var k=TEST.ms[TEST.map];return k&&typeof G!=='undefined'&&G&&!G.daily&&!G.camp&&!G.ws?k:1;}
+ var _se=shotEnergy;shotEnergy=function(s){if(!TEST.on)return _se(s);var e=(_se(s)+(s.fg?TEST.bonus:0))*TEST.k*mapScale();if(TEST.k!==1&&e>32000)e=32000+(e-32000)*0.5; /* soft cap: a monster shot never ends a full-health duel alone */return Math.round(e);};
  /* health stays 80,000; shot energy is scaled so a duel is about 5 average shots, so a strong shot can still be a knock-out */
  TEST.hp=function(seed){var pins=makePins(seed),t=0,n=0,f=0;for(var a=-20;a<=20;a++){var s=simShot(pins,a/20*1.3,{r:1,bounce:1});t+=_se(s);if(s.fg)f++;n++;}
   var A=t/n;TEST.bonus=TEST.fg?Math.round(0.6*A):0;TEST.k=80000/Math.max(2000,(TEST.map==='crown'?6.8:5.2)*(A+f/n*TEST.bonus));return 80000;};
@@ -6424,7 +6430,7 @@ function midCharged(lv){if(lv.chg)return;lv.chg=lv.s.t+0.0001;
    same shot right away) and the full board after the shot; the rival's phone checks and corrects.
    Seats are fixed: challenger = p0, accepter = p1. Gameplay randomness is seeded per shot on both phones. */
 (function(){
-var PAUSED=false,PROTO=8,/* 8 = 25-12, hero levels: the 8% limit for uneven teams; 6 = 23-12, The Living Storm + shot force setting; 5 = 23-12, storm that grows; 4 = 23-12, Eye of the Storm map + aim line setting; 3 = 22-12, Ultimate during the fall */DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
+var PAUSED=false,PROTO=9,/* 9 = 1-1-27, less damage on four maps: both phones must count the same; 8 = 25-12, hero levels: the 8% limit for uneven teams; 6 = 23-12, The Living Storm + shot force setting; 5 = 23-12, storm that grows; 4 = 23-12, Eye of the Storm map + aim line setting; 3 = 22-12, Ultimate during the fall */DBURL='https://pinnenstorm-default-rtdb.europe-west1.firebasedatabase.app',
     BASE='https://www.gstatic.com/firebasejs/10.12.2/',EMU=/[?&]emu=1/.test(location.search),
     SHOT_S=30,INV_S=20,OFF_S=60;
 var N={ready:false,uid:null,db:null,peers:{},code:null,role:null,room:{},myRef:null,
@@ -9673,7 +9679,7 @@ window.WSG=(function(){
 <!-- 23-12: home with three buttons, friends button, Training on the Heroes page, gold Ultimate button. Other builds: keep this line. -->
 <script src="home3_cn.js"></script>
 <!-- AI rivals, 23-12: 60 fixed rivals, their brain, the league and 30 more portraits. Everything is in the folder rivals/. Other builds: keep this line. -->
-<script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js?v=2"></script>
+<script src="rivals/avatars.js"></script><script src="rivals/rivals_data.js?v=2"></script><script src="rivals/rivals_brain.js"></script><script src="rivals/battle.js?v=2"></script>
 <!-- Storm Map, 23-12: the worlds after Chapter 1. Everything is in the folder worlds/. Other builds: keep this line. -->
 <script src="worlds/worlds_data.js?v=7"></script><script src="worlds/worlds_gl.js?v=4"></script><script src="worlds/worlds.js?v=9"></script><script src="worlds/stories_data.js?v=5"></script><script src="worlds/stories_boards.js"></script><script src="worlds/stories.js?v=8"></script><script src="worlds/team.js"></script><script src="worlds/worlds_hook.js?v=2"></script>
 <!-- 24-12: Battle finds a real player first, your Battle team on the Heroes page, profile plate (David). Other builds: keep this line after rivals and worlds. -->

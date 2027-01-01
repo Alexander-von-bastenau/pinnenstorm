@@ -45,6 +45,18 @@ Measured on 24-12-2026 (8,179 matches):
 
 So a normal Battle (lead between -4 and +5%, simulated) is about on the line. The biggest possible lead is not, but that is now only possible between two real players with the same trophies and a very different number of Battles. Between two equal players the biggest lead gives 55 to 57%, one level 53%. How much a lead may be worth is for Jeffrey and David (Council card Hero levels). Change `STEP`, `SOFT`, `PLAY`, `PAR`, the costs or the health rule = run both again. A normal `run` measures without levels.
 
+## Damage per map (1-1-2027, yes of Jeffrey and David)
+On four maps a shot did too much damage, so a match was over before anybody had an Ultimate. `TEST.ms` in index.html holds the scale per map, `TEST.p2` the extra health of the second player there, `TEST.uk` the Ultimate. They only count in matches of two players: the Daily and the campaign keep their own numbers (`arena/tools/play/map_scale.py` checks that). 6,910 matches in three rounds:
+
+| Map | Scale | Shots | % of health per shot | Matches with an Ultimate | First player wins | Better player wins |
+|---|---|---|---|---|---|---|
+| Shattered Crown | 0.80 | 7.8 to 9.0 | 24 to 20 | 63 to 88% | 53 (4) | 71 (6) |
+| Spore-Lung Canopy | 0.72 | 7.8 to 9.1 | 24 to 19 | 50 to 70% | 51 (4) | 64 (6) |
+| Hungry Caldera | 0.73 | 7.5 to 9.5 | 27 to 20 | 11 to 49% | 51 (4) | 74 (5) |
+| Frost Anchor | 0.68 | 6.3 to 8.4 | 32 to 24 | 3 to 33% | 49 (4) | 68 (6) |
+
+With a full Ultimate the better player won only 64% on these maps: a guaranteed hit then weighs too much. With `TEST.uk` 0.85 it is 69%. `balance.py measure --maps crown,glacier` measures only some maps.
+
 ## Back to the line, in this order
 1. The change itself: make it weaker or stronger until the numbers are back.
 2. The map: a map that favours a hero is changed, the hero is not (standing rule, 27-11).
